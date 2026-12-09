@@ -44,3 +44,17 @@ def alpha_wrap(vertices, faces, *, alpha, offset):
 
     v, f = _validate(vertices, faces)
     return _alpha_wrap.alpha_wrap(v, f, alpha, offset)
+
+
+def alpha_wrap_points(points, *, alpha, offset):
+    """包裹非空 (N, 3) 点集，返回无自相交的水密三角网格。
+
+    alpha 与 offset 是正有限长度，使用输入点集坐标单位。输出为新外壳，
+    不是原点集的拓扑重建保证，也不会修改输入。
+    """
+    from compas_cgal import _alpha_wrap  # type: ignore
+
+    v = np.asarray(points, dtype=np.float64, order="C")
+    if v.ndim != 2 or v.shape[1] != 3 or not len(v) or not np.isfinite(v).all():
+        raise ValueError("points must be finite with nonempty shape (N, 3)")
+    return _alpha_wrap.alpha_wrap_points(v, alpha, offset)

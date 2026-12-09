@@ -14,7 +14,7 @@
 | Mesh repair | 三角面集合检测、autorefinement 新增待验 | soup 修复、退化清理、缝合、补洞、拓扑检测 |
 | Boolean / corefinement | 布尔及面来源 | clip、split、corefine、体积语义 |
 | Mesh processing | remeshing、measure | 属性、法线、连通体、距离、边界 |
-| Alpha wrapping | 3D triangle soup 新增待验 | 点集、2D Alpha Wrap、真实模型形态误差 |
+| Alpha wrapping | 3D triangle soup 与点集绑定，点集待验 | 2D Alpha Wrap、真实模型形态误差 |
 | Spatial searching | 部分投影 | AABB、射线、最近点、KD-tree |
 | Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
 | Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
