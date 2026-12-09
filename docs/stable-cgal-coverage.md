@@ -69,3 +69,7 @@ CGAL 6.2.1 逐面面积、面/顶点法线、锐边和按边连通分量已接�
 ## 三维离散点空间查询（已实现待验收）
 
 CGAL 6.2.1 `Orthogonal_incremental_neighbor_search` 与 `Fuzzy_iso_box` 复用同一 KD 树。提供最近/最远邻、闭球与闭盒查询，返回原行号，重复点保留。不重复绑定三角面或折线最近点。Windows/Linux Python 3.12 集中回归未执行。
+
+## 二维轮廓修复及面域布尔（已实现待验收）
+
+CGAL 6.2.1 `Polygon_repair::repair` 及 `Polygon_set_2` 使用精确内核。支持奇偶/非零规则及并、交、差、异或，返回多分量与孔；沿用 NumPy，不影响三维网格布尔或直骨架。用例覆盖自交、绕数、孔及仅接触。Windows/Linux CPython 3.12 待集中验收。
