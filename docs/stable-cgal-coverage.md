@@ -49,3 +49,7 @@
 - CGAL 6.2.1：`pca_estimate_normals`、`compute_average_spacing`、`mst_orient_normals`。原 `pointset_normal_estimation` 的自动半径不再把 0 交给需要至少 2 邻居的原生函数，-1/1 拒绝，邻居数不超过可用点数。
 - `poisson_surface_reconstruction_delaunay`：原 `poisson_surface_reconstruction` 先拒绝零法线和非有限输入，原生 false 或空输出显式报告失败。
 - 用例：`tests/test_reconstruction_pointset_normal_estimation.py`、`tests/test_reconstruction_poisson_surface_reconstruction.py`。Windows/Linux Python 3.12 原生编译、用例执行和集中回归待进行。
+
+## 二维网格细化角度（已实现待验收）
+
+原 `refined_delaunay_mesh` 显式传入 `min_angle`，使用 CGAL 6.2.1 的平方正弦形状条件；未传入时保留旧默认。新增几何角度/非法参数回归，Windows/Linux Python 3.12 原生回归待执行。

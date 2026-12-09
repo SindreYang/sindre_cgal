@@ -89,3 +89,37 @@ def test_refined_delaunay_mesh(boundary_polygon, hole_polygons):
     for v1, v2 in edges:
         edge_length = np.linalg.norm(V[v1] - V[v2])
         assert edge_length <= maxlength * 1.1  # Allow 10% tolerance
+
+
+@pytest.mark.parametrize("maxlength", [None, 0.6])
+def test_refined_mesh_min_angle_affects_actual_geometry(maxlength):
+    square = np.array([[0., 0.], [1., 0.], [1., 1.], [0., 1.]])
+    interior = np.array([[0.02, 0.45]])
+
+    def min_triangle_angle(vertices, faces):
+        triangles = vertices[faces]
+        angles = []
+        for i in range(3):
+            a = triangles[:, (i + 1) % 3] - triangles[:, i]
+            b = triangles[:, (i + 2) % 3] - triangles[:, i]
+            dots = np.einsum("ij,ij->i", a, b)
+            norms = np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)
+            angles.append(np.rad2deg(np.arccos(np.clip(dots / norms, -1.0, 1.0))))
+        return np.min(angles)
+
+    vertices0, faces0 = refined_delaunay_mesh(square, points=interior, maxlength=maxlength, min_angle=0)
+    vertices1, faces1 = refined_delaunay_mesh(square, points=interior, maxlength=maxlength, min_angle=19)
+    if maxlength is None:
+        assert min_triangle_angle(vertices0, faces0) < 19
+    else:
+        triangles = vertices1[faces1]
+        lengths = np.linalg.norm(triangles - np.roll(triangles, 1, axis=1), axis=2)
+        assert lengths.max() <= maxlength + 1e-8
+    assert min_triangle_angle(vertices1, faces1) >= 19 - 1e-8
+
+
+@pytest.mark.parametrize("angle", [-1, 21, float("nan"), float("inf")])
+def test_refined_mesh_rejects_invalid_angle(angle):
+    square = np.array([[0., 0.], [1., 0.], [1., 1.], [0., 1.]])
+    with pytest.raises(ValueError, match="min_angle"):
+        refined_delaunay_mesh(square, min_angle=angle)

@@ -1,5 +1,11 @@
 #include "triangulation.h"
 
+#include <cmath>
+#include <numbers>
+#include <stdexcept>
+
+#include <nanobind/stl/optional.h>
+
 struct face_info
 {
     face_info(){};
@@ -253,10 +259,22 @@ pmp_refined_delaunay_mesh(
     Eigen::Ref<const compas::RowMatrixXd> internal_vertices,
     const std::vector<compas::RowMatrixXd> & holes,
     const std::vector<compas::RowMatrixXd> & curves,
-    double min_angle,
+    std::optional<double> min_angle,
     double max_length,
     bool is_optimized)
 {
+    if (!std::isfinite(max_length) || max_length < 0.0) {
+        throw std::invalid_argument("maxlength must be finite and non-negative");
+    }
+    if (min_angle && (!std::isfinite(*min_angle) || *min_angle < 0.0 || *min_angle > 20.7)) {
+        throw std::invalid_argument("min_angle must be between 0 and 20.7 degrees");
+    }
+    double shape_bound = max_length > 0.0 ? 0.0 : 0.125;
+    if (min_angle) {
+        // CGAL 的形状条件使用最小角正弦的平方，而非角度值。
+        const double sine = std::sin(*min_angle * std::numbers::pi_v<double> / 180.0);
+        shape_bound = sine * sine;
+    }
     cdt3 triangulation;
 
     // Add specific (isolated) points
@@ -320,16 +338,7 @@ pmp_refined_delaunay_mesh(
         seeds.push_back(cdt3::Point(x, y));
     }
 
-    // Apply mesh refinement criteria
-    criteria mesh_criteria;
-    if (max_length > 0.0)
-    {
-        mesh_criteria = criteria(0.0, max_length);
-    }
-    else
-    {
-        mesh_criteria = criteria();
-    }
+    const criteria mesh_criteria(shape_bound, max_length);
 
     CGAL::refine_Delaunay_mesh_2(triangulation, seeds.begin(), seeds.end(), mesh_criteria);
 
@@ -421,7 +430,7 @@ NB_MODULE(_triangulation, m) {
         "internal_vertices"_a,
         "holes"_a,
         "curves"_a,
-        "min_angle"_a = 0.0,
+        "min_angle"_a.none() = nb::none(),
         "max_length"_a = 0.0,
         "is_optimized"_a = true);
 }

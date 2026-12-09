@@ -159,6 +159,8 @@ def refined_delaunay_mesh(
     curves=None,
     maxlength=None,
     is_optimized=False,
+    *,
+    min_angle: float | None = None,
 ) -> VerticesFacesNumpy:
     """Construct a refined Delaunay mesh.
 
@@ -176,6 +178,11 @@ def refined_delaunay_mesh(
         The maximum length of the triangle edges.
     is_optimized : bool, optional
         Apply LLoyd's optimisation [1]_.
+    min_angle : float, optional
+        Minimum-angle refinement criterion in degrees, from 0 to 20.7.
+        Zero disables the shape criterion. None preserves the previous default:
+        CGAL's default shape criterion without maxlength, size-only otherwise.
+        Sharp input constraints can still prevent the requested angle locally.
 
     Returns
     -------
@@ -209,7 +216,8 @@ def refined_delaunay_mesh(
             curve_array = np.asarray(curve, dtype=np.float64, order="C")
             curves_vector.append(curve_array)
 
-    maxlength = maxlength or 0.0
+    maxlength = 0.0 if maxlength is None else float(maxlength)
+    min_angle = None if min_angle is None else float(min_angle)
 
     # Call C++ function with proper type conversion and parameter order
     return _triangulation.refined_delaunay_mesh(
@@ -217,7 +225,7 @@ def refined_delaunay_mesh(
         points,  # P: numpy array (Mx2)
         holes_vector,  # holes: VectorRowMatrixXd
         curves_vector,  # curves: VectorRowMatrixXd
-        0.0,  # minangle: float
+        min_angle,  # shape criterion in degrees, or None for legacy default
         maxlength,  # maxlength: float
         is_optimized,  # is_optimized: bool
     )
