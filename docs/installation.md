@@ -1,5 +1,7 @@
 # Installation
 
+This fork supports Windows x64 and Linux x64. Acceptance tests run on CPython 3.12 only. macOS is not a supported or released platform.
+
 ## Stable
 
 Stable releases of :mod:`compas_cgal` can be installed via ``conda-forge``.
@@ -48,7 +50,7 @@ uv pip install -r requirements.txt -r requirements-dev.txt -r requirements-viz.t
 uv pip install -e . --no-build-isolation
 ```
 
-Activate the environment with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on macOS/Linux.
+Activate the environment with `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on Linux.
 
 ### Using pixi
 
@@ -61,7 +63,7 @@ pixi run test
 ```
 
 Other tasks are `pixi run lint` and `pixi run format-check`, and `pixi shell` opens an activated shell.
-The manifest is solved for `linux-64` and `osx-arm64` only, on Windows use conda or uv.
+Use the `linux-64` environment on Linux and use conda or uv on Windows. The inherited `osx-arm64` lock data is not part of this fork's support or test matrix.
 
 ## Dev Install
 

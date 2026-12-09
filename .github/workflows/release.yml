@@ -31,8 +31,6 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: manylinux
-          - os: macos-latest
-            platform: mac
           - os: windows-latest
             platform: windows
 

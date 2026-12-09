@@ -100,8 +100,6 @@ test-command = "pip list && pytest {project}/tests"
 build-frontend = "pip"
 manylinux-x86_64-image = "manylinux_2_28"
 skip = ["*_i686", "*-musllinux_*", "*-win32", "pp*"]
-macos.environment.MACOSX_DEPLOYMENT_TARGET = "11.00"
-macos.archs = ["x86_64", "arm64"]
 
 # ============================================================================
 # replace bumpversion.cfg
@@ -191,7 +189,7 @@ no-build-isolation = ["compas-cgal"]
 # sysconfig.get_platform() == macosx-11.0-arm64, so uv accepts wheels tagged at most
 # macosx_11_0_arm64. CMakeLists sets no CMAKE_OSX_DEPLOYMENT_TARGET, so an unpinned
 # build inherits the host macOS and produces a tag the interpreter then rejects.
-# 11.0 matches what [tool.cibuildwheel] already targets.
+# 此设置仅保留给上游已有的本地 Pixi 环境，不属于发布矩阵。
 [tool.pixi.target.osx-arm64.activation.env]
 MACOSX_DEPLOYMENT_TARGET = "11.0"
 
