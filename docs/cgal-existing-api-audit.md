@@ -41,3 +41,5 @@
 继续核对：[曲面网格算法](cgal-surface-algorithms-audit.md)。
 
 继续核对：[多边形、排列与包络](cgal-polygon-arrangement-audit.md)。
+
+继续核对：[空间查询、Voronoi 与插值](cgal-spatial-interpolation-audit.md)。
