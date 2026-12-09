@@ -37,3 +37,5 @@
 继续核对：[三角剖分、凸包和曲面简化](cgal-triangulation-hull-simplification-audit.md)。
 
 继续核对：[点集、形状检测与重建](cgal-pointset-reconstruction-audit.md)。
+
+继续核对：[曲面网格算法](cgal-surface-algorithms-audit.md)。
