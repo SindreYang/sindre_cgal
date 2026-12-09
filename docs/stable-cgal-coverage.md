@@ -120,4 +120,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 三维非加权 Alpha Shape（已实现待验收）
 
-`alpha_shape.AlphaShape3D` 绑定 CGAL 6.2.1，查询四面体域、朝外三角边界及普通模式的奇异面、边、点；原始 NumPy 点索引不变。Alpha 为平方半径，剖分与临界值可复用；不同于 Alpha Wrap、单纯四面体剖分或修复。CGAL Alpha Shapes 3 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，通过 11 项新增和 11 项二维回归。加权及双平台全量回归待补。
+`alpha_shape.AlphaShape3D` 绑定 CGAL 6.2.1，查询四面体域、朝外三角边界及普通模式的奇异面、边、点；原始 NumPy 点索引不变。Alpha 为平方半径，剖分与临界值可复用；不同于 Alpha Wrap、单纯四面体剖分或修复。CGAL Alpha Shapes 3 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，通过 11 项新增和 11 项二维回归。双平台全量回归待执行。
+
+## 三维加权 Alpha Shape（已实现待验收）
+
+`AlphaShape3D(points, weights=...)` 接入 CGAL 6.2.1 `Regular_triangulation_3` 的 Alpha Shape，沿用相同体元及边界查询。允许带符号的幂阈值；被遮蔽而未进入剖分的输入点用 `get_hidden_vertices` 单独报告，不误作孤立点。Linux x64 CPython 3.12.16 完成原生编译，10 项新增和 22 项既有 Alpha Shape 测试通过。二维加权及双平台全量回归待执行。
