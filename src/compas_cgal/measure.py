@@ -78,3 +78,39 @@ def mesh_centroid(mesh: VerticesFaces) -> list[float]:
     F = np.asarray(F, dtype=np.int32, order="C")
     vector_of_double: _types_std.VectorDouble = _measure.centroid(V, F)
     return list(vector_of_double)
+
+
+def _query_mesh_arrays(mesh):
+    """校验三角面索引，避免转换时截断或回绕。"""
+    vertices, faces = mesh
+    V = np.asarray(vertices, dtype=np.float64, order="C")
+    F = np.asarray(faces)
+    if V.ndim != 2 or V.shape[1] != 3 or not np.isfinite(V).all():
+        raise ValueError("Expected finite Nx3 vertices")
+    if F.shape == (0,):
+        F = np.empty((0, 3), dtype=np.int32)
+    if F.ndim != 2 or F.shape[1] != 3 or F.dtype.kind not in "iu":
+        raise ValueError("Expected Mx3 integer face indices")
+    if F.size and (F.min() < 0 or F.max() >= len(V) or F.max() > np.iinfo(np.int32).max):
+        raise ValueError("Face index out of range")
+    return V, np.asarray(F, dtype=np.int32, order="C")
+
+
+def get_face_areas(mesh: VerticesFaces) -> np.ndarray:
+    """按原面顺序返回逐面面积。"""
+    return _measure.face_areas(*_query_mesh_arrays(mesh)).reshape(-1)
+
+
+def get_mesh_normals(mesh: VerticesFaces) -> tuple[np.ndarray, np.ndarray]:
+    """返回面和顶点法线，分别保持输入顺序。"""
+    return _measure.normals(*_query_mesh_arrays(mesh))
+
+
+def get_sharp_edges(mesh: VerticesFaces, angle: float, *, include_boundary: bool = False) -> np.ndarray:
+    """按二面折角（度）提取锐边，返回原顶点索引对。"""
+    return _measure.sharp_edges(*_query_mesh_arrays(mesh), float(angle), include_boundary)
+
+
+def get_face_component_ids(mesh: VerticesFaces) -> np.ndarray:
+    """返回逐面的连通分量编号，只有共享边才算相连。"""
+    return _measure.component_ids(*_query_mesh_arrays(mesh)).reshape(-1)
