@@ -105,3 +105,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 无法线点云推进前沿重建（已实现待验收）
 
 `reconstruction.advancing_front_surface_reconstruction` 直接绑定 CGAL 6.2.1，返回原始点行号的三角面，支持开口与闭合样本；不新增、不移动点，不把未用点当算法错误。不替换需要法线的原 Poisson 入口。拒绝重复、非有限及共线输入，不承诺水密或无孔。该 CGAL 包采用 GPL-3.0-or-later 或商业许可，发布前须核对。Linux x64 CPython 3.12.16 已原生编译，12 项新增用例及 15 项重建既有用例均通过。Windows 和全量 wheel 回归待执行。
+
+## 二维自然邻域坐标与插值（已实现待验收）
+
+`interpolation.NaturalNeighborInterpolator2D` 建一次 CGAL 6.2.1 Delaunay 索引，`natural_neighbor_coordinates_2` 用精确内核计算并归一化后转 float64。提供批量稀疏权重（原站点行号）、标量和多通道插值。凸包边可求值，凸包外不外推。CGAL Interpolation 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译及 10 项专项通过，Windows 和双平台全量验收待执行。
