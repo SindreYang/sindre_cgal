@@ -39,3 +39,5 @@
 继续核对：[点集、形状检测与重建](cgal-pointset-reconstruction-audit.md)。
 
 继续核对：[曲面网格算法](cgal-surface-algorithms-audit.md)。
+
+继续核对：[多边形、排列与包络](cgal-polygon-arrangement-audit.md)。
