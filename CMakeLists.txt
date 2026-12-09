@@ -246,3 +246,4 @@ add_nanobind_module(_isolines src/isolines.cpp)
 add_nanobind_module(_repair src/repair.cpp)
 
 add_nanobind_module(_alpha_wrap src/alpha_wrap.cpp)
+add_nanobind_module(_aabb src/aabb.cpp)
