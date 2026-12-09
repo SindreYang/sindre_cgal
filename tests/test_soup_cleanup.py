@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.repair import clean_triangle_soup
+from compas_cgal.repair import clean_triangle_soup, orient_triangle_soup
 
 
 def test_cleans_duplicates_degenerate_and_isolated_geometry():
@@ -26,3 +26,25 @@ def test_empty_or_bad_indices():
     assert v.shape == f.shape == (0, 3)
     with pytest.raises(ValueError, match="out of bounds"):
         clean_triangle_soup(np.eye(3), [[0, 1, 3]])
+
+
+def test_orient_triangle_soup_without_reindexing():
+    v = [[0., 0, 0], [1., 0, 0], [0., 1, 0], [1., 1, 0]]
+    f = np.array([[0, 1, 2], [1, 2, 3]])
+    out = orient_triangle_soup(v, f)
+    np.testing.assert_array_equal(f, [[0, 1, 2], [1, 2, 3]])
+    np.testing.assert_array_equal(np.sort(out, axis=1), np.sort(f, axis=1))
+    edges = [list(zip(row, np.roll(row, -1))) for row in out]
+    assert ((1, 2) in edges[0]) != ((1, 2) in edges[1])
+
+
+def test_orient_triangle_soup_rejects_topology_change():
+    v = [[0., 0, 0], [1., 0, 0], [0., 1, 0], [0., -1, 0], [0., 0, 1]]
+    with pytest.raises(RuntimeError, match="topology"):
+        orient_triangle_soup(v, [[0, 1, 2], [1, 0, 3], [0, 1, 4]])
+
+
+def test_orient_triangle_soup_empty_and_degenerate():
+    assert orient_triangle_soup(np.eye(3), np.empty((0, 3), dtype=np.int32)).shape == (0, 3)
+    with pytest.raises(ValueError, match="degenerate"):
+        orient_triangle_soup(np.zeros((3, 3)), [[0, 1, 2]])

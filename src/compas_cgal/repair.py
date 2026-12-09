@@ -69,3 +69,13 @@ def clean_triangle_soup(vertices, faces, *, require_same_orientation=True):
     from compas_cgal import _soup_cleanup  # type: ignore
 
     return _soup_cleanup.clean_triangle_soup(*_validate(vertices, faces), require_same_orientation)
+
+
+def orient_triangle_soup(vertices, faces):
+    """返回绕序一致的面索引，不改顶点或输入数组。
+
+    不判断封闭外壳是否朝外。非流形几何等情况若必须复制顶点，抛出异常。
+    """
+    from compas_cgal import _soup_cleanup  # type: ignore
+
+    return _soup_cleanup.orient_triangle_soup(*_validate(vertices, faces))
