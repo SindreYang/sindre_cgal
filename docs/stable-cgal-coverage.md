@@ -19,7 +19,7 @@
 | Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
 | Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
 | Point set / reconstruction | 部分采样、平滑、Poisson | 法线定向、重建、形状检测 |
-| Surface algorithms | 测地线、细分、骨架 | 简化、参数化、变形 |
+| Surface algorithms | 测地线、细分、骨架；网格简化、参数化与变形已实现，待集中验收 | 专项复检、真实网格、Windows/Linux 全量回归 |
 | Mesh generation | 部分 | Mesh_2、Mesh_3、四面体重划分 |
 | Hull / optimization / interpolation | 待补 | 凸包、包围体、几何优化、插值 |
 | Remaining official packages | 待逐包审计 | 明确纳入或排除理由 |
@@ -97,3 +97,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 三角网格减面（已实现待验收）
 
 `simplification.simplify_mesh` 接入 CGAL 6.2.1 边折叠。保留边比例为目标值，拓扑和保护约束可能提前结束。默认固定开放边界，可用原顶点索引额外保护特征边；输出仍为 NumPy 顶点/三角面，索引重新压紧。它不是网格修复，不承诺不自交或绝对误差上限。CGAL Surface Mesh Simplification 为 GPL-3.0-or-later 或商业许可，发布前需核对。Linux x64 CPython 3.12.16 已原生编译该模块并通过 10 项针对性用例；Windows 和全量 wheel 集中回归待执行。
+
+## 曲面骨架索引图（已实现待验收）
+
+复用 CGAL 6.2.1 `Mean_curvature_flow_skeletonization`，`get_mesh_skeleton_graph` 返回骨架点、索引边、逐点原网格顶点分组；边为空也保留骨架点。两个既有端点接口保留返回样式，走同一求解器。前置检查拒绝开口、多连通分量、退化、非流形和孤立输入点；不作为自相交检测。Linux x64 CPython 3.12.16 原生编译及 10 项骨架专项用例已通过；Windows 和全量回归待执行。

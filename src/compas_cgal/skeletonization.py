@@ -1,127 +1,42 @@
+"""三角网格平均曲率流骨架。"""
+
 import numpy as np
 from compas.plugins import plugin
 
 from compas_cgal import _skeletonization  # type: ignore
-from compas_cgal import _types_std  # noqa: F401  # type: ignore
 
+from ._mesh_query import _query_mesh_arrays
 from .types import PolylinesNumpySkeleton
 from .types import SkeletonVertexMapping
 from .types import VerticesFaces
 
+__all__ = ["get_mesh_skeleton_graph", "mesh_skeleton", "mesh_skeleton_with_mapping"]
+
+
+def get_mesh_skeleton_graph(mesh: VerticesFaces) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
+    """返回骨架点 (K,3)、索引边 (L,2) 和逐骨架点的原顶点索引。
+
+    输入必须为只有一个连通分量的封闭三角流形，无退化三角面和孤立输入点。
+    若原生结果只有骨架点而没有边，也保留这些点；无对应输入的点返回空索引。
+    保留 NumPy 原生输入格式；不是自相交检查，也不是三维中轴面重建。
+    """
+    V, F = _query_mesh_arrays(mesh)
+    nodes, edges, offsets, source_ids = _skeletonization.get_mesh_skeleton_graph(V, F)
+    return nodes, edges, np.split(source_ids, offsets[1:-1])
+
 
 @plugin(category="mesh")
 def mesh_skeleton(mesh: VerticesFaces) -> PolylinesNumpySkeleton:
-    """Compute the geometric skeleton of a triangle mesh using mean curvature flow.
-
-    Parameters
-    ----------
-    mesh
-        A tuple containing:
-        * vertices: Nx3 array of vertex coordinates
-        * faces: Mx3 array of vertex indices
-
-    Returns
-    -------
-    PolylinesNumpySkeleton
-        List of polylines representing the skeleton edges.
-        Each polyline is a tuple of start and end point coordinates.
-
-    Raises
-    ------
-    TypeError
-        If the input mesh is not a tuple of vertices and faces.
-    ValueError
-        If the vertices array is not Nx3.
-        If the faces array is not Mx3.
-        If the face indices are out of range.
-        If the mesh is not manifold and closed.
-    RuntimeError
-        If the mesh contraction fails to converge.
-
-    Notes
-    -----
-    The input mesh must be manifold and closed.
-    The skeleton is computed using mean curvature flow.
-    """
-    V, F = mesh
-    V_numpy = np.asarray(V, dtype=np.float64, order="C")  # Ensure C-contiguous
-    F_numpy = np.asarray(F, dtype=np.int32, order="C")  # Ensure C-contiguous
-
-    # Get start and end points as flattened vectors
-    start_points, end_points, _, _ = _skeletonization.mesh_skeleton(V_numpy, F_numpy)
-
-    # Convert flattened vectors to list of point coordinates
-    edges = []
-    for i in range(0, len(start_points), 3):
-        start = [start_points[i], start_points[i + 1], start_points[i + 2]]
-        end = [end_points[i], end_points[i + 1], end_points[i + 2]]
-        edges.append((start, end))
-
-    return edges
+    """以原有的端点坐标列表返回曲线骨架的边。"""
+    nodes, edges, _ = get_mesh_skeleton_graph(mesh)
+    return [(nodes[a].tolist(), nodes[b].tolist()) for a, b in edges]
 
 
 @plugin(category="mesh")
 def mesh_skeleton_with_mapping(mesh: VerticesFaces) -> tuple[PolylinesNumpySkeleton, SkeletonVertexMapping]:
-    """Compute the geometric skeleton of a triangle mesh with vertex correspondence mapping.
-
-    Parameters
-    ----------
-    mesh
-        A tuple containing:
-        * vertices: Nx3 array of vertex coordinates
-        * faces: Mx3 array of vertex indices
-
-    Returns
-    -------
-    PolylinesSkeletonWithMapping
-        A tuple containing:
-        * edges: List of polylines representing the skeleton edges.
-          Each polyline is a tuple of start and end point coordinates.
-        * vertex_indices: List of tuples, each containing two lists of
-          vertex indices corresponding to the start and end vertices of
-          each skeleton edge. These are the original mesh vertices that
-          contracted to form each skeleton vertex.
-
-    Raises
-    ------
-    TypeError
-        If the input mesh is not a tuple of vertices and faces.
-    ValueError
-        If the vertices array is not Nx3.
-        If the faces array is not Mx3.
-        If the face indices are out of range.
-        If the mesh is not manifold and closed.
-    RuntimeError
-        If the mesh contraction fails to converge.
-
-    Notes
-    -----
-    The input mesh must be manifold and closed.
-    The skeleton is computed using mean curvature flow.
-    Each skeleton vertex corresponds to a set of original mesh vertices
-    that were contracted to that point during the skeletonization process.
-    (The set might be empty for some skeleton vertices that don't correspond
-    to any original vertex.)
-
-    """
-    V, F = mesh
-    V_numpy = np.asarray(V, dtype=np.float64, order="C")  # Ensure C-contiguous
-    F_numpy = np.asarray(F, dtype=np.int32, order="C")  # Ensure C-contiguous
-
-    # Get start and end points and vertex indices
-    start_points, end_points, start_vertex_indices, end_vertex_indices = _skeletonization.mesh_skeleton(V_numpy, F_numpy)
-
-    # Convert flattened vectors to list of point coordinates
-    edges = []
-    vertex_indices = []
-
-    for i in range(0, len(start_points), 3):
-        start = [start_points[i], start_points[i + 1], start_points[i + 2]]
-        end = [end_points[i], end_points[i + 1], end_points[i + 2]]
-        edges.append((start, end))
-
-    # Process vertex indices - convert VectorInt to Python lists
-    for start_indices, end_indices in zip(start_vertex_indices, end_vertex_indices):
-        vertex_indices.append((list(start_indices), list(end_indices)))
-
-    return edges, vertex_indices
+    """以原有格式返回各骨架边的端点坐标及对应原顶点索引。"""
+    nodes, edges, groups = get_mesh_skeleton_graph(mesh)
+    return (
+        [(nodes[a].tolist(), nodes[b].tolist()) for a, b in edges],
+        [(groups[a].tolist(), groups[b].tolist()) for a, b in edges],
+    )
