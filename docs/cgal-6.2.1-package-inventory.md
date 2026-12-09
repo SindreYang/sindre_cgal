@@ -2,7 +2,7 @@
 
 来源：[官方 6.2.1 Package Overview 源清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)。项目接口取自 `9be941dcdcdd4e0d7b376ea47bd5d5c1950e7b15`。表中「部分绑定」只代表列出的入口可在源码定位，不代表该包验收完成；「待审计」不等于未实现或排除。所有包的具体许可证与额外构建依赖尚需以对应上游清单逐项确认。
 
-待审计 108；内部使用 4；部分绑定 14。目标 验收仅覆盖 Windows/Linux x64 CPython 3.12。基线 [CI 48249486762](https://github.com/SindreYang/sindre_cgal/actions/runs/48249486762) 双平台各通过 144 项；下述增量未计入基线。
+待审计 105；内部使用 4；部分绑定 14；排除 3。目标 验收仅覆盖 Windows/Linux x64 CPython 3.12。基线 [CI 48249486762](https://github.com/SindreYang/sindre_cgal/actions/runs/48249486762) 双平台各通过 144 项；下述增量未计入基线。
 
 | 类别 | 官方包 ID | 状态 | 对应接口或用途 | 仓库测试入口 |
 |---|---|---|---|---|
@@ -129,6 +129,6 @@
 | Support Library | Generator | 待审计 | — | — |
 | Support Library | Miscellany | 待审计 | — | — |
 | Support Library | Stream_support | 待审计 | — | — |
-| Visualization | GraphicsView | 待审计 | — | — |
-| Visualization | CGAL_ipelets | 待审计 | — | — |
-| Visualization | Basic_viewer | 待审计 | — | — |
+| Visualization | GraphicsView | 排除 | 用户明确不做显示或可视化 | — |
+| Visualization | CGAL_ipelets | 排除 | 用户明确不做显示或可视化 | — |
+| Visualization | Basic_viewer | 排除 | 用户明确不做显示或可视化 | — |
