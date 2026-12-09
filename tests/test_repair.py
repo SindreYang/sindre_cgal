@@ -79,3 +79,27 @@ def test_alpha_wrap_degenerate():
 
     with pytest.raises(ValueError):
         alpha_wrap([[0, 0, 0], [1, 0, 0], [2, 0, 0]], [[0, 1, 2]], alpha=0.1, offset=0.01)
+
+
+@pytest.mark.parametrize("iterations,grid_size", [(0, 23), (5, 0), (5, 52)])
+def test_autorefine_invalid_parameters(iterations, grid_size):
+    with pytest.raises(ValueError):
+        autorefine(np.eye(3), [[0, 1, 2]], iterations=iterations, grid_size=grid_size)
+
+
+def test_nonmanifold_soup_retains_original_face_ids():
+    # 三个面共享同一条边；第四个面穿过第一个面。
+    v = np.array([[0, 0, 0], [2, 0, 0], [0, 2, 0], [0, -2, 0],
+                  [0, 0, 2], [0.5, 0.5, -1], [0.5, 0.5, 1], [1, 0.5, 0]])
+    f = np.array([[0, 1, 2], [1, 0, 3], [0, 1, 4], [5, 6, 7]])
+    pairs = get_self_intersections(v, f)
+    assert (0, 3) in {tuple(p) for p in pairs}
+    assert has_self_intersections(v, f)
+
+
+def test_empty_autorefine():
+    v = np.empty((0, 3))
+    f = np.empty((0, 3), dtype=np.int32)
+    out_v, out_f = autorefine(v, f)
+    assert out_v.shape == (0, 3)
+    assert out_f.shape == (0, 3)

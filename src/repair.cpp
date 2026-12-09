@@ -59,8 +59,9 @@ std::tuple<compas::RowMatrixXd,compas::RowMatrixXi> refine(
         .number_of_iterations(iterations).snap_grid_size(grid_size));
     if (!success || triangles.empty() || PMP::does_triangle_soup_self_intersect(points,triangles))
         throw std::runtime_error("CGAL autorefinement did not produce a nonempty intersection-free soup");
-    if (points.size()>static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::overflow_error("Output exceeds int32 vertex indexing");
+    if (points.size()>static_cast<std::size_t>(std::numeric_limits<int>::max()) ||
+        triangles.size()>static_cast<std::size_t>(std::numeric_limits<int>::max()))
+        throw std::overflow_error("Output exceeds int32 mesh indexing");
     compas::RowMatrixXd out_v(points.size(),3);
     compas::RowMatrixXi out_f(triangles.size(),3);
     for (std::size_t i=0;i<points.size();++i) {
@@ -70,7 +71,11 @@ std::tuple<compas::RowMatrixXd,compas::RowMatrixXi> refine(
     }
     if (!out_v.allFinite()) throw std::runtime_error("Nonfinite output");
     for (std::size_t i=0;i<triangles.size();++i)
-        for (int j=0;j<3;++j) out_f(i,j)=static_cast<int>(triangles[i][j]);
+        for (int j=0;j<3;++j) {
+            if (triangles[i][j] >= points.size())
+                throw std::runtime_error("CGAL returned an invalid face index");
+            out_f(i,j)=static_cast<int>(triangles[i][j]);
+        }
     return {std::move(out_v),std::move(out_f)};
 }
 }
