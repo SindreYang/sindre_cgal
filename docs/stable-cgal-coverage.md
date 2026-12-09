@@ -117,3 +117,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 二维 Alpha Shape（已实现待验收）
 
 `alpha_shape.AlphaShape2D` 复用 CGAL 6.2.1 的二维非加权 Delaunay 与 Alpha 谱。按平方半径查询三角面和边界，普通模式额外返回奇异边、孤立输入点；保留原 NumPy 行号。临界值为 float64 近似。不混同 Alpha Wrap，也不涵盖二维加权或三维 Alpha Shape。CGAL Alpha Shapes 2 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译及 11 项专项通过；Windows 和双平台全量回归待执行。
+
+## 三维非加权 Alpha Shape（已实现待验收）
+
+`alpha_shape.AlphaShape3D` 绑定 CGAL 6.2.1，查询四面体域、朝外三角边界及普通模式的奇异面、边、点；原始 NumPy 点索引不变。Alpha 为平方半径，剖分与临界值可复用；不同于 Alpha Wrap、单纯四面体剖分或修复。CGAL Alpha Shapes 3 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，通过 11 项新增和 11 项二维回归。加权及双平台全量回归待补。
