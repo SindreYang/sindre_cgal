@@ -1,0 +1,37 @@
+# 点集的凸包与三维剖分；返回原始点数组中的索引。
+import numpy as np
+
+from compas_cgal import _point_geometry  # type: ignore
+
+
+def convex_hull_indices(points):
+    """返回点集凸包，不复制顶点，支持二维和三维坐标。
+
+    二维返回逆时针顶点索引（不重复首点），共线时仅返回端点。
+    三维返回三角面索引，要求输入张成一个体积。
+    重复坐标保留首次出现的索引。
+    """
+    coords = np.asarray(points, dtype=np.float64, order="C")
+    if coords.ndim != 2 or coords.shape[1] not in (2, 3):
+        raise ValueError("Expected an Nx2 or Nx3 point array")
+    if coords.shape[1] == 2:
+        return _point_geometry.hull2(coords).reshape(-1)
+    return _point_geometry.hull3(coords)
+
+
+def tetrahedralize_points(points, *, weights=None):
+    """返回原始点索引构成的正向四面体，仅用于无边界约束的点集。
+
+    不提供权重时使用三维 Delaunay；提供权重时使用正则剖分
+    （power distance）。隐藏站点不出现在输出中，同坐标保留
+    最大权重的站点，权重相同则保留最先出现的站点。
+    """
+    coords = np.asarray(points, dtype=np.float64, order="C")
+    if coords.ndim != 2 or coords.shape[1] != 3:
+        raise ValueError("Expected an Nx3 point array")
+    if weights is None:
+        return _point_geometry.delaunay3(coords)
+    w = np.asarray(weights, dtype=np.float64, order="C")
+    if w.ndim != 1 or len(w) != len(coords):
+        raise ValueError("Expected one weight per point")
+    return _point_geometry.regular3(coords, w[:, None])

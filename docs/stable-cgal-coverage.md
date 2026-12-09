@@ -57,3 +57,7 @@
 ## Catmull–Clark 混合多边形（已实现待验收）
 
 沿用现有 Python 入口和 `CGAL::Subdivision_method_3::CatmullClark_subdivision`，支持变长面索引，正迭代输出四边形；零迭代返回输入副本而不是走四边形转换。新增混合面、零迭代、非法索引回归。Windows/Linux Python 3.12 尚未原生回归。
+
+## 点集凸包与四面体剖分（已实现待验收）
+
+CGAL 6.2.1 原生 `convex_hull_2`、`convex_hull_3`、`Delaunay_triangulation_3` 与 `Regular_triangulation_3` 已接入，保留原点索引，不重复绑定二维 Delaunay 或面约束剖分。见 `compas_cgal.point_geometry` 与 `tests/test_point_geometry.py`。Windows/Linux Python 3.12 原生验收待执行。
