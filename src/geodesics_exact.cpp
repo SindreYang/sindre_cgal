@@ -6,6 +6,7 @@
 #include <CGAL/Surface_mesh_shortest_path.h>
 
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <optional>
 #include <stdexcept>
@@ -78,13 +79,30 @@ void snap_to_simplex(ShortestPath::Face_location& location)
  * one source set and is rebuilt by CGAL whenever the sources change -- that is the whole
  * cost of the algorithm and it is not reusable, unlike the heat method's factorization.
  */
+// 原生入口也校验面索引，避免路径引擎收到静默丢面的网格。
+compas::Mesh checked_path_mesh(Eigen::Ref<compas::RowMatrixXd> v, Eigen::Ref<compas::RowMatrixXi> f)
+{
+    if (v.cols() != 3 || f.cols() != 3 || !v.allFinite()
+        || v.rows() > (std::numeric_limits<int>::max)() || f.rows() > (std::numeric_limits<int>::max)()) {
+        throw std::invalid_argument("Expected finite Nx3 vertices and Mx3 triangle indices");
+    }
+    if (f.size() && (f.minCoeff() < 0 || f.maxCoeff() >= v.rows())) {
+        throw std::invalid_argument("Face index out of range");
+    }
+    auto mesh = compas::mesh_from_vertices_and_faces(v, f);
+    if (mesh.number_of_faces() != static_cast<std::size_t>(f.rows())) {
+        throw std::invalid_argument("Invalid mesh topology: not all faces could be added");
+    }
+    return mesh;
+}
+
 class ExactContext
 {
 public:
     ExactContext(
         Eigen::Ref<compas::RowMatrixXd> vertices,
         Eigen::Ref<compas::RowMatrixXi> faces)
-        : mesh_(compas::mesh_from_vertices_and_faces(vertices, faces)),
+        : mesh_(checked_path_mesh(vertices, faces)),
           n_(static_cast<int>(mesh_.number_of_vertices())),
           shortest_path_(mesh_)
     {
@@ -101,10 +119,54 @@ public:
 
     int num_vertices() const { return n_; }
 
-    /// All-vertex exact distances from a set of source VERTICES.
-    std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
-    solve(const std::vector<int>& sources)
+    using PathBatch = std::tuple<std::vector<compas::RowMatrixXd>, compas::RowMatrixXd, compas::RowMatrixXi>;
+
+    std::tuple<compas::RowMatrixXd, compas::RowMatrixXi> solve(const std::vector<int>& sources)
     {
+        set_vertex_sources(sources);
+        return harvest();
+    }
+
+    std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
+    solve_from_points(Eigen::Ref<compas::RowMatrixXd> points)
+    {
+        set_point_sources(points);
+        return harvest();
+    }
+
+    PathBatch paths(const std::vector<int>& sources, const std::vector<int>& targets)
+    {
+        set_vertex_sources(sources);
+        return collect_paths(targets.size(), [&](std::size_t i, auto output) {
+            const int target = targets[i];
+            if (target < 0 || target >= n_ || mesh_.is_isolated(vertex_descriptor(target))) {
+                throw std::invalid_argument("Target vertex is out of range or is not on a face");
+            }
+            return shortest_path_.shortest_path_points_to_source_points(vertex_descriptor(target), output);
+        });
+    }
+
+    PathBatch paths_from_points(Eigen::Ref<compas::RowMatrixXd> sources,
+                                Eigen::Ref<compas::RowMatrixXd> targets)
+    {
+        if (targets.cols() != 3 || !targets.allFinite()) {
+            throw std::invalid_argument("Expected finite Nx3 target points");
+        }
+        set_point_sources(sources);
+        return collect_paths(static_cast<std::size_t>(targets.rows()), [&](std::size_t i, auto output) {
+            auto loc = shortest_path_.locate(
+                compas::Point(targets(i, 0), targets(i, 1), targets(i, 2)), *aabb_);
+            snap_to_simplex(loc);
+            return shortest_path_.shortest_path_points_to_source_points(loc.first, loc.second, output);
+        });
+    }
+
+private:
+    void set_vertex_sources(const std::vector<int>& sources)
+    {
+        if (sources.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)())) {
+            throw std::invalid_argument("Too many source vertices");
+        }
         reset_sources();
         // Out-of-range indices are ignored and duplicates collapse, matching the heat
         // backend. The recorded ordinal indexes the sequence AS GIVEN, so that
@@ -114,7 +176,7 @@ public:
         for (std::size_t k = 0; k < sources.size(); ++k)
         {
             const int s = sources[k];
-            if (s < 0 || s >= n_ || seen[static_cast<std::size_t>(s)])
+            if (s < 0 || s >= n_ || seen[static_cast<std::size_t>(s)] || mesh_.is_isolated(vertex_descriptor(s)))
             {
                 continue;
             }
@@ -130,22 +192,22 @@ public:
             throw std::invalid_argument(
                 "exact geodesics: at least one valid source vertex index is required");
         }
-        return harvest();
     }
 
-    /// All-vertex exact distances from source POINTS, located on the surface.
-    std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
-    solve_from_points(Eigen::Ref<compas::RowMatrixXd> points)
+    void set_point_sources(Eigen::Ref<compas::RowMatrixXd> points)
     {
+        if (mesh_.number_of_faces() == 0) {
+            throw std::invalid_argument("A surface with at least one face is required for point projection");
+        }
         if (points.cols() != 3)
         {
             throw std::invalid_argument(
                 "exact geodesics: source points require shape (S, 3)");
         }
-        if (points.rows() == 0)
+        if (points.rows() == 0 || points.rows() > (std::numeric_limits<int>::max)())
         {
             throw std::invalid_argument(
-                "exact geodesics: at least one source point is required");
+                "exact geodesics: requires one or more source points within 32-bit index range");
         }
         if (!points.allFinite())
         {
@@ -168,10 +230,43 @@ public:
             snap_to_simplex(location);
             record(shortest_path_.add_source_point(location), static_cast<int>(k));
         }
-        return harvest();
     }
 
-private:
+    // 只查询给定目标，不生成完整距离场；不可达目标返回空路径。
+    template<class Query>
+    PathBatch collect_paths(std::size_t size, Query query)
+    {
+        std::vector<compas::RowMatrixXd> paths;
+        paths.reserve(size);
+        compas::RowMatrixXd distances(size, 1);
+        compas::RowMatrixXi source_ids(size, 1);
+        for (std::size_t i = 0; i < size; ++i) {
+            std::vector<compas::Point> path;
+            const auto result = query(i, std::back_inserter(path));
+            if (result.second == shortest_path_.source_points_end()) {
+                distances(i, 0) = std::numeric_limits<double>::infinity();
+                source_ids(i, 0) = -1;
+                paths.emplace_back(0, 3);
+                continue;
+            }
+            const auto it = ordinal_.find(static_cast<const void*>(&(*result.second)));
+            const double distance = CGAL::to_double(result.first);
+            if (it == ordinal_.end() || !std::isfinite(distance) || distance < 0 || path.empty()) {
+                throw std::runtime_error("CGAL did not produce a valid path or source");
+            }
+            compas::RowMatrixXd out(path.size(), 3);
+            for (std::size_t j = 0; j < path.size(); ++j) {
+                const auto& p = path[j];
+                out.row(j) << p.x(), p.y(), p.z();
+            }
+            if (!out.allFinite()) throw std::overflow_error("Non-finite geodesic path");
+            paths.push_back(std::move(out));
+            distances(i, 0) = distance;
+            source_ids(i, 0) = it->second;
+        }
+        return {std::move(paths), std::move(distances), std::move(source_ids)};
+    }
+
     void reset_sources()
     {
         shortest_path_.remove_all_source_points();
@@ -284,6 +379,17 @@ public:
         return ctx_.solve_from_points(points);
     }
 
+    ExactContext::PathBatch paths(const std::vector<int>& sources, const std::vector<int>& targets)
+    {
+        return ctx_.paths(sources, targets);
+    }
+
+    ExactContext::PathBatch paths_from_points(Eigen::Ref<compas::RowMatrixXd> sources,
+                                              Eigen::Ref<compas::RowMatrixXd> targets)
+    {
+        return ctx_.paths_from_points(sources, targets);
+    }
+
     int num_vertices() const { return ctx_.num_vertices(); }
 
 private:
@@ -310,5 +416,7 @@ void bind_exact_geodesics(nb::module_& m)
              "vertices"_a, "faces"_a)
         .def("solve", &ExactGeodesicSolver::solve, "sources"_a)
         .def("solve_from_points", &ExactGeodesicSolver::solve_from_points, "points"_a)
+        .def("paths", &ExactGeodesicSolver::paths, "sources"_a, "targets"_a)
+        .def("paths_from_points", &ExactGeodesicSolver::paths_from_points, "sources"_a, "targets"_a)
         .def_prop_ro("num_vertices", &ExactGeodesicSolver::num_vertices);
 }

@@ -402,8 +402,14 @@ class ExactGeodesicSolver:
     @overload
     def __init__(self, mesh: VerticesFaces) -> None: ...
     def __init__(self, mesh: MeshInput) -> None:
-        V, F = _as_vertices_faces(mesh)
-        self._solver = _ExactGeodesicSolver(V, F)
+        V, F = mesh.to_vertices_and_faces() if isinstance(mesh, Mesh) else mesh
+        V = np.asarray(V, dtype=np.float64, order="C")
+        F = np.asarray(F)
+        if F.ndim != 2 or F.shape[1] != 3 or F.dtype.kind not in "iu":
+            raise ValueError("Expected Mx3 integer face indices")
+        if F.size and (F.min() < 0 or F.max() >= len(V) or F.max() > np.iinfo(np.int32).max):
+            raise ValueError("Face index out of range")
+        self._solver = _ExactGeodesicSolver(V, np.asarray(F, dtype=np.int32, order="C"))
 
     @overload
     def solve(self, sources: List[int], *, return_sources: Literal[False] = False) -> NDArray: ...
@@ -458,6 +464,25 @@ class ExactGeodesicSolver:
         if return_sources:
             return distances.flatten(), nearest.flatten()
         return distances.flatten()
+
+    def get_shortest_paths(self, sources: Sequence[int], targets: Sequence[int]):
+        """查询目标顶点到最近源顶点的曲面路径。
+
+        返回 (路径列表, 距离, 源列表位置)。路径从目标指向源；
+        不可达目标对应空路径、无穷距离和 -1。
+        """
+        paths, distances, source_ids = self._solver.paths(sources, targets)
+        return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
+
+    def get_shortest_paths_from_points(self, sources: PointsLike, targets: PointsLike):
+        """将三维源与目标投影到曲面，返回目标到源的真实曲面路径。
+
+        距离只计投影后的曲面路径，不计输入点离开曲面的距离。
+        """
+        paths, distances, source_ids = self._solver.paths_from_points(
+            _as_source_points(sources), _as_source_points(targets),
+        )
+        return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
 
     @property
     def num_vertices(self) -> int:

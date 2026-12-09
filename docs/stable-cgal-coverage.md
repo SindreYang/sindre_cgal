@@ -73,3 +73,7 @@ CGAL 6.2.1 `Orthogonal_incremental_neighbor_search` 与 `Fuzzy_iso_box` 复用�
 ## 二维轮廓修复及面域布尔（已实现待验收）
 
 CGAL 6.2.1 `Polygon_repair::repair` 及 `Polygon_set_2` 使用精确内核。支持奇偶/非零规则及并、交、差、异或，返回多分量与孔；沿用 NumPy，不影响三维网格布尔或直骨架。用例覆盖自交、绕数、孔及仅接触。Windows/Linux CPython 3.12 待集中验收。
+
+## 精确测地路径输出（已实现待验收）
+
+复用已有精确测地求解器与 CGAL 6.2.1 `shortest_path_points_to_source_points`，返回跨三角面路径点、长度和最近源序号。支持顶点与投影后的空间点，不重写距离场。用例覆盖跨面、投影和不可达；原生集中回归尚未执行。
