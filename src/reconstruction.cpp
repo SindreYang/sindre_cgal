@@ -1,5 +1,9 @@
 #include "reconstruction.h"
 
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
 typedef std::pair<compas::Point, compas::Vector> PointVectorPair;
 typedef CGAL::Point_set_3<compas::Point, compas::Vector> PointSet;
 typedef CGAL::Parallel_if_available_tag ConcurrencyTag;
@@ -12,6 +16,13 @@ poisson_surface_reconstruction(
     double sm_radius,
     double sm_distance)
 {
+    if (points.cols() != 3 || normals.cols() != 3 || points.rows() < 3 ||
+        points.rows() != normals.rows() || !points.allFinite() || !normals.allFinite()) {
+        throw std::invalid_argument("Expected matching finite Nx3 points and normals (N >= 3)");
+    }
+    if ((normals.cwiseAbs().rowwise().maxCoeff().array() == 0.0).any()) {
+        throw std::invalid_argument("Normals must be nonzero");
+    }
     compas::Polyhedron mesh;
     std::vector<PointVectorPair> points_with_normals;
 
@@ -24,10 +35,13 @@ poisson_surface_reconstruction(
 
     double average_spacing = CGAL::compute_average_spacing<CGAL::Sequential_tag>(
         points_with_normals,
-        6,
+        static_cast<unsigned>(std::min<Eigen::Index>(6, points.rows() - 1)),
         CGAL::parameters::point_map(CGAL::First_of_pair_property_map<PointVectorPair>()));
+    if (!std::isfinite(average_spacing) || average_spacing <= 0.0) {
+        throw std::invalid_argument("Points must have positive finite average spacing");
+    }
 
-    CGAL::poisson_surface_reconstruction_delaunay(
+    const bool reconstructed = CGAL::poisson_surface_reconstruction_delaunay(
         points_with_normals.begin(),
         points_with_normals.end(),
         CGAL::First_of_pair_property_map<PointVectorPair>(),
@@ -37,6 +51,9 @@ poisson_surface_reconstruction(
         sm_angle,
         sm_radius,
         sm_distance);
+    if (!reconstructed || mesh.size_of_facets() == 0) {
+        throw std::runtime_error("CGAL did not reconstruct a nonempty surface");
+    }
 
     return compas::polyhedron_to_vertices_and_faces(mesh);
 }
@@ -166,10 +183,18 @@ pointset_normal_estimation(
     // ======================================================================
     // Convert Eigen matrix to CGAL point vector pair.
     // ======================================================================
-    int p = points.rows();
+    if (points.cols() != 3 || points.rows() < 3 || !points.allFinite()) {
+        throw std::invalid_argument("Expected finite Nx3 points (N >= 3)");
+    }
+    if (num_neighbors < 0 || num_neighbors == 1) {
+        throw std::invalid_argument("neighbors must be 0 (automatic radius) or at least 2");
+    }
+    const unsigned k = static_cast<unsigned>(std::min<Eigen::Index>(
+        num_neighbors == 0 ? 6 : num_neighbors, points.rows() - 1));
+    const Eigen::Index p = points.rows();
     std::list<PointVectorPair> points_with_normals;
 
-    for (int i = 0; i < p; i++)
+    for (Eigen::Index i = 0; i < p; i++)
         points_with_normals.emplace_back(PointVectorPair(
             compas::Point(points(i, 0), points(i, 1), points(i, 2)),
             compas::Vector(0, 0, 0)
@@ -181,16 +206,19 @@ pointset_normal_estimation(
     // Case 1 - the radius is precomputed by the average spacing.
     // Case 2 - the normals are estimated with a fixed number of neighbors.
     // ===========================================================================
-    if ( num_neighbors < 1 ) {
+    if (num_neighbors == 0) {
 
-        // First compute a spacing using the K parameter
+        // 用合法的邻居数估算搜索半径；不把自动模式的 0 传入 CGAL。
         double spacing
             = CGAL::compute_average_spacing<ConcurrencyTag>
-            (points_with_normals, num_neighbors,
+            (points_with_normals, k,
             CGAL::parameters::point_map(CGAL::First_of_pair_property_map<PointVectorPair>()));
+        if (!std::isfinite(spacing) || spacing <= 0.0 || !std::isfinite(2.0 * spacing)) {
+            throw std::invalid_argument("Automatic radius requires positive finite average spacing");
+        }
 
         // Then, estimate normals with a fixed radius
-        CGAL::pca_estimate_normals<ConcurrencyTag> (points_with_normals,0, // when using a neighborhood radius, K=0 means no limit on the number of neighbors returns
+        CGAL::pca_estimate_normals<ConcurrencyTag> (points_with_normals, k,
                 CGAL::parameters::point_map (CGAL::First_of_pair_property_map<PointVectorPair> ()).
                 normal_map (CGAL::Second_of_pair_property_map<PointVectorPair> ()).
                 neighbor_radius (2. * spacing)); // use 2*spacing as neighborhood radius
@@ -198,7 +226,7 @@ pointset_normal_estimation(
     } else {
 
         CGAL::pca_estimate_normals<ConcurrencyTag>
-            (points_with_normals, num_neighbors,
+            (points_with_normals, k,
                 CGAL::parameters::point_map (CGAL::First_of_pair_property_map<PointVectorPair> ()).
                 normal_map (CGAL::Second_of_pair_property_map<PointVectorPair> ()));
     }
@@ -206,9 +234,8 @@ pointset_normal_estimation(
     // ===========================================================================
     // Orients normals, give at least 3 points to make a plane.
     // ===========================================================================
-    unsigned orientation_neighbors = (num_neighbors < 3) ? 3 : num_neighbors;
     std::list<PointVectorPair>::iterator unoriented_points_begin =
-        CGAL::mst_orient_normals (points_with_normals, num_neighbors,
+        CGAL::mst_orient_normals (points_with_normals, k,
             CGAL::parameters::point_map (CGAL::First_of_pair_property_map<PointVectorPair> ()).
             normal_map (CGAL::Second_of_pair_property_map<PointVectorPair> ()));
 
@@ -262,7 +289,7 @@ NB_MODULE(_reconstruction, m) {
     m.def(
         "pointset_reduction",
         &pointset_reduction,
-        "Reduce number of points using hierarchy simplification",
+        "Reduce number of points using grid simplification",
         "points"_a,
         "spacing"_a = 2.0
     );

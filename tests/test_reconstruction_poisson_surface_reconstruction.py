@@ -1,6 +1,8 @@
 import math
 from pathlib import Path
 
+import pytest
+
 from compas.datastructures import Mesh
 from compas.geometry import Pointcloud
 from compas.geometry import Rotation
@@ -86,3 +88,19 @@ def test_reconstruction_poisson_surface_reconstruction_angle_parameter():
     assert mesh.is_manifold()
     assert mesh.number_of_vertices() > 0
     assert mesh.number_of_faces() > 0
+
+
+@pytest.mark.parametrize(("invalid_normal", "message"), [
+    ([0, 0, 0], "nonzero"),
+    ([0, float("nan"), 1], "finite"),
+])
+def test_poisson_rejects_invalid_normals(invalid_normal, message):
+    points = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    normals = [invalid_normal, [0, 0, 1], [0, 0, 1], [0, 0, 1]]
+    with pytest.raises(ValueError, match=message):
+        poisson_surface_reconstruction(points, normals)
+
+
+def test_poisson_rejects_zero_average_spacing():
+    with pytest.raises(ValueError, match="spacing"):
+        poisson_surface_reconstruction([[0, 0, 0]] * 4, [[0, 0, 1]] * 4)

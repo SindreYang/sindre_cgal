@@ -90,10 +90,15 @@ def poisson_surface_reconstruction(
     if len(P) < 3:
         raise ValueError("At least 3 points are required")
 
-    # Ensure normals are unit vectors
-    norms = np.linalg.norm(N, axis=1)
-    if not np.allclose(norms, 1.0):
-        N = N / norms[:, np.newaxis]
+    if not np.isfinite(P).all() or not np.isfinite(N).all():
+        raise ValueError("Points and normals must be finite")
+
+    # 先逐行缩放，避免很大或很小的正常向量在求范数时溢出或下溢。
+    scale = np.max(np.abs(N), axis=1, keepdims=True)
+    if np.any(scale == 0):
+        raise ValueError("Normals must be nonzero")
+    N = N / scale
+    N = N / np.linalg.norm(N, axis=1, keepdims=True)
 
     try:
         return _reconstruction.poisson_surface_reconstruction(P, N, sm_angle, sm_radius, sm_distance)
@@ -131,7 +136,7 @@ def pointset_reduction(
     points: Union[list[Point], FloatNx3],
     spacing: float = 2,
 ) -> FloatNx3:
-    """Remove outliers from a point cloud using the point set outlier removal algorithm.
+    """Reduce a point cloud with CGAL grid simplification.
 
     Parameters
     ----------
@@ -179,14 +184,14 @@ def pointset_normal_estimation(
     neighbors: int = 8,
     erase: bool = False,
 ) -> Tuple[FloatNx3, FloatNx3]:
-    """Remove outliers from a point cloud using the point set outlier removal algorithm.
+    """估计点云法线并用最小生成树统一方向。
 
     Parameters
     ----------
     points
-        The points of the point cloud.
+        至少三个有限三维点。
     neighbors
-        The number of nearest neighbors to consider for each point.
+        0 表示自动估算搜索半径；固定邻居数必须至少为 2。
     erase
         Erase points that are not oriented properly.
 
