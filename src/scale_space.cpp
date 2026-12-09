@@ -1,0 +1,110 @@
+// CGAL 尺度空间重建：平滑后建面，保留与原始输入逐行对应的索引。
+#include "compas.h"
+
+#include <CGAL/Scale_space_surface_reconstruction_3.h>
+#include <CGAL/Scale_space_reconstruction_3/Advancing_front_mesher.h>
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <limits>
+#include <numbers>
+#include <set>
+#include <stdexcept>
+#include <tuple>
+
+namespace {
+
+using CGAL::Scale_space_reconstruction_3::Advancing_front_mesher;
+using CGAL::Scale_space_reconstruction_3::Weighted_PCA_smoother;
+using compas::Kernel;
+using compas::Point;
+
+// 检查平滑前后点集，避免重合点在剖分中被合并而丢失原始行号对应。
+template<typename Iterator>
+bool valid_points(Iterator first, Iterator last)
+{
+    std::set<Point> unique;
+    bool has_area = false;
+    const Point& a = *first;
+    const Point& b = *std::next(first);
+    for (; first != last; ++first) {
+        const Point& p = *first;
+        if (!std::isfinite(p.x()) || !std::isfinite(p.y()) || !std::isfinite(p.z()) ||
+            !unique.insert(p).second) {
+            return false;
+        }
+        has_area = has_area || !CGAL::collinear(a, b, p);
+    }
+    return has_area;
+}
+
+// 一次返回平滑坐标及可同时索引两套坐标的面，不修改输入数组。
+auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, double radius,
+                 double max_edge_length, double ratio, double beta)
+{
+    const auto limit = (std::numeric_limits<int>::max)();
+    if (xyz.cols() != 3 || xyz.rows() < 4 || xyz.rows() > limit) {
+        throw std::invalid_argument("Expected at least four Nx3 points with 32-bit row indices");
+    }
+    if (iterations < 1 || !std::isfinite(radius) || radius < 0 ||
+        (radius > 0 && (!std::isfinite(radius * radius) || radius * radius == 0))) {
+        throw std::invalid_argument("Expected positive iterations and a valid smoothing radius (0 = auto)");
+    }
+    if (!std::isfinite(max_edge_length) || max_edge_length < 0 ||
+        !std::isfinite(ratio) || ratio <= 0 ||
+        !std::isfinite(beta) || beta <= 0 || beta >= std::numbers::pi / 2) {
+        throw std::invalid_argument("Invalid advancing-front mesher parameters");
+    }
+    std::vector<Point> original;
+    original.reserve(xyz.rows());
+    for (Eigen::Index i = 0; i < xyz.rows(); ++i) {
+        original.emplace_back(xyz(i, 0), xyz(i, 1), xyz(i, 2));
+    }
+    if (!valid_points(original.cbegin(), original.cend())) {
+        throw std::invalid_argument("Points must be finite, unique and not collinear");
+    }
+    CGAL::Scale_space_surface_reconstruction_3<Kernel> reconstruction(original.begin(), original.end());
+    Weighted_PCA_smoother<Kernel> smoother = radius == 0
+        ? Weighted_PCA_smoother<Kernel>(static_cast<unsigned>(std::min<Eigen::Index>(12, xyz.rows() - 1)), 300)
+        : Weighted_PCA_smoother<Kernel>(radius * radius);
+    for (int step = 0; step < iterations; ++step) {
+        reconstruction.increase_scale(1, smoother);
+        const auto first = reconstruction.points_begin();
+        const auto last = reconstruction.points_end();
+        if (std::distance(first, last) != xyz.rows() || !valid_points(first, last)) {
+            throw std::runtime_error("Scale-space smoothing produced duplicate, collinear or non-finite points");
+        }
+    }
+    reconstruction.reconstruct_surface(Advancing_front_mesher<Kernel>(max_edge_length, ratio, beta));
+
+    const auto begin = reconstruction.points_begin();
+    const auto nfaces = std::distance(reconstruction.facets_begin(), reconstruction.facets_end());
+    if (nfaces <= 0 || nfaces > limit) {
+        throw std::runtime_error("Scale-space meshing produced no triangles or exceeded the index limit");
+    }
+    compas::RowMatrixXi faces(nfaces, 3);
+    Eigen::Index i = 0;
+    for (auto f = reconstruction.facets_begin(); f != reconstruction.facets_end(); ++f, ++i) {
+        const auto [a, b, c] = *f;
+        if (a >= original.size() || b >= original.size() || c >= original.size() ||
+            CGAL::collinear(begin[a], begin[b], begin[c]) ||
+            CGAL::collinear(original[a], original[b], original[c])) {
+            throw std::runtime_error("Scale-space meshing produced an invalid triangle on smoothed or original points");
+        }
+        faces.row(i) << static_cast<int>(a), static_cast<int>(b), static_cast<int>(c);
+    }
+    compas::RowMatrixXd smoothed(xyz.rows(), 3);
+    for (i = 0; i < xyz.rows(); ++i) {
+        const auto& p = begin[i];
+        smoothed.row(i) << p.x(), p.y(), p.z();
+    }
+    return std::make_tuple(std::move(smoothed), std::move(faces));
+}
+
+} // namespace
+
+NB_MODULE(_scale_space, m)
+{
+    m.def("reconstruct", &reconstruct, "points"_a, "iterations"_a, "smoothing_radius"_a,
+          "max_edge_length"_a, "radius_ratio_bound"_a, "beta"_a);
+}

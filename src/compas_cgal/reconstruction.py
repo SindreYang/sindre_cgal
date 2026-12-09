@@ -25,6 +25,36 @@ def advancing_front_surface_reconstruction(points, *, radius_ratio_bound=5.0, be
     return _advancing_front.reconstruct(P, float(radius_ratio_bound), float(beta))
 
 
+def scale_space_surface_reconstruction(
+    points, *, iterations=2, smoothing_radius=None, max_edge_length=0.0, radius_ratio_bound=5.0, beta=0.52
+):
+    """对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引。
+
+    使用密度加权 PCA 平滑，再通过推进前沿连接点。顶点数量及行号不变，
+    原始数组不修改，不需要法线；面索引也可用于输入坐标，以保留原始细节。
+    输入须至少四个有限、不重复且不共线的点，允许平面输入。iterations
+    须为正整数；smoothing_radius 为坐标单位的正半径，None 表示自动估计。
+    max_edge_length 为平滑后允许的三角形边长上限（坐标单位），0 表示不限；
+    radius_ratio_bound 为正比值，beta 为 (0, pi/2) 内的弧度值。
+    允许开口和未使用点，不保证水密或无自交。无有效面或平滑退化时
+    抛出 RuntimeError，不回退到未平滑网格。
+    """
+    from operator import index
+
+    from compas_cgal import _scale_space
+
+    if isinstance(iterations, (bool, np.bool_)):
+        raise TypeError("iterations must be an integer, not a boolean")
+    steps = index(iterations)
+    if not 1 <= steps <= np.iinfo(np.int32).max:
+        raise ValueError("iterations must fit in a positive 32-bit integer")
+    radius = 0.0 if smoothing_radius is None else float(smoothing_radius)
+    if smoothing_radius is not None and not radius > 0:
+        raise ValueError("smoothing_radius must be positive or None")
+    P = np.asarray(points, dtype=np.float64, order="C")
+    return _scale_space.reconstruct(P, steps, radius, float(max_edge_length), float(radius_ratio_bound), float(beta))
+
+
 def poisson_surface_reconstruction(
     points: Union[list[Point], FloatNx3],
     normals: Union[list[Vector], FloatNx3],

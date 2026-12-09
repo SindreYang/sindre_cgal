@@ -1,10 +1,10 @@
 # sindre_cgal 稳定功能覆盖计划
 
-目标：CGAL 官方成熟、通用、有实际价值的算法尽可能完整覆盖；不是机械绑定所有模板。以 [官方包清单](https://doc.cgal.org/latest/Manual/packages.html) 为准逐包建立可追踪台账。当前目标编译基线 CGAL 6.2.1（最新正式稳定版），源码下载固定官方 SHA256，独立版本缓存；不采用 6.3 Beta。尚未通过编译。
+目标：CGAL 官方成熟、通用、有实际价值的算法尽可能完整覆盖；不是机械绑定所有模板。以 [官方包清单](https://doc.cgal.org/latest/Manual/packages.html) 为准逐包建立可追踪台账。当前目标编译基线 CGAL 6.2.1（最新正式稳定版），源码下载固定官方 SHA256，独立版本缓存；不采用 6.3 Beta。基线与扩充项的验证分开记录；扩充分支仍待双平台全量回归。
 
 开发与验收统一遵循根目录 [AGENTS.md](../AGENTS.md)。
 
-状态：已有 = 上游存在接口、未重新验收；新增待验 = 已提交代码、未通过编译与测试；待补 = 尚未完成。以下为首批功能族台账，不是完整包级审计。
+状态：已有 = 上游存在接口、未重新验收；新增待验 = 已实现，但尚未完成对应的完整验收；待补 = 尚未完成。以下为首批功能族台账，不是完整包级审计。
 
 完整覆盖审计必须以固定 CGAL 版本逐包展开，记录官方包名、稳定公开 API、对应 Python 接口、状态、测试证据、许可证及排除理由。覆盖状态不得仅按功能族名称统计；未经完整审计不得宣称全覆盖。
 
@@ -18,7 +18,7 @@
 | Spatial searching | 部分投影 | AABB、射线、最近点、KD-tree |
 | Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
 | Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
-| Point set / reconstruction | 部分采样、平滑、Poisson | 法线定向、重建、形状检测 |
+| Point set / reconstruction | 部分采样、平滑、Poisson、推进前沿；加权 PCA 尺度空间重建 | 其他点云处理、尺度空间 Alpha 建面、形状检测 |
 | Surface algorithms | 测地线、细分、骨架；网格简化、参数化与变形已实现，待集中验收 | 专项复检、真实网格、Windows/Linux 全量回归 |
 | Mesh generation | 部分 | Mesh_2、Mesh_3、四面体重划分 |
 | Hull / optimization / interpolation | 待补 | 凸包、包围体、几何优化、插值 |
@@ -133,3 +133,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 二维多折线保拓扑简化（已实现待验收）
 
 `polylines.simplify_planar_polylines` 在 CGAL 6.2.1 共享约束三角剖分中联合简化开线与闭环，保护相互交会，误差限为原点到替代线段距离；非双向 Hausdorff。与既有逐线 Douglas–Peucker 独立。交点以精确内核处理，转 float64 时检查坍缩和新交会。CGAL Polyline Simplification 2 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，11 项新增及 10 项既有折线回归通过。双平台全量回归待执行。
+
+## 加权 PCA 尺度空间曲面重建（已实现待验收）
+
+`reconstruction.scale_space_surface_reconstruction` 绑定 CGAL 6.2.1 的 [Scale-space Surface Reconstruction](https://github.com/CGAL/cgal/tree/v6.2.1/Scale_space_reconstruction_3)：以密度加权 PCA 平滑点集，再通过推进前沿建面。平滑点保留原始行号；可在原始点上复用三角面以保留输入细节。支持自动或手动邻域半径，以及对平滑后每条三角边限制长度。不是未平滑的既有推进前沿入口，也不替换 Poisson 或普通 Jet 平滑。允许开口，不承诺水密或无自交；尺度空间 Alpha 建面仍待补。CGAL Scale-space 与 Advancing Front 包采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，19 项新增（含 Bunny 实扫子样本）及 27 项已有重建回归均通过。独立运行全量 Bunny 点集（35,947 个点）得 71,879 个三角面，使用 35,944 个输入行，耗时约 1.7 秒；未用点保留在输出坐标。双平台全量回归待执行。
