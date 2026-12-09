@@ -280,6 +280,31 @@ def pointset_wlop_regularization(
     return _pointset_processing.wlop(P, float(retain_percentage), radius, steps, bool(require_uniform_sampling))
 
 
+def pointset_bilateral_smoothing(
+    points, normals, *, neighbors=12, neighbor_radius=None, sharpness_angle=30.0, iterations=1
+):
+    """按局部法线方向做双边去噪，返回同顺序的 (points, normals) 两个 (N,3) 数组。
+
+    需要至少三个有限三维点、非零空间跨度及对应的有限非零已定向法线。
+    输入不修改，法线归一化后参与过滤，输出为更新后的单位法线；不会
+    自动统一法线朝向，不新增或删除点。neighbors 至少为 2，小样本时
+    不超过 N-1。neighbor_radius 为正时优先查询该半径内的点；稀疏处
+    CGAL 会补近邻，因此不是硬截断。None 表示按近邻数查询。
+    sharpness_angle 以度为单位，在 (0,90)
+    内，较小角度更抑制跨折边混合。多次迭代会重新查询近邻。
+    """
+    from compas_cgal import _pointset_processing
+
+    k = _positive_int32(neighbors, "neighbors")
+    steps = _positive_int32(iterations, "iterations")
+    radius = 0.0 if neighbor_radius is None else float(neighbor_radius)
+    if neighbor_radius is not None and not radius > 0:
+        raise ValueError("neighbor_radius must be positive or None")
+    P = np.asarray(points, dtype=np.float64, order="C")
+    N = np.asarray(normals, dtype=np.float64, order="C")
+    return _pointset_processing.bilateral(P, N, k, radius, float(sharpness_angle), steps)
+
+
 def pointset_smoothing(
     points: Union[list[Point], FloatNx3],
     neighbors: int = 8,

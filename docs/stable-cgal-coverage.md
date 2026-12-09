@@ -145,3 +145,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 点云自适应降采样与 WLOP（已实现待验收）
 
 `reconstruction.get_pointset_hierarchy_indices` 绑定 CGAL 6.2.1 `hierarchy_simplify_point_set`，按簇内点数和表面变化自适应划分，返回原始点行号以同步筛选其他属性。它不修改坐标，也不指定保留比例；现有固定网格降采样入口不变。独立的 `reconstruction.pointset_wlop_regularization` 绑定 `wlop_simplify_and_regularize_point_set`，按比例采样，再优化为新坐标；可指定邻域、迭代次数和密度补偿。该模式不承诺原始行号或确定的输出顺序。两者均复用 [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3)，采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，30 项专项和 15 项既有点云/Poisson 回归通过。35,947 点 Bunny 扫描：分层设置 `cluster_size=10`、`maximum_variation=0.08`，保留 4,904 个唯一原始行；WLOP 设置 20%、8 次迭代并启用密度补偿，输出 7,189 个有限且互异的新坐标。双平台全量回归待执行。
+
+## 保锐边双边点云平滑（已实现待验收）
+
+`reconstruction.pointset_bilateral_smoothing` 绑定 CGAL 6.2.1 `bilateral_smooth_point_set`。使用已定向法线限制跨折边去噪，返回与输入逐行对应的点和更新后的单位法线；不修改输入、不估计朝向、不增删点。支持近邻数、优先查询半径、锐度角与迭代次数；稀疏球邻域沿用 CGAL 的近邻补充。不同于既有无须法线的 Jet 平滑，以及会移动并减少点数的 WLOP。CGAL [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3) 采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，21 项专项及 45 项既有回归通过。仓库 Oni 点云的 1,435 点在 18 邻居、22°、3 次迭代下全部保留，法线保持单位长度；专项直角样例中小锐度角抑制了跨边位移。双平台全量回归待执行。
