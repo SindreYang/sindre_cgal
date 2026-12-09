@@ -33,3 +33,14 @@ def autorefine(vertices, faces, *, iterations=5, grid_size=23):
     """精确切分并迭代舍入；失败抛异常，不保证输出水密或流形。"""
     v, f = _validate(vertices, faces)
     return _repair.autorefine(v, f, iterations, grid_size)
+
+
+def alpha_wrap(vertices, faces, *, alpha, offset):
+    """重建无自相交水密外壳，允许改变原始拓扑、边界及表面位置。
+
+    alpha 与 offset 使用模型坐标单位，均必须为正有限值。
+    """
+    from compas_cgal import _alpha_wrap  # type: ignore
+
+    v, f = _validate(vertices, faces)
+    return _alpha_wrap.alpha_wrap(v, f, alpha, offset)

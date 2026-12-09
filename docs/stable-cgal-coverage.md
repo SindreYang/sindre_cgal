@@ -1,6 +1,6 @@
 # sindre_cgal 稳定功能覆盖计划
 
-目标：CGAL 官方成熟、通用、有实际价值的算法尽可能完整覆盖；不是机械绑定所有模板。以 [官方包清单](https://doc.cgal.org/latest/Manual/packages.html) 为准逐包建立可追踪台账。当前编译基线 CGAL 6.1.1，升级 6.2 系列单独验收。
+目标：CGAL 官方成熟、通用、有实际价值的算法尽可能完整覆盖；不是机械绑定所有模板。以 [官方包清单](https://doc.cgal.org/latest/Manual/packages.html) 为准逐包建立可追踪台账。当前目标编译基线 CGAL 6.2.1（最新正式稳定版），源码下载固定官方 SHA256，独立版本缓存；不采用 6.3 Beta。尚未通过编译。
 
 状态：已有 = 上游存在接口、未重新验收；新增待验 = 已提交代码、未通过编译与测试；待补 = 尚未完成。以下为首批功能族台账，不是完整包级审计。
 
@@ -10,7 +10,7 @@
 | Mesh repair | 三角面集合检测、autorefinement 新增待验 | soup 修复、退化清理、缝合、补洞、拓扑检测 |
 | Boolean / corefinement | 布尔及面来源 | clip、split、corefine、体积语义 |
 | Mesh processing | remeshing、measure | 属性、法线、连通体、距离、边界 |
-| Alpha wrapping | 待补 | 水密流形外壳及形态误差 |
+| Alpha wrapping | 3D triangle soup 新增待验 | 点集、2D Alpha Wrap、真实模型形态误差 |
 | Spatial searching | 部分投影 | AABB、射线、最近点、KD-tree |
 | Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
 | Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
@@ -27,4 +27,5 @@
 - 原生三角面集合检测不经过 Surface_mesh 转换，避免输入面被隐式丢弃。退化面以 (i,i) 返回。
 - autorefinement 开启迭代坐标舍入；无法消除相交时抛异常。输出不承诺流形、水密、原始边界或属性不变；这不是完整 solid repair。
 - Windows/Linux CPython 3.12–3.14 安装、原有回归、异常输入、真实模型及性能验收后才标记完成。
-- 本次先保留原包名和固定 CGAL 版本以隔离算法编译问题；独立包命名迁移、依赖清理、CGAL 升级分开处理。
+- 本次按要求升级 CGAL 至 6.2.1，保留原包名；独立包命名迁移与依赖清理后续处理。
+- Alpha Wrap 是整体外壳重建，不作为无损局部修复；开放边界会被封闭。

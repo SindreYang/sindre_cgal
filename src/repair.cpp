@@ -1,9 +1,8 @@
 // CGAL 三角面集合自相交检测及精确切分。
-#include "compas.h"
+#include "repair_soup.h"
 #include <CGAL/Polygon_mesh_processing/self_intersections.h>
 #include <CGAL/Polygon_mesh_processing/autorefinement.h>
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <iterator>
 #include <limits>
@@ -12,33 +11,7 @@
 
 namespace PMP = CGAL::Polygon_mesh_processing;
 namespace {
-using Points = std::vector<compas::Point>;
-using Triangles = std::vector<std::array<std::size_t, 3>>;
-
-// 验证索引和坐标，不经过可能丢弃非法面的 Surface_mesh 转换。
-std::pair<Points, Triangles> read_soup(
-    Eigen::Ref<const compas::RowMatrixXd> v,
-    Eigen::Ref<const compas::RowMatrixXi> f)
-{
-    if (v.cols() != 3 || f.cols() != 3 || !v.allFinite())
-        throw std::invalid_argument("Expected finite vertices (N,3) and triangles (M,3)");
-    Points points;
-    Triangles triangles;
-    points.reserve(v.rows());
-    triangles.reserve(f.rows());
-    for (Eigen::Index i = 0; i < v.rows(); ++i)
-        points.emplace_back(v(i,0), v(i,1), v(i,2));
-    for (Eigen::Index i = 0; i < f.rows(); ++i) {
-        std::array<std::size_t,3> t{};
-        for (int j = 0; j < 3; ++j) {
-            if (f(i,j) < 0 || f(i,j) >= v.rows())
-                throw std::invalid_argument("Face index out of bounds");
-            t[j] = static_cast<std::size_t>(f(i,j));
-        }
-        triangles.push_back(t);
-    }
-    return {std::move(points), std::move(triangles)};
-}
+using sindre_repair::read_soup;
 
 // 返回原始输入面索引；退化面按 CGAL 约定报告为 (i,i)。
 compas::RowMatrixXi get_pairs(

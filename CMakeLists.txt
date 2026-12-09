@@ -43,7 +43,8 @@ include(ExternalProject)
 
 # Define source directories for external dependencies
 set(EXTERNAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external")
-set(CGAL_SOURCE_DIR "${EXTERNAL_DIR}/cgal")
+set(SINDRE_CGAL_VERSION "6.2.1")
+set(CGAL_SOURCE_DIR "${EXTERNAL_DIR}/cgal-${SINDRE_CGAL_VERSION}")
 set(BOOST_SOURCE_DIR "${EXTERNAL_DIR}/boost")
 set(EIGEN_SOURCE_DIR "${EXTERNAL_DIR}/eigen")
 
@@ -57,7 +58,8 @@ if(NOT EXISTS "${CGAL_SOURCE_DIR}")
     message(STATUS "Downloading CGAL...")
     ExternalProject_Add(
         cgal_download
-        URL https://github.com/CGAL/cgal/releases/download/v6.1.1/CGAL-6.1.1.zip
+        URL https://github.com/CGAL/cgal/releases/download/v${SINDRE_CGAL_VERSION}/CGAL-${SINDRE_CGAL_VERSION}.zip
+        URL_HASH SHA256=eebd737d9b7f0199647ba5c1f9f6c7a3d0651aacef9c2fd4dedc52da6c25edbe
         SOURCE_DIR "${CGAL_SOURCE_DIR}"
         CONFIGURE_COMMAND ""
         BUILD_COMMAND ""
@@ -242,3 +244,5 @@ add_nanobind_module(_geodesics "src/geodesics.cpp;src/geodesics_exact.cpp")
 add_nanobind_module(_isolines src/isolines.cpp)
 
 add_nanobind_module(_repair src/repair.cpp)
+
+add_nanobind_module(_alpha_wrap src/alpha_wrap.cpp)

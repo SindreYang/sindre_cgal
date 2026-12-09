@@ -50,3 +50,32 @@ def test_nonfinite_coordinates():
     v[0, 0] = np.nan
     with pytest.raises(ValueError):
         has_self_intersections(v, [[0, 1, 2]])
+
+
+def test_alpha_wrap_open_mesh():
+    from compas_cgal.repair import alpha_wrap
+
+    v = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
+    f = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2]])
+    out_v, out_f = alpha_wrap(v, f, alpha=0.25, offset=0.025)
+    assert len(out_f) > 0
+    assert np.isfinite(out_v).all()
+    assert not has_self_intersections(out_v, out_f)
+    edges = np.sort(np.concatenate([out_f[:, [0, 1]], out_f[:, [1, 2]], out_f[:, [2, 0]]]), axis=1)
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    assert np.all(counts == 2)
+
+
+@pytest.mark.parametrize("alpha,offset", [(0, 0.1), (0.1, -1), (np.inf, 0.1), (0.1, np.nan)])
+def test_alpha_wrap_bad_parameters(alpha, offset):
+    from compas_cgal.repair import alpha_wrap
+
+    with pytest.raises(ValueError):
+        alpha_wrap(np.eye(3), [[0, 1, 2]], alpha=alpha, offset=offset)
+
+
+def test_alpha_wrap_degenerate():
+    from compas_cgal.repair import alpha_wrap
+
+    with pytest.raises(ValueError):
+        alpha_wrap([[0, 0, 0], [1, 0, 0], [2, 0, 0]], [[0, 1, 2]], alpha=0.1, offset=0.01)

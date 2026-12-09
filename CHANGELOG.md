@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- Pin CGAL 6.2.1 with the official SHA256 and versioned source directory.
+- Replace deprecated surface_intersection with intersection_polylines.
+- Add 3D Alpha Wrap for triangle soups and validation tests.
+
 - Add native triangle-soup self-intersection detection and autorefinement with snap rounding.
 
 ### Added

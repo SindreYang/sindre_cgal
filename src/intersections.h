@@ -3,7 +3,7 @@
 #include "compas.h"
 
 // CGAL intersection
-#include <CGAL/Polygon_mesh_processing/intersection.h>
+#include <CGAL/Polygon_mesh_processing/intersection_polylines.h>
 
 /**
  * Compute intersection between two triangle meshes.
