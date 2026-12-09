@@ -65,3 +65,7 @@ CGAL 6.2.1 原生 `convex_hull_2`、`convex_hull_3`、`Delaunay_triangulation_3`
 ## 三角网格逐元素量测与特征（已实现待验收）
 
 CGAL 6.2.1 逐面面积、面/顶点法线、锐边和按边连通分量已接入现有 measure 模块。原总面积、体积和体质心不变。新增索引、退化、折角与分量用例，尚未执行集中原生验收。
+
+## 三维离散点空间查询（已实现待验收）
+
+CGAL 6.2.1 `Orthogonal_incremental_neighbor_search` 与 `Fuzzy_iso_box` 复用同一 KD 树。提供最近/最远邻、闭球与闭盒查询，返回原行号，重复点保留。不重复绑定三角面或折线最近点。Windows/Linux Python 3.12 集中回归未执行。
