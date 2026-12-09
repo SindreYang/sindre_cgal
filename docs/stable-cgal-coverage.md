@@ -81,3 +81,7 @@ CGAL 6.2.1 `Polygon_repair::repair` 及 `Polygon_set_2` 使用精确内核。支
 ## 封闭网格内外与表面 Hausdorff 距离（已实现待验收）
 
 用 CGAL 6.2.1 `Side_of_triangle_mesh` 返回内、外、边界；`bounded_error_Hausdorff_distance` 与对称版本用于表面距离。共用测量模块的网格输入检查，不重复实现最近点。集中原生回归未执行。
+
+## 形状直径与曲面分割（已实现待验收）
+
+CGAL 6.2.1 `sdf_values`、`sdf_values_postprocessing`、`segmentation_from_sdf_values`。原单位和后处理归一化选项共享计算；已有逐面值可直接分割，无须重算。回归覆盖数值、逐面标签及异常输入；待 Windows/Linux Python 3.12 集中验收。
