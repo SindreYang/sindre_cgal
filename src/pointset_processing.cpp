@@ -3,6 +3,7 @@
 
 #include <CGAL/bilateral_smooth_point_set.h>
 #include <CGAL/compute_average_spacing.h>
+#include <CGAL/edge_aware_upsample_point_set.h>
 #include <CGAL/hierarchy_simplify_point_set.h>
 #include <CGAL/property_map.h>
 #include <CGAL/wlop_simplify_and_regularize_point_set.h>
@@ -119,31 +120,39 @@ Matrix wlop(Rows xyz, double percentage, double radius, int iterations, bool uni
     return out;
 }
 
-// 使用已定向法线进行原生双边投影，点及法线始终与原行号对应。
-std::tuple<Matrix, Matrix> bilateral(Rows xyz, Rows normals, int neighbors,
-                                     double radius, double angle, int iterations)
+using PointNormal = std::pair<Point, compas::Vector>;
+
+// 统一转换上采样和双边平滑的输入法线，不改写原始数组。
+std::vector<PointNormal> get_oriented_points(Rows xyz, Rows normals)
 {
-    validate_points(xyz, 3);
     if (normals.cols() != 3 || normals.rows() != xyz.rows() || !normals.allFinite()) {
         throw std::invalid_argument("Expected finite Nx3 normals matching the input points");
     }
-    if (neighbors < 2 || iterations < 1 || !std::isfinite(angle) || angle <= 0 || angle >= 90 ||
-        (radius != 0 && !safe_radius(radius))) {
-        throw std::invalid_argument("Invalid bilateral neighbor count, radius, angle or iteration count");
-    }
-
-    using PointNormal = std::pair<Point, compas::Vector>;
     std::vector<PointNormal> oriented;
     oriented.reserve(xyz.rows());
     for (Eigen::Index i = 0; i < xyz.rows(); ++i) {
         const double scale = normals.row(i).cwiseAbs().maxCoeff();
         if (scale == 0) {
-            throw std::invalid_argument("Bilateral smoothing requires nonzero oriented normals");
+            throw std::invalid_argument("Expected nonzero oriented normals");
         }
         // 先缩放后归一化，避免正常法线因坐标幅值导致范数上下溢。
         const Eigen::RowVector3d n = (normals.row(i) / scale).normalized();
         oriented.emplace_back(at(xyz, i), compas::Vector(n.x(), n.y(), n.z()));
     }
+    return oriented;
+}
+
+// 使用已定向法线进行原生双边投影，点及法线始终与原行号对应。
+std::tuple<Matrix, Matrix> bilateral(Rows xyz, Rows normals, int neighbors,
+                                     double radius, double angle, int iterations)
+{
+    validate_points(xyz, 3);
+    if (neighbors < 2 || iterations < 1 || !std::isfinite(angle) || angle <= 0 || angle >= 90 ||
+        (radius != 0 && !safe_radius(radius))) {
+        throw std::invalid_argument("Invalid bilateral neighbor count, radius, angle or iteration count");
+    }
+
+    auto oriented = get_oriented_points(xyz, normals);
     const auto has_extent = [&]() {
         return std::any_of(oriented.cbegin(), oriented.cend(), [&](const PointNormal& e) {
             return CGAL::squared_distance(oriented.front().first, e.first) >
@@ -181,6 +190,84 @@ std::tuple<Matrix, Matrix> bilateral(Rows xyz, Rows normals, int neighbors,
     return {std::move(points), std::move(result_normals)};
 }
 
+// 新点附加到输入之后；原坐标不动，全部法线使用单位向量。
+std::tuple<Matrix, Matrix> edge_upsample(Rows xyz, Rows normals, int target, double radius,
+                                         double angle, double edge_sensitivity)
+{
+    validate_points(xyz, 3);
+    if (target < xyz.rows() || !std::isfinite(angle) || angle < 0 || angle > 90 ||
+        !std::isfinite(edge_sensitivity) || edge_sensitivity < 0 || edge_sensitivity > 1 ||
+        (radius != 0 && !safe_radius(radius))) {
+        throw std::invalid_argument("Invalid upsampling target, radius, angle or edge sensitivity");
+    }
+    auto oriented = get_oriented_points(xyz, normals);
+    std::set<Point> unique;
+    for (const auto& e : oriented) {
+        if (!unique.insert(e.first).second) {
+            throw std::invalid_argument("Edge-aware upsampling needs unique input coordinates");
+        }
+    }
+    std::vector<PointNormal> added;
+    if (target > xyz.rows()) {
+        const auto point_map = CGAL::First_of_pair_property_map<PointNormal>();
+        // 沿用原生六近邻尺度，并在进入内部规则网格前检查其容量。
+        const double spacing = CGAL::compute_average_spacing<CGAL::Sequential_tag>(
+            oriented, 6, CGAL::parameters::point_map(point_map));
+        double initial_radius = radius == 0 || radius < spacing ? spacing * 3.0 : radius;
+        if (!safe_radius(initial_radius * 0.004)) {
+            throw std::invalid_argument("Upsampling radius or coordinate extent is numerically degenerate");
+        }
+        const Eigen::RowVector3d span = xyz.colwise().maxCoeff() - xyz.colwise().minCoeff();
+        const auto fits_grid = [&](double trial_radius) {
+            // CGAL 6.2.1 最多 20 轮，每轮半径最多缩小到前一轮的 0.75。
+            const double min_radius = trial_radius * 0.004;
+            double cells = 1;
+            for (Eigen::Index axis = 0; axis < 3; ++axis) {
+                cells *= (std::max)(1.0, std::ceil(span[axis] / min_radius));
+            }
+            return std::isfinite(cells) && cells <= 64000000.0;
+        };
+        if (!fits_grid(initial_radius)) {
+            if (radius != 0) {
+                throw std::invalid_argument("Upsampling grid would be too large; increase neighbor_radius or partition the cloud");
+            }
+            // 自动模式增大初始半径以减小内部网格，明确指定半径时不静默调大。
+            do {
+                initial_radius *= 2;
+            } while (!fits_grid(initial_radius));
+        }
+        CGAL::edge_aware_upsample_point_set<CGAL::Sequential_tag>(
+            oriented, std::back_inserter(added),
+            CGAL::parameters::point_map(point_map)
+                .normal_map(CGAL::Second_of_pair_property_map<PointNormal>())
+                .number_of_output_points(static_cast<std::size_t>(target)).neighbor_radius(initial_radius)
+                .sharpness_angle(angle).edge_sensitivity(edge_sensitivity));
+        if (added.size() != static_cast<std::size_t>(target - xyz.rows())) {
+            throw std::runtime_error("CGAL edge-aware upsampling did not reach the requested target");
+        }
+    }
+
+    Matrix out(target, 3), out_normals(target, 3);
+    out.topRows(xyz.rows()) = xyz;
+    for (Eigen::Index i = 0; i < xyz.rows(); ++i) {
+        const auto& n = oriented[i].second;
+        out_normals.row(i) << n.x(), n.y(), n.z();
+    }
+    for (std::size_t i = 0; i < added.size(); ++i) {
+        const auto& [p, n] = added[i];
+        const double squared_norm = n.squared_length();
+        if (!std::isfinite(p.x()) || !std::isfinite(p.y()) || !std::isfinite(p.z()) ||
+            !std::isfinite(squared_norm) || squared_norm <= 0 || !unique.insert(p).second) {
+            throw std::runtime_error("CGAL edge-aware upsampling returned invalid or coincident points or normals");
+        }
+        const auto j = xyz.rows() + static_cast<Eigen::Index>(i);
+        const double length = std::sqrt(squared_norm);
+        out.row(j) << p.x(), p.y(), p.z();
+        out_normals.row(j) << n.x() / length, n.y() / length, n.z() / length;
+    }
+    return {std::move(out), std::move(out_normals)};
+}
+
 } // namespace
 
 NB_MODULE(_pointset_processing, m)
@@ -190,4 +277,6 @@ NB_MODULE(_pointset_processing, m)
           "require_uniform_sampling"_a);
     m.def("bilateral", &bilateral, "points"_a, "normals"_a, "neighbors"_a, "neighbor_radius"_a,
           "sharpness_angle"_a, "iterations"_a);
+    m.def("edge_upsample", &edge_upsample, "points"_a, "normals"_a, "target_count"_a, "neighbor_radius"_a,
+          "sharpness_angle"_a, "edge_sensitivity"_a);
 }

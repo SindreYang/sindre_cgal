@@ -149,3 +149,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 保锐边双边点云平滑（已实现待验收）
 
 `reconstruction.pointset_bilateral_smoothing` 绑定 CGAL 6.2.1 `bilateral_smooth_point_set`。使用已定向法线限制跨折边去噪，返回与输入逐行对应的点和更新后的单位法线；不修改输入、不估计朝向、不增删点。支持近邻数、优先查询半径、锐度角与迭代次数；稀疏球邻域沿用 CGAL 的近邻补充。不同于既有无须法线的 Jet 平滑，以及会移动并减少点数的 WLOP。CGAL [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3) 采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，21 项专项及 45 项既有回归通过。仓库 Oni 点云的 1,435 点在 18 邻居、22°、3 次迭代下全部保留，法线保持单位长度；专项直角样例中小锐度角抑制了跨边位移。双平台全量回归待执行。
+
+## 保边点云上采样（已实现待验收）
+
+`reconstruction.pointset_edge_aware_upsampling` 绑定 CGAL 6.2.1 `edge_aware_upsample_point_set`。输入坐标不动，新点追加在末尾，输出法线统一为单位向量；需要已定向法线，目标数包含原点。支持锐度角、折边敏感度及初始邻域。自动半径会按内部网格容量适当增大，显式半径导致网格过大时提前拒绝；原生未达目标、点坐标重合或返回非法法线时明确报错，不用重复点补数。该入口有别于不会新增点的双边平滑与减少点数的 WLOP。CGAL [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3) 采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，21 项专项及 66 项既有回归均通过。Oni 点云自动半径从 1,435 点增至 2,000 个互异点，原始坐标及行号不变，单位法线最大范数误差约 3.4e-16。双平台全量回归待执行。

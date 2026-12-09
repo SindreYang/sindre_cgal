@@ -305,6 +305,32 @@ def pointset_bilateral_smoothing(
     return _pointset_processing.bilateral(P, N, k, radius, float(sharpness_angle), steps)
 
 
+def pointset_edge_aware_upsampling(
+    points, normals, *, target_count, neighbor_radius=None, sharpness_angle=30.0, edge_sensitivity=1.0
+):
+    """利用已定向法线做保边上采样，返回 (points, normals) 两个 (target_count,3) 数组。
+
+    输入至少三个互异有限三维点，以及逐行对应的非零已定向法线。原始
+    坐标与顺序不变，新点追加到末尾，两组法线均以单位向量输出。
+    target_count 含原始点，不能小于原点数。sharpness_angle 为 [0,90]
+    度，edge_sensitivity 为 [0,1]。neighbor_radius 是初始邻域半径，
+    None 从平均点间距的三倍开始，必要时增大到内部网格容量允许的范围。
+    显式半径小于平均点间距时沿用 CGAL 的三倍间距规则；若仍使网格
+    过大则报错。本函数不返回未达到目标的部分结果。
+    """
+    from compas_cgal import _pointset_processing
+
+    target = _positive_int32(target_count, "target_count")
+    radius = 0.0 if neighbor_radius is None else float(neighbor_radius)
+    if neighbor_radius is not None and not radius > 0:
+        raise ValueError("neighbor_radius must be positive or None")
+    P = np.asarray(points, dtype=np.float64, order="C")
+    N = np.asarray(normals, dtype=np.float64, order="C")
+    return _pointset_processing.edge_upsample(
+        P, N, target, radius, float(sharpness_angle), float(edge_sensitivity)
+    )
+
+
 def pointset_smoothing(
     points: Union[list[Point], FloatNx3],
     neighbors: int = 8,
