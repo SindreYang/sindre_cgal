@@ -1,0 +1,34 @@
+# 高维与受限剖分、体网格去重核对（CGAL 6.2.1）
+
+基准 `05a82239d207c56560b6004cd2f46a5e6f314525` 的 53 个源文件；下表对照官方手册与现有 C++ 调用。本轮新核对 21 个包；已核过的 Triangulation_2、Triangulation_3、Mesh_2、Alpha_wrap_3 不重复计数。候选不代表已实现或回归。
+
+| 包 | 已有或重叠 | 差异与去重决定 |
+|---|---|---|
+| [Convex_hull_d](https://doc.cgal.org/latest/Convex_hull_d/index.html) | 高维凸包旧包无调用。 | 上游已弃用；高维凸包面从当前 dD 剖分外边界取得，单独验证极点/低秩，不再加旧后端。 |
+| [TDS_2](https://doc.cgal.org/latest/TDS_2/index.html) | 2D Delaunay/CDT 内部已使用 TDS 及顶点/面信息。 | 不另暴露 TDS 构造/修改；剖分邻接是剖分接口可选索引结果。 |
+| [Triangulation_on_sphere_2](https://doc.cgal.org/latest/Triangulation_on_sphere_2/index.html) | 二维平面 CDT 不保证球面三角化。 | 球心半径与球面点→球面索引面；近重复输入与有效球面约束单独验证。 |
+| [Periodic_2_triangulation_2](https://doc.cgal.org/latest/Periodic_2_triangulation_2/index.html) | 普通二维剖分不处理跨边界周期邻接。 | 二维周期盒的单纯形及每角整数周期偏移，避免把同一站点复制当作新点。 |
+| [Hyperbolic_triangulation_2](https://doc.cgal.org/latest/Hyperbolic_triangulation_2/index.html) | 无 Poincaré 圆盘度量。 | 输入圆盘点与双曲剖分；不拿平面欧氏三角化代替，定义圆盘外拒绝。 |
+| [Triangulation_on_hyperbolic_surface_2](https://doc.cgal.org/latest/Triangulation_on_hyperbolic_surface_2/index.html) | 无用户给定基本域的双曲曲面翻边/提升。 | 输入基本域或已有剖分及边配对，输出 Delaunay 化与有限提升；和曲面路径同伦是分开的操作。 |
+| [Periodic_4_hyperbolic_triangulation_2](https://doc.cgal.org/latest/Periodic_4_hyperbolic_triangulation_2/index.html) | 无 Bolza 曲面的周期双曲剖分。 | 与通用双曲曲面共用域数据及返回结构，只保留 Bolza 特有的插入/周期语义，不重复公开普通翻边。 |
+| [TDS_3](https://doc.cgal.org/latest/TDS_3/index.html) | 无 3D TDS 直接调用。 | 内部承载四面体，不导出通用 C++ 容器；索引邻接按用户查询需要纳入剖分。 |
+| [Constrained_triangulation_3](https://doc.cgal.org/latest/Constrained_triangulation_3/index.html) | 已有二维 CDT；未发现 3D 多面体面约束切成四面体。 | 保留约束面及 Steiner 点来源；不与无约束 3D Delaunay、带质量目标的体网格生成重复。 |
+| [Periodic_3_triangulation_3](https://doc.cgal.org/latest/Periodic_3_triangulation_3/index.html) | 无周期 3D Delaunay/regular。 | 与二维周期合同共用规则，四面体的整数平移偏移不能省；支持范围以上游实际度量为准。 |
+| [Triangulation](https://doc.cgal.org/latest/Triangulation/index.html) | 只有专用低维实现。 | 补 dD Delaunay/regular 与凸包边界读取；优先通用索引输入，不替换已有效的 2D 接口。 |
+| [Alpha_shapes_2](https://doc.cgal.org/latest/Alpha_shapes_2/index.html) | 2D Delaunay 已有，未见 Alpha 分类。 | 补固定 α 的点/边/面分类、边界及阈值变化；共用剖分数据，不把凸包或外包络计入。 |
+| [Alpha_shapes_3](https://doc.cgal.org/latest/Alpha_shapes_3/index.html) | 已有 3D Alpha Wrap，不是 3D Alpha Shapes。 | 后者从输入点单纯形分类，可有奇异面/边；支持普通与正则模式、阈值，测试须区分外包络。 |
+| [Alpha_wrap_2](https://doc.cgal.org/latest/Alpha_wrap_2/group__PkgAlphaWrap2Ref.html) | 源码只有 alpha_wrap_3 的点/三角面重载。 | 2D 包围点、线、面域并返回有效多环；复用二维修复/多环序列化，保持与 3D 操作一致的 alpha/offset 约定。 |
+| [Surface_mesher](https://doc.cgal.org/latest/Surface_mesher/index.html) | 没有旧 Surface_mesher 的隐式域接口。 | 上游已弃用；数值的仅表面网格生成归 Mesh_3 或相应等值面接口，不新增旧后端。 |
+| [Skin_surface_3](https://doc.cgal.org/latest/Skin_surface_3/index.html) | Poisson 从扫描点与法线拟合；无加权球诱导的 Skin Surface。 | 加权点/收缩因子→Skin Surface 三角网格；不把三维等值面通用提取或 Alpha Wrap 当成同一功能。 |
+| [SMDS_3](https://doc.cgal.org/latest/SMDS_3/index.html) | 无 3D 复形容器的对外接口。 | Mesh_3 内部使用，外部保留有限四面体、域号及表面片/特征索引，不单独公开容器。 |
+| [Mesh_3](https://doc.cgal.org/latest/Mesh_3/index.html) | Poisson、Alpha Wrap 生成面，二维细化生成三角形；无带域标签和质量目标的体网格。 | 支持域定义到四面体、边界与材料索引；网格质量优化归同一管线选项，纯表面模式不多做一套。 |
+| [Isosurfacing_3](https://doc.cgal.org/latest/Isosurfacing_3/index.html) | 现有 isolines 只在三角面上生成一维线；无空间标量场等值面。 | 数组标量场及格点几何→三角面或多边形；Marching Cubes/拓扑正确变体、Dual Contouring 共用字段合同。 |
+| [Tetrahedral_remeshing](https://doc.cgal.org/latest/Tetrahedral_remeshing/index.html) | 已有曲面三角网格等向重网格，无四面体重网格。 | 已有体单元再重网格，保留材料边界/特征；与从域开始生成四面体分开验证。 |
+| [Periodic_3_mesh_3](https://doc.cgal.org/latest/Periodic_3_mesh_3/index.html) | 无周期体网格生成。 | 周期域的质量细化、表/体标签与整数周期偏移；与 3D 周期剖分共享周期结果，不把两者当同一种操作。 |
+
+## 执行顺序与验收边界
+
+- 按基础数组合同、剖分与周期索引、约束域、网格生成及重网格的依赖顺序。普通四面体剖分、带边界约束的剖分、带材料与质量条件的体网格不可互相代验。
+- 对照 [已有二维剖分](../src/triangulation.cpp)、[已有 3D Alpha Wrap](../src/alpha_wrap.cpp) 与 [曲面等值线](../src/isolines.cpp)。Alpha Shapes 保留输入点构成的单纯形语义，Wrap 是外包络，等值面取标量场水平集；三者不重做同一输出。
+- TDS 与 SMDS 是实现层，不新增容器；废弃入口由现行算法承载，不重复绑定。符号域、周期格和一般体网格都保持坐标/索引输入，不增加文件读写、显示或通用 C++ 类型。
+- 本轮仅改盘点文档。待全部核清再逐项补，最后 Windows/Linux Python 3.12 集中回归。

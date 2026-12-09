@@ -43,3 +43,5 @@
 继续核对：[多边形、排列与包络](cgal-polygon-arrangement-audit.md)。
 
 继续核对：[空间查询、Voronoi 与插值](cgal-spatial-interpolation-audit.md)。
+
+继续核对：[高维与受限剖分、体网格](cgal-advanced-triangulation-meshing-audit.md)。
