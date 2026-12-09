@@ -26,16 +26,30 @@ def advancing_front_surface_reconstruction(points, *, radius_ratio_bound=5.0, be
 
 
 def scale_space_surface_reconstruction(
-    points, *, iterations=2, smoothing_radius=None, max_edge_length=0.0, radius_ratio_bound=5.0, beta=0.52
+    points,
+    *,
+    iterations=2,
+    smoothing_radius=None,
+    max_edge_length=0.0,
+    radius_ratio_bound=5.0,
+    beta=0.52,
+    mesher="advancing_front",
+    alpha_radius=None,
+    force_manifold=False,
 ):
     """对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引。
 
-    使用密度加权 PCA 平滑，再通过推进前沿连接点。顶点数量及行号不变，
+    使用密度加权 PCA 平滑，再通过所选算法连接点。顶点数量及行号不变，
     原始数组不修改，不需要法线；面索引也可用于输入坐标，以保留原始细节。
-    输入须至少四个有限、不重复且不共线的点，允许平面输入。iterations
+    输入须至少四个有限、不重复且不共线的点。iterations
     须为正整数；smoothing_radius 为坐标单位的正半径，None 表示自动估计。
-    max_edge_length 为平滑后允许的三角形边长上限（坐标单位），0 表示不限；
-    radius_ratio_bound 为正比值，beta 为 (0, pi/2) 内的弧度值。
+    默认推进前沿支持平面输入。max_edge_length 是平滑后的三角边长上限
+    （坐标单位，0 表示不限），radius_ratio_bound 为正比值，beta 为
+    (0, pi/2) 内的弧度值；这三个选项只用于推进前沿。
+    mesher="alpha_shape" 要求原始和平滑后的点集均不共面。alpha_radius
+    是正半径（坐标单位，不是平方半径），None 表示使用平滑邻域半径。
+    Alpha 模式默认保留原生双面薄片及非流形面。显式 force_manifold=True
+    允许原生算法删面、去除薄片的其中一侧，并复检结果的流形及绕序。
     允许开口和未使用点，不保证水密或无自交。无有效面或平滑退化时
     抛出 RuntimeError，不回退到未平滑网格。
     """
@@ -51,8 +65,25 @@ def scale_space_surface_reconstruction(
     radius = 0.0 if smoothing_radius is None else float(smoothing_radius)
     if smoothing_radius is not None and not radius > 0:
         raise ValueError("smoothing_radius must be positive or None")
+    if mesher not in ("advancing_front", "alpha_shape"):
+        raise ValueError("mesher must be 'advancing_front' or 'alpha_shape'")
+    if not isinstance(force_manifold, (bool, np.bool_)):
+        raise TypeError("force_manifold must be a boolean")
+    alpha = 0.0 if alpha_radius is None else float(alpha_radius)
+    if alpha_radius is not None and not alpha > 0:
+        raise ValueError("alpha_radius must be positive or None")
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _scale_space.reconstruct(P, steps, radius, float(max_edge_length), float(radius_ratio_bound), float(beta))
+    return _scale_space.reconstruct(
+        P,
+        steps,
+        radius,
+        float(max_edge_length),
+        float(radius_ratio_bound),
+        float(beta),
+        mesher == "alpha_shape",
+        alpha,
+        bool(force_manifold),
+    )
 
 
 def poisson_surface_reconstruction(

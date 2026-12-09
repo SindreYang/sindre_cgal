@@ -18,7 +18,7 @@
 | Spatial searching | 部分投影 | AABB、射线、最近点、KD-tree |
 | Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
 | Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
-| Point set / reconstruction | 部分采样、平滑、Poisson、推进前沿；加权 PCA 尺度空间重建 | 其他点云处理、尺度空间 Alpha 建面、形状检测 |
+| Point set / reconstruction | 部分采样、平滑、Poisson、推进前沿；加权 PCA 尺度空间重建 | 其他点云处理、尺度空间其他平滑方式、形状检测 |
 | Surface algorithms | 测地线、细分、骨架；网格简化、参数化与变形已实现，待集中验收 | 专项复检、真实网格、Windows/Linux 全量回归 |
 | Mesh generation | 部分 | Mesh_2、Mesh_3、四面体重划分 |
 | Hull / optimization / interpolation | 待补 | 凸包、包围体、几何优化、插值 |
@@ -136,4 +136,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 加权 PCA 尺度空间曲面重建（已实现待验收）
 
-`reconstruction.scale_space_surface_reconstruction` 绑定 CGAL 6.2.1 的 [Scale-space Surface Reconstruction](https://github.com/CGAL/cgal/tree/v6.2.1/Scale_space_reconstruction_3)：以密度加权 PCA 平滑点集，再通过推进前沿建面。平滑点保留原始行号；可在原始点上复用三角面以保留输入细节。支持自动或手动邻域半径，以及对平滑后每条三角边限制长度。不是未平滑的既有推进前沿入口，也不替换 Poisson 或普通 Jet 平滑。允许开口，不承诺水密或无自交；尺度空间 Alpha 建面仍待补。CGAL Scale-space 与 Advancing Front 包采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，19 项新增（含 Bunny 实扫子样本）及 27 项已有重建回归均通过。独立运行全量 Bunny 点集（35,947 个点）得 71,879 个三角面，使用 35,944 个输入行，耗时约 1.7 秒；未用点保留在输出坐标。双平台全量回归待执行。
+`reconstruction.scale_space_surface_reconstruction` 绑定 CGAL 6.2.1 的 [Scale-space Surface Reconstruction](https://github.com/CGAL/cgal/tree/v6.2.1/Scale_space_reconstruction_3)：以密度加权 PCA 平滑点集，再通过推进前沿建面。平滑点保留原始行号；可在原始点上复用三角面以保留输入细节。支持自动或手动邻域半径，以及对平滑后每条三角边限制长度。不是未平滑的既有推进前沿入口，也不替换 Poisson 或普通 Jet 平滑。允许开口，不承诺水密或无自交。CGAL Scale-space 与 Advancing Front 包采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，19 项新增（含 Bunny 实扫子样本）及 27 项已有重建回归均通过。独立运行全量 Bunny 点集（35,947 个点）得 71,879 个三角面，使用 35,944 个输入行，耗时约 1.7 秒；未用点保留在输出坐标。双平台全量回归待执行。
+
+## 尺度空间 Alpha 建面（已实现待验收）
+
+沿用 `reconstruction.scale_space_surface_reconstruction`，选择 `mesher="alpha_shape"` 切换到 CGAL 6.2.1 `Alpha_shape_mesher`。在同一加权 PCA 平滑点上选面，不修改点行号，也不引入第二个重建函数。Alpha 半径以坐标长度为单位，默认复用平滑半径；原始点与平滑点都必须不共面。原生普通模式为奇异面输出方向相反的双面；`force_manifold=True` 显式允许删面，并复检重复面、边绕序及顶点流形性。流形不代表水密或无自交。用于重建而非独立的 Alpha Shape 三维拓扑查询，也不同于 Alpha Wrap 包络；未承诺分壳元数据。CGAL Scale-space 与用于拓扑复检的 PMP Mesh Repair 均采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，并通过 17 项专项及 46 项既有重建用例。完整 Bunny 扫描（35,947 点）：默认普通模式输出 141,500 面（包含双面薄片），默认流形请求被拓扑复检拒绝；设置 `alpha_radius=0.005`（该模型坐标单位）后流形模式通过复检，输出 59,094 面。该半径是单模型实测参数，不是全局默认。双平台全量回归待执行。

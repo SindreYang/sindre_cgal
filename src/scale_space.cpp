@@ -1,9 +1,11 @@
 // CGAL 尺度空间重建：平滑后建面，保留与原始输入逐行对应的索引。
 #include "compas.h"
 
+#include <CGAL/Polygon_mesh_processing/polygon_soup_to_polygon_mesh.h>
 #include <CGAL/Scale_space_surface_reconstruction_3.h>
 #include <CGAL/Scale_space_reconstruction_3/Advancing_front_mesher.h>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <limits>
@@ -15,6 +17,7 @@
 namespace {
 
 using CGAL::Scale_space_reconstruction_3::Advancing_front_mesher;
+using CGAL::Scale_space_reconstruction_3::Alpha_shape_mesher;
 using CGAL::Scale_space_reconstruction_3::Weighted_PCA_smoother;
 using compas::Kernel;
 using compas::Point;
@@ -38,9 +41,24 @@ bool valid_points(Iterator first, Iterator last)
     return has_area;
 }
 
+// 固定三维 Alpha 建面只接受至少四个不共面的支撑点。
+template<typename Iterator>
+bool spans_volume(Iterator first, Iterator last)
+{
+    const Point& a = *first++;
+    const Point& b = *first++;
+    const auto c = std::find_if(first, last, [&](const Point& p) {
+        return !CGAL::collinear(a, b, p);
+    });
+    return c != last && std::any_of(std::next(c), last, [&](const Point& p) {
+        return !CGAL::coplanar(a, b, *c, p);
+    });
+}
+
 // 一次返回平滑坐标及可同时索引两套坐标的面，不修改输入数组。
 auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, double radius,
-                 double max_edge_length, double ratio, double beta)
+                 double max_edge_length, double ratio, double beta,
+                 bool use_alpha_shape, double alpha_radius, bool force_manifold)
 {
     const auto limit = (std::numeric_limits<int>::max)();
     if (xyz.cols() != 3 || xyz.rows() < 4 || xyz.rows() > limit) {
@@ -55,6 +73,14 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         !std::isfinite(beta) || beta <= 0 || beta >= std::numbers::pi / 2) {
         throw std::invalid_argument("Invalid advancing-front mesher parameters");
     }
+    if (!std::isfinite(alpha_radius) || alpha_radius < 0 ||
+        (alpha_radius > 0 && (!std::isfinite(alpha_radius * alpha_radius) || alpha_radius * alpha_radius == 0))) {
+        throw std::invalid_argument("Expected a valid alpha radius (0 = smoothing radius)");
+    }
+    if ((use_alpha_shape && (max_edge_length != 0 || ratio != 5.0 || beta != 0.52)) ||
+        (!use_alpha_shape && (alpha_radius != 0 || force_manifold))) {
+        throw std::invalid_argument("Mesher options do not match the selected mesher");
+    }
     std::vector<Point> original;
     original.reserve(xyz.rows());
     for (Eigen::Index i = 0; i < xyz.rows(); ++i) {
@@ -62,6 +88,9 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
     }
     if (!valid_points(original.cbegin(), original.cend())) {
         throw std::invalid_argument("Points must be finite, unique and not collinear");
+    }
+    if (use_alpha_shape && !spans_volume(original.cbegin(), original.cend())) {
+        throw std::invalid_argument("Alpha-shape meshing needs non-coplanar input points");
     }
     CGAL::Scale_space_surface_reconstruction_3<Kernel> reconstruction(original.begin(), original.end());
     Weighted_PCA_smoother<Kernel> smoother = radius == 0
@@ -75,9 +104,19 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
             throw std::runtime_error("Scale-space smoothing produced duplicate, collinear or non-finite points");
         }
     }
-    reconstruction.reconstruct_surface(Advancing_front_mesher<Kernel>(max_edge_length, ratio, beta));
-
     const auto begin = reconstruction.points_begin();
+    if (use_alpha_shape) {
+        if (!spans_volume(begin, reconstruction.points_end())) {
+            throw std::runtime_error("Alpha-shape meshing needs non-coplanar smoothed points");
+        }
+        const double squared_radius = alpha_radius == 0 ? smoother.squared_radius() : alpha_radius * alpha_radius;
+        if (!std::isfinite(squared_radius) || squared_radius <= 0) {
+            throw std::runtime_error("Could not determine a positive finite squared alpha radius");
+        }
+        reconstruction.reconstruct_surface(Alpha_shape_mesher<Kernel>(squared_radius, false, force_manifold));
+    } else {
+        reconstruction.reconstruct_surface(Advancing_front_mesher<Kernel>(max_edge_length, ratio, beta));
+    }
     const auto nfaces = std::distance(reconstruction.facets_begin(), reconstruction.facets_end());
     if (nfaces <= 0 || nfaces > limit) {
         throw std::runtime_error("Scale-space meshing produced no triangles or exceeded the index limit");
@@ -93,6 +132,21 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         }
         faces.row(i) << static_cast<int>(a), static_cast<int>(b), static_cast<int>(c);
     }
+    if (force_manifold) {
+        // 不以仅边计数代替点邻域检查；复检 CGAL 实际返回的整组面。
+        const std::vector<std::array<std::size_t, 3>> polygons(
+            reconstruction.facets_begin(), reconstruction.facets_end());
+        std::set<std::array<std::size_t, 3>> keys;
+        for (auto key : polygons) {
+            std::sort(key.begin(), key.end());
+            if (!keys.insert(key).second) {
+                throw std::runtime_error("Manifold alpha meshing produced coincident faces");
+            }
+        }
+        if (!CGAL::Polygon_mesh_processing::is_polygon_soup_a_polygon_mesh(polygons)) {
+            throw std::runtime_error("Alpha meshing did not produce an oriented manifold surface");
+        }
+    }
     compas::RowMatrixXd smoothed(xyz.rows(), 3);
     for (i = 0; i < xyz.rows(); ++i) {
         const auto& p = begin[i];
@@ -106,5 +160,6 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
 NB_MODULE(_scale_space, m)
 {
     m.def("reconstruct", &reconstruct, "points"_a, "iterations"_a, "smoothing_radius"_a,
-          "max_edge_length"_a, "radius_ratio_bound"_a, "beta"_a);
+          "max_edge_length"_a, "radius_ratio_bound"_a, "beta"_a,
+          "use_alpha_shape"_a, "alpha_radius"_a, "force_manifold"_a);
 }
