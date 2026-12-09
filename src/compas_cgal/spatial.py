@@ -4,6 +4,8 @@ import operator
 import numpy as np
 
 from compas_cgal import _aabb  # type: ignore
+from compas_cgal import _mesh_query_native  # type: ignore
+from compas_cgal._mesh_query import _query_mesh_arrays
 from compas_cgal import _point_search  # type: ignore
 from compas_cgal.repair import _validate
 
@@ -57,3 +59,25 @@ class PointKDTree:
     def get_points_in_box(self, lower, upper):
         """返回闭合轴对齐盒内的原点索引，按原输入顺序排列。"""
         return self._index.box(_query_points([lower, upper])).reshape(-1)
+
+
+class ClosedMeshClassifier:
+    """可复用的封闭三角网格点分类器；按壳层奇偶规则判定。"""
+
+    def __init__(self, vertices, faces):
+        self._classifier = _mesh_query_native.ClosedMeshClassifier(*_query_mesh_arrays((vertices, faces)))
+
+    def classify(self, points):
+        """按输入点顺序返回标签：1 内部、0 边界、-1 外部。"""
+        return self._classifier.classify(_query_points(points)).reshape(-1)
+
+
+def get_mesh_hausdorff_distance(mesh_a, mesh_b, *, error_bound, symmetric=True):
+    """在指定绝对误差界内估计三角面之间的 Hausdorff 距离。
+
+    对称模式取两个方向较大值。单向模式只算从 mesh_a 到 mesh_b；
+    计算针对整张表面，不是顶点采样距离。可使用有边界的网格。
+    """
+    return _mesh_query_native.hausdorff(
+        *_query_mesh_arrays(mesh_a), *_query_mesh_arrays(mesh_b), float(error_bound), symmetric,
+    )

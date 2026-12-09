@@ -77,3 +77,7 @@ CGAL 6.2.1 `Polygon_repair::repair` 及 `Polygon_set_2` 使用精确内核。支
 ## 精确测地路径输出（已实现待验收）
 
 复用已有精确测地求解器与 CGAL 6.2.1 `shortest_path_points_to_source_points`，返回跨三角面路径点、长度和最近源序号。支持顶点与投影后的空间点，不重写距离场。用例覆盖跨面、投影和不可达；原生集中回归尚未执行。
+
+## 封闭网格内外与表面 Hausdorff 距离（已实现待验收）
+
+用 CGAL 6.2.1 `Side_of_triangle_mesh` 返回内、外、边界；`bounded_error_Hausdorff_distance` 与对称版本用于表面距离。共用测量模块的网格输入检查，不重复实现最近点。集中原生回归未执行。
