@@ -53,3 +53,7 @@
 ## 二维网格细化角度（已实现待验收）
 
 原 `refined_delaunay_mesh` 显式传入 `min_angle`，使用 CGAL 6.2.1 的平方正弦形状条件；未传入时保留旧默认。新增几何角度/非法参数回归，Windows/Linux Python 3.12 原生回归待执行。
+
+## Catmull–Clark 混合多边形（已实现待验收）
+
+沿用现有 Python 入口和 `CGAL::Subdivision_method_3::CatmullClark_subdivision`，支持变长面索引，正迭代输出四边形；零迭代返回输入副本而不是走四边形转换。新增混合面、零迭代、非法索引回归。Windows/Linux Python 3.12 尚未原生回归。
