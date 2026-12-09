@@ -33,3 +33,5 @@
 仍待完成：官方 126 包的算法级核对、许可证和依赖核对。此文件不作为允许开始新增接口的完成标记。
 
 首批功能族逐项核对：[网格修复、布尔、重网格、Alpha Wrap、AABB](cgal-priority-package-audit.md)。
+
+继续核对：[三角剖分、凸包和曲面简化](cgal-triangulation-hull-simplification-audit.md)。
