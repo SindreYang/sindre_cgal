@@ -93,3 +93,7 @@ CGAL 6.2.1 平均值、Tutte、离散保面积、离散保角、LSCM 共用 `par
 ## 控制点曲面形变（已实现待验收）
 
 CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `deform_mesh`，支持 ROI 和目标锚点，输出新坐标而不重连面。约束不一致与不可解须报错。待 Windows/Linux 3.12 集中回归。
+
+## 三角网格减面（已实现待验收）
+
+`simplification.simplify_mesh` 接入 CGAL 6.2.1 边折叠。保留边比例为目标值，拓扑和保护约束可能提前结束。默认固定开放边界，可用原顶点索引额外保护特征边；输出仍为 NumPy 顶点/三角面，索引重新压紧。它不是网格修复，不承诺不自交或绝对误差上限。CGAL Surface Mesh Simplification 为 GPL-3.0-or-later 或商业许可，发布前需核对。Linux x64 CPython 3.12.16 已原生编译该模块并通过 10 项针对性用例；Windows 和全量 wheel 集中回归待执行。
