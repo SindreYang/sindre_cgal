@@ -35,3 +35,5 @@
 首批功能族逐项核对：[网格修复、布尔、重网格、Alpha Wrap、AABB](cgal-priority-package-audit.md)。
 
 继续核对：[三角剖分、凸包和曲面简化](cgal-triangulation-hull-simplification-audit.md)。
+
+继续核对：[点集、形状检测与重建](cgal-pointset-reconstruction-audit.md)。
