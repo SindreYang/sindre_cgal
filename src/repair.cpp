@@ -54,9 +54,10 @@ std::tuple<compas::RowMatrixXd,compas::RowMatrixXi> refine(
     auto [points,triangles]=read_soup(v,f);
     if (triangles.empty())
         return {compas::RowMatrixXd(v),compas::RowMatrixXi(f)};
+    // CGAL 6.2.1 内部用 int 常量调用 std::min；上面已校验转换范围。
     const bool success=PMP::autorefine_triangle_soup(
         points,triangles,CGAL::parameters::apply_iterative_snap_rounding(true)
-        .number_of_iterations(iterations).snap_grid_size(grid_size));
+        .number_of_iterations(iterations).snap_grid_size(static_cast<int>(grid_size)));
     if (!success || triangles.empty() || PMP::does_triangle_soup_self_intersect(points,triangles))
         throw std::runtime_error("CGAL autorefinement did not produce a nonempty intersection-free soup");
     if (points.size()>static_cast<std::size_t>(std::numeric_limits<int>::max()) ||
