@@ -109,3 +109,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 二维自然邻域坐标与插值（已实现待验收）
 
 `interpolation.NaturalNeighborInterpolator2D` 建一次 CGAL 6.2.1 Delaunay 索引，`natural_neighbor_coordinates_2` 用精确内核计算并归一化后转 float64。提供批量稀疏权重（原站点行号）、标量和多通道插值。凸包边可求值，凸包外不外推。CGAL Interpolation 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译及 10 项专项通过，Windows 和双平台全量验收待执行。
+
+## 二维多边形重心坐标（已实现待验收）
+
+`interpolation.get_polygon_barycentric_coordinates` 绑定 CGAL 6.2.1 平均值、Wachspress 和离散调和坐标；返回原环顺序的权重。平均值支持简单凹多边形，其他两种要求严格凸；边界可求值，域外为 NaN。与点集自然邻域及曲面 UV 展平不重复。Linux x64 CPython 3.12.16 原生编译并通过 11 项新增和 10 项自然邻域用例。Windows 和双平台全量回归待执行。

@@ -1,10 +1,10 @@
-"""二维散点自然邻域插值。"""
+"""二维散点自然邻域插值和多边形重心坐标。"""
 
 import numpy as np
 
 from ._interpolation_2 import NaturalNeighbor2
 
-__all__ = ["NaturalNeighborInterpolator2D"]
+__all__ = ["NaturalNeighborInterpolator2D", "get_polygon_barycentric_coordinates"]
 
 
 class NaturalNeighborInterpolator2D:
@@ -39,3 +39,17 @@ class NaturalNeighborInterpolator2D:
             w = weights if values.ndim == 1 else weights[:, None]
             output[valid] = np.add.reduceat(values[idx] * w, offsets[:-1][valid], axis=0)
         return output
+
+
+def get_polygon_barycentric_coordinates(polygon, queries, *, method="mean_value"):
+    """返回 (Q,N) 广义重心权重，一列对应一个原多边形顶点。
+
+    polygon 为 (N,2) 简单顶点环，不重复首点；顺逆时针均可。
+    mean_value 支持凹多边形，wachspress 和 discrete_harmonic 要求严格凸。
+    边界点可计算，域外查询整行 NaN；不做外推。权重为 float64。
+    """
+    from ._polygon_barycentric_2 import weights
+
+    P = np.asarray(polygon, dtype=np.float64, order="C")
+    Q = np.asarray(queries, dtype=np.float64, order="C")
+    return weights(P, Q, method)
