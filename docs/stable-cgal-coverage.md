@@ -85,3 +85,7 @@ CGAL 6.2.1 `Polygon_repair::repair` 及 `Polygon_set_2` 使用精确内核。支
 ## 形状直径与曲面分割（已实现待验收）
 
 CGAL 6.2.1 `sdf_values`、`sdf_values_postprocessing`、`segmentation_from_sdf_values`。原单位和后处理归一化选项共享计算；已有逐面值可直接分割，无须重算。回归覆盖数值、逐面标签及异常输入；待 Windows/Linux Python 3.12 集中验收。
+
+## 单连通开口曲面展平（已实现待验收）
+
+CGAL 6.2.1 平均值、Tutte、离散保面积、离散保角、LSCM 共用 `parameterize_disk`；UV 保持原点序，明确要求单个拓扑圆盘，不隐式切缝。回归覆盖五种方案及不合格拓扑，待 Windows/Linux Python 3.12 集中执行。
