@@ -230,6 +230,56 @@ def pointset_reduction(
     return _reconstruction.pointset_reduction(P, spacing)
 
 
+def _positive_int32(value, name):
+    """拒绝浮点截断、布尔值及超过原生索引范围的控制参数。"""
+    from operator import index
+
+    if isinstance(value, (bool, np.bool_)):
+        raise TypeError(f"{name} must be an integer, not a boolean")
+    value = index(value)
+    if not 1 <= value <= np.iinfo(np.int32).max:
+        raise ValueError(f"{name} must fit in a positive 32-bit integer")
+    return value
+
+
+def get_pointset_hierarchy_indices(points, *, cluster_size=10, maximum_variation=1.0 / 3.0):
+    """按局部密度和表面变化自适应降采样，返回递增的原始 int32 行号。
+
+    输入为非空有限 (N,3) 坐标。算法按簇大小与变化量分裂，优先保留
+    各簇中最接近重心的输入点；退化且无法拆分的簇可只保留一个代表。
+    cluster_size 是正整数，maximum_variation 在 (0, 1/3] 内。
+    不修改输入，也不承诺固定保留比例；可用行号同步筛选颜色、法线等属性。
+    """
+    from compas_cgal import _pointset_processing
+
+    P = np.asarray(points, dtype=np.float64, order="C")
+    size = _positive_int32(cluster_size, "cluster_size")
+    return _pointset_processing.hierarchy_indices(P, size, float(maximum_variation))
+
+
+def pointset_wlop_regularization(
+    points, *, retain_percentage=20.0, neighbor_radius=None, iterations=35, require_uniform_sampling=False
+):
+    """按 WLOP 对无向点云降采样并去噪，返回新的 (M,3) float64 坐标。
+
+    输入至少三个不同的有限三维点，不修改输入。M 为保留百分比乘点数后
+    向下取整，结果必须至少有一个点。neighbor_radius 为坐标单位下的
+    正半径，None 采用 CGAL 的八倍平均间距规则。iterations 为正整数。
+    require_uniform_sampling=True 启用原始点密度补偿。
+    采样初始化由 CGAL 随机化；输出不是输入点的子集，不返回原行号。
+    """
+    from compas_cgal import _pointset_processing
+
+    if not isinstance(require_uniform_sampling, (bool, np.bool_)):
+        raise TypeError("require_uniform_sampling must be a boolean")
+    steps = _positive_int32(iterations, "iterations")
+    radius = 0.0 if neighbor_radius is None else float(neighbor_radius)
+    if neighbor_radius is not None and not radius > 0:
+        raise ValueError("neighbor_radius must be positive or None")
+    P = np.asarray(points, dtype=np.float64, order="C")
+    return _pointset_processing.wlop(P, float(retain_percentage), radius, steps, bool(require_uniform_sampling))
+
+
 def pointset_smoothing(
     points: Union[list[Point], FloatNx3],
     neighbors: int = 8,

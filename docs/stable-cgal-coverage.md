@@ -18,7 +18,7 @@
 | Spatial searching | 部分投影 | AABB、射线、最近点、KD-tree |
 | Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
 | Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
-| Point set / reconstruction | 部分采样、平滑、Poisson、推进前沿；加权 PCA 尺度空间重建 | 其他点云处理、尺度空间其他平滑方式、形状检测 |
+| Point set / reconstruction | 网格和分层降采样、WLOP、平滑、Poisson、推进前沿；加权 PCA 尺度空间重建 | 其他点云处理、尺度空间其他平滑方式、形状检测 |
 | Surface algorithms | 测地线、细分、骨架；网格简化、参数化与变形已实现，待集中验收 | 专项复检、真实网格、Windows/Linux 全量回归 |
 | Mesh generation | 部分 | Mesh_2、Mesh_3、四面体重划分 |
 | Hull / optimization / interpolation | 待补 | 凸包、包围体、几何优化、插值 |
@@ -141,3 +141,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 尺度空间 Alpha 建面（已实现待验收）
 
 沿用 `reconstruction.scale_space_surface_reconstruction`，选择 `mesher="alpha_shape"` 切换到 CGAL 6.2.1 `Alpha_shape_mesher`。在同一加权 PCA 平滑点上选面，不修改点行号，也不引入第二个重建函数。Alpha 半径以坐标长度为单位，默认复用平滑半径；原始点与平滑点都必须不共面。原生普通模式为奇异面输出方向相反的双面；`force_manifold=True` 显式允许删面，并复检重复面、边绕序及顶点流形性。流形不代表水密或无自交。用于重建而非独立的 Alpha Shape 三维拓扑查询，也不同于 Alpha Wrap 包络；未承诺分壳元数据。CGAL Scale-space 与用于拓扑复检的 PMP Mesh Repair 均采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，并通过 17 项专项及 46 项既有重建用例。完整 Bunny 扫描（35,947 点）：默认普通模式输出 141,500 面（包含双面薄片），默认流形请求被拓扑复检拒绝；设置 `alpha_radius=0.005`（该模型坐标单位）后流形模式通过复检，输出 59,094 面。该半径是单模型实测参数，不是全局默认。双平台全量回归待执行。
+
+## 点云自适应降采样与 WLOP（已实现待验收）
+
+`reconstruction.get_pointset_hierarchy_indices` 绑定 CGAL 6.2.1 `hierarchy_simplify_point_set`，按簇内点数和表面变化自适应划分，返回原始点行号以同步筛选其他属性。它不修改坐标，也不指定保留比例；现有固定网格降采样入口不变。独立的 `reconstruction.pointset_wlop_regularization` 绑定 `wlop_simplify_and_regularize_point_set`，按比例采样，再优化为新坐标；可指定邻域、迭代次数和密度补偿。该模式不承诺原始行号或确定的输出顺序。两者均复用 [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3)，采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，30 项专项和 15 项既有点云/Poisson 回归通过。35,947 点 Bunny 扫描：分层设置 `cluster_size=10`、`maximum_variation=0.08`，保留 4,904 个唯一原始行；WLOP 设置 20%、8 次迭代并启用密度补偿，输出 7,189 个有限且互异的新坐标。双平台全量回归待执行。
