@@ -89,3 +89,7 @@ CGAL 6.2.1 `sdf_values`、`sdf_values_postprocessing`、`segmentation_from_sdf_v
 ## 单连通开口曲面展平（已实现待验收）
 
 CGAL 6.2.1 平均值、Tutte、离散保面积、离散保角、LSCM 共用 `parameterize_disk`；UV 保持原点序，明确要求单个拓扑圆盘，不隐式切缝。回归覆盖五种方案及不合格拓扑，待 Windows/Linux Python 3.12 集中执行。
+
+## 控制点曲面形变（已实现待验收）
+
+CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `deform_mesh`，支持 ROI 和目标锚点，输出新坐标而不重连面。约束不一致与不可解须报错。待 Windows/Linux 3.12 集中回归。
