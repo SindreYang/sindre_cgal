@@ -1,0 +1,44 @@
+# 内核、胞腔、几何优化与支持包核对
+
+对照 `956455c0ed88c66cb1d753a8e682b79baf906a54` 的 53 个源码文件及官方手册。只记录重复、缺口及内部依赖，不代表实现或验收。
+
+| 官方包 | 核对结论 |
+|---|---|
+| [Algebraic_foundations](https://doc.cgal.org/latest/Algebraic_foundations/index.html) | 内部代数概念和 traits，不公开模板类型。 |
+| [Number_types](https://doc.cgal.org/latest/Number_types/index.html) | 精确内核使用数值后端；不复制数值类。 |
+| [Modular_arithmetic](https://doc.cgal.org/latest/Modular_arithmetic/index.html) | 后端模映射和 CRT，不新增通用代数库。 |
+| [Polynomial](https://doc.cgal.org/latest/Polynomial/index.html) | 系数转换按实际根/交点使用，不公开模板容器。 |
+| [Algebraic_kernel_d](https://doc.cgal.org/latest/Algebraic_kernel_d/index.html) | 代数根隔离与曲线求交为候选，与排列共用。 |
+| [Matrix_search](https://doc.cgal.org/latest/Matrix_search/index.html) | 无独立有序/单调矩阵搜索；按数值选优合同接入。 |
+| [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | Eigen 稀疏分解不是约束 QP；独立 LP/QP 候选，验可行、无界与不可行。 |
+| [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
+| [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 无 dD 线性谓词/交集；与低维共用数组合同，不外露内核。 |
+| [Circular_kernel_2](https://doc.cgal.org/latest/Circular_kernel_2/index.html) | 无平面圆弧交点/重叠；曲边排列共用同一交集后端。 |
+| [Circular_kernel_3](https://doc.cgal.org/latest/Circular_kernel_3/index.html) | 无球、圆、弧交集；不是球面三角化。 |
+| [Polyhedron](https://doc.cgal.org/latest/Polyhedron/index.html) | 已有 Polyhedron_3 转换与 Poisson 内部使用，不另建容器。 |
+| [HalfedgeDS](https://doc.cgal.org/latest/HalfedgeDS/index.html) | 半边表示在内部；请求拓扑时返回索引。 |
+| [Combinatorial_map](https://doc.cgal.org/latest/Combinatorial_map/index.html) | 可定向胞腔容器为内部依赖；拓扑结果由算法返回。 |
+| [Generalized_map](https://doc.cgal.org/latest/Generalized_map/index.html) | 不可定向组合结构为依赖；实际算法须区分适用域。 |
+| [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 胞腔空间划分、跨维邻接有独立价值；和动态空间划分统一结果，不外露容器。 |
+| [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 既有网格布尔不支持 Nef 的低维、开闭或无界语义；只补区别部分。 |
+| [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 非凸体的严格/近似凸分解缺失；测试区分额外空间与准确覆盖。 |
+| [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 闭合体 Minkowski 和缺失；可复用 Nef 与凸分解，不能用并集替代。 |
+| [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | 无曲率脊线和脐点输出；复用曲率估计，输出数值折线/点。 |
+| [Jet_fitting_3](https://doc.cgal.org/latest/Jet_fitting_3/index.html) | Jet 平滑已有；主曲率、方向及局部导数仍是差异。 |
+| [Stream_lines_2](https://doc.cgal.org/latest/Stream_lines_2/index.html) | 无二维数值向量场流线；只补积分/布局的几何结果，不做显示。 |
+| [Classification](https://doc.cgal.org/latest/Classification/index.html) | 没有监督几何分类；形状检测与分割不等价，先明确特征和标签合同。 |
+| [Bounding_volumes](https://doc.cgal.org/latest/Bounding_volumes/index.html) | 现有 AABB 不是最小包围圆、球、椭球或二维定向包围；共用包围体查询。 |
+| [Inscribed_areas](https://doc.cgal.org/latest/Inscribed_areas/index.html) | 无最大面积/周长内接 k 边形；复用凸包并返回原点索引。 |
+| [Polytope_distance_d](https://doc.cgal.org/latest/Polytope_distance_d/index.html) | 已有点到面距离；凸体之间的距离和两侧见证点未覆盖。 |
+| [Principal_component_analysis](https://doc.cgal.org/latest/Principal_component_analysis/index.html) | PCA 法线和体积质心已有；补通用点/几何元的拟合线面与加权质心。 |
+| [Optimal_bounding_box](https://doc.cgal.org/latest/Optimal_bounding_box/index.html) | 无 3D 优化定向包围盒；与包围体共用输出，不承诺精确全局最优。 |
+| [STL_Extension](https://doc.cgal.org/latest/STL_Extension/index.html) | 通用容器、迭代器和模板设施，不公开。 |
+| [BGL](https://doc.cgal.org/latest/BGL/index.html) | Dual、连通与折线拼接均以内层调用承载；具体算法返回索引，不重包 BGL。 |
+| [Solver_interface](https://doc.cgal.org/latest/Solver_interface/index.html) | 外部 QP/MIP/稀疏求解适配依赖上层算法验 wheel；独立 QP 归 QP_solver。 |
+| [Property_map](https://doc.cgal.org/latest/Property_map/index.html) | 点、法线和边约束已使用属性映射；保持数组输入，不公开映射容器。 |
+| [Weights](https://doc.cgal.org/latest/Weights/index.html) | 热法内部用权重；可重用边/角权重的数值输出是独立用途，不重做求解器。 |
+| [Cone_spanners_2](https://doc.cgal.org/latest/Cone_spanners_2/index.html) | 无 Theta/Yao 锥形稀疏图；候选输出边与权重，不包含绘图。 |
+| [Circulator](https://doc.cgal.org/latest/Circulator/index.html) | 句柄和循环访问器是实现细节，必要时返回邻接索引。 |
+| [Generator](https://doc.cgal.org/latest/Generator/index.html) | 可控采样、扰动和退化用例生成有独立几何用途；与表面采样共用合同。 |
+| [Miscellany](https://doc.cgal.org/latest/Miscellany/index.html) | 计时、哈希、并查集是通用设施，不另公开。 |
+| [Stream_support](https://doc.cgal.org/latest/Stream_support/index.html) | 流式读写及格式化不加，输入仍用原生数组。 |

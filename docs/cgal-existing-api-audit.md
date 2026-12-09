@@ -45,3 +45,5 @@
 继续核对：[空间查询、Voronoi 与插值](cgal-spatial-interpolation-audit.md)。
 
 继续核对：[高维与受限剖分、体网格](cgal-advanced-triangulation-meshing-audit.md)。
+
+最后一批：[内核、胞腔、几何优化与支持包](cgal-kernel-cells-support-audit.md)。首轮核对 123/123；见[实施顺序](cgal-expansion-sequence.md)。
