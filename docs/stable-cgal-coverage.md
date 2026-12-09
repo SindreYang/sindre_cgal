@@ -113,3 +113,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 二维多边形重心坐标（已实现待验收）
 
 `interpolation.get_polygon_barycentric_coordinates` 绑定 CGAL 6.2.1 平均值、Wachspress 和离散调和坐标；返回原环顺序的权重。平均值支持简单凹多边形，其他两种要求严格凸；边界可求值，域外为 NaN。与点集自然邻域及曲面 UV 展平不重复。Linux x64 CPython 3.12.16 原生编译并通过 11 项新增和 10 项自然邻域用例。Windows 和双平台全量回归待执行。
+
+## 二维 Alpha Shape（已实现待验收）
+
+`alpha_shape.AlphaShape2D` 复用 CGAL 6.2.1 的二维非加权 Delaunay 与 Alpha 谱。按平方半径查询三角面和边界，普通模式额外返回奇异边、孤立输入点；保留原 NumPy 行号。临界值为 float64 近似。不混同 Alpha Wrap，也不涵盖二维加权或三维 Alpha Shape。CGAL Alpha Shapes 2 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译及 11 项专项通过；Windows 和双平台全量回归待执行。
