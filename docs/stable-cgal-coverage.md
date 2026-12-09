@@ -41,3 +41,5 @@
 - PR [#1](https://github.com/SindreYang/sindre_cgal/pull/1)：原生检测、autorefinement、Alpha Wrap 与 CGAL 6.2.1 配置已提交；未完成编译及算法验收。
 - 提交 d82b4abe937d4055eb265679a53da1822c79c90b 的 [PR 检查](https://github.com/SindreYang/sindre_cgal/actions/runs/48241681048) 已通过；[构建 CI](https://github.com/SindreYang/sindre_cgal/actions/runs/48241678577) 首次核对时仍运行中。检查清单通过不等于原生编译或测试通过。
 - Python 包名迁移、完整官方包清单审计、许可证逐包核对、真实模型回归尚未完成。
+
+- [CGAL 6.2.1 逐包覆盖初表](cgal-6.2.1-package-inventory.md)：区分原有部分绑定、内部使用和仍待审计。功能与测试先集中提交，再统一回归 Windows/Linux x64 CPython 3.12。
