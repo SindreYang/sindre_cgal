@@ -101,3 +101,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 曲面骨架索引图（已实现待验收）
 
 复用 CGAL 6.2.1 `Mean_curvature_flow_skeletonization`，`get_mesh_skeleton_graph` 返回骨架点、索引边、逐点原网格顶点分组；边为空也保留骨架点。两个既有端点接口保留返回样式，走同一求解器。前置检查拒绝开口、多连通分量、退化、非流形和孤立输入点；不作为自相交检测。Linux x64 CPython 3.12.16 原生编译及 10 项骨架专项用例已通过；Windows 和全量回归待执行。
+
+## 无法线点云推进前沿重建（已实现待验收）
+
+`reconstruction.advancing_front_surface_reconstruction` 直接绑定 CGAL 6.2.1，返回原始点行号的三角面，支持开口与闭合样本；不新增、不移动点，不把未用点当算法错误。不替换需要法线的原 Poisson 入口。拒绝重复、非有限及共线输入，不承诺水密或无孔。该 CGAL 包采用 GPL-3.0-or-later 或商业许可，发布前须核对。Linux x64 CPython 3.12.16 已原生编译，12 项新增用例及 15 项重建既有用例均通过。Windows 和全量 wheel 回归待执行。

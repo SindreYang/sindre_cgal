@@ -11,6 +11,20 @@ from .types import FloatNx3
 from .types import IntNx3
 
 
+def advancing_front_surface_reconstruction(points, *, radius_ratio_bound=5.0, beta=0.52):
+    """从无须法线的点集重建三角曲面，返回 (M,3) 原始顶点行索引。
+
+    points 是有限的 (N,3) 坐标，不允许重复点或共线点集；平面点集可用。
+    radius_ratio_bound 为正数；beta 为候选二面角楔形的半角，单位弧度，
+    接受 (0, pi/2) 范围。不会创建或移动顶点；允许开边界和未使用点，
+    不保证封闭、无孔或使用全部输入点。没有有效面时抛出 RuntimeError。
+    """
+    from compas_cgal import _advancing_front
+
+    P = np.asarray(points, dtype=np.float64, order="C")
+    return _advancing_front.reconstruct(P, float(radius_ratio_bound), float(beta))
+
+
 def poisson_surface_reconstruction(
     points: Union[list[Point], FloatNx3],
     normals: Union[list[Vector], FloatNx3],
