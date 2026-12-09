@@ -84,7 +84,7 @@
 | Polygon Mesh Processing | Polygon_mesh_processing | 部分绑定 | measure、isolines；网格测量、等值线及其他间接用途须按 API 拆分 | test_measure.py、test_isolines.py |
 | Polygon Mesh Processing | PMP_Boolean_operations | 部分绑定 | booleans（布尔、split、来源映射）、intersections.intersection_mesh_mesh | test_booleans.py、test_intersections.py |
 | Polygon Mesh Processing | PMP_Remeshing | 部分绑定 | meshing.trimesh_remesh | test_meshing.py |
-| Polygon Mesh Processing | PMP_Mesh_repair | 部分绑定 | repair.get_self_intersections / has_self_intersections / autorefine；其他修复函数待审计 | test_repair.py |
+| Polygon Mesh Processing | PMP_Mesh_repair | 部分绑定 | repair.get_self_intersections / has_self_intersections / autorefine；本分支新增 repair.clean_triangle_soup，待验收；其他修复函数待审计 | test_repair.py、test_soup_cleanup.py |
 | Polygon Mesh Processing | Subdivision_method_3 | 部分绑定 | subdivision（Catmull-Clark、Loop、Sqrt3） | test_subdivision.py |
 | Polygon Mesh Processing | Surface_mesh_segmentation | 待审计 | — | — |
 | Polygon Mesh Processing | Surface_mesh_simplification | 待审计 | — | — |

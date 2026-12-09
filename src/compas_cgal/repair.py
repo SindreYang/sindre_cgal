@@ -58,3 +58,14 @@ def alpha_wrap_points(points, *, alpha, offset):
     if v.ndim != 2 or v.shape[1] != 3 or not len(v) or not np.isfinite(v).all():
         raise ValueError("points must be finite with nonempty shape (N, 3)")
     return _alpha_wrap.alpha_wrap_points(v, alpha, offset)
+
+
+def clean_triangle_soup(vertices, faces, *, require_same_orientation=True):
+    """合并坐标完全一致的顶点，移除退化面、重复面及孤立点。
+
+    默认只把同朝向的重合三角面视为重复；显式关闭可合并反向面。
+    输出为新数组，索引可能重排；不做补洞、焊接近邻点或自相交修复。
+    """
+    from compas_cgal import _soup_cleanup  # type: ignore
+
+    return _soup_cleanup.clean_triangle_soup(*_validate(vertices, faces), require_same_orientation)
