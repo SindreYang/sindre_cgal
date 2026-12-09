@@ -99,3 +99,38 @@ def closest_points_on_polyline(query_points: PointsList, polyline: PointsList) -
     queries = np.asarray(query_points, dtype=np.float64)
     poly = np.asarray(polyline, dtype=np.float64)
     return _closest_points(queries, poly)
+
+
+def simplify_planar_polylines(polylines, tolerance, *, closed=False):
+    """联合简化 (Ni,2) 折线，保留端点、交会和不同折线的拓扑。
+
+    closed 可以是一个布尔值或与折线等长的布尔列表。闭合线可传重复
+    首点；返回环省略该重复点。输入批次次序不变，交点可能补入折线。
+    tolerance 是输入坐标单位下的点到替代线段距离上限（不是双向
+    Hausdorff 距离）。实现与原有逐线 Douglas–Peucker 独立。
+    """
+    from ._planar_polyline_simplification import simplify
+
+    lines = [np.asarray(line, dtype=np.float64, order="C") for line in polylines]
+    if isinstance(closed, (bool, np.bool_)):
+        flags = np.full(len(lines), closed, dtype=np.bool_)
+    else:
+        flags = np.asarray(closed)
+        if flags.shape != (len(lines),) or (flags.size and flags.dtype.kind != "b"):
+            raise ValueError("Expected one boolean closed flag per polyline")
+    for i, line in enumerate(lines):
+        if line.ndim != 2 or line.shape[1] != 2:
+            raise ValueError("Expected finite Nx2 planar polylines")
+        if flags[i] and len(line) >= 2 and np.array_equal(line[0], line[-1]):
+            lines[i] = line[:-1]
+
+    tolerance = float(tolerance)
+    if not np.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("Planar simplification tolerance must be finite and nonnegative")
+    if not lines:
+        return []
+    offsets = np.cumsum([0] + [len(line) for line in lines], dtype=np.int64)
+    if offsets[-1] >= np.iinfo(np.int32).max:
+        raise OverflowError("Polylines exceed the index limit")
+    points, ranges = simplify(np.concatenate(lines), offsets.astype(np.int32), flags.astype(np.int32), tolerance)
+    return [points[a:b].copy() for a, b in zip(ranges[:-1], ranges[1:])]

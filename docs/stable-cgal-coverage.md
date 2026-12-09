@@ -129,3 +129,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 二维加权 Alpha Shape（已实现待验收）
 
 `AlphaShape2D(points, weights=...)` 绑定 CGAL 6.2.1 正则三角剖分，输入点行号不变，被遮蔽点可单独查询。接受非负幂阈值，精确平移权重和阈值规避 CGAL 内部负哨兵，不改变幂判定。普通模式保持原生可见孤立点语义。Linux x64 CPython 3.12.16 原生编译；10 项新增及 11 项二维非加权回归通过。Windows/Linux 全量回归待执行。
+
+## 二维多折线保拓扑简化（已实现待验收）
+
+`polylines.simplify_planar_polylines` 在 CGAL 6.2.1 共享约束三角剖分中联合简化开线与闭环，保护相互交会，误差限为原点到替代线段距离；非双向 Hausdorff。与既有逐线 Douglas–Peucker 独立。交点以精确内核处理，转 float64 时检查坍缩和新交会。CGAL Polyline Simplification 2 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，11 项新增及 10 项既有折线回归通过。双平台全量回归待执行。
