@@ -1,0 +1,35 @@
+"""稳定 CGAL 三角面集合检测及精确切分接口。"""
+import numpy as np
+
+from compas_cgal import _repair  # type: ignore
+
+
+def _validate(vertices, faces):
+    """转换 NumPy 输入，拒绝无效索引及非有限坐标。"""
+    v = np.asarray(vertices, dtype=np.float64, order="C")
+    f = np.asarray(faces)
+    if v.ndim != 2 or v.shape[1] != 3 or not np.isfinite(v).all():
+        raise ValueError("vertices must be finite with shape (N, 3)")
+    if f.ndim != 2 or f.shape[1] != 3 or f.dtype.kind not in "iu":
+        raise ValueError("faces must contain integer indices with shape (M, 3)")
+    if len(v) > np.iinfo(np.int32).max or len(f) > np.iinfo(np.int32).max:
+        raise ValueError("mesh exceeds int32 indexing")
+    if f.size and (f.min() < 0 or f.max() >= len(v)):
+        raise ValueError("face index out of bounds")
+    return v, np.asarray(f, dtype=np.int32, order="C")
+
+
+def get_self_intersections(vertices, faces):
+    """返回 (K, 2) 原始面索引，退化面按 CGAL 约定为 (i,i)。"""
+    return _repair.get_self_intersections(*_validate(vertices, faces))
+
+
+def has_self_intersections(vertices, faces):
+    """判断三角面集合是否存在自相交或退化面。"""
+    return _repair.has_self_intersections(*_validate(vertices, faces))
+
+
+def autorefine(vertices, faces, *, iterations=5, grid_size=23):
+    """精确切分并迭代舍入；失败抛异常，不保证输出水密或流形。"""
+    v, f = _validate(vertices, faces)
+    return _repair.autorefine(v, f, iterations, grid_size)

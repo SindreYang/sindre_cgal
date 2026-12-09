@@ -1,0 +1,30 @@
+# sindre_cgal 稳定功能覆盖计划
+
+目标：CGAL 官方成熟、通用、有实际价值的算法尽可能完整覆盖；不是机械绑定所有模板。以 [官方包清单](https://doc.cgal.org/latest/Manual/packages.html) 为准逐包建立可追踪台账。当前编译基线 CGAL 6.1.1，升级 6.2 系列单独验收。
+
+状态：已有 = 上游存在接口、未重新验收；新增待验 = 已提交代码、未通过编译与测试；待补 = 尚未完成。以下为首批功能族台账，不是完整包级审计。
+
+| 功能族 | 已有 / 新增 | 后续补齐 |
+|---|---|---|
+| Kernel / arithmetic | 内部 EPICK/EPECK | 几何谓词、构造、精确数值 |
+| Mesh repair | 三角面集合检测、autorefinement 新增待验 | soup 修复、退化清理、缝合、补洞、拓扑检测 |
+| Boolean / corefinement | 布尔及面来源 | clip、split、corefine、体积语义 |
+| Mesh processing | remeshing、measure | 属性、法线、连通体、距离、边界 |
+| Alpha wrapping | 待补 | 水密流形外壳及形态误差 |
+| Spatial searching | 部分投影 | AABB、射线、最近点、KD-tree |
+| Triangulations | 二维部分 | 2D/3D Delaunay、约束、regular |
+| Polygon / arrangement | 直骨架部分 | 多边形布尔、偏移、排列、Voronoi |
+| Point set / reconstruction | 部分采样、平滑、Poisson | 法线定向、重建、形状检测 |
+| Surface algorithms | 测地线、细分、骨架 | 简化、参数化、变形 |
+| Mesh generation | 部分 | Mesh_2、Mesh_3、四面体重划分 |
+| Hull / optimization / interpolation | 待补 | 凸包、包围体、几何优化、插值 |
+| Remaining official packages | 待逐包审计 | 明确纳入或排除理由 |
+
+## 验收要求
+
+- 保留上游版权、许可及原有功能；逐包核对 CGAL GPL/LGPL/商业许可，不将 LGPL 封装视为底层授权豁免。
+- 稳定公开 API 优先；实验性、废弃、内部实现和极小众算法暂不纳入，逐项记录理由。
+- 原生三角面集合检测不经过 Surface_mesh 转换，避免输入面被隐式丢弃。退化面以 (i,i) 返回。
+- autorefinement 开启迭代坐标舍入；无法消除相交时抛异常。输出不承诺流形、水密、原始边界或属性不变；这不是完整 solid repair。
+- Windows/Linux CPython 3.12–3.14 安装、原有回归、异常输入、真实模型及性能验收后才标记完成。
+- 本次先保留原包名和固定 CGAL 版本以隔离算法编译问题；独立包命名迁移、依赖清理、CGAL 升级分开处理。
