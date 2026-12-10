@@ -13,8 +13,8 @@
 | [Spatial_searching](https://doc.cgal.org/latest/Spatial_searching/) | 平均间距、PCA 法线等内部使用邻域，但无面向点坐标的可复用 KNN。AABB 解决的是连续线段或三角面，不是点样本。 | 统一点查询，区分最近/最远、精确/近似及范围，返回原点号与定义清楚的距离；只按可验证的模式扩充。 |
 | [SearchStructures](https://doc.cgal.org/latest/SearchStructures/) | 无高维轴对齐范围树/矩形刺查询。 | 与点范围共享输出；如需维护区间/盒并用点反查，按盒查询合同实现，不再做同义的点范围 API。 |
 | [Box_intersection_d](https://doc.cgal.org/latest/Box_intersection_d/) | 已有 `box_intersection.get_box_overlap_pairs` 的单集合和双集合轴对齐盒重叠对，不与网格相交混用。 | 1 至 4 维，闭或半开，返回稳定去重的原始行号；任意维未公开。 |
-| [Orthtree](https://doc.cgal.org/latest/Orthtree/) | 无点的分层空间分区；现有点云网格降采样只选代表点。 | 只补有独立价值的自适应分区、叶分配/邻接等数组结果；点最近查询优先共用通用合同，不为每棵树重包。 |
-| [Spatial_sorting](https://doc.cgal.org/latest/Spatial_sorting/) | 无返回点排列的空间排序；CGAL 算法隐式整理内部插入顺序不算公开。 | 如补则用 Hilbert/空间排序后端返回原索引排列；不新增排序 traits、对象类型或显示。 |
+| [Orthtree](https://doc.cgal.org/latest/Orthtree/) | 已有 `point_orthtree.partition_points` 的二维及三维点分区，保留原始行到叶的映射。 | 输出分区父子及边界；不重复最近邻、点云降采样，暂未暴露 grade 和邻接策略。 |
+| [Spatial_sorting](https://doc.cgal.org/latest/Spatial_sorting/) | 已有 `spatial_sorting.get_spatial_sort_order` 的二维/三维 Hilbert 和多尺度排序。 | 中位数或坐标中点，返回原始索引；不新增排序 traits、数据对象或显示。 |
 | [Interpolation](https://doc.cgal.org/latest/Interpolation/) | 无散点自然邻居/插值；现有等值线依赖已提供的逐点标量。 | 自然/规则邻居权重与值插值共享数据转换；需保留权重及原索引、定义凸包外结果，表面版本单独验证前置条件。 |
 | [Barycentric_coordinates_2](https://doc.cgal.org/latest/Barycentric_coordinates_2/) | 精确测地线内部处理面内坐标，但未公开平面多边形坐标。 | 线段、三角形及简单多边形的广义坐标，方法用选项；与无固定边界的散点插值区别。验权重总和、仿射重构、落边。 |
 | [Barycentric_coordinates_3](https://doc.cgal.org/latest/Barycentric_coordinates_3/) | 已有 `barycentric_coordinates_3` 的精确四面体及闭合三角笼广义坐标。 | 三角笼支持均值、离散调和、Wachspress，后两者须凸；越域返回 NaN，边界按所在三角面求值。 |

@@ -228,3 +228,15 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Box_intersection_d](https://github.com/CGAL/cgal/tree/v6.2.1/Box_intersection_d)：`box_intersection.get_box_overlap_pairs` 支持 1～4 维单集合和双集合盒重叠，闭/半开边界可选，返回排序去重的原始下标。64,000 个格点立方体输出 789,516 个闭区间相触对，半开模式为零，均与解析值一致；27 项专项通过。
 - [Barycentric_coordinates_3](https://github.com/CGAL/cgal/tree/v6.2.1/Barycentric_coordinates_3)：`barycentric_coordinates_3` 提供四面体的精确仿射权重（可求外部有符号权重），及闭合三角笼的均值、离散调和、Wachspress 权重。后两种需凸笼；笼外 NaN、边界由实际所在三角形精确求值，浮点病态明确拒绝。21 项专项通过；250 顶点、496 面球形凸笼的 1,000 个查询经三种方法复核仿射重构，最大误差约 1.55e-15。
 - 上述 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 下 86 项新增与 49 项相关回归通过，Windows/Linux 集中全量回归待执行。
+
+## 双曲剖分、分层点分区和空间排序（已实现待双平台验收）
+
+- [Hyperbolic_triangulation_2](https://github.com/CGAL/cgal/tree/v6.2.1/Hyperbolic_triangulation_2)：`hyperbolic_triangulation.get_hyperbolic_delaunay` 使用精确圆内核，返回 Poincaré 单位圆盘的有限三角面与测地边、原始代表行号。无需 CORE 或 LEDA；检查单位圆严格内侧及重复点。10,000 点结果 19,470 面、29,469 边，复核所有面外接圆严格在域内。Linux 3.12 新增专项 18 项通过；GPL-3.0-or-later 或商业许可。
+- [Orthtree](https://github.com/CGAL/cgal/tree/v6.2.1/Orthtree)：`point_orthtree.partition_points` 接收 Nx2/Nx3 点，按桶容量和深度返回自适应四叉树/八叉树的格子边界、父子和原始行到叶号。以精确有理中点分割，保留重复点和缺点空格；不重复空间最近邻。37,706 个 Bunny 点均由对应格子包含。Linux 3.12 新增 20 项通过；GPL-3.0-or-later 或商业许可。
+- [Spatial_sorting](https://github.com/CGAL/cgal/tree/v6.2.1/Spatial_sorting)：`spatial_sorting.get_spatial_sort_order` 提供二维、三维 Hilbert 与多尺度排列，支持按中位点数或坐标中点分割。不更改坐标也不丢弃重复点。20 万三维点的 Hilbert 邻点平均距离从 0.662 降至 0.020（单位立方体）；Linux 3.12 新增 19 项通过。LGPL-3.0-or-later 或商业许可。
+
+## 凸分解与加权球曲面（已实现待双平台验收）
+
+- [Convex_decomposition_3](https://github.com/CGAL/cgal/tree/v6.2.1/Convex_decomposition_3)：`convex_decomposition.decompose_convex_pieces` 检查一致朝外的闭合单壳输入，用精确 Nef 集合分解并检查每块的支持平面与总体积；float64 结果复检拓扑和几何。604 面梳形解析网格分成 16 块、精确体积 75，独立分离轴验无内部重叠。15 项专项通过；不外露 Nef 通用容器。
+- [Skin_surface_3](https://github.com/CGAL/cgal/tree/v6.2.1/Skin_surface_3)：`skin_surface.generate_skin_surface` 接收正平方半径的加权球及收缩因子，提供原生收缩、可选细分及收缩因子为 1 的球并集，输出闭合壳标签。官方 caffeine、molecule_tunnel 分别产出 24,632 面及 216,480 面，闭壳校验通过。26 项专项通过。
+- 两组 CGAL 实现为 GPL-3.0-or-later 或商业许可。本批 Linux x64 CPython 3.12.16 共有 98 项新增测试与 69 项相关回归，Windows/Linux 全量验收待执行。

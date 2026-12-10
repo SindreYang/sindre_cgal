@@ -21,7 +21,7 @@
 | [Generalized_map](https://doc.cgal.org/latest/Generalized_map/index.html) | 不可定向组合结构为依赖；实际算法须区分适用域。 |
 | [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 胞腔空间划分、跨维邻接有独立价值；和动态空间划分统一结果，不外露容器。 |
 | [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 既有网格布尔不支持 Nef 的低维、开闭或无界语义；只补区别部分。 |
-| [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 非凸体的严格/近似凸分解缺失；测试区分额外空间与准确覆盖。 |
+| [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 已有 `convex_decomposition.decompose_convex_pieces` 的单闭壳精确凸分解与体积验证；多壳及体内分区仍未暴露。 |
 | [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 闭合体 Minkowski 和缺失；可复用 Nef 与凸分解，不能用并集替代。 |
 | [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | `surface_ridges.get_surface_ridges` 已从给定主曲率、主方向与导数提取脊线；脐点检测暂未暴露。 |
 | [Jet_fitting_3](https://doc.cgal.org/latest/Jet_fitting_3/index.html) | Jet 平滑仍归点集处理；`surface_differentials.fit_surface_jet` 已提供主曲率、主方向和三四阶 Monge 系数。 |

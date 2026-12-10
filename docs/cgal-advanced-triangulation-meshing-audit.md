@@ -8,7 +8,7 @@
 | [TDS_2](https://doc.cgal.org/latest/TDS_2/index.html) | 2D Delaunay/CDT 内部已使用 TDS 及顶点/面信息。 | 不另暴露 TDS 构造/修改；剖分邻接是剖分接口可选索引结果。 |
 | [Triangulation_on_sphere_2](https://doc.cgal.org/latest/Triangulation_on_sphere_2/index.html) | 二维平面 CDT 不保证球面三角化。 | 球心半径与球面点→球面索引面；近重复输入与有效球面约束单独验证。 |
 | [Periodic_2_triangulation_2](https://doc.cgal.org/latest/Periodic_2_triangulation_2/index.html) | 普通二维剖分不处理跨边界周期邻接。 | 二维周期盒的单纯形及每角整数周期偏移，避免把同一站点复制当作新点。 |
-| [Hyperbolic_triangulation_2](https://doc.cgal.org/latest/Hyperbolic_triangulation_2/index.html) | 无 Poincaré 圆盘度量。 | 输入圆盘点与双曲剖分；不拿平面欧氏三角化代替，定义圆盘外拒绝。 |
+| [Hyperbolic_triangulation_2](https://doc.cgal.org/latest/Hyperbolic_triangulation_2/index.html) | 已有 `hyperbolic_triangulation.get_hyperbolic_delaunay`；Poincaré 单位圆盘严格内域。 | 返回双曲三角面、边及原始行号，不以欧氏剖分代替；双曲 Voronoi 未公开。 |
 | [Triangulation_on_hyperbolic_surface_2](https://doc.cgal.org/latest/Triangulation_on_hyperbolic_surface_2/index.html) | 无用户给定基本域的双曲曲面翻边/提升。 | 输入基本域或已有剖分及边配对，输出 Delaunay 化与有限提升；和曲面路径同伦是分开的操作。 |
 | [Periodic_4_hyperbolic_triangulation_2](https://doc.cgal.org/latest/Periodic_4_hyperbolic_triangulation_2/index.html) | 无 Bolza 曲面的周期双曲剖分。 | 与通用双曲曲面共用域数据及返回结构，只保留 Bolza 特有的插入/周期语义，不重复公开普通翻边。 |
 | [TDS_3](https://doc.cgal.org/latest/TDS_3/index.html) | 无 3D TDS 直接调用。 | 内部承载四面体，不导出通用 C++ 容器；索引邻接按用户查询需要纳入剖分。 |
@@ -19,7 +19,7 @@
 | [Alpha_shapes_3](https://doc.cgal.org/latest/Alpha_shapes_3/index.html) | 已有 3D Alpha Wrap，不是 3D Alpha Shapes。 | 后者从输入点单纯形分类，可有奇异面/边；支持普通与正则模式、阈值，测试须区分外包络。 |
 | [Alpha_wrap_2](https://doc.cgal.org/latest/Alpha_wrap_2/group__PkgAlphaWrap2Ref.html) | 已有 `alpha_wrapping.alpha_wrap_2d`，可包围点集、线段汤或填充三角面汤。 | 返回外环及洞环；可传空腔内种子以保留指定洞，不把二维凸包作为替代。 |
 | [Surface_mesher](https://doc.cgal.org/latest/Surface_mesher/index.html) | 没有旧 Surface_mesher 的隐式域接口。 | 上游已弃用；数值的仅表面网格生成归 Mesh_3 或相应等值面接口，不新增旧后端。 |
-| [Skin_surface_3](https://doc.cgal.org/latest/Skin_surface_3/index.html) | Poisson 从扫描点与法线拟合；无加权球诱导的 Skin Surface。 | 加权点/收缩因子→Skin Surface 三角网格；不把三维等值面通用提取或 Alpha Wrap 当成同一功能。 |
+| [Skin_surface_3](https://doc.cgal.org/latest/Skin_surface_3/index.html) | 已有 `skin_surface.generate_skin_surface` 从加权球和收缩生成曲面。 | 支持原生球并集极限、细分和连通壳标签；不以 Poisson、等值面或 Alpha Wrap 替代。 |
 | [SMDS_3](https://doc.cgal.org/latest/SMDS_3/index.html) | 无 3D 复形容器的对外接口。 | Mesh_3 内部使用，外部保留有限四面体、域号及表面片/特征索引，不单独公开容器。 |
 | [Mesh_3](https://doc.cgal.org/latest/Mesh_3/index.html) | 已接入 `volume_meshing.tetrahedralize_closed_surface`，从一层闭壳生成带域标签及边界片的正向四面体。 | 多域、内腔、隐式或图像域、可选 sliver 优化暂未暴露；纯表面模式不重复新增。 |
 | [Isosurfacing_3](https://doc.cgal.org/latest/Isosurfacing_3/index.html) | 现已提供规则格点标量场等值面；与三角面上的一维 isolines 不同。 | 已接入 Marching Cubes/拓扑正确变体、Dual Contouring；保留八叉树和其他域类型差异。 |
