@@ -1,0 +1,77 @@
+name: Verify opt-in GLPK Windows
+on:
+  push:
+    branches: [verify/cgal-glpk-windows]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Verify native mixed-integer optimization and Python reconstruction
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Missing MSVC x64 build tools' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'Expected MSVC x64 developer shell' }
+
+          $repo = $env:GITHUB_WORKSPACE
+          $root = Join-Path $env:RUNNER_TEMP 'cgal-glpk-native'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $archive = Join-Path $root 'glpk-5.0.tar.gz'
+          Invoke-WebRequest -Uri 'https://ftp.gnu.org/gnu/glpk/glpk-5.0.tar.gz' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne '4A1013EEBB50F728FC601BDD833B0B2870333C3B3E5A816EEBA921D95BEC6F15') { throw 'GLPK archive hash mismatch' }
+          tar -xzf $archive -C $root
+          $glpk = Join-Path $root 'glpk-5.0'
+          Push-Location (Join-Path $glpk 'w64')
+          try {
+            Copy-Item config_VC config.h
+            $env:_CL_ = '/MD'
+            nmake /nologo /f makefile_VC glpk.lib
+            $lib = (Resolve-Path 'glpk.lib').Path
+            $headers = (& dumpbin /HEADERS $lib) -join "\n"
+            if ($headers -notmatch '8664 machine' -or $headers -match '14C machine') { throw 'Expected AMD64 archive' }
+            cl /nologo /MD "/I$glpk\src" "$repo\tests_optional\glpk50-mip-smoke.c" $lib /Fe:mip-smoke.exe /link /WX
+            .\mip-smoke.exe
+          } finally {
+            Remove-Item Env:_CL_ -ErrorAction SilentlyContinue
+            Pop-Location
+          }
+
+          python -m pip install cmake==4.5.1 ninja==1.13.2 nanobind==3.1.0 numpy==2.5.5 pytest==9.2.0
+          $nb = (python -m nanobind --cmake_dir).Trim()
+          $py = (Get-Command python).Source
+          $build = Join-Path $root 'build'
+          $stage = Join-Path $root 'stage'
+          cmake -S $repo -B $build -G Ninja -DSKBUILD=ON "-Dnanobind_DIR=$nb" "-DPython_EXECUTABLE=$py" -DSINDRE_CGAL_ENABLE_GLPK_RECONSTRUCTION=ON "-DSINDRE_CGAL_GLPK_INCLUDE_DIR=$glpk\src" "-DSINDRE_CGAL_GLPK_STATIC_LIBRARY=$lib"
+          cmake --build $build --target _polygonal_reconstruction --parallel 1
+          New-Item -ItemType Directory -Path "$stage\compas_cgal" -Force | Out-Null
+          foreach ($name in @('__init__.py','polygonal_reconstruction.py','_polygonal_reconstruction_worker.py')) {
+            Copy-Item "$repo\src\compas_cgal\$name" "$stage\compas_cgal"
+          }
+          $pyd = @(Get-ChildItem $build -Recurse -Filter '_polygonal_reconstruction*.pyd')
+          if ($pyd.Count -ne 1) { throw 'Expected exactly one native extension' }
+          $dependencies = (& dumpbin /DEPENDENTS $pyd[0].FullName) -join "\n"
+          Write-Output $dependencies
+          if ($dependencies -match '(?im)^\s+\S*(glpk|gmp|zlib|mpfr|mysql)\S*\.dll\s*$') { throw 'Unexpected dynamic solver dependency' }
+          Copy-Item $pyd[0].FullName "$stage\compas_cgal"
+          $env:PYTHONPATH = $stage
+          Push-Location $stage
+          try {
+            python -c "import os, struct, sys; from pathlib import Path; import compas_cgal._polygonal_reconstruction as native; assert sys.version_info[:2] == (3,12) and struct.calcsize('P') == 8; assert Path(native.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve()); print(native.__file__)"
+            python -m pytest -q -W error --junitxml=result.xml "$repo\tests_optional\test_polygonal_reconstruction.py"
+            python -c "from xml.etree import ElementTree as ET; s=ET.parse('result.xml').find('testsuite').attrib; assert int(s['tests']) >= 19 and all(int(s[k]) == 0 for k in ('errors','failures','skipped')), s"
+          } finally {
+            Pop-Location
+          }
