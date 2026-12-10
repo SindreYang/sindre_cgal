@@ -13,7 +13,7 @@
 | [Kinetic_surface_reconstruction](https://doc.cgal.org/latest/Kinetic_surface_reconstruction/index.html) | 未发现动态空间划分 + min-cut 选面流水线。 | 同为分片平面重建，但与 MIP 路径输入、内部切分和可扩展性有别；先比较两条路径公用返回合同，不按包名重复出接口。 |
 | [Kinetic_space_partition](https://doc.cgal.org/latest/Kinetic_space_partition/index.html) | 未见输入平面片驱动的凸体空间分区。 | 共用上述 Kinetic 路径；若公开，价值必须是可消费的分区单元和邻接，不暴露底层复杂容器当作完成。 |
 | [Shape_detection](https://doc.cgal.org/latest/Shape_detection/index.html) | PCA 法线不是分组识别，网格骨架/普通平面截交也不是形状检测；未发现 Efficient RANSAC、Region Growing 调用。 | 候选：点/网格上的几何基元分组，输出原索引及未分配元素；共享返回结构，保留 RANSAC 与区域生长的实质区别。 |
-| [Shape_regularization](https://doc.cgal.org/latest/Shape_regularization/index.html) | 未发现 2D 线段/轮廓、3D 平面关系正规化。现有折线简化删点，不保证平行/正交/共线。 | 候选：按输入类型做角度、偏移或平面共面等约束；通用求解 traits/适配器不单列。 |
+| [Shape_regularization](https://doc.cgal.org/latest/Shape_regularization/index.html) | 已有 `shape_regularization` 的三维平面及有序二维折线/闭环规则化。 | 三维正交选项需显式轴；无需 OSQP，有序轮廓不等同于未公开的任意线段 QP。 |
 | [Optimal_transportation_reconstruction_2](https://doc.cgal.org/latest/Optimal_transportation_reconstruction_2/index.html) | 已有 `transport_reconstruction.reconstruct_pointset_2d` 加权最优传输重建。 | 返回图边、孤立点和来源；折叠预算、目标节点和容差同一接口，不与 Alpha Wrap 闭轮廓混用。 |
 
 ## 既有入口优先修，不新增同义入口

@@ -2,7 +2,7 @@
 
 以 [官方 126 个包与基线索引](cgal-6.2.1-package-inventory.md) 为起点，扣除三个已明确排除的显示包，在范围内共 123 个。首轮逐包核对 123/123；这不是功能实现率。
 
-按「有至少一个可从 Python 调用的原生算法」的口径，本分支保守核实 **81/123（65.9%）**：基线 14 个、扩充组另外 67 个。保留同名包的去重，不把 C++ 内部依赖、计划条目或一个包里的多个功能重复计数。部分包可能尚有未计入的可用入口，包数量本身不等于函数覆盖、Python 行覆盖或双平台验收率。
+按「有至少一个可从 Python 调用的原生算法」的口径，本分支保守核实 **85/123（69.1%）**：基线 14 个、扩充组另外 71 个。保留同名包的去重，不把 C++ 内部依赖、计划条目或一个包里的多个功能重复计数。部分包可能尚有未计入的可用入口，包数量本身不等于函数覆盖、Python 行覆盖或双平台验收率。
 
 基线 14 个：`Straight_skeleton_2`、`Triangulation_2`、`Mesh_2`、`Alpha_wrap_3`、`Poisson_surface_reconstruction_3`、`Polygon_mesh_processing`、`PMP_Boolean_operations`、`PMP_Remeshing`、`PMP_Mesh_repair`、`Subdivision_method_3`、`Surface_mesh_shortest_path`、`Surface_mesh_skeletonization`、`Point_set_processing_3`、`AABB_tree`。基线 CI 的 Windows/Linux 各 144 项只验证原基线，不代表扩充分支。
 
@@ -75,5 +75,9 @@
 | `Kernel_d` | kernel_d_predicates 高维单纯形、仿射秩、外接球与距离谓词 |
 | `Segment_Delaunay_graph_Linf_2` | SegmentDelaunayGraph2(metric="linf")（Chebyshev 线段／点站点） |
 | `Envelope_2` | segment_envelope.get_segment_envelope（二维线段上下包络） |
+| `Surface_mesh_topology` | surface_cycle_topology.SurfaceCycleTopology（闭壳边环同伦与不可收缩环） |
+| `Envelope_3` | triangle_envelope.TriangleEnvelope3（三角面投影上下包络） |
+| `Surface_mesh_approximation` | surface_approximation.approximate_surface_vsa（曲面面代理、可选几何重建） |
+| `Shape_regularization` | shape_regularization（三维平面与有序二维轮廓规则化） |
 
 当新增算法属于已计入的包时，更新[稳定功能覆盖台账](stable-cgal-coverage.md)，但这里的分子不变。补齐功能后对扩充分支的准确提交在 Windows/Linux x64、Python 3.12 集中验收。

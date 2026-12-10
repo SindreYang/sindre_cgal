@@ -13,8 +13,8 @@
 | [Surface_mesh_segmentation](https://doc.cgal.org/latest/Surface_mesh_segmentation/index.html) | 无 `sdf_values` 或 `segmentation_from_sdf_values`。等值线和连通分量拆分不是形状直径分割；形状检测的几何原语分组亦不是此算法。 | 形状直径逐面值可重用，分割可接受已算或自备标量并输出原面标签；组合入口共享这两个步骤。验收标签对应原面、分量与参数。 |
 | [Surface_mesh_deformation](https://doc.cgal.org/latest/Surface_mesh_deformation/index.html) | 未发现控制点/ROI 约束形变；重网格中的光顺或投影并不提供同一合同。 | 候选：输入 ROI、控制索引及目标位置，保留原面拓扑并返回新坐标；能量方式用同一接口选项。验收控制点定位、ROI 外不动、非法约束明确报错。 |
 | [Surface_mesh_parameterization](https://doc.cgal.org/latest/Surface_mesh_parameterization/index.html) | 无三角网格映射为二维 UV。二维三角剖分只从平面坐标构网，不承担展平。 | 共用带边界/切缝的数值接口，返回 UV 与原网格的对应；Tutte、LSCM、ARAP/保角保面积方案按同一输入合同归组。形变 ARAP 与参数化 ARAP 的输出用途不同。 |
-| [Surface_mesh_approximation](https://doc.cgal.org/latest/Surface_mesh_approximation/index.html) | 无 VSA 面代理聚类。等向重网格、边折叠简化以及点云分片平面重建不能替代。 | 候选：给现有三角曲面分配代理、返回近似网格及可选原面标签；无需把代理 traits 逐个绑定。 |
-| [Surface_mesh_topology](https://doc.cgal.org/latest/Surface_mesh_topology/index.html) | 无曲面边路径同伦检验或最短不可收缩环。精确测地距离、MCF 骨架和普通闭合曲线都不判定是否能缩为一点。 | 候选：按网格边或半边索引描述曲线，查询自由/固定端点语义及不可收缩环；不公开通用组合图容器。验收用球面、环面及无解约定。 |
+| [Surface_mesh_approximation](https://doc.cgal.org/latest/Surface_mesh_approximation/index.html) | 已有 `surface_approximation.approximate_surface_vsa` 的 L2,1 面代理、原始面标签和可选网格重建。 | 原生失败、浮点拓扑检查未过时保留标签不返回网格；不替代等向重网格或边折叠。 |
+| [Surface_mesh_topology](https://doc.cgal.org/latest/Surface_mesh_topology/index.html) | 已有 `SurfaceCycleTopology` 的闭三角壳边环收缩判定和单位边权最短不可收缩环。 | 返回原始顶点编号，不等同于连续测地线；边界曲面、权重与自由同伦类型暂未暴露。 |
 
 ## 既有接口的修正点
 

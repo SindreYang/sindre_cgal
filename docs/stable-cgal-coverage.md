@@ -274,3 +274,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Segment_Delaunay_graph_Linf_2](https://github.com/CGAL/cgal/tree/v6.2.1/Segment_Delaunay_graph_Linf_2)：`SegmentDelaunayGraph2(..., metric="linf")` 返回按 Chebyshev 度量的线段／点最近站点和有限邻接，共用来源映射，默认欧氏行为不变。官方 447 段的 2,500 次查询与穷举一致；9 项新增和 15 项原欧氏回归通过。
 - [Envelope_2](https://github.com/CGAL/cgal/tree/v6.2.1/Envelope_2)：`get_segment_envelope` 精确计算二维线段上下包络；分别返回实际断点值与开区间限制、跳变、孤立垂线与并列源行号。10 项新增，含随机区间穷举及精确交点、重合和间隙。
 - 后两个包所用实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 已通过专项；Windows/Linux 全量验收待执行。
+
+## 曲面环、面代理及几何约束（已实现待双平台验收）
+
+- [Surface_mesh_topology](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_mesh_topology)：`SurfaceCycleTopology` 对连通有向闭三角壳的原始边环判断能否收缩，或按单位边权求全局和指定起点的最短不可收缩环。不是连续测地线。球面返回无环，解析环面和官方双环面有独立验证；22 项专项。
+- [Envelope_3](https://github.com/CGAL/cgal/tree/v6.2.1/Envelope_3)：`TriangleEnvelope3` 针对非垂直三角面计算 XY 投影的上下包络，可返回查询高度、所有并列来源及投影子域/洞和左右边邻接。CGAL 官方相交三角面的上下包络各 2,401 个查询吻合独立插值；14 项专项。
+- [Surface_mesh_approximation](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_mesh_approximation)：`approximate_surface_vsa` 对连通有向流形三角面进行 L2,1 代理聚类，返回原始面标签和代理法向。可选网格仅在上游成功且拓扑、几何有效性复核通过时返回；不承诺近似误差或体积。立方体 192 面近似为闭合 18 面；20 项专项。
+- [Shape_regularization](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_regularization)：对已检测三维平面做关系规则化，并提供有序二维开放、闭合轮廓规则化，二者都不需要 OSQP。三维正交选项需显式对称轴；未接任意无序线段 QP。官方轮廓 81 点规则化为 66 点，复核无交叉；34 项专项。
+- 所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：90 项新增测试与 95 项相关回归通过；Windows/Linux 全量验收待执行。

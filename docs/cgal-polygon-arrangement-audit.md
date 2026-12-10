@@ -20,7 +20,7 @@
 | [Surface_sweep_2](https://doc.cgal.org/latest/Surface_sweep_2/index.html) | 现有网格交线和 AABB 查询并非平面曲线集合全交点。 | 一次扫描支持任意相交判定、交点和分段等数值合同；交点、重叠区间和端点接触分别验收。 |
 | [Snap_rounding_2](https://doc.cgal.org/latest/Snap_rounding_2/index.html) | 三角汤自相交修复支持迭代坐标舍入，但不是二维线段 snap rounding。 | 二维线网转固定格并保持事件连接，SR/ISR 复用一个入口；输出折线和来源，不是逐点 round。 |
 | [Envelope_2](https://doc.cgal.org/latest/Envelope_2/index.html) | 已有 `segment_envelope.get_segment_envelope` 的二维线段上/下包络，不是凸包。 | 精确断点、开区间与各自产生的原始线段行号；圆弧等其他曲线待单独支持。 |
-| [Envelope_3](https://doc.cgal.org/latest/Envelope_3/index.html) | 没有曲面逐位置上下包络；Alpha Wrap 是空间外壳。 | 候选用高度方向极值分解返回 XY 面片及源面对应；与二维包络共享概念和命名，不强行复用不同输出形状。 |
+| [Envelope_3](https://doc.cgal.org/latest/Envelope_3/index.html) | 已有三角面投影到 XY 的上下包络。 | 可查询精确 z、并列原面、投影子域及边邻接；不外露垂直三角面、无限平面或球面。 |
 
 ## 合并责任与实施门槛
 
