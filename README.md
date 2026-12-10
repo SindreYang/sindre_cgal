@@ -2,6 +2,8 @@
 
 用 NumPy 数组处理 2D 和 3D 几何。检查 STL 网格有没有自相交、计算两个模型的交集，或从点云重建表面，不用写 C++。
 
+**CGAL 6.2.1 包级覆盖率：91.1%（112/123）。** 每个计入的包至少有一个原生算法可用 Python 调用；不代表覆盖这些包的全部算法。统计范围不含显示模块。[查看覆盖明细](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/cgal-binding-package-count.md)
+
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 找出网格中相互穿插的三角面 | [网格检查与修复](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/reference.md#sindre_cgal-repair) |
