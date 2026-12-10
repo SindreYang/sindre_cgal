@@ -1,0 +1,59 @@
+name: Verify opt-in kinetic partition Windows
+on:
+  push:
+    branches: [verify/cgal-kinetic-windows]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Verify guarded KSP in an isolated Python 3.12 environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Missing MSVC x64 build tools' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'Expected MSVC x64 developer shell' }
+          python -m pip install cmake==4.5.1 ninja==1.13.2 nanobind==3.1.0 numpy==2.5.5 pytest==9.2.0
+          $repo = $env:GITHUB_WORKSPACE
+          $root = Join-Path $env:RUNNER_TEMP 'cgal-kinetic-native'
+          $build = Join-Path $root 'build'
+          $off = Join-Path $root 'default-off'
+          $stage = Join-Path $root 'stage'
+          $nb = (python -m nanobind --cmake_dir).Trim()
+          $py = (Get-Command python).Source
+          cmake -S $repo -B $off -G Ninja -DSKBUILD=ON "-Dnanobind_DIR=$nb" "-DPython_EXECUTABLE=$py"
+          $targets = (& cmake --build $off --target help) -join "\n"
+          if ($targets -match 'kinetic_space_partition|ksp_guarded_header') { throw 'KSP must be absent from default targets' }
+          New-Item -ItemType Directory -Path "$stage\compas_cgal" -Force | Out-Null
+          foreach ($name in @('__init__.py','kinetic_partition.py','_kinetic_partition_worker.py')) {
+            Copy-Item "$repo\src\compas_cgal\$name" "$stage\compas_cgal"
+          }
+          $env:PYTHONPATH = $stage
+          Push-Location $stage
+          try {
+            python -m pytest -q -W error -k disabled_backend "$repo\tests_optional\test_kinetic_space_partition.py"
+          } finally { Pop-Location }
+
+          cmake -S $repo -B $build -G Ninja -DSKBUILD=ON "-Dnanobind_DIR=$nb" "-DPython_EXECUTABLE=$py" -DSINDRE_CGAL_ENABLE_EXPERIMENTAL_KINETIC_PARTITION=ON
+          cmake --build $build --target _kinetic_space_partition --parallel 1
+          $pyd = @(Get-ChildItem $build -Recurse -Filter '_kinetic_space_partition*.pyd')
+          if ($pyd.Count -ne 1) { throw 'Expected exactly one native extension' }
+          Copy-Item $pyd[0].FullName "$stage\compas_cgal"
+          Push-Location $stage
+          try {
+            python -c "import os, struct, sys; from pathlib import Path; import compas_cgal._kinetic_space_partition as native; assert sys.version_info[:2] == (3,12) and struct.calcsize('P') == 8; assert Path(native.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve()); print(native.__file__)"
+            python -m pytest -q -W error -k 'not disabled_backend' --junitxml=result.xml "$repo\tests_optional\test_kinetic_space_partition.py"
+            python -c "from xml.etree import ElementTree as ET; s=ET.parse('result.xml').find('testsuite').attrib; assert int(s['tests']) >= 26 and all(int(s[k]) == 0 for k in ('errors','failures','skipped')), s"
+          } finally { Pop-Location }
