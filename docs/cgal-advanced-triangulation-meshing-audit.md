@@ -21,9 +21,9 @@
 | [Surface_mesher](https://doc.cgal.org/latest/Surface_mesher/index.html) | 没有旧 Surface_mesher 的隐式域接口。 | 上游已弃用；数值的仅表面网格生成归 Mesh_3 或相应等值面接口，不新增旧后端。 |
 | [Skin_surface_3](https://doc.cgal.org/latest/Skin_surface_3/index.html) | Poisson 从扫描点与法线拟合；无加权球诱导的 Skin Surface。 | 加权点/收缩因子→Skin Surface 三角网格；不把三维等值面通用提取或 Alpha Wrap 当成同一功能。 |
 | [SMDS_3](https://doc.cgal.org/latest/SMDS_3/index.html) | 无 3D 复形容器的对外接口。 | Mesh_3 内部使用，外部保留有限四面体、域号及表面片/特征索引，不单独公开容器。 |
-| [Mesh_3](https://doc.cgal.org/latest/Mesh_3/index.html) | Poisson、Alpha Wrap 生成面，二维细化生成三角形；无带域标签和质量目标的体网格。 | 支持域定义到四面体、边界与材料索引；网格质量优化归同一管线选项，纯表面模式不多做一套。 |
-| [Isosurfacing_3](https://doc.cgal.org/latest/Isosurfacing_3/index.html) | 现有 isolines 只在三角面上生成一维线；无空间标量场等值面。 | 数组标量场及格点几何→三角面或多边形；Marching Cubes/拓扑正确变体、Dual Contouring 共用字段合同。 |
-| [Tetrahedral_remeshing](https://doc.cgal.org/latest/Tetrahedral_remeshing/index.html) | 已有曲面三角网格等向重网格，无四面体重网格。 | 已有体单元再重网格，保留材料边界/特征；与从域开始生成四面体分开验证。 |
+| [Mesh_3](https://doc.cgal.org/latest/Mesh_3/index.html) | 已接入 `volume_meshing.tetrahedralize_closed_surface`，从一层闭壳生成带域标签及边界片的正向四面体。 | 多域、内腔、隐式或图像域、可选 sliver 优化暂未暴露；纯表面模式不重复新增。 |
+| [Isosurfacing_3](https://doc.cgal.org/latest/Isosurfacing_3/index.html) | 现已提供规则格点标量场等值面；与三角面上的一维 isolines 不同。 | 已接入 Marching Cubes/拓扑正确变体、Dual Contouring；保留八叉树和其他域类型差异。 |
+| [Tetrahedral_remeshing](https://doc.cgal.org/latest/Tetrahedral_remeshing/index.html) | 已接入 `tetrahedral_remeshing.remesh_tetrahedra`，区别于曲面重网格和从域生成四面体。 | 常量目标边长、材料标签与可选边界细化；局部尺寸场、显式特征映射暂未外露。 |
 | [Periodic_3_mesh_3](https://doc.cgal.org/latest/Periodic_3_mesh_3/index.html) | 无周期体网格生成。 | 周期域的质量细化、表/体标签与整数周期偏移；与 3D 周期剖分共享周期结果，不把两者当同一种操作。 |
 
 ## 执行顺序与验收边界

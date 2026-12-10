@@ -6,7 +6,7 @@
 |---|---|---|
 | [Segment_Delaunay_graph_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_2/) | 既有二维 Delaunay 是点站点；折线最近点 AABB 只返回几何投影。 | 补线段与点站点的欧氏最近站点/邻接及对偶输出。保留站点来源，明确相交线段拆分和无限边。 |
 | [Segment_Delaunay_graph_Linf_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_Linf_2/) | 未见 L∞ 线段站点。 | 与线段站点共用坐标和索引合同，度量作为选项；不要把 L∞ 误当作欧氏最近结果或普通点 KNN。 |
-| [Apollonius_graph_2](https://doc.cgal.org/latest/Apollonius_graph_2/) | 无有权圆盘站点，普通点三角剖分不区分圆盘半径。 | 加性有权最近站点/邻接；与基于平方距离减权重的 power 图分别验收，不混成同一种加权。 |
+| [Apollonius_graph_2](https://doc.cgal.org/latest/Apollonius_graph_2/) | 已接入 `apollonius.ApolloniusGraph2` 的加性有权最近站点、可见/隐藏站点与邻接。 | 加性欧氏距离减权重，与基于平方距离减权重的 power 图独立。 |
 | [Voronoi_diagram_2](https://doc.cgal.org/latest/Voronoi_diagram_2/) | 点 Delaunay 已有；trimesh_dual 是三维曲面异类对偶，不是二维 Voronoi。 | 共享已有点三角化语义与站点数组转换，补可消费的平面单元/边和所属站点；对偶适配器不单出容器。 |
 | [Point_set_2](https://doc.cgal.org/latest/Point_set_2/) | 未公开可维护二维点集的范围或邻居查询；现有 CDT 只返回剖分。 | 先与统一点查询合并重叠；只有动态更新或二维几何范围等实质不同的合同才单列。 |
 | [Interval_skip_list](https://doc.cgal.org/latest/Interval_skip_list/) | 无一维区间包含查询。 | 区间数组加查询点返回命中原区间号；更新能力与开闭边界由同一合同实现，不复制 d 维查询。 |

@@ -198,3 +198,25 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Weights](https://github.com/CGAL/cgal/tree/v6.2.1/Weights)：`geometry_weights` 暴露二维/三维的批量余切、authalic、离散调和、均值、切线与 Wachspress 原始局部权重，以及三角面积、重心和混合 Voronoi 分配及均匀权重；不与现有插值坐标归一化或热法内部组装重复。
 - [Polytope_distance_d](https://github.com/CGAL/cgal/tree/v6.2.1/Polytope_distance_d)：`geometry_primitives.get_convex_hull_distance` 绑定精确 QP 后端，返回任意维凸包平方距离、两侧见证点和支撑行号；包含退化凸包及交叠。不引入独立求解器接口。
 - Weights 的所用实现为 LGPL-3.0-or-later 或商业许可；其余所用 CGAL 算法为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：五个原生模块构建，44 个新增及 44 个相关回归全部通过。Windows/Linux 集中全量验收待执行。
+
+## 三维标量场等值面、局部曲面微分和脊线（已实现待双平台验收）
+
+- [Isosurfacing_3](https://github.com/CGAL/cgal/tree/v6.2.1/Isosurfacing_3)：`isosurfacing.get_grid_isosurface` 接收三维 NumPy 标量场与原点、各轴间距，提供普通和拓扑正确 Marching Cubes，以及有限差分梯度的 Dual Contouring（三角面或四边形）。采样域截断不封边，不承诺任意输入流形；报错拒绝退化结果。当前不含八叉树及任意隐式回调，此接口不是输出四面体的 Mesh_3。
+- [Jet_fitting_3](https://github.com/CGAL/cgal/tree/v6.2.1/Jet_fitting_3)：`surface_differentials.fit_surface_jet` 以首个样点为估计位置，用给定法向确定曲率正负，返回拟合位置、主方向和法向标架、二至四阶 Monge 系数与条件数。内部归一化尺度、拒绝共线与病态拟合，而非重复已有平滑或仅估计法向的入口。
+- [Ridges_3](https://github.com/CGAL/cgal/tree/v6.2.1/Ridges_3)：`surface_ridges.get_surface_ridges` 从已计算的逐点曲率、主方向与导数追踪最大、最小或 crest 脊线，支持三/四阶判定，返回有序折线及原始边索引、插值权重。对歧义穿边提前报错，不以启发式线替代原生结果；脐点提取仍待补。
+- 三组 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux 3.12 共 46 项专项通过；CGAL 64³ 标量图像在阈值 2.9 下，拓扑正确 Marching Cubes 输出 37,828 三角面，Dual Contouring 输出 18,914 四边形；解析脊线网格 255,360 面得到一条 641 点的 crest。Windows/Linux 全量回归待执行。
+
+## 体网格四面体重划（已实现待双平台验收）
+
+- [Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)：`tetrahedral_remeshing.remesh_tetrahedra` 对已存在的符合网格做等向重划，输入输出均为坐标、四面体、材料标签数组；默认冻结并逐面复核外边界和材料分界，允许显式开启边界重划。不替代从域构造网格，不充当任意输入的全局交叠检测器。暂不公开局部尺寸场、单元掩码或显式特征约束映射。
+- Linux x64 CPython 3.12.16：27 项专项通过。CGAL 官方 sphere.mesh 在冻结分界模式下由 3,586 增至 5,648 个四面体，外边界与体积保持；启用边界重划后边界为数值近似。所用实现为 GPL-3.0-or-later 或商业许可。
+
+## 二维加性加权站点图（已实现待双平台验收）
+
+- [Apollonius_graph_2](https://github.com/CGAL/cgal/tree/v6.2.1/Apollonius_graph_2)：`apollonius.ApolloniusGraph2` 接受带符号权重站点，返回可见和隐藏原始行号、无向邻接、按欧氏距离减权的最近站点；相同站点保留首次出现行号，等距由 CGAL 选择。与平方距离的 power 图不同，不新增通用剖分容器。
+- Linux x64 CPython 3.12.16：15 项专项通过；CGAL 官方 500 站点数据中 492 可见、8 隐藏，5,000 查询与直接计算距离最小值一致。GPL-3.0-or-later 或商业许可。
+
+## 从闭合曲面生成四面体网格（已实现待双平台验收）
+
+- [Mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Mesh_3)：`volume_meshing.tetrahedralize_closed_surface` 从单一外向三角壳网格创建体网格，含锐边保护、单元/面尺寸、表面逼近及顶点预算。返回正向四面体、域号、朝外边界和表面片号。预算触顶不返回半成品。当前不接多个壳体、内腔、多材料或可选 sliver 优化。GPL-3.0-or-later 或商业许可。
+- Linux x64 CPython 3.12.16：20 项专项通过；实际 elephant.off（5,558 面）生成 10,688 个正向四面体、6,426 个朝外边界面。本批 6 个新增原生模块共 108 项新增测试、43 项相关回归通过。尚未进行扩充分支的 Windows/Linux 全量验收。

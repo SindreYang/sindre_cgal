@@ -23,8 +23,8 @@
 | [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 既有网格布尔不支持 Nef 的低维、开闭或无界语义；只补区别部分。 |
 | [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 非凸体的严格/近似凸分解缺失；测试区分额外空间与准确覆盖。 |
 | [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 闭合体 Minkowski 和缺失；可复用 Nef 与凸分解，不能用并集替代。 |
-| [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | 无曲率脊线和脐点输出；复用曲率估计，输出数值折线/点。 |
-| [Jet_fitting_3](https://doc.cgal.org/latest/Jet_fitting_3/index.html) | Jet 平滑已有；主曲率、方向及局部导数仍是差异。 |
+| [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | `surface_ridges.get_surface_ridges` 已从给定主曲率、主方向与导数提取脊线；脐点检测暂未暴露。 |
+| [Jet_fitting_3](https://doc.cgal.org/latest/Jet_fitting_3/index.html) | Jet 平滑仍归点集处理；`surface_differentials.fit_surface_jet` 已提供主曲率、主方向和三四阶 Monge 系数。 |
 | [Stream_lines_2](https://doc.cgal.org/latest/Stream_lines_2/index.html) | 无二维数值向量场流线；只补积分/布局的几何结果，不做显示。 |
 | [Classification](https://doc.cgal.org/latest/Classification/index.html) | 没有监督几何分类；形状检测与分割不等价，先明确特征和标签合同。 |
 | [Bounding_volumes](https://doc.cgal.org/latest/Bounding_volumes/index.html) | 现有 AABB 不是最小包围圆、球、椭球或二维定向包围；共用包围体查询。 |
