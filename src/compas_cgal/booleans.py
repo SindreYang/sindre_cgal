@@ -1,3 +1,9 @@
+"""基于 CGAL 的三角网格布尔运算。
+
+无三角面的操作数视作空集，先检查全部输入，再在 Python 层应用集合恒等式。
+被保留的网格不重新剖分；带来源的接口仍返回其原始操作数和面行号。
+"""
+
 from typing import Iterable
 from typing import Literal
 
@@ -6,10 +12,68 @@ from compas.plugins import plugin
 
 from compas_cgal import _booleans  # type: ignore
 
+from ._mesh_query import _query_mesh_arrays
 from .types import VerticesFaces
 from .types import VerticesFacesEdgesNumpy
 from .types import VerticesFacesNumpy
 from .types import VerticesFacesSourceNumpy
+
+_INT32_INDEX_LIMIT = int(np.iinfo(np.int32).max)
+
+
+def _checked_boolean_mesh(mesh: VerticesFaces) -> VerticesFacesNumpy:
+    """在转 int32 前检查局部三角坐标和索引；保留空面操作数。"""
+    vertices, faces = mesh
+    coordinates = np.asarray(vertices)
+    indices = np.asarray(faces)
+    if coordinates.shape == (0,) and indices.shape in ((0,), (0, 3)):
+        coordinates = np.empty((0, 3), dtype=np.float64)
+    if indices.shape == (0, 3):
+        # 空面没有实际索引，保留旧接口接受的空 float64 数组。
+        indices = np.empty((0, 3), dtype=np.int32)
+    V, F = _query_mesh_arrays((coordinates, indices))
+    if len(V) > _INT32_INDEX_LIMIT or len(F) > _INT32_INDEX_LIMIT:
+        raise ValueError("Mesh exceeds int32 indexing")
+    return V, F
+
+
+
+def _empty_mesh() -> VerticesFacesNumpy:
+    """创建不含任何几何的独立结果。"""
+    return np.empty((0, 3), dtype=np.float64), np.empty((0, 3), dtype=np.int32)
+
+
+def _empty_operand_result(A, B, operation):
+    """只在某一操作数无面时应用集合恒等式，并标识保留的原始网格。"""
+    has_a, has_b = bool(len(A[1])), bool(len(B[1]))
+    if has_a and has_b:
+        return None
+    if operation in ("difference", "split"):
+        source = 0 if has_a else None
+    elif operation == "union":
+        source = 0 if has_a else 1 if has_b else None
+    elif operation == "intersection":
+        source = None
+    else:
+        return None
+    return _copy_boolean_mesh((A, B), source), source
+
+
+def _copy_boolean_mesh(meshes, source) -> VerticesFacesNumpy:
+    """空集合恒等式返回新数组，不把调用方输入直接作为可修改结果。"""
+    if source is None:
+        return _empty_mesh()
+    V, F = meshes[source]
+    return V.copy(), F.copy()
+
+
+def _identity_source(F, source):
+    """未进行几何切分的返回面保留原始网格号与原始行号。"""
+    labels = np.empty((len(F), 2), dtype=np.int32)
+    if len(F):
+        labels[:, 0] = source
+        labels[:, 1] = np.arange(len(F), dtype=np.int32)
+    return labels
 
 
 def _boolean(
@@ -38,12 +102,12 @@ def _boolean(
         If the operation type is not supported.
 
     """
-    VA, FA = A
-    VB, FB = B
-    VA = np.asarray(VA, dtype=np.float64)
-    FA = np.asarray(FA, dtype=np.int32)
-    VB = np.asarray(VB, dtype=np.float64)
-    FB = np.asarray(FB, dtype=np.int32)
+    VA, FA = _checked_boolean_mesh(A)
+    VB, FB = _checked_boolean_mesh(B)
+    direct = _empty_operand_result((VA, FA), (VB, FB), operation)
+    if direct is not None:
+        geometry, _ = direct
+        return geometry
 
     if operation == "union":
         result = _booleans.boolean_union(VA, FA, VB, FB)
@@ -211,12 +275,12 @@ def _boolean_with_edges(
     B: VerticesFaces,
     operation: Literal["union", "difference", "intersection"],
 ) -> VerticesFacesEdgesNumpy:
-    VA, FA = A
-    VB, FB = B
-    VA = np.asarray(VA, dtype=np.float64)
-    FA = np.asarray(FA, dtype=np.int32)
-    VB = np.asarray(VB, dtype=np.float64)
-    FB = np.asarray(FB, dtype=np.int32)
+    VA, FA = _checked_boolean_mesh(A)
+    VB, FB = _checked_boolean_mesh(B)
+    direct = _empty_operand_result((VA, FA), (VB, FB), operation)
+    if direct is not None:
+        geometry, _ = direct
+        return (*geometry, np.empty((0, 2), dtype=np.int32))
 
     if operation == "union":
         return _booleans.boolean_union_with_edges(VA, FA, VB, FB)
@@ -250,13 +314,18 @@ def boolean_intersection_mesh_mesh_with_edges(A: VerticesFaces, B: VerticesFaces
 def _concat_meshes(meshes: Iterable[VerticesFaces]) -> VerticesFacesNumpy:
     Vs: list[np.ndarray] = []
     Fs: list[np.ndarray] = []
-    offset = 0
-    for V, F in meshes:
-        V = np.asarray(V, dtype=np.float64)
-        F = np.asarray(F, dtype=np.int32)
+    offset = total_faces = 0
+    for mesh in meshes:
+        V, F = _checked_boolean_mesh(mesh)
+        if not len(F):
+            continue
+        next_offset = offset + len(V)
+        total_faces += len(F)
+        if next_offset > _INT32_INDEX_LIMIT or total_faces > _INT32_INDEX_LIMIT:
+            raise ValueError("Combined mesh exceeds int32 indexing")
         Vs.append(V)
         Fs.append(F + offset)
-        offset += V.shape[0]
+        offset = next_offset
     if not Vs:
         return np.zeros((0, 3), dtype=np.float64), np.zeros((0, 3), dtype=np.int32)
     return np.vstack(Vs), np.vstack(Fs)
@@ -267,12 +336,12 @@ def _boolean_with_face_source(
     B: VerticesFaces,
     operation: Literal["union", "difference", "intersection"],
 ) -> VerticesFacesSourceNumpy:
-    VA, FA = A
-    VB, FB = B
-    VA = np.asarray(VA, dtype=np.float64)
-    FA = np.asarray(FA, dtype=np.int32)
-    VB = np.asarray(VB, dtype=np.float64)
-    FB = np.asarray(FB, dtype=np.int32)
+    VA, FA = _checked_boolean_mesh(A)
+    VB, FB = _checked_boolean_mesh(B)
+    direct = _empty_operand_result((VA, FA), (VB, FB), operation)
+    if direct is not None:
+        geometry, source = direct
+        return (*geometry, _identity_source(geometry[1], source))
 
     if operation == "union":
         return _booleans.boolean_union_with_face_source(VA, FA, VB, FB)
@@ -304,6 +373,26 @@ def boolean_intersection_mesh_mesh_with_face_source(A: VerticesFaces, B: Vertice
 
 
 _OP_CODES = {"union": 0, "difference": 1, "intersection": 2, "xor": 3}
+
+
+
+def _nonempty_chain_plan(f_counts, op_codes):
+    """用空集合恒等式删减操作数，不重排余下的非空布尔步骤。"""
+    ids = [0] if f_counts[0] else []
+    ops = []
+    for mesh_id, op in enumerate(op_codes, start=1):
+        if not ids:
+            # ∅ ∪ B 与 ∅ Δ B 等于 B；其余操作仍为空。
+            if f_counts[mesh_id] and op in (_OP_CODES["union"], _OP_CODES["xor"]):
+                ids.append(mesh_id)
+        elif not f_counts[mesh_id]:
+            if op == _OP_CODES["intersection"]:
+                ids.clear()
+                ops.clear()
+        else:
+            ids.append(mesh_id)
+            ops.append(op)
+    return ids, ops
 
 
 def boolean_chain(
@@ -348,9 +437,8 @@ def boolean_chain(
     Fs: list[np.ndarray] = []
     v_counts: list[int] = []
     f_counts: list[int] = []
-    for V, F in meshes:
-        V = np.asarray(V, dtype=np.float64)
-        F = np.asarray(F, dtype=np.int32)
+    for mesh in meshes:
+        V, F = _checked_boolean_mesh(mesh)
         Vs.append(V)
         Fs.append(F)
         v_counts.append(int(V.shape[0]))
@@ -364,6 +452,15 @@ def boolean_chain(
 
     if len(op_codes) + 1 != len(Vs):
         raise ValueError("len(operations) must equal len(meshes) - 1")
+    if sum(v_counts) > _INT32_INDEX_LIMIT or sum(f_counts) > _INT32_INDEX_LIMIT:
+        raise ValueError("Combined mesh exceeds int32 indexing")
+
+    if 0 in f_counts:
+        source_ids, op_codes = _nonempty_chain_plan(f_counts, op_codes)
+        if len(source_ids) < 2:
+            return _copy_boolean_mesh(list(zip(Vs, Fs)), source_ids[0] if source_ids else None)
+        Vs, Fs = [Vs[i] for i in source_ids], [Fs[i] for i in source_ids]
+        v_counts, f_counts = [v_counts[i] for i in source_ids], [f_counts[i] for i in source_ids]
 
     # Concatenate all meshes into single V and F arrays. Face indices stay
     # mesh-local; the per-mesh row counts tell C++ where each mesh starts.
@@ -398,9 +495,8 @@ def boolean_chain_with_face_source(
     Fs: list[np.ndarray] = []
     v_counts: list[int] = []
     f_counts: list[int] = []
-    for V, F in meshes:
-        V = np.asarray(V, dtype=np.float64)
-        F = np.asarray(F, dtype=np.int32)
+    for mesh in meshes:
+        V, F = _checked_boolean_mesh(mesh)
         Vs.append(V)
         Fs.append(F)
         v_counts.append(int(V.shape[0]))
@@ -416,13 +512,31 @@ def boolean_chain_with_face_source(
 
     if len(op_codes) + 1 != len(Vs):
         raise ValueError("len(operations) must equal len(meshes) - 1")
+    if sum(v_counts) > _INT32_INDEX_LIMIT or sum(f_counts) > _INT32_INDEX_LIMIT:
+        raise ValueError("Combined mesh exceeds int32 indexing")
+
+    source_ids = None
+    if 0 in f_counts:
+        source_ids, op_codes = _nonempty_chain_plan(f_counts, op_codes)
+        if len(source_ids) < 2:
+            source = source_ids[0] if source_ids else None
+            V, F = _copy_boolean_mesh(list(zip(Vs, Fs)), source)
+            return V, F, _identity_source(F, source)
+        Vs, Fs = [Vs[i] for i in source_ids], [Fs[i] for i in source_ids]
+        v_counts, f_counts = [v_counts[i] for i in source_ids], [f_counts[i] for i in source_ids]
 
     V_flat = np.vstack(Vs) if Vs else np.zeros((0, 3), dtype=np.float64)
     F_flat = np.vstack(Fs) if Fs else np.zeros((0, 3), dtype=np.int32)
 
     if hybrid:
-        return _booleans.boolean_chain_with_face_source_hybrid(V_flat, F_flat, v_counts, f_counts, op_codes)
-    return _booleans.boolean_chain_with_face_source(V_flat, F_flat, v_counts, f_counts, op_codes)
+        V, F, S = _booleans.boolean_chain_with_face_source_hybrid(V_flat, F_flat, v_counts, f_counts, op_codes)
+    else:
+        V, F, S = _booleans.boolean_chain_with_face_source(V_flat, F_flat, v_counts, f_counts, op_codes)
+    if source_ids is not None:
+        S = S.copy()
+        valid = (S[:, 0] >= 0) & (S[:, 0] < len(source_ids))
+        S[valid, 0] = np.asarray(source_ids, dtype=np.int32)[S[valid, 0]]
+    return V, F, S
 
 
 def split_by_source(

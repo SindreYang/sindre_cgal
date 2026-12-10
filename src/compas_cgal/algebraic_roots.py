@@ -6,8 +6,9 @@ import numpy as np
 def get_real_root_intervals(coefficients):
     """返回按实根严格升序排列的 (bounds, multiplicities)。
 
-    coefficients 为有限一维坐标，按常数项到最高次项排列；float64 的
-    输入值按其精确二进制有理数解释。忽略末尾零系数，实际次数最多 256。
+    coefficients 为有限的一维整数或实浮点系数，按常数项到最高次项排列；
+    转为 float64 后按其精确二进制有理数解释。不接受复数 dtype，即使
+    虚部为零。忽略末尾零系数，实际次数最多 256。
     非零常数返回空数组；零多项式有无限多根，抛 ValueError。
 
     bounds 为 (K,2) float64 保守闭区间；可精确表示的根对应单点，
@@ -17,7 +18,10 @@ def get_real_root_intervals(coefficients):
     """
     from compas_cgal import _algebraic_roots
 
-    c = np.asarray(coefficients, dtype=np.float64, order="C")
-    if c.ndim != 1:
+    raw = np.asarray(coefficients)
+    if raw.ndim != 1:
         raise ValueError("Expected one-dimensional polynomial coefficients")
+    if raw.dtype.kind not in "iuf":
+        raise ValueError("Expected real numeric polynomial coefficients")
+    c = np.require(raw, dtype=np.float64, requirements=("C", "A"))
     return _algebraic_roots.isolate(c)

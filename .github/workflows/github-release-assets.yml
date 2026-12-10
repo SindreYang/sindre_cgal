@@ -1,0 +1,142 @@
+name: Build and publish tested GitHub Release assets
+
+# This exact workstream is created only after the test and source review.
+on:
+  push:
+    branches: [releases/github-v0.9.5]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-binary-release-0.9.5
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: "0.9.5"
+
+jobs:
+  wheel:
+    name: Test and build ${{ matrix.platform }} wheel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: manylinux
+            arch: x86_64
+            jobs: 2
+          - os: windows-2025
+            platform: windows
+            arch: AMD64
+            jobs: 1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned cibuildwheel
+        run: pipx install cibuildwheel==2.23.1
+      - name: Build and run all tests from the installed wheel
+        env:
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_ENVIRONMENT: "CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.jobs }}"
+        run: cibuildwheel --output-dir wheelhouse .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and matching source archives
+        run: |
+          python -m pip install build
+          python -m build --sdist
+          python tools/release_assets.py source --assets dist --version "$RELEASE_VERSION" --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-with-dependencies
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  github_release:
+    needs: [wheel, source]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-with-dependencies
+          path: dist
+      - name: Verify, stage and publish only to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v$RELEASE_VERSION"
+          python tools/release_assets.py verify --assets dist --version "$RELEASE_VERSION" --commit "$GITHUB_SHA"
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          existing_tag="$(git ls-remote --tags origin "refs/tags/$tag")"
+          if [[ -n "$existing_tag" ]] || gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release or tag already exists; will not overwrite it." >&2
+            exit 1
+          fi
+          printf '%s\n' '112-package default CGAL 6.2.1 scope. Windows x64 and Linux x86_64 wheels were independently installed and tested with CPython 3.12.' \
+            'The corresponding-source archive includes this exact revision, pinned dependency sources, build instructions and license notices. SHA256SUMS.txt lists checksums for all payloads.' \
+            "Verified source commit: $GITHUB_SHA" > release-notes.txt
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "sindre_cgal $tag" --notes-file release-notes.txt
+          gh release upload "$tag" dist/*.whl dist/*.tar.gz dist/SHA256SUMS.txt
+          gh api "repos/$GH_REPO/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\")" > draft-assets.json
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import tempfile
+          from pathlib import Path
+          expected = {p.name: p for p in Path("dist").iterdir() if p.is_file()}
+          draft = json.loads(Path("draft-assets.json").read_text())
+          actual = {a["name"]: a for a in draft["assets"]}
+          if not draft["draft"] or draft["target_commitish"] != os.environ["GITHUB_SHA"] or len(expected) != 5 or actual.keys() != expected.keys():
+              raise SystemExit("Draft does not match validated candidate")
+          for name, path in expected.items():
+              asset = actual[name]
+              if asset["size"] != path.stat().st_size or asset["state"] != "uploaded":
+                  raise SystemExit(f"Draft asset incomplete: {name}")
+              with path.open("rb") as stream:
+                  checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+              server_digest = asset.get("digest")
+              if server_digest:
+                  if server_digest != "sha256:" + checksum:
+                      raise SystemExit(f"Draft asset digest mismatch: {name}")
+              else:
+                  with tempfile.TemporaryFile() as retrieved:
+                      route = "repos/{}/releases/assets/{}".format(os.environ["GH_REPO"], asset["id"])
+                      subprocess.run(["gh", "api", route, "-H", "Accept: application/octet-stream"], stdout=retrieved, check=True)
+                      retrieved.seek(0)
+                      if hashlib.file_digest(retrieved, "sha256").hexdigest() != checksum:
+                          raise SystemExit(f"Downloaded draft asset digest mismatch: {name}")
+          PY
+          gh release edit "$tag" --draft=false
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false
+          gh release view "$tag" --json tagName,url,assets

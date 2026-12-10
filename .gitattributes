@@ -1,0 +1,7 @@
+
+# Repository-only sample data are not part of exported source or binaries.
+/data export-ignore
+/data/** export-ignore
+
+# Preserve the original license bytes, including a trailing space.
+/licenses/Eigen-COPYING.MPL2.txt whitespace=-blank-at-eol

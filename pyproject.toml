@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core >=0.10", "nanobind >=2.12"]
+requires = ["scikit-build-core==1.1.2", "nanobind==3.1.0"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -11,9 +11,7 @@ authors = [
     { name = "tom van mele", email = "tom.v.mele@gmail.com" },
     { name = "Petras Vestartas", email = "petrasvestartas@gmail.com" },
 ]
-classifiers = [
-    "License :: OSI Approved :: GNU Lesser General Public License v3 (LGPLv3)",
-]
+# 本发行的许可说明见随包许可证，不能只分类为 LGPL。
 dependencies = [
     "numpy>=1.24",
     "compas>=2.15,<3",
@@ -64,6 +62,8 @@ doctest_optionflags = [
 [tool.scikit-build]
 minimum-version = "build-system.requires"
 build-dir = "build/{wheel_tag}"
+wheel.license-files = ["LICENSE", "licenses/*.txt"]
+sdist.exclude = ["external", "external/**", "build/**", "release-scratch/**", "data/**"]
 wheel.py-api = "cp312"                    # Stable ABI floor for the validated wheels.
 cmake.version = ">=3.26"
 cmake.build-type = "Release"
@@ -95,7 +95,7 @@ strict-config = false
 [tool.cibuildwheel]
 build = "cp312-*"
 build-verbosity = 3
-test-requires = ["numpy>=1.24", "compas>=2.15", "pytest", "build"]
+test-requires = ["numpy>=1.24", "compas>=2.15,<3", "pytest", "build"]
 test-command = [
     "python -c \"import struct, sys; print(sys.version); assert sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 12) and struct.calcsize('P') == 8, sys.version\"",
     "python -m pip check",

@@ -56,7 +56,7 @@ add_custom_target(external_downloads ALL)
 # ========================================================================
 # CGAL
 # ========================================================================
-if(NOT EXISTS "${CGAL_SOURCE_DIR}")
+if(NOT EXISTS "${CGAL_SOURCE_DIR}/include/CGAL/version.h")
     message(STATUS "Downloading CGAL...")
     ExternalProject_Add(
         cgal_download
@@ -77,10 +77,12 @@ endif()
 # ========================================================================
 # BOOST
 # ========================================================================
-if(NOT EXISTS "${BOOST_SOURCE_DIR}")
+if(NOT EXISTS "${BOOST_SOURCE_DIR}/boost/version.hpp")
     message(STATUS "Configuring Boost...")
     ExternalProject_Add(boost_download
         URL https://archives.boost.io/release/1.82.0/source/boost_1_82_0.tar.gz
+        URL_HASH SHA256=66a469b6e608a51f8347236f4912e27dc5c60c60d7d53ae9bfe4683316c6f04c
+        TLS_VERIFY ON
         SOURCE_DIR "${BOOST_SOURCE_DIR}"
         CONFIGURE_COMMAND ""
         BUILD_COMMAND ""
@@ -95,11 +97,13 @@ endif()
 # ========================================================================
 # EIGEN
 # ========================================================================
-if(NOT EXISTS "${EIGEN_SOURCE_DIR}")
+if(NOT EXISTS "${EIGEN_SOURCE_DIR}/Eigen/Core")
     message(STATUS "Downloading Eigen...")
     ExternalProject_Add(
         eigen_download
         URL https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
+        URL_HASH SHA256=8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
+        TLS_VERIFY ON
         SOURCE_DIR "${EIGEN_SOURCE_DIR}"
         CONFIGURE_COMMAND ""
         BUILD_COMMAND ""
@@ -265,7 +269,7 @@ add_nanobind_module(_skeletonization src/skeletonization.cpp)
 target_compile_definitions(_skeletonization PRIVATE CGAL_EIGEN3_ENABLED)
 add_nanobind_module(_slicer src/slicer.cpp)
 add_nanobind_module(_straight_skeleton_2 src/straight_skeleton_2.cpp)
-add_nanobind_module(_triangulation src/triangulation.cpp)
+add_nanobind_module(_triangulation "src/triangulation.cpp;src/constrained_triangulation.cpp")
 add_nanobind_module(_subdivision src/subdivision.cpp)
 add_nanobind_module(_frechet_distance src/frechet_distance.cpp)
 add_nanobind_module(_polylines src/polylines.cpp)

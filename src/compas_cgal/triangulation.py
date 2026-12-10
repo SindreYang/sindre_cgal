@@ -38,118 +38,46 @@ def delaunay_triangulation(points: list[Point]) -> FacesNumpy:
     return _triangulation.delaunay_triangulation(vertices)
 
 
+def _constraint_arrays(boundary, points, holes, curves):
+    """统一可选空矩阵和 NumPy 输入，不使用数组真值判断。"""
+    boundary = np.asarray(boundary, dtype=np.float64, order="C")
+    points = np.empty((0, 2)) if points is None else np.asarray(points, dtype=np.float64, order="C")
+    if points.ndim == 1 and not points.size:
+        points = points.reshape(0, 2)
+    holes_vector = _types_std.VectorRowMatrixXd()
+    for ring in () if holes is None else holes:
+        holes_vector.append(np.asarray(ring, dtype=np.float64, order="C"))
+    curves_vector = _types_std.VectorRowMatrixXd()
+    for line in () if curves is None else curves:
+        curves_vector.append(np.asarray(line, dtype=np.float64, order="C"))
+    return boundary, points, holes_vector, curves_vector
+
+
+def _constrained_triangulation(boundary, points, holes, curves, conforming):
+    boundary, points, holes_vector, curves_vector = _constraint_arrays(boundary, points, holes, curves)
+    return _triangulation.constrained_delaunay_triangulation(
+        boundary, points, holes_vector, curves_vector, conforming
+    )
+
+
 @plugin(category="triangulation", requires=["compas_cgal"])
 def constrained_delaunay_triangulation(
-    boundary: list[Point],
-    points=None,
-    holes=None,
-    curves=None,
+    boundary: list[Point], points=None, holes=None, curves=None
 ) -> VerticesFacesNumpy:
-    """Construct a Constrained Delaunay triangulation.
+    """约束 Delaunay 三角剖分，自动精确拆分相交线约束。
 
-    Parameters
-    ----------
-    boundary
-        The boundary of the triangulation.
-    points
-        Additional internal points.
-    holes
-        Internal boundary polygons.
-    curves
-        Internal constraint curves.
-
-    Returns
-    -------
-    VerticesFacesNumpy
-
+    boundary 和 holes 是外环和孔环。各孔须严格位于外环内部，
+    且不得触边、相交或互相嵌套。curves 仅约束网格边，即使闭合也
+    不会挖孔。可用 NumPy 二维点数组或列表；读取 XY，输出 Z 为零。
+    点和曲线可省略。计算为精确几何，顶点以 float64 输出。
     """
-    boundary = np.asarray(boundary, dtype=np.float64)  # type: ignore
-
-    points = points or []
-    points = np.asarray(points, dtype=np.float64, order="C")
-
-    holes_vector = _types_std.VectorRowMatrixXd()
-    if holes:
-        for hole in holes:
-            hole_array = np.asarray(hole, dtype=np.float64, order="C")
-            holes_vector.append(hole_array)
-
-    curves_vector = _types_std.VectorRowMatrixXd()
-    if curves:
-        for curve in curves:
-            curve_array = np.asarray(curve, dtype=np.float64, order="C")
-            curves_vector.append(curve_array)
-
-    return _triangulation.constrained_delaunay_triangulation(
-        boundary,  # numpy array
-        points,  # numpy array
-        holes_vector,  # VectorRowMatrixXd
-        curves_vector,  # VectorRowMatrixXd
-        False,  # is_conforming=False
-    )
+    return _constrained_triangulation(boundary, points, holes, curves, False)
 
 
 @plugin(category="triangulation", requires=["compas_cgal"])
-def conforming_delaunay_triangulation(
-    boundary,
-    points=None,
-    holes=None,
-    curves=None,
-) -> VerticesFacesNumpy:
-    """Construct a Conforming Delaunay triangulation.
-
-    Parameters
-    ----------
-    boundary : :class:`compas.geometry.Polygon`
-        The boundary of the triangulation.
-    points : list[:class:`compas.geometry.Point`], optional
-        Additional internal points.
-    holes : list[:class:`compas.geometry.Polygon`], optional
-        Internal boundary polygons.
-    curves : list[:class:`compas.geometry.Polyline`], optional
-        Internal constraint curves.
-
-    Returns
-    -------
-    :attr:`compas_cgal.types.VerticesFacesNumpy`
-
-    """
-    # Convert boundary to numpy array
-    boundary = np.asarray(boundary, dtype=np.float64, order="C")
-
-    # Handle points parameter
-    if points is None:
-        points = np.zeros((0, 3), dtype=np.float64, order="C")
-    else:
-        points = np.asarray(points, dtype=np.float64, order="C")
-
-    # Convert holes to numpy arrays and create vector
-    holes_vector = _types_std.VectorRowMatrixXd()
-    if holes:
-        for hole in holes:
-            if len(hole) < 3:
-                continue
-            hole_array = np.asarray(hole, dtype=np.float64, order="C")
-            holes_vector.append(hole_array)
-
-    # Create empty vector for curves
-    curves_vector = _types_std.VectorRowMatrixXd()
-
-    if curves:
-        for curve in curves:
-            curve_array = np.asarray(curve, dtype=np.float64, order="C")
-            curves_vector.append(curve_array)
-
-    # Call C++ function with all required arguments
-    result = _triangulation.constrained_delaunay_triangulation(
-        boundary,  # numpy array
-        points,  # numpy array
-        holes_vector,  # VectorRefRowMatrixXd
-        curves_vector,  # VectorRefRowMatrixXd
-        True,  # is_conforming=True
-    )
-
-    return result
+def conforming_delaunay_triangulation(boundary, points=None, holes=None, curves=None) -> VerticesFacesNumpy:
+    """保留同样的边界、孔环与普通约束，允许插点以满足 Delaunay 条件。"""
+    return _constrained_triangulation(boundary, points, holes, curves, True)
 
 
 def refined_delaunay_mesh(
@@ -171,7 +99,7 @@ def refined_delaunay_mesh(
     points : list[:class:`compas.geometry.Point`], optional
         Additional internal points.
     holes : list[:class:`compas.geometry.Polygon`], optional
-        Internal boundary polygons.
+        Internal boundary polygons strictly inside the outer ring and mutually disjoint.
     curves : list[:class:`compas.geometry.Polyline`], optional
         Internal constraint curves.
     maxlength : float, optional
@@ -193,28 +121,7 @@ def refined_delaunay_mesh(
     .. [1] https://doc.cgal.org/latest/Mesh_2/index.html#secMesh_2_meshes
 
     """
-    boundary = np.asarray(boundary, dtype=np.float64, order="C")
-
-    # Handle points parameter
-    if points is None:
-        points = np.zeros((0, 2), dtype=np.float64, order="C")  # 2D points for triangulation
-    else:
-        points = np.asarray(points, dtype=np.float64, order="C")
-
-    # Create vectors for holes and curves with proper type conversion
-    holes_vector = _types_std.VectorRowMatrixXd()
-    if holes:
-        for hole in holes:
-            if len(hole) < 3:
-                continue
-            hole_array = np.asarray(hole, dtype=np.float64, order="C")
-            holes_vector.append(hole_array)
-
-    curves_vector = _types_std.VectorRowMatrixXd()
-    if curves:
-        for curve in curves:
-            curve_array = np.asarray(curve, dtype=np.float64, order="C")
-            curves_vector.append(curve_array)
+    boundary, points, holes_vector, curves_vector = _constraint_arrays(boundary, points, holes, curves)
 
     maxlength = 0.0 if maxlength is None else float(maxlength)
     min_angle = None if min_angle is None else float(min_angle)

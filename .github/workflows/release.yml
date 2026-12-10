@@ -3,7 +3,8 @@ name: Release
 on:
   push:
     tags:
-      - "v*"  # Runs only when a version tag (e.g., v1.0.0) is pushed.
+      - "v*"  # Legacy publishing for other versions.
+      - "!v0.9.5"  # This version uses the GitHub-only asset workflow.
 
 jobs:
   create_release:

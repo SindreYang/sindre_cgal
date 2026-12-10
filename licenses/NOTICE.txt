@@ -1,0 +1,18 @@
+compas_cgal 0.9.5: third-party notices for the compiled distribution
+
+The wrapper's original copyright and licensing notices are in LICENSE and
+the source files. This distribution uses CGAL 6.2.1 under its open-source
+terms, including GPL-3.0-or-later packages, LGPL-3.0-or-later components
+(including CORE), and the other notices listed in CGAL-LICENSE.txt. Do not
+treat the compiled distribution as containing only LGPL components.
+The relevant original license texts are included in this directory.
+
+Boost 1.82.0, Eigen 3.4.0 and nanobind 3.1.0 are used when compiling the
+extension. Their original notices and applicable conditions are preserved in
+the source archives. NumPy and COMPAS are declared runtime dependencies; their
+packages are not redistributed in these wheels.
+
+For a published binary, the same GitHub Releases entry provides a
+corresponding-source archive containing the exact wrapper source, pinned
+third-party source archives and the workflow/build instructions. No CGAL
+commercial license is relied upon for this distribution.
