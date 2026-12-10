@@ -6,11 +6,11 @@
 |---|---|
 | [Algebraic_foundations](https://doc.cgal.org/latest/Algebraic_foundations/index.html) | 内部代数概念和 traits，不公开模板类型。 |
 | [Number_types](https://doc.cgal.org/latest/Number_types/index.html) | 精确内核使用数值后端；不复制数值类。 |
-| [Modular_arithmetic](https://doc.cgal.org/latest/Modular_arithmetic/index.html) | 后端模映射和 CRT，不新增通用代数库。 |
-| [Polynomial](https://doc.cgal.org/latest/Polynomial/index.html) | 系数转换按实际根/交点使用，不公开模板容器。 |
+| [Modular_arithmetic](https://doc.cgal.org/latest/Modular_arithmetic/index.html) | `lattice_volumes` 直接用 CGAL 模剩余及 CRT 算精确晶格单纯形体积，不外露任意模数类。 |
+| [Polynomial](https://doc.cgal.org/latest/Polynomial/index.html) | 已接精确一元多项式 GCD 和无平方分解，不外露模板容器。 |
 | [Algebraic_kernel_d](https://doc.cgal.org/latest/Algebraic_kernel_d/index.html) | 已有 `algebraic_roots.get_real_root_intervals` 的一元实根隔离与重数，不外露多元代数对象或通用 solver。 |
 | [Matrix_search](https://doc.cgal.org/latest/Matrix_search/index.html) | 已有 `get_pair_sum_lower_bound`：不物化有序配对和矩阵并返回最小可行和值及见证。 |
-| [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | Eigen 稀疏分解不是约束 QP；独立 LP/QP 候选，验可行、无界与不可行。 |
+| [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | 已接半空间交集的精确欧氏投影和稀疏约束见证，不开放通用 LP/QP 求解器。 |
 | [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
 | [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 已有 `kernel_d_predicates` 的 4～64 维仿射秩、单纯形/外接球谓词和距离比较；不外露 C++ 内核或代数容器。 |
 | [Circular_kernel_2](https://doc.cgal.org/latest/Circular_kernel_2/index.html) | 已有 `circular_intersections` 中的圆交、直线圆交和圆弧交（可返回重叠弧），未暴露曲边排列。 |
@@ -33,7 +33,7 @@
 | [Principal_component_analysis](https://doc.cgal.org/latest/Principal_component_analysis/index.html) | PCA 法线和体积质心已有；补通用点/几何元的拟合线面与加权质心。 |
 | [Optimal_bounding_box](https://doc.cgal.org/latest/Optimal_bounding_box/index.html) | 无 3D 优化定向包围盒；与包围体共用输出，不承诺精确全局最优。 |
 | [STL_Extension](https://doc.cgal.org/latest/STL_Extension/index.html) | 通用容器、迭代器和模板设施，不公开。 |
-| [BGL](https://doc.cgal.org/latest/BGL/index.html) | Dual、连通与折线拼接均以内层调用承载；具体算法返回索引，不重包 BGL。 |
+| [BGL](https://doc.cgal.org/latest/BGL/index.html) | 已接 `cut_mesh_seams` 原生 Seam_mesh，保留原始索引及切缝两侧；通用图容器不外露。 |
 | [Solver_interface](https://doc.cgal.org/latest/Solver_interface/index.html) | 外部 QP/MIP/稀疏求解适配依赖上层算法验 wheel；独立 QP 归 QP_solver。 |
 | [Property_map](https://doc.cgal.org/latest/Property_map/index.html) | 点、法线和边约束已使用属性映射；保持数组输入，不公开映射容器。 |
 | [Weights](https://doc.cgal.org/latest/Weights/index.html) | 热法内部用权重；可重用边/角权重的数值输出是独立用途，不重做求解器。 |

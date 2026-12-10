@@ -315,3 +315,12 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - 已计入的 Surface_mesh_parameterization 为 `parameterize_disk` 增加原生 ARAP 自由边界模式，不替代原有五种默认/选项，也不是三维形变。切缝圆柱两侧保持独立编号，最大边长相对误差约 0.016%；新增 4 项、原 7 项复测通过。
 - 已计入的 Arrangement_on_surface_2 补 `CircularArrangement2`，直接保存混合线段和通过三点定义的有向圆弧排列、半边拓扑和原始来源；无采样近似，整圆可由两段表达。500 条输入的压力样本验证拓扑、定位和半边关系；9 项专项。
 - 加入 [未单列包及集中验收账](cgal-expansion-acceptance.md)，包级分子不变。PR build 保证 Windows/Linux x64 CPython 3.12、有限并行、同架构 wheel 隔离安装后全量回归；不公开 PR 的二进制 wheel。
+
+## 直接数值与拓扑能力补充
+
+- [Modular_arithmetic](https://github.com/CGAL/cgal/tree/v6.2.1/Modular_arithmetic)：`get_lattice_simplex_volumes` 用 CGAL 模剩余和 CRT 计算 int64 三角形/四面体精确有向归一化体积；输出原生 Python 大整数避免 int64 溢出。50,000 个大范围四面体测试约 0.33 秒，随机值与直接整数行列式吻合；7 项专项。LGPL3+ 或商业许可。
+- [QP_solver](https://github.com/CGAL/cgal/tree/v6.2.1/QP_solver)：`project_points_to_halfspaces` 直接用 CGAL 精确二次规划将 2D/3D 点投影到闭半空间的交集，返回欧氏距离及活跃约束见证，原生验证最优或无解。无界与低维可用，不暴露通用求解器；19 项专项。GPL3+ 或商业许可。
+- [Surface_mesh](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_mesh)：`get_polygon_mesh_connectivity` 用原生半边导航，输出混合 n 边形、三角形的有向拓扑与原始行号。不三角化、不焊接、不暴露可变通用容器。117,600 混合面得到 393,120 有向半边并核对边界；33 项专项。GPL3+ 或商业许可。
+- [BGL](https://github.com/CGAL/cgal/tree/v6.2.1/BGL)：`cut_mesh_seams` 原生 Seam_mesh 依原边切缝，返回新增顶点来源及切缝两侧边界。闭合环面以 192 原边切开后可按数值契约重导入，圆柱切缝后通过 ARAP；16 项专项。LGPL3+ 或商业许可。
+- [Polynomial](https://github.com/CGAL/cgal/tree/v6.2.1/Polynomial)：`get_polynomial_gcd` 与 `square_free_decompose` 支持精确一元多项式首一 GCD、无平方因子分组及重数；支持无损整数及输入二进有理浮点，输出精确 Fraction，重构复核，不重复实根隔离。15 项专项。LGPL3+ 或商业许可。
+- Linux x64 CPython 3.12.16：90 项新增与 67 项相关回归通过。本批单独保留扩充支线，不覆盖仍在运行的验收候选。

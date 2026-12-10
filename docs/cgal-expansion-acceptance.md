@@ -6,13 +6,13 @@
 
 官方 126 包中三个显示包不纳入（`GraphicsView`、`CGAL_ipelets`、`Basic_viewer`）。其余 123 为固定统计分母，不因为暂缓或不独立包装而缩小分母。
 
-## 未单列 Python 算法的 29 个包
+## 未单列 Python 算法的 24 个包
 
 | 状态 | 包 | 当前理由和重新评估条件 |
 |---|---|---|
-| 内部数值支撑，不单独包装 | `Algebraic_foundations`、`Number_types`、`Modular_arithmetic`、`Polynomial` | 不把模板概念、基础数值类型、系数容器、CRT 本身做成第二套 NumPy/代数库。已公开值的精确几何谓词与一元实根隔离由实际算法承载。出现不可由已有数值入口表达的几何合同再评估。 |
-| 内部通用支撑，不单独包装 | `QP_solver`、`Solver_interface`、`STL_Extension`、`BGL`、`Property_map`、`Circulator`、`Miscellany` | 求解器/适配层、容器/图操作、属性和迭代器留在 C++；凸包距离、图构建、拓扑输出不受此限制。只在独立、可说明的几何用例中开放对应方法。 |
-| 内部几何容器，不单独包装 | `Polyhedron`、`HalfedgeDS`、`Surface_mesh`、`Combinatorial_map`、`Generalized_map`、`TDS_2`、`TDS_3`、`SMDS_3`、`Point_set_3` | 一般网格、点集、剖分数据结构作算法内部支撑，数组合同暴露有用的单元、标签、属性和邻接。不把容器句柄当算法覆盖。若发现独立的稳定应用合同，按该行为评估。 |
+| 内部数值支撑，不单独包装 | `Algebraic_foundations`、`Number_types` | 不把模板概念、基础数值类型、系数容器、CRT 本身做成第二套 NumPy/代数库。已公开值的精确几何谓词与一元实根隔离由实际算法承载。出现不可由已有数值入口表达的几何合同再评估。 |
+| 内部通用支撑，不单独包装 | `Solver_interface`、`STL_Extension`、`Property_map`、`Circulator`、`Miscellany` | 求解器/适配层、容器/图操作、属性和迭代器留在 C++；凸包距离、图构建、拓扑输出不受此限制。只在独立、可说明的几何用例中开放对应方法。 |
+| 内部几何容器，不单独包装 | `Polyhedron`、`HalfedgeDS`、`Combinatorial_map`、`Generalized_map`、`TDS_2`、`TDS_3`、`SMDS_3`、`Point_set_3` | 一般网格、点集、剖分数据结构作算法内部支撑，数组合同暴露有用的单元、标签、属性和邻接。不把容器句柄当算法覆盖。若发现独立的稳定应用合同，按该行为评估。 |
 | I/O 支撑，不纳入 | `Stream_support` | 继续用 NumPy 原生数组；不新增文件读取、写入及序列化。 |
 | 旧接口，不重复新增 | `Convex_hull_d`、`Surface_mesher` | CGAL 已弃用；现有 dD 剖分提供高维凸包面，新曲面生成由 `Mesh_3` / `Isosurfacing_3` 等承载。按新后端测额外稳定语义，不回绑旧后端。 |
 | 上游或依赖暂缓，仍非已覆盖 | `Nef_S2` | 6.2.1 独立 C++ 程序在两个精确三维方向上复现 XOR 的成员标记错误；涉及孤立单元的叠置不稳定。待原生修复并通过可复现方向真值测试；不替换成球面剖分。 |
