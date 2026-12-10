@@ -267,3 +267,10 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Classification](https://github.com/CGAL/cgal/tree/v6.2.1/Classification)：`geometry_classification` 提供点云局部协方差谱特征和 ETHZ 监督分类，可重复查询模型并保留原类别编号，支持训练忽略行，无 OpenCV 或模型序列化。官方 b9 点云的单场景留出 610 个点全部正确，不代表跨场景准确率；24 项专项。
 - [Optimal_transportation_reconstruction_2](https://github.com/CGAL/cgal/tree/v6.2.1/Optimal_transportation_reconstruction_2)：`reconstruct_pointset_2d` 从带权无序点生成开放/闭合边图与孤立点，允许坐标重定位并标记来源，用目标点数、折叠预算与 Wasserstein 容差终止，复核平面图。两个官方加权或带噪台阶样本各由 160 个点生成 49 个顶点；18 项专项。
 - 所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：101 项新增测试与 103 项相关回归通过；Windows/Linux 全量验收仍待执行。
+
+## 高维谓词、L∞ 线段站点和线段包络（已实现待双平台验收）
+
+- [Kernel_d](https://github.com/CGAL/cgal/tree/v6.2.1/Kernel_d)：`kernel_d_predicates` 直接绑定精确有理动态维内核，提供 4～64 维仿射秩、单纯形方向和闭包含、外接球一侧及平方距离比较；与高维剖分独立。16 项专项含极大值、次正规数及分数计算对照；LGPL-3.0-or-later 或商业许可。
+- [Segment_Delaunay_graph_Linf_2](https://github.com/CGAL/cgal/tree/v6.2.1/Segment_Delaunay_graph_Linf_2)：`SegmentDelaunayGraph2(..., metric="linf")` 返回按 Chebyshev 度量的线段／点最近站点和有限邻接，共用来源映射，默认欧氏行为不变。官方 447 段的 2,500 次查询与穷举一致；9 项新增和 15 项原欧氏回归通过。
+- [Envelope_2](https://github.com/CGAL/cgal/tree/v6.2.1/Envelope_2)：`get_segment_envelope` 精确计算二维线段上下包络；分别返回实际断点值与开区间限制、跳变、孤立垂线与并列源行号。10 项新增，含随机区间穷举及精确交点、重合和间隙。
+- 后两个包所用实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 已通过专项；Windows/Linux 全量验收待执行。

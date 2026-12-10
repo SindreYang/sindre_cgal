@@ -5,7 +5,7 @@
 | 官方包 | 已有或重叠 | 去重结论 |
 |---|---|---|
 | [Segment_Delaunay_graph_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_2/) | 已有 `segment_delaunay.SegmentDelaunayGraph2` 的点、线段欧氏最近站点及有限邻接，继承全部共享端点和重复站点的来源。 | 拒绝未切分交叉和重叠；不输出无限对偶边或线段站点的对偶曲线。 |
-| [Segment_Delaunay_graph_Linf_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_Linf_2/) | 未见 L∞ 线段站点。 | 与线段站点共用坐标和索引合同，度量作为选项；不要把 L∞ 误当作欧氏最近结果或普通点 KNN。 |
+| [Segment_Delaunay_graph_Linf_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_Linf_2/) | `SegmentDelaunayGraph2(..., metric="linf")` 已调用原生 L∞ 图。 | 默认欧氏不变；共用来源和邻接合同，不以欧氏最近或普通点 KNN 替代。 |
 | [Apollonius_graph_2](https://doc.cgal.org/latest/Apollonius_graph_2/) | 已接入 `apollonius.ApolloniusGraph2` 的加性有权最近站点、可见/隐藏站点与邻接。 | 加性欧氏距离减权重，与基于平方距离减权重的 power 图独立。 |
 | [Voronoi_diagram_2](https://doc.cgal.org/latest/Voronoi_diagram_2/) | 已有 `VoronoiDiagram2` 的平面点站点、交汇点、线段、射线和直线。 | 保留关联站点及等距定位，不公开通用适配器内部；裁剪及加权站点暂未外露。 |
 | [Point_set_2](https://doc.cgal.org/latest/Point_set_2/) | 已有 `planar_point_set.PlanarPointSet`，可插删并返回闭三角形或闭矩形内原点行号；重合点共享几何点，编号独立。 | 不重复现有 KNN 或圆范围查询。 |

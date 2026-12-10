@@ -1,4 +1,4 @@
-"""二维点与线段站点的欧氏 Delaunay 对偶图。"""
+"""二维点与线段站点的欧氏及 L∞ Delaunay 对偶图。"""
 import numpy as np
 
 
@@ -11,16 +11,23 @@ def _points(points):
 
 
 class SegmentDelaunayGraph2:
-    """构建可重复查询的欧氏点/线段图，输入点 (N,2)、线段 (M,2,2)。
+    """构建可重复查询的点/线段图，输入点 (N,2)、线段 (M,2,2)。
 
     线段只允许在共同端点相接。相交、部分重叠、端点落在线段内部、
     独立点落在线段内部须由调用方先拆分；零长线段应改为点。
     完全重复（含反向）的线段/点共享图站点，但保留所有原始索引。
-    不修改或引用调用方数组。
+    不修改或引用调用方数组。metric="euclidean" 为欧氏距离，
+    metric="linf" 为 Chebyshev 距离，线段内部取该度量下最短距离。
+    两种度量用各自的原生 CGAL 图，站点索引合同相同。
     """
 
-    def __init__(self, points=None, segments=None):
-        from compas_cgal import _segment_delaunay
+    def __init__(self, points=None, segments=None, *, metric="euclidean"):
+        if metric == "euclidean":
+            from compas_cgal import _segment_delaunay as native
+        elif metric == "linf":
+            from compas_cgal import _segment_delaunay_linf as native
+        else:
+            raise ValueError("Expected metric 'euclidean' or 'linf'")
 
         p = np.empty((0, 2)) if points is None else _points(points)
         s = np.empty((0, 2, 2)) if segments is None else np.asarray(
@@ -28,7 +35,7 @@ class SegmentDelaunayGraph2:
         )
         if s.ndim != 3 or s.shape[1:] != (2, 2):
             raise ValueError("Expected segment endpoints with shape (M, 2, 2)")
-        self._graph = _segment_delaunay.SegmentDelaunayGraph2(p, s.reshape(len(s), 4))
+        self._graph = native.SegmentDelaunayGraph2(p, s.reshape(len(s), 4))
 
     def get_sites(self):
         """返回 (sites, offsets, sources)，按站点行号对齐的坐标和压缩来源索引。

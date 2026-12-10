@@ -12,7 +12,7 @@
 | [Matrix_search](https://doc.cgal.org/latest/Matrix_search/index.html) | 无独立有序/单调矩阵搜索；按数值选优合同接入。 |
 | [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | Eigen 稀疏分解不是约束 QP；独立 LP/QP 候选，验可行、无界与不可行。 |
 | [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
-| [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 无 dD 线性谓词/交集；与低维共用数组合同，不外露内核。 |
+| [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 已有 `kernel_d_predicates` 的 4～64 维仿射秩、单纯形/外接球谓词和距离比较；不外露 C++ 内核或代数容器。 |
 | [Circular_kernel_2](https://doc.cgal.org/latest/Circular_kernel_2/index.html) | 已有 `circular_intersections` 中的圆交、直线圆交和圆弧交（可返回重叠弧），未暴露曲边排列。 |
 | [Circular_kernel_3](https://doc.cgal.org/latest/Circular_kernel_3/index.html) | 已有 `spherical_intersections` 球交、平面球交、直线/线段球交、圆球交；三维弧交暂未暴露。 |
 | [Polyhedron](https://doc.cgal.org/latest/Polyhedron/index.html) | 已有 Polyhedron_3 转换与 Poisson 内部使用，不另建容器。 |

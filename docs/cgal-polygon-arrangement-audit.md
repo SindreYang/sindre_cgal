@@ -19,7 +19,7 @@
 | [Arrangement_on_surface_2](https://doc.cgal.org/latest/Arrangement_on_surface_2/index.html) | 没有公开曲线诱导的顶点、半边、面及查询结果；CDT 工具不提供同等面域分解。 | 先给线段排列明确拓扑返回及点定位；曲线 traits 和 DCEL 内部化。与扫描线、修复、布尔共用转换，不逐包重抄。 |
 | [Surface_sweep_2](https://doc.cgal.org/latest/Surface_sweep_2/index.html) | 现有网格交线和 AABB 查询并非平面曲线集合全交点。 | 一次扫描支持任意相交判定、交点和分段等数值合同；交点、重叠区间和端点接触分别验收。 |
 | [Snap_rounding_2](https://doc.cgal.org/latest/Snap_rounding_2/index.html) | 三角汤自相交修复支持迭代坐标舍入，但不是二维线段 snap rounding。 | 二维线网转固定格并保持事件连接，SR/ISR 复用一个入口；输出折线和来源，不是逐点 round。 |
-| [Envelope_2](https://doc.cgal.org/latest/Envelope_2/index.html) | 没有二维曲线的上/下包络；凸包是不同目标。 | 有序包络区间及产生包络的原曲线索引；上下共享实现。 |
+| [Envelope_2](https://doc.cgal.org/latest/Envelope_2/index.html) | 已有 `segment_envelope.get_segment_envelope` 的二维线段上/下包络，不是凸包。 | 精确断点、开区间与各自产生的原始线段行号；圆弧等其他曲线待单独支持。 |
 | [Envelope_3](https://doc.cgal.org/latest/Envelope_3/index.html) | 没有曲面逐位置上下包络；Alpha Wrap 是空间外壳。 | 候选用高度方向极值分解返回 XY 面片及源面对应；与二维包络共享概念和命名，不强行复用不同输出形状。 |
 
 ## 合并责任与实施门槛
