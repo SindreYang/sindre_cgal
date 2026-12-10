@@ -351,3 +351,10 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [HalfedgeDS](https://github.com/CGAL/cgal/tree/v6.2.1/HalfedgeDS)：`join_coplanar_faces` 用原生 HalfedgeDS 装饰器消除指定共享边；验证有向流形、精确共面和简单合并轮廓，保留全部点、其他面与来源编号。26 项专项；51,200 面规模验证。LGPL3+ 或商业许可。
 - [SMDS_3](https://github.com/CGAL/cgal/tree/v6.2.1/SMDS_3)：`get_material_interfaces` 在既有体网格上提取原生 C3T3 材料内外界面、有向两侧单元与多材料交汇边，可筛选一个材料。没有全局排查不相邻单元重叠，也不重新划分。21 项专项；48,000 单元规模验证。GPL3+ 或商业许可。
 - Linux x64 CPython 3.12.16：47 项新增及 41 项相关回归通过；Windows/Linux 全套 wheel 验收尚未执行到该扩充提交。
+
+## 闭合双曲曲面与高维最远点剖分
+
+- [Periodic_4_hyperbolic_triangulation_2](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_4_hyperbolic_triangulation_2)：`get_bolza_delaunay` 在固定 Bolza 八边形的闭合属二曲面上计算原生周期 Delaunay。返回双向面配对、周期提升图幅和用户／辅助点来源。严格检查域内点、Euler 特征数与缝两侧双曲距离；不是单位圆内的普通剖分。仅此目标启用 CGAL 自带 CORE（LGPL3+），不增加 GMP/MPFR/LEDA；本包 GPL3+ 或商业许可。
+- [Triangulation](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation)：`get_furthest_delaunay_triangulation` 用现代 Epeck_d 精确抬升，取上壳并投影得到 4–8 维最远点 Delaunay。保留 int64 全宽度，对照精确球约束与体积，区别于现有最近点 API。弃用的 Convex_hull_d 不计入。
+- [Triangulation_on_hyperbolic_surface_2](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_on_hyperbolic_surface_2)：`generate_genus2_hyperbolic_domain` 和 `triangulate_genus2_hyperbolic_domain` 直接用原生有理核构造并翻边。接受满足精确面积 4π、严格凸和对边粘合的自定义基本域；比较局部图幅的跨缝边长，逐角验证商曲面为单顶点、九边、六面。不是固定 Bolza 或普通圆盘剖分，不依赖 CORE/GMP/MPFR。GPL3+ 或商业许可。
+- Linux x64 CPython 3.12.16：41 项新测试及 31 项关联回归通过；闭合双曲度量接口使用分别验证的默认构建目标。Windows 尚未验收。
