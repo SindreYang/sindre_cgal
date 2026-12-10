@@ -56,7 +56,8 @@ add_custom_target(external_downloads ALL)
 # ========================================================================
 # CGAL
 # ========================================================================
-if(NOT EXISTS "${CGAL_SOURCE_DIR}")
+# ExternalProject may create empty source directories during configuration.
+if(NOT EXISTS "${CGAL_SOURCE_DIR}/include/CGAL/version.h")
     message(STATUS "Downloading CGAL...")
     ExternalProject_Add(
         cgal_download
@@ -77,7 +78,7 @@ endif()
 # ========================================================================
 # BOOST
 # ========================================================================
-if(NOT EXISTS "${BOOST_SOURCE_DIR}")
+if(NOT EXISTS "${BOOST_SOURCE_DIR}/boost/version.hpp")
     message(STATUS "Configuring Boost...")
     ExternalProject_Add(boost_download
         URL https://archives.boost.io/release/1.82.0/source/boost_1_82_0.tar.gz
@@ -95,7 +96,7 @@ endif()
 # ========================================================================
 # EIGEN
 # ========================================================================
-if(NOT EXISTS "${EIGEN_SOURCE_DIR}")
+if(NOT EXISTS "${EIGEN_SOURCE_DIR}/Eigen/Core")
     message(STATUS "Downloading Eigen...")
     ExternalProject_Add(
         eigen_download
