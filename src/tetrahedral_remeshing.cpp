@@ -5,6 +5,7 @@
 #include <CGAL/Exact_rational.h>
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/intersections.h>
+#include <boost/property_map/property_map.hpp>
 #include <CGAL/SMDS_3/tet_soup_to_c3t3.h>
 #include <CGAL/Tetrahedral_remeshing/Remeshing_triangulation_3.h>
 #include <CGAL/tetrahedral_remeshing.h>
@@ -202,6 +203,64 @@ std::set<SurfaceKey> boundary_keys(const std::vector<Point>& p,const std::vector
     return keys;
 }
 
+// 交界线的材料拓扑由 CGAL 自动标记；同一材料对的几何折线需显式标记，
+// 否则光顺可能将两个面的三角片跨线重连。45° 阈值避免锁死普通曲面网格。
+struct Sharp_edge_map {
+    using key_type=std::pair<Tr::Vertex_handle,Tr::Vertex_handle>;
+    using value_type=bool;
+    using reference=bool;
+    using category=boost::read_write_property_map_tag;
+    std::set<key_type>* edges;
+
+    friend bool get(const Sharp_edge_map& map,const key_type& key) {
+        return map.edges && map.edges->count(key)!=0;
+    }
+    friend void put(const Sharp_edge_map& map,const key_type& key,bool value) {
+        if (value) map.edges->insert(key);
+        else map.edges->erase(key);
+    }
+};
+
+std::set<Sharp_edge_map::key_type> sharp_edges(
+      const std::vector<Point>& points,const std::vector<int>& materials,
+      const Facets& faces,const std::vector<Tr::Vertex_handle>& handles)
+{
+    using Exact=Exact_ray_kernel;
+    using Material_pair=std::pair<int,int>;
+    struct Surface { Exact::Vector_3 normal; Material_pair materials; };
+    const CGAL::Cartesian_converter<Remesh_base_kernel,Exact> exact;
+    std::vector<Surface> surface;
+    std::map<Edge,std::vector<std::size_t>> edge_faces;
+    for (const auto& [f,q]:faces) {
+        const int a=materials[q.a], b=q.b<0 ? 0 : materials[q.b];
+        if (a==b) continue;
+        const auto p0=exact(points[f[0]]), p1=exact(points[f[1]]), p2=exact(points[f[2]]);
+        auto n=CGAL::cross_product(p1-p0,p2-p0);
+        const bool original_owner=(b==0 || a<b);
+        if ((q.side==CGAL::POSITIVE)==original_owner) n=-n;
+        for (int i=0;i<3;++i) {
+            Edge e{f[i],f[(i+1)%3]};
+            if (e[1]<e[0]) std::swap(e[0],e[1]);
+            edge_faces[e].push_back(surface.size());
+        }
+        surface.push_back({n,{(std::min)(a,b),(std::max)(a,b)}});
+    }
+    std::set<Sharp_edge_map::key_type> out;
+    for (const auto& [e,adjacent]:edge_faces) {
+        if (adjacent.size()!=2) continue;
+        const auto& a=surface[adjacent[0]];
+        const auto& b=surface[adjacent[1]];
+        if (a.materials!=b.materials) continue;
+        const Exact::FT dot=a.normal*b.normal;
+        if (dot>0 && 2*dot*dot>a.normal.squared_length()*b.normal.squared_length()) continue;
+        // 三角剖分导入器在槽位 0 保存无限顶点。
+        auto x=handles[e[0]+1], y=handles[e[1]+1];
+        if (y<x) std::swap(x,y);
+        out.emplace(x,y);
+    }
+    return out;
+}
+
 std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::VectorXi& labels,
         double target,int iterations,bool remesh_boundaries) {
     const auto limit=(std::numeric_limits<int>::max)();
@@ -237,11 +296,16 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
 
     // 从原单元连接关系构造，不重新 Delaunay 剖分。
     Tr mesh;
-    if (!CGAL::SMDS_3::build_triangulation_with_subdomains_range(
-            mesh,p,cells,materials,std::map<Face,int>{},false,false,false))
+    std::vector<Tr::Vertex_handle> handles;
+    if (!CGAL::SMDS_3::build_triangulation_impl(
+            mesh,p,cells,materials,std::map<Face,int>{},handles,false,false,false))
         throw std::invalid_argument("CGAL could not build a conforming tetrahedral mesh");
+    // 原生重网格会更新折线集合，并将三条及以上折线交汇点视为固定角点。
+    auto features=remesh_boundaries ? sharp_edges(p,materials,before,handles)
+                                    : std::set<Sharp_edge_map::key_type>{};
     CGAL::tetrahedral_isotropic_remeshing(mesh,target,
-        CGAL::parameters::number_of_iterations(iterations).remesh_boundaries(remesh_boundaries));
+        CGAL::parameters::number_of_iterations(iterations).remesh_boundaries(remesh_boundaries)
+                         .edge_is_constrained_map(Sharp_edge_map{&features}));
 
     std::vector<Point> out_p;
     std::vector<Tet> out_cells;

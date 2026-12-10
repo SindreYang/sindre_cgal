@@ -46,5 +46,5 @@ jobs:
           try {
             python -c "import os, struct, sys; from pathlib import Path; import compas_cgal._tetrahedral_remeshing as native; assert sys.version_info[:2] == (3,12) and struct.calcsize('P') == 8; assert Path(native.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve()); print(native.__file__)"
             python -m pytest -q -W error --junitxml=result.xml "$repo\tests\test_tetrahedral_remeshing.py"
-            python -c "from xml.etree import ElementTree as ET; s=ET.parse('result.xml').find('testsuite').attrib; assert int(s['tests']) >= 32 and all(int(s[k]) == 0 for k in ('errors','failures','skipped')), s"
+            python -c "from xml.etree import ElementTree as ET; s=ET.parse('result.xml').find('testsuite').attrib; assert int(s['tests']) >= 34 and all(int(s[k]) == 0 for k in ('errors','failures','skipped')), s"
           } finally { Pop-Location }
