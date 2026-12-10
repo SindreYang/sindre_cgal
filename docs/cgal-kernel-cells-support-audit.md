@@ -8,7 +8,7 @@
 | [Number_types](https://doc.cgal.org/latest/Number_types/index.html) | 精确内核使用数值后端；不复制数值类。 |
 | [Modular_arithmetic](https://doc.cgal.org/latest/Modular_arithmetic/index.html) | 后端模映射和 CRT，不新增通用代数库。 |
 | [Polynomial](https://doc.cgal.org/latest/Polynomial/index.html) | 系数转换按实际根/交点使用，不公开模板容器。 |
-| [Algebraic_kernel_d](https://doc.cgal.org/latest/Algebraic_kernel_d/index.html) | 代数根隔离与曲线求交为候选，与排列共用。 |
+| [Algebraic_kernel_d](https://doc.cgal.org/latest/Algebraic_kernel_d/index.html) | 已有 `algebraic_roots.get_real_root_intervals` 的一元实根隔离与重数，不外露多元代数对象或通用 solver。 |
 | [Matrix_search](https://doc.cgal.org/latest/Matrix_search/index.html) | 无独立有序/单调矩阵搜索；按数值选优合同接入。 |
 | [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | Eigen 稀疏分解不是约束 QP；独立 LP/QP 候选，验可行、无界与不可行。 |
 | [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
@@ -20,7 +20,7 @@
 | [Combinatorial_map](https://doc.cgal.org/latest/Combinatorial_map/index.html) | 可定向胞腔容器为内部依赖；拓扑结果由算法返回。 |
 | [Generalized_map](https://doc.cgal.org/latest/Generalized_map/index.html) | 不可定向组合结构为依赖；实际算法须区分适用域。 |
 | [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 胞腔空间划分、跨维邻接有独立价值；和动态空间划分统一结果，不外露容器。 |
-| [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 既有网格布尔不支持 Nef 的低维、开闭或无界语义；只补区别部分。 |
+| [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 已有 `SpatialNefSet` 从开闭半空间构造并组合三维集合，精确区分低维、开闭和无界成员；不重复普通网格布尔。 |
 | [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 已有 `convex_decomposition.decompose_convex_pieces` 的单闭壳精确凸分解与体积验证；多壳及体内分区仍未暴露。 |
 | [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 已有 `solid_minkowski.get_minkowski_sum` 的闭壳精确 Minkowski 和，复用壳验证；不是并集，不暴露无界或多壳输出。 |
 | [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | `surface_ridges.get_surface_ridges` 已从给定主曲率、主方向与导数提取脊线；脐点检测暂未暴露。 |

@@ -291,3 +291,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Heat_method_3](https://github.com/CGAL/cgal/tree/v6.2.1/Heat_method_3)：`get_intrinsic_heat_geodesic_distances` 用 CGAL 内蕴 Delaunay 剖分和一次复用的分解，对不同源单独求距离后逐点取最小。默认自有热法不改，不使用 CGAL 的多源合并后位势折叠策略。508 源凹起伏圆盘中，原始合并策略约 83.4% 违反测试下界，独立源最小值无此类违例，所有源精确为零。偏斜平面 43×41 网格同输入对照既有直接热法，平均相对误差由 35.45% 降至 1.35%（该样例，不泛推至所有网格）；13 项专项。
 - [Nef_2](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_2)：`PlanarNefSet` 用精确有理扩展内核构造有界多边形和无界半平面，支持交、并、差、对称差、补、内部、闭包和边界；组合后保留孤立点与边，按真实成员查询而非正则化近似。10 项专项。
 - 除 Polygon 外，以上所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：70 项新增及 39 项相关回归通过；Windows/Linux 全量验收仍待执行。
+
+## 三维 Nef 集合、代数实根与已有包增量（已实现待双平台验收）
+
+- [Nef_3](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_3)：`SpatialNefSet` 从精确二进有理半空间构造开放、封闭或无界三维集合，支持原生布尔、补、边界、闭包和内部，保持孤立面/边/点并查询所在分层。官方示例的立方体 343 个网格查询与解析预期一致；14 项专项。GPL-3.0-or-later 或商业许可。
+- [Algebraic_kernel_d](https://github.com/CGAL/cgal/tree/v6.2.1/Algebraic_kernel_d)：`get_real_root_intervals` 用原生一元实根隔离，按输入 float64 的精确二进有理值计算根与真正重数；输出相邻 float64 保守区间，根不合并，不依赖 GMP/MPFI。支持度数至 256，22 项专项。LGPL-3.0-or-later 或商业许可。
+- 已计入的 PMP_Remeshing 补 `smooth_mesh_angles` 原生仅角度平滑，保持顶点编号、面及边界、用户约束，不引入 Ceres；拒绝自交、反转或全局最小角退化。官方 bear 27,648 面最小角 21.73°→28.51°；17 项专项。
+- 已计入的 Point_set_processing_3 补 `get_average_point_spacing` 及 `get_local_point_scales` 的二维/三维点集邻距与自适应尺度。CGAL 局部平方距离转原坐标单位半径；官方 21,000 点样本的 840 查询中邻数中位 70、半径中位约 0.09354；14 项专项。上述已计入包不增加覆盖分子。
+- Linux x64 CPython 3.12.16：67 项新增与 61 项相关回归通过；Windows/Linux 全量验收待执行。

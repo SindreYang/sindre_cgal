@@ -8,7 +8,7 @@
 | [Polygon_repair](https://doc.cgal.org/latest/Polygon_repair/index.html) | 现有三角汤修复是 3D；CDT 接受边界但不是自交环面域修复。 | 无效环/多环按奇偶或非零绕数生成有效多面域；选择归作同一修复入口的规则选项。 |
 | [Boolean_set_operations_2](https://doc.cgal.org/latest/Boolean_set_operations_2/index.html) | 已有 3D 三角网格 corefinement；无二维面域正则布尔。 | 二维带孔/多面域的并交差、异或、补及相交语义；仅点、边相触不输出零面积面域。曲边支持另在共用曲线输入层归档。 |
 | [Nef_2](https://doc.cgal.org/latest/Nef_2/index.html) | 已有 `PlanarNefSet`，以环或半平面组合出保留孤立点、边、开闭边界与无界分量的平面集合。 | 只作精确集合语义及成员查询，不重复有界正则多边形布尔输出。 |
-| [Nef_S2](https://doc.cgal.org/latest/Nef_S2/index.html) | 没有单位球面 Nef 集合。 | 球面半空间与大圆弧定义的集合运算、边界提取语义不同于 XY，也不等于 3D 体布尔。 |
+| [Nef_S2](https://doc.cgal.org/latest/Nef_S2/index.html) | 6.2.1 原生球面集合原型可编译；孤立点参与叠置会丢失选择标记，独立方向真值核对仍有差异。 | 暂不暴露或计入，待原生低维叠置语义可靠；不以平面 Nef 或球面 Delaunay 替代。 |
 | [Partition_2](https://doc.cgal.org/latest/Partition_2/index.html) | 已有 CDT 产生三角形，没有分解成较大凸片或 y 单调片。 | 合并为索引化分区入口，区分凸分解（最优/近似）与单调分解；验收面积守恒、内部不重叠、无新增点。 |
 | [Straight_skeleton_2](https://doc.cgal.org/latest/Straight_skeleton_2/index.html) | 已有内直骨架（有/无孔）、内外普通偏移（有/无孔）、无孔加权内外偏移及带孔/加权拉伸；原生已有几何输出。 | 候选是直接取得加权/外骨架、带孔加权偏移及其分量归属；优先扩展既有入口，不复制普通偏移或拉伸。 |
 | [Minkowski_sum_2](https://doc.cgal.org/latest/Minkowski_sum_2/index.html) | 已有直骨架偏移，无两多边形 Minkowski 和。 | 圆盘膨胀/侵蚀与直骨架波前不同，边界曲线要保留信息或明确采样误差；不同分解策略只作为实现选项。 |

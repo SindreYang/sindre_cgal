@@ -9,8 +9,8 @@
 | [Triangulation_on_sphere_2](https://doc.cgal.org/latest/Triangulation_on_sphere_2/index.html) | 二维平面 CDT 不保证球面三角化。 | 球心半径与球面点→球面索引面；近重复输入与有效球面约束单独验证。 |
 | [Periodic_2_triangulation_2](https://doc.cgal.org/latest/Periodic_2_triangulation_2/index.html) | 普通二维剖分不处理跨边界周期邻接。 | 二维周期盒的单纯形及每角整数周期偏移，避免把同一站点复制当作新点。 |
 | [Hyperbolic_triangulation_2](https://doc.cgal.org/latest/Hyperbolic_triangulation_2/index.html) | 已有 `hyperbolic_triangulation.get_hyperbolic_delaunay`；Poincaré 单位圆盘严格内域。 | 返回双曲三角面、边及原始行号，不以欧氏剖分代替；双曲 Voronoi 未公开。 |
-| [Triangulation_on_hyperbolic_surface_2](https://doc.cgal.org/latest/Triangulation_on_hyperbolic_surface_2/index.html) | 无用户给定基本域的双曲曲面翻边/提升。 | 输入基本域或已有剖分及边配对，输出 Delaunay 化与有限提升；和曲面路径同伦是分开的操作。 |
-| [Periodic_4_hyperbolic_triangulation_2](https://doc.cgal.org/latest/Periodic_4_hyperbolic_triangulation_2/index.html) | 无 Bolza 曲面的周期双曲剖分。 | 与通用双曲曲面共用域数据及返回结构，只保留 Bolza 特有的插入/周期语义，不重复公开普通翻边。 |
+| [Triangulation_on_hyperbolic_surface_2](https://doc.cgal.org/latest/Triangulation_on_hyperbolic_surface_2/index.html) | 无用户给定基本域的双曲曲面翻边/提升。 | 输入基本域或已有剖分及边配对，输出 Delaunay 化与有限提升；和曲面路径同伦是分开的操作。  当前锁定依赖不含原生头强制要求的 CORE／LEDA，不能沿用已绑定的双曲圆盘精确圆内核替代。 |
+| [Periodic_4_hyperbolic_triangulation_2](https://doc.cgal.org/latest/Periodic_4_hyperbolic_triangulation_2/index.html) | 无 Bolza 曲面的周期双曲剖分。 | 与通用双曲曲面共用域数据及返回结构，只保留 Bolza 特有的插入/周期语义，不重复公开普通翻边。  当前锁定依赖不含原生头强制要求的 CORE／LEDA，不能沿用已绑定的双曲圆盘精确圆内核替代。 |
 | [TDS_3](https://doc.cgal.org/latest/TDS_3/index.html) | 无 3D TDS 直接调用。 | 内部承载四面体，不导出通用 C++ 容器；索引邻接按用户查询需要纳入剖分。 |
 | [Constrained_triangulation_3](https://doc.cgal.org/latest/Constrained_triangulation_3/index.html) | 已有单闭壳 `get_constrained_tetrahedralization`，保留壳内外掩码、约束子面及 Steiner 点来源。 | 不重复质量导向 Mesh_3；暂不公开内部/开放约束或多壳。 |
 | [Periodic_3_triangulation_3](https://doc.cgal.org/latest/Periodic_3_triangulation_3/index.html) | 无周期 3D Delaunay/regular。 | 与二维周期合同共用规则，四面体的整数平移偏移不能省；支持范围以上游实际度量为准。 |
