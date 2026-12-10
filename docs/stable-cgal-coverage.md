@@ -240,3 +240,9 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Convex_decomposition_3](https://github.com/CGAL/cgal/tree/v6.2.1/Convex_decomposition_3)：`convex_decomposition.decompose_convex_pieces` 检查一致朝外的闭合单壳输入，用精确 Nef 集合分解并检查每块的支持平面与总体积；float64 结果复检拓扑和几何。604 面梳形解析网格分成 16 块、精确体积 75，独立分离轴验无内部重叠。15 项专项通过；不外露 Nef 通用容器。
 - [Skin_surface_3](https://github.com/CGAL/cgal/tree/v6.2.1/Skin_surface_3)：`skin_surface.generate_skin_surface` 接收正平方半径的加权球及收缩因子，提供原生收缩、可选细分及收缩因子为 1 的球并集，输出闭合壳标签。官方 caffeine、molecule_tunnel 分别产出 24,632 面及 216,480 面，闭壳校验通过。26 项专项通过。
 - 两组 CGAL 实现为 GPL-3.0-or-later 或商业许可。本批 Linux x64 CPython 3.12.16 共有 98 项新增测试与 69 项相关回归，Windows/Linux 全量验收待执行。
+
+## 平面圆曲线交集和动态区间查询（已实现待双平台验收）
+
+- [Circular_kernel_2](https://github.com/CGAL/cgal/tree/v6.2.1/Circular_kernel_2)：`circular_intersections` 直接提供圆/圆、无界直线/圆、圆弧/圆弧交集。区分相切、重合与多段重叠；交点精确确定后才转 float64，不允许不同点在舍入后合并。5,000 组随机圆对与解析检查一致；覆盖尺度 1e-200 到 1e200。22 项专项通过。
+- [Interval_skip_list](https://github.com/CGAL/cgal/tree/v6.2.1/Interval_skip_list)：`interval_index.IntervalIndex` 提供一维批量点到区间包含查询，支持每一侧独立闭/开、重复区间，以及动态增删。CSR 命中为稳定编号，不做 epsilon 位移。60,000 个输入区间的 60,004 次查询得到 240,000 个命中，与解析结果一致；29 项专项通过。
+- CGAL 实现皆为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：51 项新增、60 项相关回归通过；全量 Windows/Linux 验收待执行。

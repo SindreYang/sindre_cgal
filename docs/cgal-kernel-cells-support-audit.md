@@ -13,7 +13,7 @@
 | [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | Eigen 稀疏分解不是约束 QP；独立 LP/QP 候选，验可行、无界与不可行。 |
 | [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
 | [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 无 dD 线性谓词/交集；与低维共用数组合同，不外露内核。 |
-| [Circular_kernel_2](https://doc.cgal.org/latest/Circular_kernel_2/index.html) | 无平面圆弧交点/重叠；曲边排列共用同一交集后端。 |
+| [Circular_kernel_2](https://doc.cgal.org/latest/Circular_kernel_2/index.html) | 已有 `circular_intersections` 中的圆交、直线圆交和圆弧交（可返回重叠弧），未暴露曲边排列。 |
 | [Circular_kernel_3](https://doc.cgal.org/latest/Circular_kernel_3/index.html) | 无球、圆、弧交集；不是球面三角化。 |
 | [Polyhedron](https://doc.cgal.org/latest/Polyhedron/index.html) | 已有 Polyhedron_3 转换与 Poisson 内部使用，不另建容器。 |
 | [HalfedgeDS](https://doc.cgal.org/latest/HalfedgeDS/index.html) | 半边表示在内部；请求拓扑时返回索引。 |
