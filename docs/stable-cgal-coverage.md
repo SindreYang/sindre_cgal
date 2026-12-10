@@ -220,3 +220,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 - [Mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Mesh_3)：`volume_meshing.tetrahedralize_closed_surface` 从单一外向三角壳网格创建体网格，含锐边保护、单元/面尺寸、表面逼近及顶点预算。返回正向四面体、域号、朝外边界和表面片号。预算触顶不返回半成品。当前不接多个壳体、内腔、多材料或可选 sliver 优化。GPL-3.0-or-later 或商业许可。
 - Linux x64 CPython 3.12.16：20 项专项通过；实际 elephant.off（5,558 面）生成 10,688 个正向四面体、6,426 个朝外边界面。本批 6 个新增原生模块共 108 项新增测试、43 项相关回归通过。尚未进行扩充分支的 Windows/Linux 全量验收。
+
+## 二维包络、线段站点、盒重叠及三维重心坐标（已实现待双平台验收）
+
+- [Alpha_wrap_2](https://github.com/CGAL/cgal/tree/v6.2.1/Alpha_wrap_2)：`alpha_wrapping.alpha_wrap_2d` 支持二维点集、线段汤及三角面汤，返回带洞环组；可按种子保留指定空腔。CGAL 官方 circles 数据投影后 1,101 点均严格位于结果内；23 项专项通过。
+- [Segment_Delaunay_graph_2](https://github.com/CGAL/cgal/tree/v6.2.1/Segment_Delaunay_graph_2)：`segment_delaunay.SegmentDelaunayGraph2` 提供混合点和线段的欧氏最近站点、有限邻接，以及原始行号来源表；重复、共享端点保留所有来源，未切分交叉或重叠明确拒绝。CGAL 官方 447 线段数据的 2,000 次查询与穷举最短距离完全一致；15 项专项通过。
+- [Box_intersection_d](https://github.com/CGAL/cgal/tree/v6.2.1/Box_intersection_d)：`box_intersection.get_box_overlap_pairs` 支持 1～4 维单集合和双集合盒重叠，闭/半开边界可选，返回排序去重的原始下标。64,000 个格点立方体输出 789,516 个闭区间相触对，半开模式为零，均与解析值一致；27 项专项通过。
+- [Barycentric_coordinates_3](https://github.com/CGAL/cgal/tree/v6.2.1/Barycentric_coordinates_3)：`barycentric_coordinates_3` 提供四面体的精确仿射权重（可求外部有符号权重），及闭合三角笼的均值、离散调和、Wachspress 权重。后两种需凸笼；笼外 NaN、边界由实际所在三角形精确求值，浮点病态明确拒绝。21 项专项通过；250 顶点、496 面球形凸笼的 1,000 个查询经三种方法复核仿射重构，最大误差约 1.55e-15。
+- 上述 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 下 86 项新增与 49 项相关回归通过，Windows/Linux 集中全量回归待执行。

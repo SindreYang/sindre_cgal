@@ -4,7 +4,7 @@
 
 | 官方包 | 已有或重叠 | 去重结论 |
 |---|---|---|
-| [Segment_Delaunay_graph_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_2/) | 既有二维 Delaunay 是点站点；折线最近点 AABB 只返回几何投影。 | 补线段与点站点的欧氏最近站点/邻接及对偶输出。保留站点来源，明确相交线段拆分和无限边。 |
+| [Segment_Delaunay_graph_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_2/) | 已有 `segment_delaunay.SegmentDelaunayGraph2` 的点、线段欧氏最近站点及有限邻接，继承全部共享端点和重复站点的来源。 | 拒绝未切分交叉和重叠；不输出无限对偶边或线段站点的对偶曲线。 |
 | [Segment_Delaunay_graph_Linf_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_Linf_2/) | 未见 L∞ 线段站点。 | 与线段站点共用坐标和索引合同，度量作为选项；不要把 L∞ 误当作欧氏最近结果或普通点 KNN。 |
 | [Apollonius_graph_2](https://doc.cgal.org/latest/Apollonius_graph_2/) | 已接入 `apollonius.ApolloniusGraph2` 的加性有权最近站点、可见/隐藏站点与邻接。 | 加性欧氏距离减权重，与基于平方距离减权重的 power 图独立。 |
 | [Voronoi_diagram_2](https://doc.cgal.org/latest/Voronoi_diagram_2/) | 点 Delaunay 已有；trimesh_dual 是三维曲面异类对偶，不是二维 Voronoi。 | 共享已有点三角化语义与站点数组转换，补可消费的平面单元/边和所属站点；对偶适配器不单出容器。 |
@@ -12,12 +12,12 @@
 | [Interval_skip_list](https://doc.cgal.org/latest/Interval_skip_list/) | 无一维区间包含查询。 | 区间数组加查询点返回命中原区间号；更新能力与开闭边界由同一合同实现，不复制 d 维查询。 |
 | [Spatial_searching](https://doc.cgal.org/latest/Spatial_searching/) | 平均间距、PCA 法线等内部使用邻域，但无面向点坐标的可复用 KNN。AABB 解决的是连续线段或三角面，不是点样本。 | 统一点查询，区分最近/最远、精确/近似及范围，返回原点号与定义清楚的距离；只按可验证的模式扩充。 |
 | [SearchStructures](https://doc.cgal.org/latest/SearchStructures/) | 无高维轴对齐范围树/矩形刺查询。 | 与点范围共享输出；如需维护区间/盒并用点反查，按盒查询合同实现，不再做同义的点范围 API。 |
-| [Box_intersection_d](https://doc.cgal.org/latest/Box_intersection_d/) | 三角汤自交和 AABB 线段命中是不同层输出，没有独立批量轴对齐盒重叠对。 | 补单集合/双集合盒重叠配对，边界相触按闭/半开选项验证，原始盒索引去重且可复现。 |
+| [Box_intersection_d](https://doc.cgal.org/latest/Box_intersection_d/) | 已有 `box_intersection.get_box_overlap_pairs` 的单集合和双集合轴对齐盒重叠对，不与网格相交混用。 | 1 至 4 维，闭或半开，返回稳定去重的原始行号；任意维未公开。 |
 | [Orthtree](https://doc.cgal.org/latest/Orthtree/) | 无点的分层空间分区；现有点云网格降采样只选代表点。 | 只补有独立价值的自适应分区、叶分配/邻接等数组结果；点最近查询优先共用通用合同，不为每棵树重包。 |
 | [Spatial_sorting](https://doc.cgal.org/latest/Spatial_sorting/) | 无返回点排列的空间排序；CGAL 算法隐式整理内部插入顺序不算公开。 | 如补则用 Hilbert/空间排序后端返回原索引排列；不新增排序 traits、对象类型或显示。 |
 | [Interpolation](https://doc.cgal.org/latest/Interpolation/) | 无散点自然邻居/插值；现有等值线依赖已提供的逐点标量。 | 自然/规则邻居权重与值插值共享数据转换；需保留权重及原索引、定义凸包外结果，表面版本单独验证前置条件。 |
 | [Barycentric_coordinates_2](https://doc.cgal.org/latest/Barycentric_coordinates_2/) | 精确测地线内部处理面内坐标，但未公开平面多边形坐标。 | 线段、三角形及简单多边形的广义坐标，方法用选项；与无固定边界的散点插值区别。验权重总和、仿射重构、落边。 |
-| [Barycentric_coordinates_3](https://doc.cgal.org/latest/Barycentric_coordinates_3/) | 无四面体或三角面多面体的广义坐标；内用的三角形定位不等同。 | 补四面体及多面体数值合同；凸性/封闭性和策略限制按上游检查，显示与编辑工具不在范围。 |
+| [Barycentric_coordinates_3](https://doc.cgal.org/latest/Barycentric_coordinates_3/) | 已有 `barycentric_coordinates_3` 的精确四面体及闭合三角笼广义坐标。 | 三角笼支持均值、离散调和、Wachspress，后两者须凸；越域返回 NaN，边界按所在三角面求值。 |
 
 ## 共享合同
 

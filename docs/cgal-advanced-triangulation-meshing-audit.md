@@ -17,7 +17,7 @@
 | [Triangulation](https://doc.cgal.org/latest/Triangulation/index.html) | 只有专用低维实现。 | 补 dD Delaunay/regular 与凸包边界读取；优先通用索引输入，不替换已有效的 2D 接口。 |
 | [Alpha_shapes_2](https://doc.cgal.org/latest/Alpha_shapes_2/index.html) | 2D Delaunay 已有，未见 Alpha 分类。 | 补固定 α 的点/边/面分类、边界及阈值变化；共用剖分数据，不把凸包或外包络计入。 |
 | [Alpha_shapes_3](https://doc.cgal.org/latest/Alpha_shapes_3/index.html) | 已有 3D Alpha Wrap，不是 3D Alpha Shapes。 | 后者从输入点单纯形分类，可有奇异面/边；支持普通与正则模式、阈值，测试须区分外包络。 |
-| [Alpha_wrap_2](https://doc.cgal.org/latest/Alpha_wrap_2/group__PkgAlphaWrap2Ref.html) | 源码只有 alpha_wrap_3 的点/三角面重载。 | 2D 包围点、线、面域并返回有效多环；复用二维修复/多环序列化，保持与 3D 操作一致的 alpha/offset 约定。 |
+| [Alpha_wrap_2](https://doc.cgal.org/latest/Alpha_wrap_2/group__PkgAlphaWrap2Ref.html) | 已有 `alpha_wrapping.alpha_wrap_2d`，可包围点集、线段汤或填充三角面汤。 | 返回外环及洞环；可传空腔内种子以保留指定洞，不把二维凸包作为替代。 |
 | [Surface_mesher](https://doc.cgal.org/latest/Surface_mesher/index.html) | 没有旧 Surface_mesher 的隐式域接口。 | 上游已弃用；数值的仅表面网格生成归 Mesh_3 或相应等值面接口，不新增旧后端。 |
 | [Skin_surface_3](https://doc.cgal.org/latest/Skin_surface_3/index.html) | Poisson 从扫描点与法线拟合；无加权球诱导的 Skin Surface。 | 加权点/收缩因子→Skin Surface 三角网格；不把三维等值面通用提取或 Alpha Wrap 当成同一功能。 |
 | [SMDS_3](https://doc.cgal.org/latest/SMDS_3/index.html) | 无 3D 复形容器的对外接口。 | Mesh_3 内部使用，外部保留有限四面体、域号及表面片/特征索引，不单独公开容器。 |
