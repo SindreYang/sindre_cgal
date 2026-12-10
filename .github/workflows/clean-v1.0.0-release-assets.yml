@@ -1,0 +1,52 @@
+name: Clean duplicate assets from sindre-cgal v1.0.0
+
+on:
+  push:
+    branches: [maintenance/v1.0.0-release-assets]
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    if: github.repository == 'SindreYang/sindre_cgal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_REPO: SindreYang/sindre_cgal
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Keep both wheels and the complete public corresponding source
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/releases/tags/v1.0.0" > release.json
+          jq -e '.id == 476482738 and .draft == false and .immutable == false and .target_commitish == "f43c15d0ffb1e69b4cc8f784f5249e68d85a7063"' release.json >/dev/null
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v1.0.0" --jq .object.sha)" = f43c15d0ffb1e69b4cc8f784f5249e68d85a7063
+          gh release download v1.0.0 -p sindre_cgal-1.0.0-corresponding-source.tar.gz
+          echo 'c30a2e6a3600728eb95d0784120751af7085ac7e01df0212c7ad3c7147de4697  sindre_cgal-1.0.0-corresponding-source.tar.gz' | sha256sum -c -
+          tar -xOzf sindre_cgal-1.0.0-corresponding-source.tar.gz sindre_cgal-1.0.0.tar.gz | sha256sum | grep -Fx '1a0e3e5dd67f935be7791a469078309f73945f5e1e3030b1740297d4c9b7d178  -'
+          cat > release-notes.md <<'EOF'
+          Python 3.12 wheels for Windows x64 and Linux x86_64. Install from [PyPI](https://pypi.org/project/sindre-cgal/1.0.0/) with `python -m pip install sindre-cgal==1.0.0`.
+
+          [Python API](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/index.md) · [Examples](https://github.com/SindreYang/sindre_cgal/tree/v1.0.0/docs/examples)
+
+          Both wheels passed 2,028 tests in clean environments. See [CGAL package coverage](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/cgal-binding-package-count.md) for details.
+
+          The corresponding-source archive includes the project sdist, pinned dependency sources, license notices, and build instructions.
+
+          SHA256:
+
+          | Download | SHA256 |
+          | --- | --- |
+          | Windows x64 wheel | c734a5a874b7cfc88885e6e4b5fa8e933af139cc38eee1260040eda8f05b8178 |
+          | Linux x86_64 wheel | 59b910207d5315ec46c7dd33cf2c8455cc80ca1ad79c1e418b657e135c86d3fa |
+          | Corresponding source | c30a2e6a3600728eb95d0784120751af7085ac7e01df0212c7ad3c7147de4697 |
+
+          Verified source commit: f43c15d0ffb1e69b4cc8f784f5249e68d85a7063
+          EOF
+          gh release edit v1.0.0 --notes-file release-notes.md
+          jq -e '.assets | any(.id == 859791960 and .name == "sindre_cgal-1.0.0.tar.gz")' release.json >/dev/null
+          jq -e '.assets | any(.id == 859791958 and .name == "SHA256SUMS.txt")' release.json >/dev/null
+          gh api -X DELETE "repos/$GH_REPO/releases/assets/859791960"
+          gh api -X DELETE "repos/$GH_REPO/releases/assets/859791958"
+          gh api "repos/$GH_REPO/releases/tags/v1.0.0" --jq '.assets[].name'
