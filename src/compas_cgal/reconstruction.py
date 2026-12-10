@@ -359,15 +359,26 @@ def pointset_normal_estimation(
     points: Union[list[Point], FloatNx3],
     neighbors: int = 8,
     erase: bool = False,
+    *,
+    method="pca",
+    offset_radius=None,
+    convolution_radius=None,
 ) -> Tuple[FloatNx3, FloatNx3]:
     """估计点云法线并用最小生成树统一方向。
+
+    默认 method="pca" 行为不变。"jet" 以二次曲面拟合，要求至少六个
+    互异、非共线采样点和五个近邻。"vcm" 用 Voronoi 协方差估计，要求
+    至少四个互异、非共线的点；offset_radius 必填，convolution_radius
+    为可选平滑半径，默认 0（不卷积）。VCM 半径均使用坐标长度单位。
+    返回成对的点、法线；MST 可以重排，不保证法线整体朝外。
 
     Parameters
     ----------
     points
         至少三个有限三维点。
     neighbors
-        0 表示自动估算搜索半径；固定邻居数必须至少为 2。
+        仅 PCA 的 0 表示自动搜索半径。固定近邻至少为 2（Jet 至少为 5）；
+        VCM 的该参数用于 MST 定向，不替代卷积半径。
     erase
         Erase points that are not oriented properly.
 
@@ -378,4 +389,18 @@ def pointset_normal_estimation(
 
     """
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _reconstruction.pointset_normal_estimation(P, neighbors, erase)
+    if method not in ("pca", "jet", "vcm"):
+        raise ValueError("method must be 'pca', 'jet' or 'vcm'")
+    if method != "vcm" and (offset_radius is not None or convolution_radius is not None):
+        raise ValueError("offset_radius and convolution_radius are only for VCM")
+    if method == "pca":
+        return _reconstruction.pointset_normal_estimation(P, neighbors, erase)
+
+    from compas_cgal import _advanced_normals
+
+    k = _positive_int32(neighbors, "neighbors")
+    if method == "vcm" and offset_radius is None:
+        raise ValueError("offset_radius is required for VCM")
+    offset = 0.0 if offset_radius is None else float(offset_radius)
+    convolution = 0.0 if convolution_radius is None else float(convolution_radius)
+    return _advanced_normals.estimate(P, k, erase, method == "vcm", offset, convolution)

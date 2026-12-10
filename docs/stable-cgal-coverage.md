@@ -153,3 +153,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 保边点云上采样（已实现待验收）
 
 `reconstruction.pointset_edge_aware_upsampling` 绑定 CGAL 6.2.1 `edge_aware_upsample_point_set`。输入坐标不动，新点追加在末尾，输出法线统一为单位向量；需要已定向法线，目标数包含原点。支持锐度角、折边敏感度及初始邻域。自动半径会按内部网格容量适当增大，显式半径导致网格过大时提前拒绝；原生未达目标、点坐标重合或返回非法法线时明确报错，不用重复点补数。该入口有别于不会新增点的双边平滑与减少点数的 WLOP。CGAL [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3) 采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，21 项专项及 66 项既有回归均通过。Oni 点云自动半径从 1,435 点增至 2,000 个互异点，原始坐标及行号不变，单位法线最大范数误差约 3.4e-16。双平台全量回归待执行。
+
+## Jet 与 VCM 点云法线（已实现待验收）
+
+在原有 `reconstruction.pointset_normal_estimation` 上增加 `method="jet"` 与 `method="vcm"`，PCA 默认路径不变。Jet 原生使用局部二次曲面拟合；VCM 绑定 Voronoi 协方差估计，公开偏移半径和可选卷积半径。输出先归一化再执行 CGAL MST；点和法线始终成对，可选择丢弃未定向点，不承诺原行序或全局朝外。CGAL [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3) 采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，18 项专项与 6 项既有法线回归均通过；覆盖平面、二次曲面、球面、参数和退化输入。Oni 1,435 点对照其文件附带法线，Jet/VCM 的无符号角差中位数为 8.41°/10.97°，P95 为 51.34°/73.69°；这是本样本的参考一致性，不是跨场景精度结论。双平台全量回归待执行。
