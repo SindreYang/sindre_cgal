@@ -1,6 +1,7 @@
 """验收解释器隔离、独立补位、并行运行及已有 NumPy 算法接口。"""
 
 import os
+import site
 from pathlib import Path
 import time
 
@@ -114,6 +115,7 @@ def test_algorithm_errors_keep_worker_and_traceback(worker_targets):
         with pytest.raises(RemoteAlgorithmError, match="lambda"):
             pool.run("_cgal_test_worker:unpicklable_result")
         assert pool.run("os:getpid") == pid
+        assert pool.run("site:getsitepackages") == site.getsitepackages()
 
 
 def test_input_validation_and_shutdown():

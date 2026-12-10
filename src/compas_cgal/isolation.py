@@ -2,6 +2,7 @@
 
 import json
 import math
+import os
 import pickle
 import subprocess
 import sys
@@ -45,6 +46,27 @@ class RemoteAlgorithmError(RuntimeError):
         super().__init__(f"{algorithm}: {remote_type}\n{remote_traceback}")
 
 
+def _start_worker():
+    """启动可直接回收的解释器；在 Windows 虚拟环境中跳过 PID 不同的转发器。"""
+    executable = sys.executable
+    env = None
+    if sys.platform == "win32":
+        base_executable = getattr(sys, "_base_executable", executable)
+        if base_executable and base_executable != executable:
+            # 与 CPython 3.12 multiprocessing 的 Windows spawn 一致：
+            # 直接启动实际解释器，同时保留当前虚拟环境的导入及 sys.prefix。
+            env = os.environ.copy()
+            env["__PYVENV_LAUNCHER__"] = executable
+            executable = base_executable
+    return subprocess.Popen(
+        [executable, "-m", "compas_cgal._isolated_worker"],
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
 class _Lane:
     """单任务通道；只由领取该通道的调度线程使用。"""
 
@@ -73,12 +95,7 @@ class _Lane:
             if self.process is not None and self.process.poll() is not None:
                 self.stop()
             if self.process is None:
-                self.process = subprocess.Popen(
-                    [sys.executable, "-m", "compas_cgal._isolated_worker"],
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
+                self.process = _start_worker()
             process = self.process
             try:
                 process.stdin.write(json.dumps(str(directory)).encode("ascii") + b"\n")
