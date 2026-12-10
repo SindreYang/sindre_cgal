@@ -268,3 +268,22 @@ def test_boolean_with_face_source_disjoint(box_sphere_meshes):
     assert (S[:, 0] == 0).all()
     # face_ids should be a permutation of [0, n_a) since no faces were cut.
     assert sorted(S[:, 1].tolist()) == list(range(len(box[1])))
+
+
+@pytest.mark.parametrize(
+    ("union", "intersection"),
+    [
+        (boolean_union_mesh_mesh, boolean_intersection_mesh_mesh),
+        (boolean_union_mesh_mesh_with_edges, boolean_intersection_mesh_mesh_with_edges),
+        (boolean_union_mesh_mesh_with_face_source, boolean_intersection_mesh_mesh_with_face_source),
+    ],
+)
+def test_edge_touching_union_is_not_an_empty_result(union, intersection):
+    """沿一条边相接的两个实心立方体：并集非流形，零体积交集合法。"""
+    v, f = Box.from_width_height_depth(2, 2, 2).to_vertices_and_faces(triangulated=True)
+    v, f = np.asarray(v), np.asarray(f, dtype=np.int32)
+    a, b = (v, f), (v + [2, 2, 0], f)
+    with pytest.raises(RuntimeError, match="[Mm]anifold"):
+        union(a, b)
+    vertices, faces, *_ = intersection(a, b)
+    assert vertices.shape == faces.shape == (0, 3)

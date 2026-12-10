@@ -2,6 +2,7 @@
 
 #include <array>
 #include <map>
+#include <stdexcept>
 
 // Local-only: enables std::vector<int> auto-conversion from Python lists for
 // the boolean_chain binding. Kept out of compas.h because types_std binds
@@ -14,6 +15,19 @@
 
 namespace PMP = CGAL::Polygon_mesh_processing;
 
+namespace {
+
+// A false status means CGAL could not produce a manifold result; an empty
+// *successful* intersection is instead a normal geometry result.
+void require_manifold_boolean(bool success)
+{
+    if (!success)
+        throw std::runtime_error("CGAL mesh boolean could not produce a manifold result");
+}
+
+} // namespace
+
+
 std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
 pmp_boolean_union(
     Eigen::Ref<const compas::RowMatrixXd> vertices_a,
@@ -25,7 +39,7 @@ pmp_boolean_union(
     compas::Mesh mesh_b = compas::mesh_from_vertices_and_faces(vertices_b, faces_b);
     compas::Mesh mesh_out;
 
-    PMP::corefine_and_compute_union(mesh_a, mesh_b, mesh_out);
+    require_manifold_boolean(PMP::corefine_and_compute_union(mesh_a, mesh_b, mesh_out));
 
     return compas::mesh_to_vertices_and_faces(mesh_out);
 };
@@ -41,7 +55,7 @@ pmp_boolean_difference(
     compas::Mesh mesh_b = compas::mesh_from_vertices_and_faces(vertices_b, faces_b);
     compas::Mesh mesh_out;
 
-    PMP::corefine_and_compute_difference(mesh_a, mesh_b, mesh_out);
+    require_manifold_boolean(PMP::corefine_and_compute_difference(mesh_a, mesh_b, mesh_out));
 
     return compas::mesh_to_vertices_and_faces(mesh_out);
 };
@@ -57,7 +71,7 @@ pmp_boolean_intersection(
     compas::Mesh mesh_b = compas::mesh_from_vertices_and_faces(vertices_b, faces_b);
     compas::Mesh mesh_out;
 
-    PMP::corefine_and_compute_intersection(mesh_a, mesh_b, mesh_out);
+    require_manifold_boolean(PMP::corefine_and_compute_intersection(mesh_a, mesh_b, mesh_out));
 
     return compas::mesh_to_vertices_and_faces(mesh_out);
 };
@@ -96,10 +110,10 @@ boolean_with_edges_impl(
 
     auto ecm = get(CGAL::dynamic_edge_property_t<bool>(), out);
 
-    op(A, B, out,
+    require_manifold_boolean(op(A, B, out,
        PMP::parameters::default_values(),
        PMP::parameters::default_values(),
-       PMP::parameters::edge_is_constrained_map(ecm));
+       PMP::parameters::edge_is_constrained_map(ecm)));
 
     auto [V, F] = compas::mesh_to_vertices_and_faces(out);
 
@@ -138,7 +152,7 @@ pmp_boolean_union_with_edges(
         vertices_a, faces_a, vertices_b, faces_b,
         [](compas::Mesh& a, compas::Mesh& b, compas::Mesh& out,
            auto np1, auto np2, auto npout) {
-            PMP::corefine_and_compute_union(a, b, out, np1, np2, npout);
+            return PMP::corefine_and_compute_union(a, b, out, np1, np2, npout);
         });
 }
 
@@ -153,7 +167,7 @@ pmp_boolean_difference_with_edges(
         vertices_a, faces_a, vertices_b, faces_b,
         [](compas::Mesh& a, compas::Mesh& b, compas::Mesh& out,
            auto np1, auto np2, auto npout) {
-            PMP::corefine_and_compute_difference(a, b, out, np1, np2, npout);
+            return PMP::corefine_and_compute_difference(a, b, out, np1, np2, npout);
         });
 }
 
@@ -168,7 +182,7 @@ pmp_boolean_intersection_with_edges(
         vertices_a, faces_a, vertices_b, faces_b,
         [](compas::Mesh& a, compas::Mesh& b, compas::Mesh& out,
            auto np1, auto np2, auto npout) {
-            PMP::corefine_and_compute_intersection(a, b, out, np1, np2, npout);
+            return PMP::corefine_and_compute_intersection(a, b, out, np1, np2, npout);
         });
 }
 
@@ -239,10 +253,10 @@ boolean_with_face_source_impl(
     visitor.tags[&out] = tag_o;
 
     // The visitor named parameter is read from np1 (the first input mesh's pack).
-    op(A, B, out,
+    require_manifold_boolean(op(A, B, out,
        PMP::parameters::visitor(visitor),
        PMP::parameters::default_values(),
-       PMP::parameters::default_values());
+       PMP::parameters::default_values()));
 
     auto [V, F] = compas::mesh_to_vertices_and_faces(out);
 
@@ -271,7 +285,7 @@ pmp_boolean_union_with_face_source(
         vertices_a, faces_a, vertices_b, faces_b,
         [](compas::Mesh& a, compas::Mesh& b, compas::Mesh& out,
            auto np1, auto np2, auto npout) {
-            PMP::corefine_and_compute_union(a, b, out, np1, np2, npout);
+            return PMP::corefine_and_compute_union(a, b, out, np1, np2, npout);
         });
 }
 
@@ -286,7 +300,7 @@ pmp_boolean_difference_with_face_source(
         vertices_a, faces_a, vertices_b, faces_b,
         [](compas::Mesh& a, compas::Mesh& b, compas::Mesh& out,
            auto np1, auto np2, auto npout) {
-            PMP::corefine_and_compute_difference(a, b, out, np1, np2, npout);
+            return PMP::corefine_and_compute_difference(a, b, out, np1, np2, npout);
         });
 }
 
@@ -301,7 +315,7 @@ pmp_boolean_intersection_with_face_source(
         vertices_a, faces_a, vertices_b, faces_b,
         [](compas::Mesh& a, compas::Mesh& b, compas::Mesh& out,
            auto np1, auto np2, auto npout) {
-            PMP::corefine_and_compute_intersection(a, b, out, np1, np2, npout);
+            return PMP::corefine_and_compute_intersection(a, b, out, np1, np2, npout);
         });
 }
 
@@ -591,22 +605,22 @@ pmp_boolean_chain_hybrid(
         switch (operations[i])
         {
         case 0:
-            PMP::corefine_and_compute_union(m, B, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_union(m, B, tmp,
                 PMP::parameters::vertex_point_map(vpm_m),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         case 1:
-            PMP::corefine_and_compute_difference(m, B, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_difference(m, B, tmp,
                 PMP::parameters::vertex_point_map(vpm_m),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         case 2:
-            PMP::corefine_and_compute_intersection(m, B, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_intersection(m, B, tmp,
                 PMP::parameters::vertex_point_map(vpm_m),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         case 3: // xor: (A - B) union (B - A)
         {
@@ -620,21 +634,21 @@ pmp_boolean_chain_hybrid(
             Exact_vertex_point_map vpm_amb{hybrid_chain::get_or_add_epm(a_minus_b), &a_minus_b};
             Exact_vertex_point_map vpm_bma{hybrid_chain::get_or_add_epm(b_minus_a), &b_minus_a};
 
-            PMP::corefine_and_compute_difference(m, B, a_minus_b,
+            require_manifold_boolean(PMP::corefine_and_compute_difference(m, B, a_minus_b,
                 PMP::parameters::vertex_point_map(vpm_m),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_amb));
-            PMP::corefine_and_compute_difference(B_copy, m_copy, b_minus_a,
+                PMP::parameters::vertex_point_map(vpm_amb)));
+            require_manifold_boolean(PMP::corefine_and_compute_difference(B_copy, m_copy, b_minus_a,
                 PMP::parameters::vertex_point_map(vpm_Bc),
                 PMP::parameters::vertex_point_map(vpm_mc),
-                PMP::parameters::vertex_point_map(vpm_bma));
+                PMP::parameters::vertex_point_map(vpm_bma)));
 
             Exact_vertex_point_map vpm_amb2{hybrid_chain::get_or_add_epm(a_minus_b), &a_minus_b};
             Exact_vertex_point_map vpm_bma2{hybrid_chain::get_or_add_epm(b_minus_a), &b_minus_a};
-            PMP::corefine_and_compute_union(a_minus_b, b_minus_a, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_union(a_minus_b, b_minus_a, tmp,
                 PMP::parameters::vertex_point_map(vpm_amb2),
                 PMP::parameters::vertex_point_map(vpm_bma2),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         }
         default:
@@ -706,22 +720,22 @@ pmp_boolean_chain_with_face_source_hybrid(
         switch (operations[i])
         {
         case 0:
-            PMP::corefine_and_compute_union(m, B, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_union(m, B, tmp,
                 PMP::parameters::vertex_point_map(vpm_m).visitor(visitor),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         case 1:
-            PMP::corefine_and_compute_difference(m, B, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_difference(m, B, tmp,
                 PMP::parameters::vertex_point_map(vpm_m).visitor(visitor),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         case 2:
-            PMP::corefine_and_compute_intersection(m, B, tmp,
+            require_manifold_boolean(PMP::corefine_and_compute_intersection(m, B, tmp,
                 PMP::parameters::vertex_point_map(vpm_m).visitor(visitor),
                 PMP::parameters::vertex_point_map(vpm_B),
-                PMP::parameters::vertex_point_map(vpm_tmp));
+                PMP::parameters::vertex_point_map(vpm_tmp)));
             break;
         case 3:
             throw std::invalid_argument("xor (op code 3) is not supported by boolean_chain_with_face_source");
@@ -775,16 +789,16 @@ pmp_boolean_chain(
         exact_chain::EMesh tmp;
         switch (operations[i])
         {
-        case 0: PMP::corefine_and_compute_union(m, B, tmp); break;
-        case 1: PMP::corefine_and_compute_difference(m, B, tmp); break;
-        case 2: PMP::corefine_and_compute_intersection(m, B, tmp); break;
+        case 0: require_manifold_boolean(PMP::corefine_and_compute_union(m, B, tmp)); break;
+        case 1: require_manifold_boolean(PMP::corefine_and_compute_difference(m, B, tmp)); break;
+        case 2: require_manifold_boolean(PMP::corefine_and_compute_intersection(m, B, tmp)); break;
         case 3: // xor: (A - B) union (B - A) — works robustly under EPECK
         {
             exact_chain::EMesh m_copy = m, B_copy = B;
             exact_chain::EMesh a_minus_b, b_minus_a;
-            PMP::corefine_and_compute_difference(m, B, a_minus_b);
-            PMP::corefine_and_compute_difference(B_copy, m_copy, b_minus_a);
-            PMP::corefine_and_compute_union(a_minus_b, b_minus_a, tmp);
+            require_manifold_boolean(PMP::corefine_and_compute_difference(m, B, a_minus_b));
+            require_manifold_boolean(PMP::corefine_and_compute_difference(B_copy, m_copy, b_minus_a));
+            require_manifold_boolean(PMP::corefine_and_compute_union(a_minus_b, b_minus_a, tmp));
             break;
         }
         default:
@@ -846,13 +860,13 @@ pmp_boolean_chain_with_face_source(
         switch (operations[i])
         {
         case 0:
-            PMP::corefine_and_compute_union(m, B, tmp, PMP::parameters::visitor(visitor));
+            require_manifold_boolean(PMP::corefine_and_compute_union(m, B, tmp, PMP::parameters::visitor(visitor)));
             break;
         case 1:
-            PMP::corefine_and_compute_difference(m, B, tmp, PMP::parameters::visitor(visitor));
+            require_manifold_boolean(PMP::corefine_and_compute_difference(m, B, tmp, PMP::parameters::visitor(visitor)));
             break;
         case 2:
-            PMP::corefine_and_compute_intersection(m, B, tmp, PMP::parameters::visitor(visitor));
+            require_manifold_boolean(PMP::corefine_and_compute_intersection(m, B, tmp, PMP::parameters::visitor(visitor)));
             break;
         case 3:
             throw std::invalid_argument("xor (op code 3) is not supported by boolean_chain_with_face_source");

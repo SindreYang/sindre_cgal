@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。
+
 - 增加可并行的原生算法隔离进程池，单任务崩溃或超时只回收对应进程。
 
 ## [1.0.0]

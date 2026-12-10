@@ -1,5 +1,7 @@
 # CGAL 6.2.1 上游对照测试
 
+另见[同输入 C++/Python 结果对照](upstream-result-parity.md)，与本页的改写用例分开统计。
+
 对照版本为 [CGAL v6.2.1 完整源码和测试树](https://github.com/CGAL/cgal/tree/v6.2.1)；
 构建仍使用固定哈希的官方发行归档。Python 项目只覆盖已交付的 112 个包的公开接口。
 此页把原始上游夹具的独立实跑，与加入 Python 回归的等价用例分开，不能将两者相加

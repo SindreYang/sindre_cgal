@@ -1,0 +1,83 @@
+name: Same-input upstream CGAL parity
+
+on:
+  push:
+    branches: [feat/cgal-official-parity]
+  pull_request:
+    paths:
+      - 'src/booleans.*'
+      - 'src/repair*'
+      - 'src/mesh_plane_clip.cpp'
+      - 'src/*volume_meshing*'
+      - 'src/tetrahedral_remeshing.cpp'
+      - 'src/sindre_cgal/booleans.py'
+      - 'src/sindre_cgal/repair.py'
+      - 'src/sindre_cgal/mesh_clipping.py'
+      - 'src/sindre_cgal/volume_meshing.py'
+      - 'src/sindre_cgal/tetrahedral_remeshing.py'
+      - 'validation/upstream/**'
+      - '.github/workflows/upstream-parity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-parity-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'feat/cgal-official-parity' || github.event.pull_request.head.repo.full_name != github.repository
+    name: Official CGAL parity (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: manylinux
+            arch: x86_64
+            jobs: 2
+          - os: windows-2025
+            platform: windows
+            arch: AMD64
+            jobs: 1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      PARITY_DIR: ${{ runner.temp }}/upstream-parity
+      SINDRE_CGAL_UPSTREAM_ROOT: ${{ runner.temp }}/upstream-parity/fixtures
+      SINDRE_CGAL_PARITY_BIN: ${{ runner.temp }}/upstream-parity/build/bin
+      CIBW_BUILD: "cp312-*"
+      CIBW_ARCHS: ${{ matrix.arch }}
+      CIBW_ENVIRONMENT: "CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.jobs }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Prepare original fixtures and pinned headers
+        shell: bash
+        run: python validation/upstream/prepare.py "$PARITY_DIR"
+      - name: Build standalone CGAL references
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cmake -S validation/upstream -B "$PARITY_DIR/build" -DPARITY_DEPS_DIR="$PARITY_DIR/deps" -A x64
+          else
+            cmake -S validation/upstream -B "$PARITY_DIR/build" -DPARITY_DEPS_DIR="$PARITY_DIR/deps" -DCMAKE_BUILD_TYPE=Release
+          fi
+          cmake --build "$PARITY_DIR/build" --config Release --parallel 1
+      - name: Build and run the normal wheel regression
+        shell: bash
+        run: |
+          python -m pip install cibuildwheel==2.23.1 pytest
+          python -m cibuildwheel --output-dir wheelhouse .
+      - name: Compare wheel outputs to standalone CGAL on the same original data
+        shell: bash
+        run: |
+          python -m pip install wheelhouse/*.whl
+          python -m pip check
+          python -m pytest -v validation/upstream/tests
