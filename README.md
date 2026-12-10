@@ -1,34 +1,43 @@
-# sindre_cgal
+# sindre-cgal
 
-面向 NumPy 的 CGAL 几何算法库。基于 [COMPAS CGAL](https://github.com/compas-dev/compas_cgal) 扩展，并保留上游作者署名和许可。
+用 NumPy 数组处理 2D 和 3D 几何。检查 STL 网格有没有自相交、计算两个模型的交集，或从点云重建表面，不用写 C++。
+
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 找出网格中相互穿插的三角面 | [网格检查与修复](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/reference.md#sindre_cgal-repair) |
+| 求两个封闭模型的并集、交集或差集 | [网格布尔运算](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/reference.md#sindre_cgal-booleans) |
+| 从点云生成表面，或估计法线 | [点云与表面重建](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/reference.md#sindre_cgal-reconstruction) |
+| 对点或多边形做三角剖分 | [三角剖分](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/reference.md#sindre_cgal-triangulation) |
 
 ## 安装
 
-支持 Windows x64、Linux x86_64，验收环境是 CPython 3.12。PyPI 首个版本为 `1.0.0`；发布后使用：
+使用 Windows x64 或 Linux x86_64 上的 CPython 3.12：
 
 ```sh
-python -m pip install "sindre-cgal==1.0.0"
+python -m pip install sindre-cgal
 ```
 
-PyPI 发行名是 `sindre-cgal`，Python 导入名是 `sindre_cgal`。从旧版本迁移时，将代码中的 `compas_cgal` 导入改为 `sindre_cgal`；本项目不覆盖上游包。
+安装名用连字符 `sindre-cgal`，Python 导入名用下划线 `sindre_cgal`。
 
-## 快速开始
+## 示例：检查两个三角面是否相交
 
 ```python
 import numpy as np
 
-from sindre_cgal.measure import mesh_area
+from sindre_cgal.repair import get_self_intersections
 
-vertices = np.array([[0, 0, 0], [2, 0, 0], [0, 3, 0]], dtype=np.float64)
-faces = np.array([[0, 1, 2]], dtype=np.int32)
-print(mesh_area((vertices, faces)))  # 3.0
+vertices = np.array([
+    [0, 0, 0], [2, 0, 0], [0, 2, 0],
+    [0.5, 0.5, -1], [0.5, 0.5, 1], [0.5, 1, 1],
+], dtype=np.float64)
+faces = np.array([[0, 1, 2], [3, 4, 5]], dtype=np.int32)
+
+pairs = get_self_intersections(vertices, faces)
+print(len(pairs))  # 1：第 0 和第 1 个三角面相交
 ```
 
-## 文档
+顶点数组的形状是 `(N, 3)`，面索引数组是 `(M, 3)`，索引从 0 开始。检查结果不改动网格，返回的是原始面编号。开放网格可以用来检查自相交，但实体布尔运算需要满足闭合等输入条件。
 
-- [Python API 总览](docs/api/index.md) · [完整函数和类签名](docs/api/reference.md)
-- [示例](docs/examples/) · [安装与源码构建](docs/installation.md)
-- [CGAL 功能覆盖台账](docs/stable-cgal-coverage.md) · [CGAL 上游对照回归](docs/upstream-regression-audit.md)
-- [PyPI 发布流程](docs/pypi-release.md) · [开发及验收规范](AGENTS.md)
+**[找 API](https://github.com/SindreYang/sindre_cgal/blob/v1.0.0/docs/api/index.md)** · **[看更多示例](https://github.com/SindreYang/sindre_cgal/tree/v1.0.0/docs/examples)** · **[下载](https://github.com/SindreYang/sindre_cgal/releases/tag/v1.0.0)**
 
-库提供三角网格布尔、修复、测量、空间查询、剖分、多边形、点云和重建等算法。算法的输入精度与拓扑要求请查对应 API。发行包包含适用许可证和第三方说明；同版本的 [GitHub Releases](https://github.com/SindreYang/sindre_cgal/releases) 提供对应源码及校验值。
+基于 [COMPAS CGAL](https://github.com/compas-dev/compas_cgal) 和 CGAL；许可及署名随发行包提供。
