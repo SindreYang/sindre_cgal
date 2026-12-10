@@ -3,7 +3,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.polynomial_algorithms import get_polynomial_gcd, square_free_decompose
+from sindre_cgal.polynomial_algorithms import get_polynomial_gcd, square_free_decompose
 
 
 def poly(*factors):

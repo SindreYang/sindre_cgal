@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.barycentric_coordinates_3 import get_polyhedron_barycentric_coordinates
-from compas_cgal.barycentric_coordinates_3 import get_tetrahedron_barycentric_coordinates
+from sindre_cgal.barycentric_coordinates_3 import get_polyhedron_barycentric_coordinates
+from sindre_cgal.barycentric_coordinates_3 import get_tetrahedron_barycentric_coordinates
 
 
 TET = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)

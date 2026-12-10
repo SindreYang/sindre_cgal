@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_polygons import get_visibility_polygon, polygon_boolean
+from sindre_cgal.planar_polygons import get_visibility_polygon, polygon_boolean
 
 OUTER = [[0,0],[10,0],[10,10],[0,10]]
 HOLE = [[4,4],[6,4],[6,6],[4,6]]

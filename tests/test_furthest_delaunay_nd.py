@@ -6,7 +6,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.furthest_delaunay_nd import get_furthest_delaunay_triangulation
+from sindre_cgal.furthest_delaunay_nd import get_furthest_delaunay_triangulation
 
 
 def circumsphere(simplex):

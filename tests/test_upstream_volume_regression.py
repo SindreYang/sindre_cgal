@@ -6,10 +6,10 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.point_geometry import convex_hull_indices
-from compas_cgal.point_geometry import tetrahedralize_points
-from compas_cgal.tetrahedral_remeshing import remesh_tetrahedra
-from compas_cgal.volume_meshing import tetrahedralize_closed_surface
+from sindre_cgal.point_geometry import convex_hull_indices
+from sindre_cgal.point_geometry import tetrahedralize_points
+from sindre_cgal.tetrahedral_remeshing import remesh_tetrahedra
+from sindre_cgal.volume_meshing import tetrahedralize_closed_surface
 
 
 def _tet_volumes(vertices, cells):

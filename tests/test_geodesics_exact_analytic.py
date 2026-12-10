@@ -2,7 +2,7 @@
 
 Validating an exactness oracle against the implementation it replaces proves
 agreement, not correctness. These fixtures anchor
-:func:`compas_cgal.geodesics.exact_geodesic_distances` on surfaces whose
+:func:`sindre_cgal.geodesics.exact_geodesic_distances` on surfaces whose
 multi-source geodesic distance is known in closed form -- and, decisively, known
 *for the polyhedron*, not merely for the smooth surface the polyhedron
 approximates. On a boundary-aligned mesh the two coincide, so the residual left
@@ -97,7 +97,7 @@ import heapq
 import numpy as np
 import pytest
 
-from compas_cgal.geodesics import exact_geodesic_distances
+from sindre_cgal.geodesics import exact_geodesic_distances
 
 # The backend under test, isolated so it can be re-pointed in one line.
 BACKEND = exact_geodesic_distances

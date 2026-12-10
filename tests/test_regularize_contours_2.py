@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.shape_regularization import regularize_contour_2d
+from sindre_cgal.shape_regularization import regularize_contour_2d
 
 
 def _rectangle():

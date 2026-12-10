@@ -2,10 +2,10 @@
 
 import numpy as np
 import pytest
-from compas_cgal.measure import get_face_areas, get_mesh_normals, get_sharp_edges, get_face_component_ids
+from sindre_cgal.measure import get_face_areas, get_mesh_normals, get_sharp_edges, get_face_component_ids
 from compas.geometry import Box
 from compas.datastructures import Mesh
-from compas_cgal.measure import mesh_area, mesh_volume, mesh_centroid
+from sindre_cgal.measure import mesh_area, mesh_volume, mesh_centroid
 
 
 def test_area():

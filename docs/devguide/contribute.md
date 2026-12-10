@@ -5,8 +5,8 @@
 Fork the repository to your GitHub account and clone it:
 
 ``` bash
-git clone https://github.com/<username>/compas_cgal.git 
-cd compas_cgal
+git clone https://github.com/<username>/sindre_cgal.git
+cd sindre_cgal
 ```
 
 Create and switch to a development branch:
@@ -83,19 +83,19 @@ add_nanobind_module(_new_module src/new_module.cpp)
 
 ### Python Binding
 
-Add the new python submodule in `src/compas_cgal/__init__.py`:
+Add the new python submodule in `src/sindre_cgal/__init__.py`:
 
 ``` python
 __all_plugins__ = [
     ...
-    "compas_cgal.new_module",
+    "sindre_cgal.new_module",
 ]
 ```
 
-Implement the submodule in `src/compas_cgal/new_module.py`:
+Implement the submodule in `src/sindre_cgal/new_module.py`:
 
 ``` python
-from compas_cgal.compas_cgal_ext import new_module
+from sindre_cgal.sindre_cgal_ext import new_module
 
 def new_function():
     ...

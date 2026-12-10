@@ -5,7 +5,7 @@ from math import lcm
 import numpy as np
 import pytest
 
-from compas_cgal.canonical_hyperplanes import get_hyperplane_keys
+from sindre_cgal.canonical_hyperplanes import get_hyperplane_keys
 
 
 def exact_oracle(row, keep_sign):

@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from compas_cgal.reconstruction import scale_space_surface_reconstruction
+from sindre_cgal.reconstruction import scale_space_surface_reconstruction
 
 
 TETRA = np.vstack((np.zeros(3), np.eye(3)))

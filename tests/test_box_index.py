@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.box_index import BoxIndex
+from sindre_cgal.box_index import BoxIndex
 
 
 def unpack(index, points):

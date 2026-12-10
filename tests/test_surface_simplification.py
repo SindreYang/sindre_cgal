@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.simplification import simplify_mesh
+from sindre_cgal.simplification import simplify_mesh
 
 
 def _grid(n=7):

@@ -3,7 +3,7 @@ from compas.geometry import Translation
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.straight_skeleton_2 import extrude
+from sindre_cgal.straight_skeleton_2 import extrude
 
 # ==============================================================================
 # Three building footprints, covering a few corner cases

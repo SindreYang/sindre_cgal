@@ -7,8 +7,8 @@ from math import nextafter
 import numpy as np
 import pytest
 
-from compas_cgal.point_distance_bounds import compare_point_distances
-from compas_cgal.point_distance_bounds import get_point_distance_bounds
+from sindre_cgal.point_distance_bounds import compare_point_distances
+from sindre_cgal.point_distance_bounds import get_point_distance_bounds
 
 
 TINY = np.nextafter(0.0, 1.0)

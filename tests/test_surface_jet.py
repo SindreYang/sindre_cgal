@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.surface_differentials import fit_surface_jet
+from sindre_cgal.surface_differentials import fit_surface_jet
 
 
 def patch():

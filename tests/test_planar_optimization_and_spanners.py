@@ -4,9 +4,9 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.planar_optimization import get_largest_empty_rectangle
-from compas_cgal.planar_optimization import get_maximum_inscribed_polygon
-from compas_cgal.spanners import get_cone_graph
+from sindre_cgal.planar_optimization import get_largest_empty_rectangle
+from sindre_cgal.planar_optimization import get_maximum_inscribed_polygon
+from sindre_cgal.spanners import get_cone_graph
 
 
 HULL = np.array([[0, 0], [5, 0], [7, 2], [5, 6], [2, 7], [-2, 5], [-3, 2]])

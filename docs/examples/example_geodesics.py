@@ -11,10 +11,10 @@ from compas.geometry import Translation
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.geodesics import HeatGeodesicSolver
-from compas_cgal.geodesics import geodesic_isolines
-from compas_cgal.geodesics import geodesic_isolines_split
-from compas_cgal.geodesics import heat_geodesic_distances
+from sindre_cgal.geodesics import HeatGeodesicSolver
+from sindre_cgal.geodesics import geodesic_isolines
+from sindre_cgal.geodesics import geodesic_isolines_split
+from sindre_cgal.geodesics import heat_geodesic_distances
 
 
 def make_mesh(V, F, offset):

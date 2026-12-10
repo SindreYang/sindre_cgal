@@ -5,7 +5,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.skin_surface import generate_skin_surface
+from sindre_cgal.skin_surface import generate_skin_surface
 
 
 def _check(v, f, components, expected_components):

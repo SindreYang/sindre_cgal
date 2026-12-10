@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.circular_arrangement import CircularArrangement2
+from sindre_cgal.circular_arrangement import CircularArrangement2
 
 
 def circle(x=0,y=0,r=1):

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.polyhedral_facet_split import split_polyhedral_facet
+from sindre_cgal.polyhedral_facet_split import split_polyhedral_facet
 
 
 def pack(faces):

@@ -5,7 +5,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.periodic_volume_meshing import generate_periodic_volume_mesh
+from sindre_cgal.periodic_volume_meshing import generate_periodic_volume_mesh
 
 
 def _sphere(n=18, radius=.245, center=(.96,.45,.64)):

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.polylines import simplify_planar_polylines
+from sindre_cgal.polylines import simplify_planar_polylines
 
 
 def test_existing_crossing_is_a_shared_junction_after_simplification():

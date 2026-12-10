@@ -11,4 +11,4 @@
 | [Convex_hull_3](https://doc.cgal.org/latest/Convex_hull_3/) | 未找到原生三维凸包或半空间交集入口。Alpha Wrap 返回可贴合凹形的外壳，不能计为凸包。 | 三维点凸包、低秩输入的结果合同、半空间交集。半空间输入与点集凸包不同，不互相替代。 |
 | [Surface_mesh_simplification](https://doc.cgal.org/latest/Surface_mesh_simplification/) | 未发现 `edge_collapse` 及曲面简化入口。已有 `simplify_polyline`、`trimesh_remesh`、细分不能计为曲面简化。 | 单一曲面简化入口承载必要停止条件和约束；按边数、误差策略、边界保护属于参数，不拆成多个同义 API。 |
 
-代码见 [Python 三角剖分](../src/compas_cgal/triangulation.py) 和 [C++ 三角剖分](../src/triangulation.cpp)。Mesh_2 现有 Python 调用把 `minangle` 固定为 0，当前 C++ 的 Mesh_2 criteria 也只使用 `max_length`，这是存在签名但没有生效的例子。
+代码见 [Python 三角剖分](../src/sindre_cgal/triangulation.py) 和 [C++ 三角剖分](../src/triangulation.cpp)。Mesh_2 现有 Python 调用把 `minangle` 固定为 0，当前 C++ 的 Mesh_2 criteria 也只使用 `max_length`，这是存在签名但没有生效的例子。

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.halfspace_projection import project_points_to_halfspaces as project
+from sindre_cgal.halfspace_projection import project_points_to_halfspaces as project
 
 
 def test_rotated_wedge_queries():

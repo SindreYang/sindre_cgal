@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.spatial import ClosedMeshClassifier, get_mesh_hausdorff_distance
+from sindre_cgal.spatial import ClosedMeshClassifier, get_mesh_hausdorff_distance
 
 
 V = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]

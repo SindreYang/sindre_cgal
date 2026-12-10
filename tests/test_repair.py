@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.repair import autorefine, get_self_intersections, has_self_intersections
+from sindre_cgal.repair import autorefine, get_self_intersections, has_self_intersections
 
 
 def test_crossing_triangles():
@@ -53,7 +53,7 @@ def test_nonfinite_coordinates():
 
 
 def test_alpha_wrap_open_mesh():
-    from compas_cgal.repair import alpha_wrap
+    from sindre_cgal.repair import alpha_wrap
 
     v = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
     f = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2]])
@@ -68,14 +68,14 @@ def test_alpha_wrap_open_mesh():
 
 @pytest.mark.parametrize("alpha,offset", [(0, 0.1), (0.1, -1), (np.inf, 0.1), (0.1, np.nan)])
 def test_alpha_wrap_bad_parameters(alpha, offset):
-    from compas_cgal.repair import alpha_wrap
+    from sindre_cgal.repair import alpha_wrap
 
     with pytest.raises(ValueError):
         alpha_wrap(np.eye(3), [[0, 1, 2]], alpha=alpha, offset=offset)
 
 
 def test_alpha_wrap_degenerate():
-    from compas_cgal.repair import alpha_wrap
+    from sindre_cgal.repair import alpha_wrap
 
     with pytest.raises(ValueError):
         alpha_wrap([[0, 0, 0], [1, 0, 0], [2, 0, 0]], [[0, 1, 2]], alpha=0.1, offset=0.01)

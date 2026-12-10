@@ -44,7 +44,7 @@ wheels = [
 ]
 
 [[package]]
-name = "compas-cgal"
+name = "sindre-cgal"
 source = { editable = "." }
 dependencies = [
     { name = "compas" },

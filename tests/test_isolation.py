@@ -8,10 +8,10 @@ import time
 import numpy as np
 import pytest
 
-from compas_cgal.isolation import AlgorithmTimeoutError
-from compas_cgal.isolation import IsolatedAlgorithmPool
-from compas_cgal.isolation import RemoteAlgorithmError
-from compas_cgal.isolation import WorkerCrashedError
+from sindre_cgal.isolation import AlgorithmTimeoutError
+from sindre_cgal.isolation import IsolatedAlgorithmPool
+from sindre_cgal.isolation import RemoteAlgorithmError
+from sindre_cgal.isolation import WorkerCrashedError
 
 
 @pytest.fixture
@@ -135,14 +135,14 @@ def test_input_validation_and_shutdown():
 
 
 def test_installed_native_cgal_numpy_algorithm():
-    from compas_cgal.measure import mesh_area
+    from sindre_cgal.measure import mesh_area
 
     vertices = np.asfortranarray([[0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 3.0, 0.0]])
     faces = np.array([[0, 1, 2]], dtype=np.int32)
     expected = mesh_area((vertices, faces))
     with IsolatedAlgorithmPool(2) as pool:
-        futures = [pool.submit("compas_cgal.measure:mesh_area", (vertices, faces)) for _ in range(6)]
+        futures = [pool.submit("sindre_cgal.measure:mesh_area", (vertices, faces)) for _ in range(6)]
         assert [future.result(15) for future in futures] == [expected] * 6
-        numpy_result = pool.run("compas_cgal.measure:get_face_areas", (vertices, faces))
+        numpy_result = pool.run("sindre_cgal.measure:get_face_areas", (vertices, faces))
         np.testing.assert_array_equal(numpy_result, [3.0])
     assert expected == pytest.approx(3.0)

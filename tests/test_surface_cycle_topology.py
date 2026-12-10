@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.surface_cycle_topology import SurfaceCycleTopology
+from sindre_cgal.surface_cycle_topology import SurfaceCycleTopology
 
 
 def torus(m=8, n=6):

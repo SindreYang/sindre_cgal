@@ -6,7 +6,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.constrained_tetrahedralization import get_constrained_tetrahedralization
+from sindre_cgal.constrained_tetrahedralization import get_constrained_tetrahedralization
 
 
 def _l_prism():

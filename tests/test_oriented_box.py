@@ -4,7 +4,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from compas_cgal.geometry_primitives import get_oriented_bounding_box
+from sindre_cgal.geometry_primitives import get_oriented_bounding_box
 
 
 def volume_and_contains(box, points):

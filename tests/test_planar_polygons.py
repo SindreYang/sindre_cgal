@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_polygons import polygon_boolean, repair_polygon
+from sindre_cgal.planar_polygons import polygon_boolean, repair_polygon
 
 
 def square(x, y, size):

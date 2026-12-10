@@ -1,33 +1,45 @@
-# COMPAS CGAL
+# sindre-cgal
 
-![build](https://github.com/compas-dev/compas_cgal/workflows/build/badge.svg)
-[![GitHub - License](https://img.shields.io/github/license/compas-dev/compas_cgal.svg)](https://github.com/compas-dev/compas_cgal)
-[![PyPI - Latest Release](https://img.shields.io/pypi/v/compas-cgal)](https://pypi.org/project/compas-cgal/)
+用 NumPy 数组处理 2D 和 3D 几何。检查 STL 网格有没有自相交、计算两个模型的交集，或从点云重建表面，不用写 C++。
 
-This package provides Python bindings for specific algorithms of CGAL.
-The bindings are generated with Nanobind and data is exchanged using NumPy arrays.
+**CGAL 6.2.1 包级覆盖率：91.1%（112/123）。** 每个计入的包至少有一个原生算法可用 Python 调用；不代表覆盖这些包的全部算法。统计范围不含显示模块。[查看覆盖明细](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/cgal-binding-package-count.md)
 
-More information of installation, api and other details please follow documentation:
-<https://compas.dev/compas_cgal/>
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 找出网格中相互穿插的三角面 | [网格检查与修复](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/api/reference.md#sindre_cgal-repair) |
+| 求两个封闭模型的并集、交集或差集 | [网格布尔运算](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/api/reference.md#sindre_cgal-booleans) |
+| 从点云生成表面，或估计法线 | [点云与表面重建](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/api/reference.md#sindre_cgal-reconstruction) |
+| 对点或多边形做三角剖分 | [三角剖分](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/api/reference.md#sindre_cgal-triangulation) |
 
-## sindre_cgal development
+## 安装
 
-This repository is a fork of [compas-dev/compas_cgal](https://github.com/compas-dev/compas_cgal), extending CGAL coverage while preserving upstream authorship and existing functionality.
+使用 Windows x64 或 Linux x86_64 上的 CPython 3.12：
 
-- [Development and acceptance rules (AGENTS.md)](AGENTS.md)
-- [Stable CGAL coverage roadmap](docs/stable-cgal-coverage.md)
+```sh
+python -m pip install sindre-cgal
+```
 
-The independent package-name migration is planned; until it is completed, imports and installation metadata still use the upstream name. New algorithms are not considered validated until their build and tests pass.
+安装名用连字符 `sindre-cgal`，Python 导入名用下划线 `sindre_cgal`。
 
-## Usage
+## 示例：检查两个三角面是否相交
 
-The provided functionality can be used directly from the `compas_cgal` package
-or from `compas.geometry` through the plugin mechanism in COMPAS.
+```python
+import numpy as np
 
-For crash isolation and multiprocessing, see [isolated algorithm execution](docs/process-isolation.md).
+from sindre_cgal.repair import get_self_intersections
 
-For examples, see <https://compas.dev/compas_cgal/latest/examples.html>.
+vertices = np.array([
+    [0, 0, 0], [2, 0, 0], [0, 2, 0],
+    [0.5, 0.5, -1], [0.5, 0.5, 1], [0.5, 1, 1],
+], dtype=np.float64)
+faces = np.array([[0, 1, 2], [3, 4, 5]], dtype=np.int32)
 
-## License
+pairs = get_self_intersections(vertices, faces)
+print(len(pairs))  # 1：第 0 和第 1 个三角面相交
+```
 
-`compas_cgal` is released under the LGPL 3.0 to be compatible with the license of CGAL.
+顶点数组的形状是 `(N, 3)`，面索引数组是 `(M, 3)`，索引从 0 开始。检查结果不改动网格，返回的是原始面编号。开放网格可以用来检查自相交，但实体布尔运算需要满足闭合等输入条件。
+
+**[找 API](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/api/index.md)** · **[看更多示例](https://github.com/SindreYang/sindre_cgal/tree/releases/pypi-v1.0.0/docs/examples)** · **[发行版本](https://github.com/SindreYang/sindre_cgal/releases)**
+
+基于 [COMPAS CGAL](https://github.com/compas-dev/compas_cgal) 和 CGAL；许可及署名随发行包提供。

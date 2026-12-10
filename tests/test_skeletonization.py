@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from compas_cgal.skeletonization import get_mesh_skeleton_graph, mesh_skeleton, mesh_skeleton_with_mapping
+from sindre_cgal.skeletonization import get_mesh_skeleton_graph, mesh_skeleton, mesh_skeleton_with_mapping
 
 
 def test_mesh_skeleton():

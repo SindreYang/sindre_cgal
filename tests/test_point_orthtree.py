@@ -5,7 +5,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from compas_cgal.point_orthtree import partition_points
+from sindre_cgal.point_orthtree import partition_points
 
 
 def verify(points, result, *, capacity, depth):

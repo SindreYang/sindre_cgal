@@ -4,7 +4,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from compas_cgal.geometry_primitives import get_convex_hull_distance
+from sindre_cgal.geometry_primitives import get_convex_hull_distance
 
 
 @pytest.mark.parametrize("dim",[1,2,3,4])

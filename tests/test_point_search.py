@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.spatial import PointKDTree
+from sindre_cgal.spatial import PointKDTree
 
 
 SITES = [[1., 0, 0], [-1., 0, 0], [0., 0, 0], [1., 0, 0], [0., 3, 0]]

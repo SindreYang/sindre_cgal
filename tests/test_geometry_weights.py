@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.geometry_weights import get_local_weights, get_triangle_region_areas
+from sindre_cgal.geometry_weights import get_local_weights, get_triangle_region_areas
 
 STENCIL = np.array([[0,1],[1,0],[0,-1],[0,0]],dtype=float)
 TRIANGLE = np.array([[2,0],[0,0],[0,2]],dtype=float)

@@ -79,7 +79,7 @@ compiler flags:
 ``` cmake
 add_definitions(
     -DCGAL_HEADER_ONLY
-    -DBOOST_ALL_NO_LIB 
+    -DBOOST_ALL_NO_LIB
     -DBOOST_ALL_DYN_LINK=0
     -DCGAL_DISABLE_GMP
     -DCGAL_USE_BOOST_MP
@@ -107,8 +107,8 @@ set(CMAKE_PCH_INSTANTIATE_TEMPLATES ON)  # Improve template compilation
 set(CMAKE_PCH_WARN_INVALID ON)          # Warn about invalid PCH usage
 
 # Configure PCH for the extension
-target_precompile_headers(compas_cgal_ext 
-    PRIVATE 
+target_precompile_headers(sindre_cgal_ext
+    PRIVATE
     src/compas.h
 )
 ```

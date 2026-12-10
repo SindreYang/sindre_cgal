@@ -10,9 +10,9 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.circular_arrangement import CircularArrangement2
-from compas_cgal.polygon_queries import classify_points_in_polygon, get_polygon_properties
-from compas_cgal.segment_arrangement import SegmentArrangement2
+from sindre_cgal.circular_arrangement import CircularArrangement2
+from sindre_cgal.polygon_queries import classify_points_in_polygon, get_polygon_properties
+from sindre_cgal.segment_arrangement import SegmentArrangement2
 
 
 def _cross(u, v):
@@ -44,7 +44,7 @@ OFFICIAL_TRI_POINTS = [(1,0), (3,2), (4,5), (9,8), (7,4), (5,2), (6,3), (10,1)]
 
 
 def test_official_triangulation_hull_and_exact_empty_circumcircle():
-    from compas_cgal.triangulation import delaunay_triangulation
+    from sindre_cgal.triangulation import delaunay_triangulation
 
     points = OFFICIAL_TRI_POINTS
     faces = delaunay_triangulation(np.asarray(points))
@@ -68,7 +68,7 @@ def test_official_triangulation_hull_and_exact_empty_circumcircle():
 
 @pytest.mark.parametrize("points", [[], [(0,0)], [(0,0),(1,0)], [(0,0),(1,0),(3,0),(1,0)]])
 def test_official_low_dimension_has_no_finite_faces(points):
-    from compas_cgal.triangulation import delaunay_triangulation
+    from sindre_cgal.triangulation import delaunay_triangulation
 
     # Triangulation_2/low_dimensional.cpp 低维没有可返回的有限三角形。
     assert delaunay_triangulation(np.array(points, dtype=float).reshape(-1,2)).shape == (0,3)
@@ -77,7 +77,7 @@ def test_official_low_dimension_has_no_finite_faces(points):
 @pytest.mark.parametrize("presplit", [False, True])
 @pytest.mark.parametrize("conforming", [False, True])
 def test_official_cdt_hierarchy_grid_preserves_domain_and_all_constraints(presplit, conforming):
-    from compas_cgal.triangulation import (
+    from sindre_cgal.triangulation import (
         constrained_delaunay_triangulation, conforming_delaunay_triangulation,
     )
 
@@ -101,7 +101,7 @@ def test_official_cdt_hierarchy_grid_preserves_domain_and_all_constraints(prespl
 
 @pytest.mark.parametrize("factory_name", ["constrained_delaunay_triangulation", "conforming_delaunay_triangulation"])
 def test_cdt_closed_curve_not_hole_and_numpy_points(factory_name):
-    from compas_cgal import triangulation
+    from sindre_cgal import triangulation
 
     fn = getattr(triangulation, factory_name)
     boundary = np.array([(0,0),(6,0),(6,6),(0,6)])
@@ -266,7 +266,7 @@ def test_official_polygon_issue_7934_long_collinear_boundary():
 @pytest.mark.parametrize("optimized", [False,True])
 @pytest.mark.parametrize("split_hole", [False,True])
 def test_refined_mesh_concave_hole_and_components_preserve_area(optimized, split_hole):
-    from compas_cgal.triangulation import refined_delaunay_mesh
+    from sindre_cgal.triangulation import refined_delaunay_mesh
 
     # 凹 U 孔的顶点均值在缺口里，不是孔内点；一条横约束将孔分为多个分量。
     boundary = np.array([(0,0),(6,0),(6,6),(0,6)])
@@ -315,7 +315,7 @@ _HOLE_RECTANGLE = [(1,1),(3,1),(3,3),(1,3)]
      [[(1,3),(5,3),(5,4),(1,4)]], "cross or touch"),
 ])
 def test_cdt_reject_overlapping_nested_touching_or_external_holes(factory_name, boundary, holes, message):
-    from compas_cgal import triangulation
+    from sindre_cgal import triangulation
 
     with pytest.raises(ValueError, match=message):
         getattr(triangulation,factory_name)(boundary,holes=holes)
@@ -323,7 +323,7 @@ def test_cdt_reject_overlapping_nested_touching_or_external_holes(factory_name, 
 
 @pytest.mark.parametrize("factory_name", _CDT_FACTORIES)
 def test_cdt_disjoint_holes_with_overlapping_bounding_boxes(factory_name):
-    from compas_cgal import triangulation
+    from sindre_cgal import triangulation
 
     holes = [[(1,1),(4,1),(1,4)], [(4,4),(2,4),(4,2)]]
     v,f = getattr(triangulation,factory_name)(_OUTER_RECTANGLE, holes=holes)
@@ -334,7 +334,7 @@ def test_cdt_disjoint_holes_with_overlapping_bounding_boxes(factory_name):
 
 
 def test_exact_cdt_rejects_face_collapsing_after_float64_conversion():
-    from compas_cgal.triangulation import constrained_delaunay_triangulation
+    from sindre_cgal.triangulation import constrained_delaunay_triangulation
 
     # 交点在 y=1+2^-54，单独的三顶点依然可区分，但舍入会压平三角面。
     above = np.nextafter(1.,np.inf)

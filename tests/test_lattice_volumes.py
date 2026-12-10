@@ -3,7 +3,7 @@ from itertools import permutations
 import numpy as np
 import pytest
 
-from compas_cgal.lattice_volumes import get_lattice_simplex_volumes
+from sindre_cgal.lattice_volumes import get_lattice_simplex_volumes
 
 
 def determinant(x):

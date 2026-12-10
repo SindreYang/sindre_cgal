@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 
 from compas.geometry import Box
-from compas_cgal.subdivision import mesh_subdivide_catmull_clark
-from compas_cgal.subdivision import mesh_subdivide_loop
-from compas_cgal.subdivision import mesh_subdivide_sqrt3
+from sindre_cgal.subdivision import mesh_subdivide_catmull_clark
+from sindre_cgal.subdivision import mesh_subdivide_loop
+from sindre_cgal.subdivision import mesh_subdivide_sqrt3
 
 
 def test_subdivision_methods():

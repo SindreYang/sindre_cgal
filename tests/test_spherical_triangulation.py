@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.point_geometry import get_spherical_delaunay
+from sindre_cgal.point_geometry import get_spherical_delaunay
 
 
 def test_projected_octahedron():

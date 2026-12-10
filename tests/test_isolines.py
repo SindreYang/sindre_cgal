@@ -3,8 +3,8 @@ import numpy as np
 
 from compas.geometry import Sphere
 from compas.datastructures import Mesh
-from compas_cgal.geodesics import heat_geodesic_distances
-from compas_cgal.isolines import isolines
+from sindre_cgal.geodesics import heat_geodesic_distances
+from sindre_cgal.isolines import isolines
 
 
 @pytest.fixture

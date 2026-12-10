@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.polygon_queries import (
+from sindre_cgal.polygon_queries import (
     PolygonProperties,
     classify_points_in_polygon,
     get_polygon_properties,

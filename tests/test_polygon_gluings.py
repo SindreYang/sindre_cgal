@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.polygon_gluings import analyze_polygon_edge_gluings
+from sindre_cgal.polygon_gluings import analyze_polygon_edge_gluings
 
 
 def boundary_lists(result):

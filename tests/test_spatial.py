@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.spatial import TriangleAABBTree
+from sindre_cgal.spatial import TriangleAABBTree
 
 
 def test_closest_points_keep_original_face_ids():

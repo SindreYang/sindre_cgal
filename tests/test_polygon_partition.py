@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_polygons import partition_polygon, polygon_boolean
+from sindre_cgal.planar_polygons import partition_polygon, polygon_boolean
 
 CONCAVE = np.array([[0, 0], [4, 0], [4, 1], [2, 1], [2, 3], [4, 3],
                     [4, 4], [0, 4], [0, 3], [1, 3], [1, 1], [0, 1]])

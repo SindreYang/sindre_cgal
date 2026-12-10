@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.mesh_angle_smoothing import smooth_mesh_angles
+from sindre_cgal.mesh_angle_smoothing import smooth_mesh_angles
 
 
 def fan():

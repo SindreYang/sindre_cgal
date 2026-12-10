@@ -5,10 +5,10 @@
 ```python
 import numpy as np
 
-from compas_cgal.isolation import AlgorithmTimeoutError
-from compas_cgal.isolation import IsolatedAlgorithmPool
-from compas_cgal.isolation import RemoteAlgorithmError
-from compas_cgal.isolation import WorkerCrashedError
+from sindre_cgal.isolation import AlgorithmTimeoutError
+from sindre_cgal.isolation import IsolatedAlgorithmPool
+from sindre_cgal.isolation import RemoteAlgorithmError
+from sindre_cgal.isolation import WorkerCrashedError
 
 mesh = (
     np.array([[0., 0., 0.], [2., 0., 0.], [0., 3., 0.]]),
@@ -17,8 +17,8 @@ mesh = (
 
 # 服务启动时建一个池，重复使用；服务关停时关闭。
 with IsolatedAlgorithmPool(max_workers=2, timeout=120) as pool:
-    area = pool.submit("compas_cgal.measure:mesh_area", mesh)
-    normals = pool.submit("compas_cgal.measure:get_mesh_normals", mesh)
+    area = pool.submit("sindre_cgal.measure:mesh_area", mesh)
+    normals = pool.submit("sindre_cgal.measure:get_mesh_normals", mesh)
     for result in (area, normals):
         try:
             print(result.result())

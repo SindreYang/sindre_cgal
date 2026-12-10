@@ -1,6 +1,6 @@
 # 点集、形状检测与重建去重核对（CGAL 6.2.1）
 
-基准 `f9b5372069e40b0f5cad98fec6b70e5ebbc5c488`。检查 `src/` 全部 53 个源码文件和根构建文件；入口可通过 [Python](../src/compas_cgal/reconstruction.py) → [nanobind/C++](../src/reconstruction.cpp) 追溯。这里是源码盘点，不是新增实现或回归通过。测试沿用 NumPy 坐标、面索引及必要的属性数组，不引入点集对象、文件读写或显示。
+基准 `f9b5372069e40b0f5cad98fec6b70e5ebbc5c488`。检查 `src/` 全部 53 个源码文件和根构建文件；入口可通过 [Python](../src/sindre_cgal/reconstruction.py) → [nanobind/C++](../src/reconstruction.cpp) 追溯。这里是源码盘点，不是新增实现或回归通过。测试沿用 NumPy 坐标、面索引及必要的属性数组，不引入点集对象、文件读写或显示。
 
 | 官方包 | 已有与重叠 | 候选差异与边界 |
 |---|---|---|

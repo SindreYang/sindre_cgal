@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.pointset_scales import get_average_point_spacing, get_local_point_scales
+from sindre_cgal.pointset_scales import get_average_point_spacing, get_local_point_scales
 
 
 @pytest.mark.parametrize("dimension", [2,3])

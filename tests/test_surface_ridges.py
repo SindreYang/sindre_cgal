@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.surface_ridges import RidgeType
-from compas_cgal.surface_ridges import get_surface_ridges
+from sindre_cgal.surface_ridges import RidgeType
+from sindre_cgal.surface_ridges import get_surface_ridges
 
 
 def parabolic_cylinder():

@@ -3,7 +3,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.sorted_pair_sums import get_pair_sum_lower_bound
+from sindre_cgal.sorted_pair_sums import get_pair_sum_lower_bound
 
 
 @pytest.mark.parametrize(

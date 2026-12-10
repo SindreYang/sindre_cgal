@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from compas_cgal.mesh_clipping import clip_mesh_plane
+from sindre_cgal.mesh_clipping import clip_mesh_plane
 
 V = np.array([[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],dtype=float)
 F = np.array([[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],

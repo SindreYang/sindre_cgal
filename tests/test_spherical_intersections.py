@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.spherical_intersections import (
+from sindre_cgal.spherical_intersections import (
     intersect_circle_sphere,
     intersect_line_sphere,
     intersect_plane_sphere,

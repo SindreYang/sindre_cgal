@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.apollonius import ApolloniusGraph2
+from sindre_cgal.apollonius import ApolloniusGraph2
 
 
 def test_nearest_is_additively_weighted():

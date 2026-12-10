@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.point_geometry import convex_hull_indices
-from compas_cgal.point_geometry import tetrahedralize_points
+from sindre_cgal.point_geometry import convex_hull_indices
+from sindre_cgal.point_geometry import tetrahedralize_points
 
 
 TETRA = np.array([[0., 0, 0], [1., 0, 0], [0., 1, 0], [0., 0, 1]])

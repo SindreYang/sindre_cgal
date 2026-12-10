@@ -5,7 +5,7 @@ from math import factorial
 import numpy as np
 import pytest
 
-from compas_cgal.point_geometry import get_periodic_delaunay
+from sindre_cgal.point_geometry import get_periodic_delaunay
 
 
 def face_key(ids, coords):

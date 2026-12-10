@@ -6,7 +6,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from compas_cgal.convex_decomposition import decompose_convex_pieces
+from sindre_cgal.convex_decomposition import decompose_convex_pieces
 
 
 def voxel_shell(cells):

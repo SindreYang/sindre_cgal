@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.reconstruction import pointset_bilateral_smoothing
+from sindre_cgal.reconstruction import pointset_bilateral_smoothing
 
 
 def plane():

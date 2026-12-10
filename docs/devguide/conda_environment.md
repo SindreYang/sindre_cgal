@@ -12,7 +12,7 @@ conda activate cgal-dev
 ## Manual setup
 
 ``` bash
-conda create -n compas_cgal python=3.9 compas -c conda-forge cmake -y
+conda create -n sindre_cgal python=3.9 compas -c conda-forge cmake -y
 pip install -r requirements-dev.txt
 pip install --no-build-isolation -ve . -Ceditable.rebuild=true
 ```

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.bolza_triangulation import get_bolza_delaunay
+from sindre_cgal.bolza_triangulation import get_bolza_delaunay
 
 
 def check_closed_genus_two(t):

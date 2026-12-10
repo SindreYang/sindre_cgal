@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_segments import split_segments_at_intersections
-from compas_cgal.segment_arrangement import SegmentArrangement2
+from sindre_cgal.planar_segments import split_segments_at_intersections
+from sindre_cgal.segment_arrangement import SegmentArrangement2
 
 
 def ring(points):

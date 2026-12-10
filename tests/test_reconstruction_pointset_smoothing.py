@@ -1,5 +1,5 @@
 import numpy as np
-from compas_cgal.reconstruction import pointset_smoothing
+from sindre_cgal.reconstruction import pointset_smoothing
 
 
 def test_pointset_smoothing():

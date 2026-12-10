@@ -6,7 +6,7 @@ from itertools import combinations, permutations
 import numpy as np
 import pytest
 
-from compas_cgal.material_interfaces import get_material_interfaces
+from sindre_cgal.material_interfaces import get_material_interfaces
 
 
 VERTICES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]], float)

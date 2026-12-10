@@ -5,7 +5,7 @@ from compas.geometry import Translation
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.reconstruction import pointset_reduction
+from sindre_cgal.reconstruction import pointset_reduction
 
 # =============================================================================
 # Input

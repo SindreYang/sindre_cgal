@@ -3,8 +3,8 @@ requires = ["scikit-build-core==1.1.2", "nanobind==3.1.0"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "compas_cgal"
-description = "CGAL wrapper for COMPAS."
+name = "sindre-cgal"
+description = "Native CGAL geometry algorithms for NumPy."
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -19,7 +19,10 @@ dependencies = [
 dynamic = ["version"]
 
 [project.urls]
-Homepage = "https://github.com/compas-dev/compas_cgal"
+Homepage = "https://github.com/SindreYang/sindre_cgal"
+Documentation = "https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/docs/api/index.md"
+Source = "https://github.com/SindreYang/sindre_cgal/releases/tag/v1.0.0"
+Upstream = "https://github.com/compas-dev/compas_cgal"
 
 # ============================================================================
 # replace pytest.ini
@@ -70,7 +73,7 @@ cmake.build-type = "Release"
 
 [tool.scikit-build.metadata.version]
 provider = "scikit_build_core.metadata.regex"
-input = "src/compas_cgal/__init__.py"
+input = "src/sindre_cgal/__init__.py"
 
 [tool.scikit-build.cmake.define]
 CMAKE_POLICY_DEFAULT_CMP0135 = "NEW"
@@ -100,6 +103,7 @@ build-verbosity = 3
 test-requires = ["pytest", "build"]
 test-command = [
     "python -c \"import struct, sys; print(sys.version); assert sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 12) and struct.calcsize('P') == 8, sys.version\"",
+    "python -c \"from importlib.metadata import version; import importlib.util, sindre_cgal; assert version('sindre_cgal') == sindre_cgal.__version__; assert importlib.util.find_spec('compas_cgal') is None\"",
     "python -m pip check",
     'python -m pytest "{project}/tests"',
 ]
@@ -121,13 +125,13 @@ environment = { CMAKE_BUILD_PARALLEL_LEVEL = "1" }
 # ============================================================================
 
 [tool.bumpversion]
-current_version = "0.9.5"
+current_version = "1.0.0"
 message = "Bump version to {new_version}"
 commit = true
 tag = true
 
 [[tool.bumpversion.files]]
-filename = "src/compas_cgal/__init__.py"
+filename = "src/sindre_cgal/__init__.py"
 search = "{current_version}"
 replace = "{new_version}"
 
@@ -175,7 +179,7 @@ channels = ["conda-forge"]
 # Only the platforms this manifest has actually been solved and built on.
 platforms = ["osx-arm64", "linux-64"]
 
-# The build backend MUST be a conda dependency, not a PyPI one. compas_cgal has a
+# The build backend MUST be a conda dependency, not a PyPI one. sindre_cgal has a
 # dynamic version, so uv runs prepare_metadata_for_build_wheel at SOLVE time; with
 # no-build-isolation there is no ephemeral build env, and the PyPI set is not
 # installed yet at that point. pixi installs conda packages first, so only this
@@ -192,13 +196,13 @@ numpy = "*"
 scipy = "*"
 
 [tool.pixi.pypi-dependencies]
-compas-cgal = { path = ".", editable = true }
+sindre-cgal = { path = ".", editable = true }
 pytest = ">=7"
 pytest-cov = ">=4"
 ruff = "*"
 
 [tool.pixi.pypi-options]
-no-build-isolation = ["compas-cgal"]
+no-build-isolation = ["sindre-cgal"]
 
 # Wheel-tag ceiling, not a preference. conda-forge's CPython reports
 # sysconfig.get_platform() == macosx-11.0-arm64, so uv accepts wheels tagged at most
@@ -215,9 +219,9 @@ MACOSX_DEPLOYMENT_TARGET = "11.0"
 # entry point and runs one CMake pass covering every extension, so naming any built
 # module suffices — these are named so a module rename fails loudly here instead of
 # silently skipping the rebuild.
-_editable-rebuild = '''python -c "from compas_cgal import _geodesics, _isolines; _isolines.__loader__.rebuild()"'''
+_editable-rebuild = '''python -c "from sindre_cgal import _geodesics, _isolines; _isolines.__loader__.rebuild()"'''
 # SKBUILD_EDITABLE_SKIP stops each pytest process (xdist workers included) from
 # starting a competing CMake run. The rebuild above already happened, once.
 test = { cmd = "pytest", env = { SKBUILD_EDITABLE_SKIP = "1" }, depends-on = ["_editable-rebuild"] }
-lint = "ruff check src/compas_cgal tests"
-format-check = "ruff format --check src/compas_cgal tests"
+lint = "ruff check src/sindre_cgal tests"
+format-check = "ruff format --check src/sindre_cgal tests"

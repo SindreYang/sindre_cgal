@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_polygons import minkowski_sum
+from sindre_cgal.planar_polygons import minkowski_sum
 
 
 def rectangle(x0, y0, x1, y1):

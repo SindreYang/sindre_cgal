@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from compas_cgal.high_dimensional_geometry import get_delaunay_triangulation
+from sindre_cgal.high_dimensional_geometry import get_delaunay_triangulation
 
 
 def check_neighbors(cells, adj, hull):

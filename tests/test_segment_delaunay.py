@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.segment_delaunay import SegmentDelaunayGraph2
+from sindre_cgal.segment_delaunay import SegmentDelaunayGraph2
 
 
 def test_segment_body_and_endpoints_are_distinct_diagram_sites():

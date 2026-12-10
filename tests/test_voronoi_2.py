@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.voronoi_2 import VoronoiDiagram2
+from sindre_cgal.voronoi_2 import VoronoiDiagram2
 
 
 def extract(query):

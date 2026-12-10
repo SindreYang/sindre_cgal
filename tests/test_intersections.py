@@ -2,7 +2,7 @@ import pytest
 import numpy as np
 
 from compas.geometry import Box, Sphere
-from compas_cgal.intersections import intersection_mesh_mesh
+from sindre_cgal.intersections import intersection_mesh_mesh
 
 
 @pytest.fixture

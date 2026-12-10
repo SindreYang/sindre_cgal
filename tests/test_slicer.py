@@ -1,5 +1,5 @@
 from compas.geometry import Box, Plane, Point, Vector, Polyline
-from compas_cgal.slicer import slice_mesh
+from sindre_cgal.slicer import slice_mesh
 
 
 def test_mesh_slice():

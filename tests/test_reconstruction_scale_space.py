@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from compas_cgal.reconstruction import scale_space_surface_reconstruction
+from sindre_cgal.reconstruction import scale_space_surface_reconstruction
 
 
 def grid(noisy=False):

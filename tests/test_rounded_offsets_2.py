@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.rounded_offsets_2 import approximated_disk_inset, approximated_disk_offset
+from sindre_cgal.rounded_offsets_2 import approximated_disk_inset, approximated_disk_offset
 
 
 SQUARE = np.array([[0.0, 0], [4.0, 0], [4.0, 4], [0.0, 4]])

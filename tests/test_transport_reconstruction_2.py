@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from compas_cgal.transport_reconstruction import reconstruct_pointset_2d
+from sindre_cgal.transport_reconstruction import reconstruct_pointset_2d
 
 
 def _stair():

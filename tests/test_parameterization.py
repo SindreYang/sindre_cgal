@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.parameterization import parameterize_disk
+from sindre_cgal.parameterization import parameterize_disk
 
 
 V = [[0., 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [.5, .5, .1]]

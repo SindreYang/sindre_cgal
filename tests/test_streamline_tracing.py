@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.streamlines import StreamlineStop as Stop
-from compas_cgal.streamlines import trace_streamlines
+from sindre_cgal.streamlines import StreamlineStop as Stop
+from sindre_cgal.streamlines import trace_streamlines
 
 
 def test_horizontal_uniform_field_in_world_coordinates():

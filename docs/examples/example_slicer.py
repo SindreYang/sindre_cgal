@@ -9,7 +9,7 @@ from compas.geometry import Vector
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.slicer import slice_mesh
+from sindre_cgal.slicer import slice_mesh
 
 # =============================================================================
 # Get Mesh from STL

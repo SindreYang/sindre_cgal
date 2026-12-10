@@ -6,7 +6,7 @@ from itertools import combinations, permutations
 import numpy as np
 import pytest
 
-from compas_cgal.tetrahedral_complex import get_tetrahedral_incidence
+from sindre_cgal.tetrahedral_complex import get_tetrahedral_incidence
 
 
 POINTS = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]], float)

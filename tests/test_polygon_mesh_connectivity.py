@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.polygon_mesh_connectivity import get_polygon_mesh_connectivity
+from sindre_cgal.polygon_mesh_connectivity import get_polygon_mesh_connectivity
 
 
 def _query(v, faces):

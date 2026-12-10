@@ -4,7 +4,7 @@ import numpy as np
 from compas.geometry import Box, Sphere
 from compas.datastructures import Mesh
 
-from compas_cgal.booleans import (
+from sindre_cgal.booleans import (
     boolean_chain,
     boolean_chain_with_face_source,
     boolean_difference_mesh_mesh,

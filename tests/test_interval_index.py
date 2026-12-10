@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.interval_index import IntervalIndex
+from sindre_cgal.interval_index import IntervalIndex
 
 
 def unpack(index, points):
