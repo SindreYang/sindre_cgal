@@ -324,3 +324,10 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [BGL](https://github.com/CGAL/cgal/tree/v6.2.1/BGL)：`cut_mesh_seams` 原生 Seam_mesh 依原边切缝，返回新增顶点来源及切缝两侧边界。闭合环面以 192 原边切开后可按数值契约重导入，圆柱切缝后通过 ARAP；16 项专项。LGPL3+ 或商业许可。
 - [Polynomial](https://github.com/CGAL/cgal/tree/v6.2.1/Polynomial)：`get_polynomial_gcd` 与 `square_free_decompose` 支持精确一元多项式首一 GCD、无平方因子分组及重数；支持无损整数及输入二进有理浮点，输出精确 Fraction，重构复核，不重复实根隔离。15 项专项。LGPL3+ 或商业许可。
 - Linux x64 CPython 3.12.16：90 项新增与 67 项相关回归通过。本批单独保留扩充支线，不覆盖仍在运行的验收候选。
+
+## 精确平面键、认证距离与阈值连通
+
+- [Algebraic_foundations](https://github.com/CGAL/cgal/tree/v6.2.1/Algebraic_foundations)：`get_hyperplane_keys` 使用 CGAL 分数分解与整数 GCD/整除，输出 2D 线/3D 平面的精确本原整数系数；可保留原朝向，不使用单位化或 epsilon 去重。12 项专项，覆盖超过 2,000 位的系数及尺度不变量。LGPL3+ 或商业许可。
+- [Miscellany](https://github.com/CGAL/cgal/tree/v6.2.1/Miscellany)：`get_edge_threshold_components` 仅在给定原始边上按精确欧氏长度阈值合并，原生 Union_find 一次累积处理多半径，返回稳定原始代表行号与大小；不隐式生成最近邻图。16 项专项；4 万点格的解析计数一致。LGPL3+ 或商业许可。
+- [Number_types](https://github.com/CGAL/cgal/tree/v6.2.1/Number_types)：`point_distance_bounds` 用 CGAL MP_Float 和向外区间算点对欧氏距离认证区间，以精确运算确认邻接 float64 端点，浮点位相邻及溢出均定义；精确半径比较不把舍入相等当作真实相等。18 项专项，3,190+ 条独立有理 oracle 检查。LGPL3+ 或商业许可。
+- Linux x64 CPython 3.12.16：46 项新增及 41 项相关回归通过；以上不改变正在运行的双平台验收候选。

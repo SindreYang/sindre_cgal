@@ -4,8 +4,8 @@
 
 | 官方包 | 核对结论 |
 |---|---|
-| [Algebraic_foundations](https://doc.cgal.org/latest/Algebraic_foundations/index.html) | 内部代数概念和 traits，不公开模板类型。 |
-| [Number_types](https://doc.cgal.org/latest/Number_types/index.html) | 精确内核使用数值后端；不复制数值类。 |
+| [Algebraic_foundations](https://doc.cgal.org/latest/Algebraic_foundations/index.html) | 已接 `get_hyperplane_keys`，分数分解、整数 GCD 与整除给出精确平面去重键，不暴露模板概念。 |
+| [Number_types](https://doc.cgal.org/latest/Number_types/index.html) | 已接 `point_distance_bounds`，原生 MP_Float／区间给出距离的可认证界与精确阈值判别；不暴露内核数值类。 |
 | [Modular_arithmetic](https://doc.cgal.org/latest/Modular_arithmetic/index.html) | `lattice_volumes` 直接用 CGAL 模剩余及 CRT 算精确晶格单纯形体积，不外露任意模数类。 |
 | [Polynomial](https://doc.cgal.org/latest/Polynomial/index.html) | 已接精确一元多项式 GCD 和无平方分解，不外露模板容器。 |
 | [Algebraic_kernel_d](https://doc.cgal.org/latest/Algebraic_kernel_d/index.html) | 已有 `algebraic_roots.get_real_root_intervals` 的一元实根隔离与重数，不外露多元代数对象或通用 solver。 |
@@ -40,5 +40,5 @@
 | [Cone_spanners_2](https://doc.cgal.org/latest/Cone_spanners_2/index.html) | 无 Theta/Yao 锥形稀疏图；候选输出边与权重，不包含绘图。 |
 | [Circulator](https://doc.cgal.org/latest/Circulator/index.html) | 句柄和循环访问器是实现细节，必要时返回邻接索引。 |
 | [Generator](https://doc.cgal.org/latest/Generator/index.html) | 已有 `simplex_sampling` 三角面按面积、四面体按体积采样，附来源索引和种子；其他分布未外露。 |
-| [Miscellany](https://doc.cgal.org/latest/Miscellany/index.html) | 计时、哈希、并查集是通用设施，不另公开。 |
+| [Miscellany](https://doc.cgal.org/latest/Miscellany/index.html) | 已接 `get_edge_threshold_components`，原生 Union_find 按几何边阈值求稳定连通分量，不包装通用容器。 |
 | [Stream_support](https://doc.cgal.org/latest/Stream_support/index.html) | 流式读写及格式化不加，输入仍用原生数组。 |
