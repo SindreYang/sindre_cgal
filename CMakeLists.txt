@@ -460,3 +460,26 @@ add_nanobind_module(_convex_spherical_intersection src/convex_spherical_intersec
 if(MSVC)
     target_compile_options(_convex_spherical_intersection PRIVATE /bigobj)
 endif()
+# 已知上游崩溃输入只能通过隔离实验接口访问，默认不构建。
+option(SINDRE_CGAL_ENABLE_EXPERIMENTAL_KINETIC_PARTITION "Enable isolated experimental kinetic partition" OFF)
+if(SINDRE_CGAL_ENABLE_EXPERIMENTAL_KINETIC_PARTITION)
+    add_nanobind_module(_kinetic_space_partition src/kinetic_space_partition.cpp)
+    set(ksp_overlay "${CMAKE_CURRENT_BINARY_DIR}/ksp_guarded_include")
+    set(ksp_header "${ksp_overlay}/CGAL/KSP_3/Data_structure.h")
+    add_custom_target(ksp_guarded_header
+        COMMAND "${CMAKE_COMMAND}"
+            "-DINPUT=${CGAL_INCLUDE_DIR}/CGAL/KSP_3/Data_structure.h"
+            "-DOUTPUT=${ksp_header}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ksp_guarded_header.cmake"
+        BYPRODUCTS "${ksp_header}"
+        VERBATIM
+    )
+    add_dependencies(ksp_guarded_header external_downloads)
+    add_dependencies(_kinetic_space_partition ksp_guarded_header)
+    target_include_directories(_kinetic_space_partition BEFORE PRIVATE "${ksp_overlay}")
+    target_compile_definitions(_kinetic_space_partition PRIVATE CGAL_EIGEN3_ENABLED)
+    if(NOT MSVC)
+        target_compile_options(_kinetic_space_partition PRIVATE -O1)
+    endif()
+    set_property(TARGET _kinetic_space_partition PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)
+endif()
