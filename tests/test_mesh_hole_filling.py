@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.mesh_hole_filling import fill_mesh_hole, get_mesh_boundary_loops
+from sindre_cgal.mesh_hole_filling import fill_mesh_hole, get_mesh_boundary_loops
 
 
 def planar_patch():

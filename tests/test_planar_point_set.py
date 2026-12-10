@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_point_set import PlanarPointSet
+from sindre_cgal.planar_point_set import PlanarPointSet
 
 
 def triangle_truth(points, abc):

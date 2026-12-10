@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.shape_detection import detect_pointset_planes
+from sindre_cgal.shape_detection import detect_pointset_planes
 
 
 def scene():

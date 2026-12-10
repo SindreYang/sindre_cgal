@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from compas_cgal.mesh_seams import cut_mesh_seams
+from sindre_cgal.mesh_seams import cut_mesh_seams
 
 
 SQUARE_V = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]])
@@ -129,7 +129,7 @@ def test_nonmanifold_input_is_rejected_even_without_seams():
 
 
 def test_native_seam_enables_arap_on_cylinder_disk():
-    from compas_cgal.parameterization import parameterize_disk
+    from sindre_cgal.parameterization import parameterize_disk
 
     m, n = 10, 5
     v = np.array([

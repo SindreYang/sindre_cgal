@@ -48,7 +48,7 @@ def assert_scope(names):
 
 def compare_sdist(sdist, version, commit):
     """Compare the staged source to the checked-out revision, not its label alone."""
-    wrapper = f"compas_cgal-{version}/"
+    wrapper = f"sindre_cgal-{version}/"
     tracked = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--name-only", commit])
     for raw in tracked.split(b"\0"):
         if not raw:
@@ -66,7 +66,7 @@ def compare_sdist(sdist, version, commit):
 
 def check_wheel(path, version, windows):
     """Check binary contents, identity, dependency notices and RECORD digests."""
-    prefix = f"compas_cgal-{version}.dist-info/"
+    prefix = f"sindre_cgal-{version}.dist-info/"
     with ZipFile(path) as wheel:
         names = [i.filename for i in wheel.infolist() if not i.is_dir()]
         assert_scope(names)
@@ -75,7 +75,7 @@ def check_wheel(path, version, windows):
         metadata = BytesParser().parsebytes(wheel.read(prefix + "METADATA"))
         tags = BytesParser().parsebytes(wheel.read(prefix + "WHEEL")).get_all("Tag") or []
         platforms = path.name.removesuffix(".whl").rsplit("-", 1)[-1].split(".")
-        if metadata["Name"].lower().replace("_", "-") != "compas-cgal" or metadata["Version"] != version:
+        if metadata["Name"].lower().replace("_", "-") != "sindre-cgal" or metadata["Version"] != version:
             raise ValueError(f"Unexpected wheel identity: {path.name}")
         if set(tags) != {f"cp312-abi3-{platform}" for platform in platforms}:
             raise ValueError(f"Inconsistent wheel tags: {tags}")
@@ -84,7 +84,7 @@ def check_wheel(path, version, windows):
                 raise ValueError(f"{path.name} missing {name}")
         for module in ("_booleans", "_repair", "_triangulation", "_tetrahedral_remeshing", "_volume_meshing"):
             suffix = ".pyd" if windows else ".so"
-            binaries = [item for item in names if item.startswith(f"compas_cgal/{module}.") and item.endswith(suffix)]
+            binaries = [item for item in names if item.startswith(f"sindre_cgal/{module}.") and item.endswith(suffix)]
             if len(binaries) != 1:
                 raise ValueError(f"{path.name} missing native {module}")
             with wheel.open(binaries[0]) as binary:
@@ -104,12 +104,12 @@ def check_wheel(path, version, windows):
 
 
 def source(assets, scratch, version, commit):
-    project = assets / f"compas_cgal-{version}.tar.gz"
+    project = assets / f"sindre_cgal-{version}.tar.gz"
     scratch.mkdir(parents=True, exist_ok=True)
     with tarfile.open(project) as sdist:
         names = sdist.getnames()
         assert_scope(names)
-        if any(name.startswith(f"compas_cgal-{version}/data/") for name in names):
+        if any(name.startswith(f"sindre_cgal-{version}/data/") for name in names):
             raise ValueError("Repository sample data is not part of the released source archive")
         compare_sdist(sdist, version, commit)
         for tail in ("/pyproject.toml", "/CMakeLists.txt", "/licenses/NOTICE.txt"):
@@ -133,7 +133,7 @@ def source(assets, scratch, version, commit):
         "Verify these pinned upstream archives before building:\n" + "\n".join(checks) + "\n",
         encoding="utf-8",
     )
-    with tarfile.open(assets / f"compas_cgal-{version}-corresponding-source.tar.gz", "w:gz", compresslevel=1) as bundle:
+    with tarfile.open(assets / f"sindre_cgal-{version}-corresponding-source.tar.gz", "w:gz", compresslevel=1) as bundle:
         bundle.add(project, arcname=project.name)
         bundle.add(scratch / "BUILD-SOURCE.txt", arcname="BUILD-SOURCE.txt")
         for name in DEPS:
@@ -141,7 +141,7 @@ def source(assets, scratch, version, commit):
 
 
 def verify(assets, version, commit):
-    prefix = f"compas_cgal-{version}-cp312-abi3-"
+    prefix = f"sindre_cgal-{version}-cp312-abi3-"
     wheels = sorted(assets.glob("*.whl"))
     windows = [p for p in wheels if p.name == prefix + "win_amd64.whl"]
     linux = [p for p in wheels if p.name.startswith(prefix + "manylinux_")
@@ -150,8 +150,8 @@ def verify(assets, version, commit):
         raise ValueError(f"Expected exactly one CPython 3.12 wheel per platform: {wheels}")
     check_wheel(windows[0], version, True)
     check_wheel(linux[0], version, False)
-    project = assets / f"compas_cgal-{version}.tar.gz"
-    source_file = assets / f"compas_cgal-{version}-corresponding-source.tar.gz"
+    project = assets / f"sindre_cgal-{version}.tar.gz"
+    source_file = assets / f"sindre_cgal-{version}-corresponding-source.tar.gz"
     with tarfile.open(project) as sdist:
         assert_scope(sdist.getnames())
     with tarfile.open(source_file) as bundle:

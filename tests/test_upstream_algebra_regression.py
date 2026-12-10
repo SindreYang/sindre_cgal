@@ -9,10 +9,10 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.algebraic_roots import get_real_root_intervals
-from compas_cgal.halfspace_projection import project_points_to_halfspaces as project
-from compas_cgal.polynomial_algorithms import get_polynomial_gcd
-from compas_cgal.polynomial_algorithms import square_free_decompose
+from sindre_cgal.algebraic_roots import get_real_root_intervals
+from sindre_cgal.halfspace_projection import project_points_to_halfspaces as project
+from sindre_cgal.polynomial_algorithms import get_polynomial_gcd
+from sindre_cgal.polynomial_algorithms import square_free_decompose
 
 
 def _product(*factors):

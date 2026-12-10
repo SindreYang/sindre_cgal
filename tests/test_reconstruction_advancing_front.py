@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.reconstruction import advancing_front_surface_reconstruction
+from sindre_cgal.reconstruction import advancing_front_surface_reconstruction
 
 
 def test_advancing_front_reconstructs_planar_patch():

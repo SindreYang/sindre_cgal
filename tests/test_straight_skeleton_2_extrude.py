@@ -3,7 +3,7 @@ from compas.datastructures import Mesh
 from compas.geometry import Line
 from compas.geometry import Polygon
 
-from compas_cgal.straight_skeleton_2 import extrude
+from sindre_cgal.straight_skeleton_2 import extrude
 
 POINTS = [
     (-1.91, 3.59, 0.0),

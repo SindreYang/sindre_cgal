@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_nef import PlanarNefSet
+from sindre_cgal.planar_nef import PlanarNefSet
 
 
 def rect(x0,x1,y0,y1,**kw):

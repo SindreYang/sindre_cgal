@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.box_intersection import get_box_overlap_pairs
+from sindre_cgal.box_intersection import get_box_overlap_pairs
 
 
 def overlap_truth(left, right=None, *, closed):

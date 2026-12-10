@@ -3,7 +3,7 @@ from compas.geometry import Polyline
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.polylines import simplify_polyline
+from sindre_cgal.polylines import simplify_polyline
 
 # =============================================================================
 # Create a complex polyline: spiral with noise

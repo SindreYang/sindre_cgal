@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.segment_delaunay import SegmentDelaunayGraph2
+from sindre_cgal.segment_delaunay import SegmentDelaunayGraph2
 
 
 def _linf_piece_min(queries, a, b):

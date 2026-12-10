@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.polylines import get_frechet_distance_interval, is_frechet_distance_larger
+from sindre_cgal.polylines import get_frechet_distance_interval, is_frechet_distance_larger
 
 
 def test_same_curve_different_subdivision_and_pauses():

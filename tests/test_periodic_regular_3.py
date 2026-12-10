@@ -6,7 +6,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.periodic_regular import get_periodic_regular_triangulation
+from sindre_cgal.periodic_regular import get_periodic_regular_triangulation
 
 
 def _key(row, off):
@@ -80,7 +80,7 @@ def test_scaled_translated_weighted_cell_power_geometry():
 
 
 def test_all_zero_weights_agree_with_unweighted_periodic_volume_and_density():
-    from compas_cgal.point_geometry import get_periodic_delaunay
+    from sindre_cgal.point_geometry import get_periodic_delaunay
 
     x=np.random.default_rng(18).uniform(.03,.97,(18,3))
     w=np.zeros(len(x))

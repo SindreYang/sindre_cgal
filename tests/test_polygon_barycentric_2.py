@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.interpolation import get_polygon_barycentric_coordinates
+from sindre_cgal.interpolation import get_polygon_barycentric_coordinates
 
 
 SQUARE = np.array([[2., 0.], [2., 2.], [0., 2.], [0., 0.]])

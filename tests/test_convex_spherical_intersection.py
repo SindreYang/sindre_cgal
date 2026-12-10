@@ -6,7 +6,7 @@ from math import gcd
 import numpy as np
 import pytest
 
-from compas_cgal.convex_spherical_intersection import intersect_convex_spherical_polygons
+from sindre_cgal.convex_spherical_intersection import intersect_convex_spherical_polygons
 
 
 def _z1(coords):

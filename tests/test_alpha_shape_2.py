@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.alpha_shape import AlphaShape2D
+from sindre_cgal.alpha_shape import AlphaShape2D
 
 
 POINTS = np.array([[0., 0.], [2., 0.], [0., 2.], [10., 11.]])

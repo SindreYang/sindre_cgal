@@ -3,7 +3,7 @@
 import pytest
 import numpy as np
 from compas.datastructures import Mesh
-from compas_cgal.meshing import trimesh_remesh, trimesh_dual
+from sindre_cgal.meshing import trimesh_remesh, trimesh_dual
 
 
 @pytest.fixture

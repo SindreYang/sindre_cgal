@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from compas_cgal.planar_edge_flip import flip_planar_triangulation_edge
+from sindre_cgal.planar_edge_flip import flip_planar_triangulation_edge
 
 
 SQUARE = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])

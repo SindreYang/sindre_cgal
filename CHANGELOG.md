@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [1.0.0]
+
+- PyPI 发行名为 `sindre-cgal`，Python 导入名为 `sindre_cgal`，不覆盖 COMPAS 上游。
+- 新增官方 PyPI 可信发布流程及公开 Python API 参考。
+
 - Pin CGAL 6.2.1 with the official SHA256 and versioned source directory.
 - Replace deprecated surface_intersection with intersection_polylines.
 - Add 3D Alpha Wrap for triangle soups and validation tests.

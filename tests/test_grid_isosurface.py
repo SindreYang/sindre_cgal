@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.isosurfacing import get_grid_isosurface
+from sindre_cgal.isosurfacing import get_grid_isosurface
 
 
 @pytest.mark.parametrize("method,quads,width", [

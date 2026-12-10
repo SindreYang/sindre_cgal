@@ -8,7 +8,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from compas_cgal.tetrahedral_remeshing import remesh_tetrahedra
+from sindre_cgal.tetrahedral_remeshing import remesh_tetrahedra
 
 
 SIMPLEX = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.repair import alpha_wrap_points, has_self_intersections
+from sindre_cgal.repair import alpha_wrap_points, has_self_intersections
 
 
 def test_alpha_wrap_points_contains_input():

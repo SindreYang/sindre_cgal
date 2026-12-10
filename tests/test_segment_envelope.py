@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.segment_envelope import get_segment_envelope
+from sindre_cgal.segment_envelope import get_segment_envelope
 
 
 def source_list(offsets, ids, i):

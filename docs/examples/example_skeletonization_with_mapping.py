@@ -10,7 +10,7 @@ from compas.geometry import Translation
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.skeletonization import mesh_skeleton_with_mapping
+from sindre_cgal.skeletonization import mesh_skeleton_with_mapping
 
 # =============================================================================
 # Input

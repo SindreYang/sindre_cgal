@@ -1,7 +1,7 @@
 from compas.geometry import Polygon
 from compas_viewer import Viewer
 
-from compas_cgal.straight_skeleton_2 import weighted_offset_polygon
+from sindre_cgal.straight_skeleton_2 import weighted_offset_polygon
 
 points = [
     (-1.91, 3.59, 0.0),

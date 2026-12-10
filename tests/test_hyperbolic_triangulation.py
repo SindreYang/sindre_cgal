@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.hyperbolic_triangulation import get_hyperbolic_delaunay
+from sindre_cgal.hyperbolic_triangulation import get_hyperbolic_delaunay
 
 
 def test_small_interior_triangle_and_representative_rows():

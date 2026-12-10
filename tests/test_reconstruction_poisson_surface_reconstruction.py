@@ -7,7 +7,7 @@ from compas.datastructures import Mesh
 from compas.geometry import Pointcloud
 from compas.geometry import Rotation
 from compas.geometry import Scale
-from compas_cgal.reconstruction import poisson_surface_reconstruction
+from sindre_cgal.reconstruction import poisson_surface_reconstruction
 
 # Test data file path
 TEST_DATA_FILE = Path(__file__).parent.parent / "data" / "oni.xyz"

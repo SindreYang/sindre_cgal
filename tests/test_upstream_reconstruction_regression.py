@@ -23,7 +23,7 @@ def _edge_incidence(faces):
 
 def test_spatial_searching_batch_knn_farthest_and_exact_ranges():
     """Spatial_searching：nearest_neighbor_searching.cpp / Range_searching.cpp。"""
-    from compas_cgal.spatial import PointKDTree
+    from sindre_cgal.spatial import PointKDTree
 
     rng = np.random.default_rng(74019)
     points = rng.integers(-1024, 1024, size=(12288, 3)).astype(float)/32
@@ -46,7 +46,7 @@ def test_spatial_searching_batch_knn_farthest_and_exact_ranges():
 
 def test_orthtree_leaf_assignments_match_geometric_traversal():
     """Orthtree：octree_build_with_custom_split.cpp / test_octree_locate.cpp。"""
-    from compas_cgal.point_orthtree import partition_points
+    from sindre_cgal.point_orthtree import partition_points
 
     rng = np.random.default_rng(7622)
     points = rng.integers(-1024, 1024, (4096,3)).astype(float)/16
@@ -70,7 +70,7 @@ def test_orthtree_leaf_assignments_match_geometric_traversal():
 
 def test_orthtree_all_coincident_points_terminate():
     """同坐标无法拆分时保持原行，不无限分裂。"""
-    from compas_cgal.point_orthtree import partition_points
+    from sindre_cgal.point_orthtree import partition_points
 
     points = np.repeat([[2.,-1.,3.]], 3072, axis=0)
     bounds, parent, children, leaves = partition_points(points, max_depth=20, max_points=1)
@@ -81,7 +81,7 @@ def test_orthtree_all_coincident_points_terminate():
 
 def test_aabb_closed_mesh_classifier_and_nearest_on_known_cube():
     """AABB_tree/AABB_triangle_3_example.cpp 与 Polygon_mesh_processing/point_inside_example.cpp。"""
-    from compas_cgal.spatial import ClosedMeshClassifier, TriangleAABBTree
+    from sindre_cgal.spatial import ClosedMeshClassifier, TriangleAABBTree
 
     v = np.array([[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],float)
     f = np.array([[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],
@@ -103,7 +103,7 @@ def test_aabb_closed_mesh_classifier_and_nearest_on_known_cube():
 
 def test_grid_reduction_preserves_exact_voxel_occupancy():
     """Point_set_processing_3/grid_simplification_example.cpp；覆盖负坐标和格边界。"""
-    from compas_cgal.reconstruction import pointset_reduction
+    from sindre_cgal.reconstruction import pointset_reduction
 
     rng = np.random.default_rng(1298)
     samples = rng.integers(-256,256,(11000,3))/64
@@ -120,7 +120,7 @@ def test_grid_reduction_preserves_exact_voxel_occupancy():
 
 def test_hierarchy_reduction_controls_original_row_and_remains_spatially_distributed():
     """Point_set_processing_3/hierarchy_simplification_example.cpp。"""
-    from compas_cgal.reconstruction import get_pointset_hierarchy_indices
+    from sindre_cgal.reconstruction import get_pointset_hierarchy_indices
 
     x,y = np.meshgrid(np.arange(64)/8, np.arange(40)/8)
     samples = np.column_stack((x.ravel(), y.ravel(), np.zeros(x.size)))
@@ -137,7 +137,7 @@ def test_hierarchy_reduction_controls_original_row_and_remains_spatially_distrib
 
 def test_average_spacing_matches_distance_model_on_nonuniform_curve():
     """Point_set_processing_3/average_spacing_example.cpp；确认线性距离单位。"""
-    from compas_cgal.pointset_scales import get_average_point_spacing
+    from sindre_cgal.pointset_scales import get_average_point_spacing
 
     points = np.column_stack((np.arange(101)**2/256, np.arange(101)/16))
     d = np.linalg.norm(points[:,None,:]-points[None,:,:],axis=2)
@@ -154,7 +154,7 @@ def _surface_grid():
 
 def test_advancing_front_surface_area_disk_topology_and_rank_failure():
     """Advancing_front_surface_reconstruction：reconstruction_fct.cpp / lowdim.cpp。"""
-    from compas_cgal.reconstruction import advancing_front_surface_reconstruction
+    from sindre_cgal.reconstruction import advancing_front_surface_reconstruction
 
     points = _surface_grid()
     faces = advancing_front_surface_reconstruction(points)
@@ -172,7 +172,7 @@ def test_advancing_front_surface_area_disk_topology_and_rank_failure():
 
 def test_scale_space_preserves_indexed_samples_and_improves_known_plane():
     """Scale_space_reconstruction_3/scale_space_advancing_front.cpp。"""
-    from compas_cgal.reconstruction import scale_space_surface_reconstruction
+    from sindre_cgal.reconstruction import scale_space_surface_reconstruction
 
     points = _surface_grid()
     points[:,2] = .2*points[:,0]-.3*points[:,1]+np.random.default_rng(190).normal(0,.019,len(points))
@@ -193,7 +193,7 @@ def test_scale_space_preserves_indexed_samples_and_improves_known_plane():
 
 def test_poisson_reconstructs_noisy_ellipsoid_geometry_not_only_nonempty():
     """Poisson_surface_reconstruction_3/poisson_reconstruction_function.cpp。"""
-    from compas_cgal.reconstruction import poisson_surface_reconstruction
+    from sindre_cgal.reconstruction import poisson_surface_reconstruction
 
     i = np.arange(260)+.5
     z = 1-2*i/len(i)

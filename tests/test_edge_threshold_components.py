@@ -5,7 +5,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.edge_threshold_components import get_edge_threshold_components
+from sindre_cgal.edge_threshold_components import get_edge_threshold_components
 
 
 def oracle(vertices, edges, r):

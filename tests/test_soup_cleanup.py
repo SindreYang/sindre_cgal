@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.repair import clean_triangle_soup, orient_triangle_soup
+from sindre_cgal.repair import clean_triangle_soup, orient_triangle_soup
 
 
 def test_cleans_duplicates_degenerate_and_isolated_geometry():

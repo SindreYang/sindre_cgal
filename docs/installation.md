@@ -2,20 +2,13 @@
 
 This fork supports Windows x64 and Linux x64. Acceptance tests run on CPython 3.12 only. macOS is not a supported or released platform.
 
-## Stable
+## PyPI
 
-Stable releases of :mod:`compas_cgal` can be installed via ``conda-forge``.
-
-```bash
-conda create -n cgal -c conda-forge compas_cgal
-```
-
-Several examples use the COMPAS Viewer for visualisation.
-To install `compas_viewer` in the same environment
+After 1.0.0 is published, install and check the wheel with CPython 3.12:
 
 ```bash
-conda activate cgal
-conda install compas_viewer
+python -m pip install "sindre-cgal==1.0.0"
+python -c "import sindre_cgal; print(sindre_cgal.__version__)"
 ```
 
 ## From source
@@ -25,8 +18,8 @@ The first build can take several minutes. A C++ compiler is required, see the
 [compiler requirements](devguide/compiler.md). Clone the repository first:
 
 ```bash
-git clone https://github.com/compas-dev/compas_cgal.git
-cd compas_cgal
+git clone https://github.com/SindreYang/sindre_cgal.git
+cd sindre_cgal
 ```
 
 Then use any one of the following package managers.
@@ -38,7 +31,7 @@ conda env create -f environment.yml
 conda activate cgal-dev
 ```
 
-The environment installs CMake, COMPAS, the development and documentation requirements, and builds `compas_cgal` itself.
+The environment installs CMake, COMPAS, the development and documentation requirements, and builds `sindre_cgal` itself.
 
 ### Using uv
 
@@ -77,7 +70,7 @@ Install the docs toolchain once:
 pip install -r requirements-docs.txt
 ```
 
-Build the site (always works, no network/socket needed):
+Build the documentation site:
 
 ```bash
 mkdocs build

@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_segments import get_segment_intersection_points
-from compas_cgal.planar_segments import has_segment_intersections
-from compas_cgal.planar_segments import snap_round_segments
-from compas_cgal.planar_segments import split_segments_at_intersections
+from sindre_cgal.planar_segments import get_segment_intersection_points
+from sindre_cgal.planar_segments import has_segment_intersections
+from sindre_cgal.planar_segments import snap_round_segments
+from sindre_cgal.planar_segments import split_segments_at_intersections
 
 
 def test_crossing_and_t_junction():

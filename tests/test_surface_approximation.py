@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.surface_approximation import approximate_surface_vsa
+from sindre_cgal.surface_approximation import approximate_surface_vsa
 
 
 def grid():

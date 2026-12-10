@@ -4,7 +4,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.spatial_nef import SpatialNefSet
+from sindre_cgal.spatial_nef import SpatialNefSet
 
 
 def hs(a,b,c,d=0,closed=True):

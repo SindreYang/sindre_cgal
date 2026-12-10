@@ -5,7 +5,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.algebraic_roots import get_real_root_intervals
+from sindre_cgal.algebraic_roots import get_real_root_intervals
 
 
 def multiply_factors(*factors):

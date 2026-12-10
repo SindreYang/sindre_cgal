@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.geometry_primitives import (
+from sindre_cgal.geometry_primitives import (
     fit_pointset_line, fit_pointset_plane, get_circumball_side,
     get_min_bounding_rectangle, get_min_enclosing_ball, get_orientation,
 )

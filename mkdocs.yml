@@ -1,13 +1,13 @@
-site_name: COMPAS CGAL
-site_url: https://github.com/compas-dev/compas_cgal/
+site_name: sindre_cgal
+site_url: https://sindreyang.github.io/sindre_cgal/
 
-repo_name: compas-dev/compas_cgal
-repo_url: https://github.com/compas-dev/compas_cgal/
+repo_name: SindreYang/sindre_cgal
+repo_url: https://github.com/SindreYang/sindre_cgal/
 
 copyright: Copyright &copy; ETH Zurich - Block Research Group
 
 extra:
-  homepage: https://compas-dev.github.io/compas_cgal/
+  homepage: https://github.com/SindreYang/sindre_cgal/
   version:
     provider: mike
 
@@ -176,18 +176,20 @@ nav:
       - Subdivision: examples/example_subdivision.md
       - Triangulation: examples/example_triangulation.md
   - API Reference:
-      - compas_cgal.booleans: api/compas_cgal.booleans.md
-      - compas_cgal.geodesics: api/compas_cgal.geodesics.md
-      - compas_cgal.intersections: api/compas_cgal.intersections.md
-      - compas_cgal.isolines: api/compas_cgal.isolines.md
-      - compas_cgal.measure: api/compas_cgal.measure.md
-      - compas_cgal.meshing: api/compas_cgal.meshing.md
-      - compas_cgal.polylines: api/compas_cgal.polylines.md
-      - compas_cgal.projection: api/compas_cgal.projection.md
-      - compas_cgal.reconstruction: api/compas_cgal.reconstruction.md
-      - compas_cgal.skeletonization: api/compas_cgal.skeletonization.md
-      - compas_cgal.slicer: api/compas_cgal.slicer.md
-      - compas_cgal.straight_skeleton_2: api/compas_cgal.straight_skeleton_2.md
-      - compas_cgal.subdivision: api/compas_cgal.subdivision.md
-      - compas_cgal.triangulation: api/compas_cgal.triangulation.md
-      - compas_cgal.types: api/compas_cgal.types.md
+      - API 总览: api/index.md
+      - 完整接口签名: api/reference.md
+      - sindre_cgal.booleans: api/sindre_cgal.booleans.md
+      - sindre_cgal.geodesics: api/sindre_cgal.geodesics.md
+      - sindre_cgal.intersections: api/sindre_cgal.intersections.md
+      - sindre_cgal.isolines: api/sindre_cgal.isolines.md
+      - sindre_cgal.measure: api/sindre_cgal.measure.md
+      - sindre_cgal.meshing: api/sindre_cgal.meshing.md
+      - sindre_cgal.polylines: api/sindre_cgal.polylines.md
+      - sindre_cgal.projection: api/sindre_cgal.projection.md
+      - sindre_cgal.reconstruction: api/sindre_cgal.reconstruction.md
+      - sindre_cgal.skeletonization: api/sindre_cgal.skeletonization.md
+      - sindre_cgal.slicer: api/sindre_cgal.slicer.md
+      - sindre_cgal.straight_skeleton_2: api/sindre_cgal.straight_skeleton_2.md
+      - sindre_cgal.subdivision: api/sindre_cgal.subdivision.md
+      - sindre_cgal.triangulation: api/sindre_cgal.triangulation.md
+      - sindre_cgal.types: api/sindre_cgal.types.md

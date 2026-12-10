@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.reconstruction import pointset_normal_estimation
+from sindre_cgal.reconstruction import pointset_normal_estimation
 
 
 def parabola():

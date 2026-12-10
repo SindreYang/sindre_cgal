@@ -14,15 +14,15 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal import booleans
-from compas_cgal.booleans import boolean_chain
-from compas_cgal.booleans import boolean_chain_with_face_source
-from compas_cgal.mesh_clipping import clip_mesh_plane
-from compas_cgal.repair import autorefine
-from compas_cgal.repair import get_self_intersections
-from compas_cgal.repair import has_self_intersections
-from compas_cgal.spatial import ClosedMeshClassifier
-from compas_cgal.spatial import get_mesh_hausdorff_distance
+from sindre_cgal import booleans
+from sindre_cgal.booleans import boolean_chain
+from sindre_cgal.booleans import boolean_chain_with_face_source
+from sindre_cgal.mesh_clipping import clip_mesh_plane
+from sindre_cgal.repair import autorefine
+from sindre_cgal.repair import get_self_intersections
+from sindre_cgal.repair import has_self_intersections
+from sindre_cgal.spatial import ClosedMeshClassifier
+from sindre_cgal.spatial import get_mesh_hausdorff_distance
 
 
 _BOX_VERTICES = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], dtype=float)

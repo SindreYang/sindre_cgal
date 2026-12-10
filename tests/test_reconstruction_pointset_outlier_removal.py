@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from compas.geometry import Pointcloud
-from compas_cgal.reconstruction import pointset_outlier_removal
+from sindre_cgal.reconstruction import pointset_outlier_removal
 import numpy as np
 
 

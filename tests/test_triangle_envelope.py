@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.triangle_envelope import TriangleEnvelope3
+from sindre_cgal.triangle_envelope import TriangleEnvelope3
 
 
 def triangle(z):

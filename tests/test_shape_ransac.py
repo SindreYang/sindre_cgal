@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pytest
 
-from compas_cgal.shape_ransac import (
+from sindre_cgal.shape_ransac import (
     ConeModel,
     CylinderModel,
     PlaneModel,

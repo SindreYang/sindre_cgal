@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.segmentation import get_shape_diameter, segment_mesh
+from sindre_cgal.segmentation import get_shape_diameter, segment_mesh
 
 
 V = [[0, 0, 0], [2, 0, 0], [0, 2, 0], [0, 0, 2]]

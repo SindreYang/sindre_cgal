@@ -5,11 +5,11 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.kernel_d_predicates import compare_squared_distances
-from compas_cgal.kernel_d_predicates import get_affine_rank
-from compas_cgal.kernel_d_predicates import get_circumsphere_side
-from compas_cgal.kernel_d_predicates import get_simplex_orientation
-from compas_cgal.kernel_d_predicates import is_in_simplex
+from sindre_cgal.kernel_d_predicates import compare_squared_distances
+from sindre_cgal.kernel_d_predicates import get_affine_rank
+from sindre_cgal.kernel_d_predicates import get_circumsphere_side
+from sindre_cgal.kernel_d_predicates import get_simplex_orientation
+from sindre_cgal.kernel_d_predicates import is_in_simplex
 
 
 def rank_pivots(rows):

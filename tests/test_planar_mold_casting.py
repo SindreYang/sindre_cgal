@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.planar_mold_casting import get_mold_pullout_edges
-from compas_cgal.planar_mold_casting import get_mold_pullout_ranges
+from sindre_cgal.planar_mold_casting import get_mold_pullout_edges
+from sindre_cgal.planar_mold_casting import get_mold_pullout_ranges
 
 
 SQUARE = np.array([[0, 0], [1, 0], [1, 1], [0, 1]])

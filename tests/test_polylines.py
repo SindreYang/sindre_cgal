@@ -1,8 +1,8 @@
 import numpy as np
 
-from compas_cgal.polylines import closest_points_on_polyline
-from compas_cgal.polylines import simplify_polyline
-from compas_cgal.polylines import simplify_polylines
+from sindre_cgal.polylines import closest_points_on_polyline
+from sindre_cgal.polylines import simplify_polyline
+from sindre_cgal.polylines import simplify_polylines
 
 
 class TestSimplifyPolyline:

@@ -5,7 +5,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from compas_cgal.volume_meshing import tetrahedralize_closed_surface
+from sindre_cgal.volume_meshing import tetrahedralize_closed_surface
 
 
 @pytest.fixture

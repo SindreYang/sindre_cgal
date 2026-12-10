@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.alpha_shape import AlphaShape3D
+from sindre_cgal.alpha_shape import AlphaShape3D
 
 
 TETRA = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])

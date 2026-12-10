@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pytest
 
-from compas_cgal.geometry_classification import (
+from sindre_cgal.geometry_classification import (
     GeometryRandomForest,
     get_pointset_eigenfeatures,
 )

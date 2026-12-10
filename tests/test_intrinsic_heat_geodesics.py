@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from compas_cgal.intrinsic_geodesics import get_intrinsic_heat_geodesic_distances
+from sindre_cgal.intrinsic_geodesics import get_intrinsic_heat_geodesic_distances
 
 
 def sheared_grid(nx=43, ny=41, *, flipped=False):

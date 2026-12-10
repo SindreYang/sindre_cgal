@@ -3,7 +3,7 @@ from pathlib import Path
 from compas.datastructures import Mesh
 from compas_viewer import Viewer
 
-from compas_cgal.reconstruction import poisson_surface_reconstruction
+from sindre_cgal.reconstruction import poisson_surface_reconstruction
 
 # =============================================================================
 # Input

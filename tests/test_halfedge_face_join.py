@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from compas_cgal.halfedge_face_join import join_coplanar_faces
+from sindre_cgal.halfedge_face_join import join_coplanar_faces
 
 
 SQUARE = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]])

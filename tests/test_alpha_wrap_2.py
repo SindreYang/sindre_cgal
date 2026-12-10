@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.alpha_wrapping import alpha_wrap_2d
+from sindre_cgal.alpha_wrapping import alpha_wrap_2d
 
 
 def _signed_area(ring):

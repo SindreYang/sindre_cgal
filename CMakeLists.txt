@@ -233,7 +233,7 @@ function(add_nanobind_module module_name source_file)
         target_precompile_headers(${module_name} PRIVATE src/compas.h)
     endif()
 
-    install(TARGETS ${module_name} LIBRARY DESTINATION compas_cgal)
+    install(TARGETS ${module_name} LIBRARY DESTINATION sindre_cgal)
 endfunction()
 
 # Add new modules here

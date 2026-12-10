@@ -1,5 +1,5 @@
 import numpy as np
-from compas_cgal.reconstruction import pointset_reduction
+from sindre_cgal.reconstruction import pointset_reduction
 
 
 def test_pointset_reduction():

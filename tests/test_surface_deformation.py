@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.deformation import deform_mesh
+from sindre_cgal.deformation import deform_mesh
 
 
 V = np.array([[0., 0, 0], [2, 0, 0], [0, 2, 0], [0, 0, 2]])

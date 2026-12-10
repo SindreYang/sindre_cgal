@@ -6,7 +6,7 @@ from compas.geometry import Translation
 from compas_viewer import Viewer
 from compas_viewer.scene.tagobject import Tag
 
-from compas_cgal.meshing import trimesh_remesh
+from sindre_cgal.meshing import trimesh_remesh
 
 # =============================================================================
 # Input mesh

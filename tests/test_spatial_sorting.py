@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.spatial_sorting import get_spatial_sort_order
+from sindre_cgal.spatial_sorting import get_spatial_sort_order
 
 
 @pytest.mark.parametrize("dim", [2, 3])

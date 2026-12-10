@@ -6,22 +6,22 @@
 
 | 模块 | Python 入口 | 已定位的原生实现或组合语义 |
 |---|---|---|
-| [booleans](../src/compas_cgal/booleans.py) | `boolean_union_mesh_mesh`、`boolean_difference_mesh_mesh`、`boolean_intersection_mesh_mesh`、`split_mesh_mesh`、`boolean_union_mesh_mesh_with_edges`、`boolean_difference_mesh_mesh_with_edges`、`boolean_intersection_mesh_mesh_with_edges`、`boolean_union_mesh_mesh_with_face_source`、`boolean_difference_mesh_mesh_with_face_source`、`boolean_intersection_mesh_mesh_with_face_source`、`boolean_chain`、`boolean_chain_with_face_source`、`split_by_source`、`boolean_difference_mesh_meshes` | PMP_Boolean_operations：corefine_and_compute_union / difference / intersection、split；来源映射与链式调用是组合接口 |
-| [geodesics](../src/compas_cgal/geodesics.py) | `heat_geodesic_distances`、`HeatGeodesicSolver`、`geodesic_isolines_split`、`geodesic_isolines`、`exact_geodesic_distances`、`exact_geodesic_distances_from_points`、`ExactGeodesicSolver` | Surface_mesh_shortest_path：精确路径及求解器；热测地线为本仓库自有实现，不计为 CGAL Heat_method_3 原生绑定；等值线复用 PMP 和图遍历 |
-| [intersections](../src/compas_cgal/intersections.py) | `intersection_mesh_mesh` | PMP_Boolean_operations：intersection_polylines |
-| [isolines](../src/compas_cgal/isolines.py) | `isolines` | Polygon_mesh_processing：refine_mesh_at_isolevel；BGL：split_graph_into_polylines（组合） |
-| [measure](../src/compas_cgal/measure.py) | `mesh_area`、`mesh_volume`、`mesh_centroid` | Polygon_mesh_processing：area、volume、centroid；不重复提供同语义面积、体积、质心入口 |
-| [meshing](../src/compas_cgal/meshing.py) | `trimesh_remesh`、`trimesh_dual` | PMP_Remeshing：isotropic_remeshing；BGL Dual 等组合；投影原生实现位于同文件 |
-| [polylines](../src/compas_cgal/polylines.py) | `simplify_polylines`、`simplify_polyline`、`closest_points_on_polyline` | AABB_tree：线段最近点；simplify_polyline 是已有 simplify_polylines 的单条适配，不把两者视作两个原生算法 |
-| [projection](../src/compas_cgal/projection.py) | `project_mesh_on_mesh`、`pull_mesh_on_mesh`、`project_points_on_mesh`、`pull_points_on_mesh` | AABB_tree：pmp_project 最邻近投影、pmp_pull 法线方向求交；网格版调用点版，不重复绑定 |
-| [reconstruction](../src/compas_cgal/reconstruction.py) | `poisson_surface_reconstruction`、`pointset_outlier_removal`、`pointset_reduction`、`pointset_smoothing`、`pointset_normal_estimation` | Poisson_surface_reconstruction_3 与 Point_set_processing_3：Poisson、离群点、网格简化、Jet 平滑、PCA 法线及 MST 定向（组合） |
-| [repair](../src/compas_cgal/repair.py) | `get_self_intersections`、`has_self_intersections`、`autorefine`、`alpha_wrap`、`alpha_wrap_points`、`clean_triangle_soup`、`orient_triangle_soup` | PMP_Mesh_repair：三角面相交与切分（基线），清理与绕序（增量）；Alpha_wrap_3：三角面包裹（基线）及点集包裹（增量） |
-| [skeletonization](../src/compas_cgal/skeletonization.py) | `mesh_skeleton`、`mesh_skeleton_with_mapping` | Surface_mesh_skeletonization：Mean_curvature_flow_skeletonization；两入口分别含或不含映射 |
-| [slicer](../src/compas_cgal/slicer.py) | `slice_mesh_planes` | Polygon_mesh_slicer：平面切片；上游包归属子项继续核对 |
-| [spatial](../src/compas_cgal/spatial.py) | `TriangleAABBTree` | AABB_tree（增量）：复用树并返回最近面号、平方距离与有限线段命中的全部面号；与旧投影的输出区分 |
-| [straight_skeleton_2](../src/compas_cgal/straight_skeleton_2.py) | `graph_from_skeleton_data`、`interior_straight_skeleton`、`interior_straight_skeleton_with_holes`、`offset_polygon`、`offset_polygon_with_holes`、`weighted_offset_polygon`、`extrude` | Straight_skeleton_2：内外骨架与偏移；CGAL 原生 extrude_skeleton；骨架图转换是适配 |
-| [subdivision](../src/compas_cgal/subdivision.py) | `mesh_subdivide_catmull_clark`、`mesh_subdivide_loop`、`mesh_subdivide_sqrt3` | Subdivision_method_3：Catmull–Clark、Loop、Sqrt3 |
-| [triangulation](../src/compas_cgal/triangulation.py) | `delaunay_triangulation`、`constrained_delaunay_triangulation`、`conforming_delaunay_triangulation`、`refined_delaunay_mesh` | Triangulation_2：Delaunay、CDT；Mesh_2：conforming、细化及组合入口使用的 Lloyd 步骤 |
+| [booleans](../src/sindre_cgal/booleans.py) | `boolean_union_mesh_mesh`、`boolean_difference_mesh_mesh`、`boolean_intersection_mesh_mesh`、`split_mesh_mesh`、`boolean_union_mesh_mesh_with_edges`、`boolean_difference_mesh_mesh_with_edges`、`boolean_intersection_mesh_mesh_with_edges`、`boolean_union_mesh_mesh_with_face_source`、`boolean_difference_mesh_mesh_with_face_source`、`boolean_intersection_mesh_mesh_with_face_source`、`boolean_chain`、`boolean_chain_with_face_source`、`split_by_source`、`boolean_difference_mesh_meshes` | PMP_Boolean_operations：corefine_and_compute_union / difference / intersection、split；来源映射与链式调用是组合接口 |
+| [geodesics](../src/sindre_cgal/geodesics.py) | `heat_geodesic_distances`、`HeatGeodesicSolver`、`geodesic_isolines_split`、`geodesic_isolines`、`exact_geodesic_distances`、`exact_geodesic_distances_from_points`、`ExactGeodesicSolver` | Surface_mesh_shortest_path：精确路径及求解器；热测地线为本仓库自有实现，不计为 CGAL Heat_method_3 原生绑定；等值线复用 PMP 和图遍历 |
+| [intersections](../src/sindre_cgal/intersections.py) | `intersection_mesh_mesh` | PMP_Boolean_operations：intersection_polylines |
+| [isolines](../src/sindre_cgal/isolines.py) | `isolines` | Polygon_mesh_processing：refine_mesh_at_isolevel；BGL：split_graph_into_polylines（组合） |
+| [measure](../src/sindre_cgal/measure.py) | `mesh_area`、`mesh_volume`、`mesh_centroid` | Polygon_mesh_processing：area、volume、centroid；不重复提供同语义面积、体积、质心入口 |
+| [meshing](../src/sindre_cgal/meshing.py) | `trimesh_remesh`、`trimesh_dual` | PMP_Remeshing：isotropic_remeshing；BGL Dual 等组合；投影原生实现位于同文件 |
+| [polylines](../src/sindre_cgal/polylines.py) | `simplify_polylines`、`simplify_polyline`、`closest_points_on_polyline` | AABB_tree：线段最近点；simplify_polyline 是已有 simplify_polylines 的单条适配，不把两者视作两个原生算法 |
+| [projection](../src/sindre_cgal/projection.py) | `project_mesh_on_mesh`、`pull_mesh_on_mesh`、`project_points_on_mesh`、`pull_points_on_mesh` | AABB_tree：pmp_project 最邻近投影、pmp_pull 法线方向求交；网格版调用点版，不重复绑定 |
+| [reconstruction](../src/sindre_cgal/reconstruction.py) | `poisson_surface_reconstruction`、`pointset_outlier_removal`、`pointset_reduction`、`pointset_smoothing`、`pointset_normal_estimation` | Poisson_surface_reconstruction_3 与 Point_set_processing_3：Poisson、离群点、网格简化、Jet 平滑、PCA 法线及 MST 定向（组合） |
+| [repair](../src/sindre_cgal/repair.py) | `get_self_intersections`、`has_self_intersections`、`autorefine`、`alpha_wrap`、`alpha_wrap_points`、`clean_triangle_soup`、`orient_triangle_soup` | PMP_Mesh_repair：三角面相交与切分（基线），清理与绕序（增量）；Alpha_wrap_3：三角面包裹（基线）及点集包裹（增量） |
+| [skeletonization](../src/sindre_cgal/skeletonization.py) | `mesh_skeleton`、`mesh_skeleton_with_mapping` | Surface_mesh_skeletonization：Mean_curvature_flow_skeletonization；两入口分别含或不含映射 |
+| [slicer](../src/sindre_cgal/slicer.py) | `slice_mesh_planes` | Polygon_mesh_slicer：平面切片；上游包归属子项继续核对 |
+| [spatial](../src/sindre_cgal/spatial.py) | `TriangleAABBTree` | AABB_tree（增量）：复用树并返回最近面号、平方距离与有限线段命中的全部面号；与旧投影的输出区分 |
+| [straight_skeleton_2](../src/sindre_cgal/straight_skeleton_2.py) | `graph_from_skeleton_data`、`interior_straight_skeleton`、`interior_straight_skeleton_with_holes`、`offset_polygon`、`offset_polygon_with_holes`、`weighted_offset_polygon`、`extrude` | Straight_skeleton_2：内外骨架与偏移；CGAL 原生 extrude_skeleton；骨架图转换是适配 |
+| [subdivision](../src/sindre_cgal/subdivision.py) | `mesh_subdivide_catmull_clark`、`mesh_subdivide_loop`、`mesh_subdivide_sqrt3` | Subdivision_method_3：Catmull–Clark、Loop、Sqrt3 |
+| [triangulation](../src/sindre_cgal/triangulation.py) | `delaunay_triangulation`、`constrained_delaunay_triangulation`、`conforming_delaunay_triangulation`、`refined_delaunay_mesh` | Triangulation_2：Delaunay、CDT；Mesh_2：conforming、细化及组合入口使用的 Lloyd 步骤 |
 
 ## 最先核对的重叠边界
 

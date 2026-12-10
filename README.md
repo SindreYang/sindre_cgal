@@ -1,31 +1,34 @@
-# COMPAS CGAL
+# sindre_cgal
 
-![build](https://github.com/compas-dev/compas_cgal/workflows/build/badge.svg)
-[![GitHub - License](https://img.shields.io/github/license/compas-dev/compas_cgal.svg)](https://github.com/compas-dev/compas_cgal)
-[![PyPI - Latest Release](https://img.shields.io/pypi/v/compas-cgal)](https://pypi.org/project/compas-cgal/)
+面向 NumPy 的 CGAL 几何算法库。基于 [COMPAS CGAL](https://github.com/compas-dev/compas_cgal) 扩展，并保留上游作者署名和许可。
 
-This package provides Python bindings for specific algorithms of CGAL.
-The bindings are generated with Nanobind and data is exchanged using NumPy arrays.
+## 安装
 
-More information of installation, api and other details please follow documentation:
-<https://compas.dev/compas_cgal/>
+支持 Windows x64、Linux x86_64，验收环境是 CPython 3.12。PyPI 首个版本为 `1.0.0`；发布后使用：
 
-## sindre_cgal development
+```sh
+python -m pip install "sindre-cgal==1.0.0"
+```
 
-This repository is a fork of [compas-dev/compas_cgal](https://github.com/compas-dev/compas_cgal), extending CGAL coverage while preserving upstream authorship and existing functionality.
+PyPI 发行名是 `sindre-cgal`，Python 导入名是 `sindre_cgal`。从旧版本迁移时，将代码中的 `compas_cgal` 导入改为 `sindre_cgal`；本项目不覆盖上游包。
 
-- [Development and acceptance rules (AGENTS.md)](AGENTS.md)
-- [Stable CGAL coverage roadmap](docs/stable-cgal-coverage.md)
+## 快速开始
 
-The independent package-name migration is planned; until it is completed, imports and installation metadata still use the upstream name. New algorithms are not considered validated until their build and tests pass.
+```python
+import numpy as np
 
-## Usage
+from sindre_cgal.measure import mesh_area
 
-The provided functionality can be used directly from the `compas_cgal` package
-or from `compas.geometry` through the plugin mechanism in COMPAS.
+vertices = np.array([[0, 0, 0], [2, 0, 0], [0, 3, 0]], dtype=np.float64)
+faces = np.array([[0, 1, 2]], dtype=np.int32)
+print(mesh_area((vertices, faces)))  # 3.0
+```
 
-For examples, see <https://compas.dev/compas_cgal/latest/examples.html>.
+## 文档
 
-## License
+- [Python API 总览](docs/api/index.md) · [完整函数和类签名](docs/api/reference.md)
+- [示例](docs/examples/) · [安装与源码构建](docs/installation.md)
+- [CGAL 功能覆盖台账](docs/stable-cgal-coverage.md) · [CGAL 上游对照回归](docs/upstream-regression-audit.md)
+- [PyPI 发布流程](docs/pypi-release.md) · [开发及验收规范](AGENTS.md)
 
-`compas_cgal` is released under the LGPL 3.0 to be compatible with the license of CGAL.
+库提供三角网格布尔、修复、测量、空间查询、剖分、多边形、点云和重建等算法。算法的输入精度与拓扑要求请查对应 API。发行包包含适用许可证和第三方说明；同版本的 [GitHub Releases](https://github.com/SindreYang/sindre_cgal/releases) 提供对应源码及校验值。

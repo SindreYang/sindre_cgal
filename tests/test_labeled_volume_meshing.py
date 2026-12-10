@@ -5,7 +5,7 @@ from collections import defaultdict
 import numpy as np
 import pytest
 
-from compas_cgal.labeled_volume_meshing import generate_labeled_volume_mesh
+from sindre_cgal.labeled_volume_meshing import generate_labeled_volume_mesh
 
 
 def _sphere(n, radius, center=(0.5, 0.5, 0.5)):

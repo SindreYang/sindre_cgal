@@ -5,10 +5,10 @@ from compas.geometry import Sphere
 from compas.geometry import Translation
 from compas_viewer import Viewer
 
-from compas_cgal.booleans import boolean_difference_mesh_mesh
-from compas_cgal.booleans import boolean_intersection_mesh_mesh
-from compas_cgal.booleans import boolean_union_mesh_mesh
-from compas_cgal.booleans import split_mesh_mesh
+from sindre_cgal.booleans import boolean_difference_mesh_mesh
+from sindre_cgal.booleans import boolean_intersection_mesh_mesh
+from sindre_cgal.booleans import boolean_union_mesh_mesh
+from sindre_cgal.booleans import split_mesh_mesh
 
 
 def input():

@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.generalized_polygon_gluings import analyze_generalized_polygon_gluings as glue
-from compas_cgal.polygon_gluings import analyze_polygon_edge_gluings as orientable_glue
+from sindre_cgal.generalized_polygon_gluings import analyze_generalized_polygon_gluings as glue
+from sindre_cgal.polygon_gluings import analyze_polygon_edge_gluings as orientable_glue
 
 
 def verify(r):

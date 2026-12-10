@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.interpolation import NaturalNeighborInterpolator2D
+from sindre_cgal.interpolation import NaturalNeighborInterpolator2D
 
 
 SITES = np.array([[1., 1.], [0., 0.], [0., 1.], [1., 0.]])

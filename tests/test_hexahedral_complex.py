@@ -5,7 +5,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from compas_cgal.hexahedral_complex import get_hexahedral_incidence
+from sindre_cgal.hexahedral_complex import get_hexahedral_incidence
 
 
 LOCAL = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],

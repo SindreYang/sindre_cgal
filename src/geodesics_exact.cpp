@@ -224,7 +224,7 @@ private:
         {
             const compas::Kernel::Point_3 p(points(k, 0), points(k, 1), points(k, 2));
             // locate() projects to the closest point on the surface. Callers that must
-            // bound that projection compose with compas_cgal.projection, which owns
+            // bound that projection compose with sindre_cgal.projection, which owns
             // point-to-mesh proximity; imposing a tolerance here would not be unit-free.
             ShortestPath::Face_location location = shortest_path_.locate(p, *aabb_);
             snap_to_simplex(location);

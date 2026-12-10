@@ -9,9 +9,9 @@ own sequence, and that every failure mode raises rather than returning a wrong f
 import numpy as np
 import pytest
 
-from compas_cgal.geodesics import ExactGeodesicSolver
-from compas_cgal.geodesics import exact_geodesic_distances
-from compas_cgal.geodesics import exact_geodesic_distances_from_points
+from sindre_cgal.geodesics import ExactGeodesicSolver
+from sindre_cgal.geodesics import exact_geodesic_distances
+from sindre_cgal.geodesics import exact_geodesic_distances_from_points
 
 # A source vertex's own distance is zero by construction, so anything above pure
 # accumulation round-off on a unit-scale fixture is a defect, not noise.

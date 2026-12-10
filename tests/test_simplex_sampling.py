@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.simplex_sampling import sample_tetrahedral_mesh
-from compas_cgal.simplex_sampling import sample_triangle_mesh
+from sindre_cgal.simplex_sampling import sample_tetrahedral_mesh
+from sindre_cgal.simplex_sampling import sample_triangle_mesh
 
 
 TRIANGLE = np.array([[0, 0], [1, 0], [0, 1]], dtype=float)

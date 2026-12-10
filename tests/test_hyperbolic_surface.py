@@ -4,7 +4,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from compas_cgal.hyperbolic_surface import (
+from sindre_cgal.hyperbolic_surface import (
     generate_genus2_hyperbolic_domain,
     triangulate_genus2_hyperbolic_domain,
 )

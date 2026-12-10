@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from compas_cgal.reconstruction import get_pointset_hierarchy_indices
-from compas_cgal.reconstruction import pointset_wlop_regularization
+from sindre_cgal.reconstruction import get_pointset_hierarchy_indices
+from sindre_cgal.reconstruction import pointset_wlop_regularization
 
 
 def plane():

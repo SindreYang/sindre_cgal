@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.circular_intersections import (
+from sindre_cgal.circular_intersections import (
     intersect_circles,
     intersect_circular_arcs,
     intersect_line_circle,

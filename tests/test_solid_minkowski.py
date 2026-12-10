@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from compas_cgal.solid_minkowski import get_minkowski_sum
+from sindre_cgal.solid_minkowski import get_minkowski_sum
 
 
 def prism(polygon, triangles, depth=1., origin=(0., 0., 0.)):

@@ -19,7 +19,7 @@
 - 继续采用 C++20、Nanobind、CMake、scikit-build-core、NumPy；优先复用现有模块、类型转换及构建架构。无明确收益不换绑定框架。
 - 仅支持 Windows x64、Linux x64；验收使用 CPython 3.12。macOS 不纳入 CI、支持或发行。
 - CPU 几何库不引入 CUDA、PyTorch 或其他无关运行时。最小化依赖；COMPAS 集成迁移须先核查原有功能及测试。
-- 最终发行包及导入名称为 sindre_cgal；迁移前保留当前实际 compas_cgal 路径，迁移完成后统一 CMake、元数据、测试、示例、文档及发布配置。不长期保留重复旧接口。
+- 发行名为 sindre-cgal，Python 导入名为 sindre_cgal，自 1.0.0 开始；不安装旧命名空间。
 
 ## 3. 绑定与接口规范
 
