@@ -1,39 +1,15 @@
 // 二维正则面域布尔运算，原生保持多个分量和孔。
-#include "planar_polygons.h"
+#include "planar_region.h"
 #include <CGAL/Polygon_set_2.h>
-#include <CGAL/Boolean_set_operations_2/Gps_polygon_validation.h>
 #include <iterator>
 #include <list>
 
 namespace {
 using namespace planar;
 using Set = CGAL::Polygon_set_2<Kernel>;
-using Traits = CGAL::Gps_segment_traits_2<Kernel>;
-
-Ring oriented(Ring ring, CGAL::Orientation want)
-{
-    if (!ring.is_simple() || ring.orientation() == CGAL::COLLINEAR) {
-        throw std::invalid_argument("Boolean operations require simple nonzero-area rings; repair them first");
-    }
-    if (ring.orientation() != want) ring.reverse_orientation();
-    return ring;
-}
-
 void fill(Set& result, const RegionSetRows& polygons)
 {
-    for (const auto& component : polygons) {
-        if (component.empty()) throw std::invalid_argument("Missing exterior ring");
-        const auto outer = oriented(read_ring(component.front()), CGAL::COUNTERCLOCKWISE);
-        std::vector<Ring> holes;
-        for (std::size_t i = 1; i < component.size(); ++i) {
-            holes.push_back(oriented(read_ring(component[i]), CGAL::CLOCKWISE));
-        }
-        Region region(outer, holes.begin(), holes.end());
-        if (!CGAL::is_valid_polygon_with_holes(region, Traits{})) {
-            throw std::invalid_argument("Invalid polygon with holes");
-        }
-        result.join(region);
-    }
+    for (const auto& component : polygons) result.join(read_region(component));
 }
 
 RegionSetRows planar_boolean(const RegionSetRows& a, const RegionSetRows& b, const std::string& operation)

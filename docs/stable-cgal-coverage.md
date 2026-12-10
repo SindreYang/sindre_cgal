@@ -181,3 +181,12 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Triangulation_on_sphere_2](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_on_sphere_2)：`point_geometry.get_spherical_delaunay` 使用 CGAL 球面投影 traits 和 Delaunay，输出同输入行序的投影点与索引，分开返回用于拓扑闭合的补面，不当作真实区域。径向重复或过近触发明确错误。CGAL 自带 9,031 点 `poste_france.xyz`：18,058 实面、无补面，半径 100 最大投影偏差约 2.9e-14。
 - 三组 CGAL 实现为 GPL-3.0-or-later 或商业许可。沿用现有依赖及 NumPy 输入；Windows/Linux 集中回归待执行。
 - Linux x64 CPython 3.12.16 构建三组原生模块，新增 27 项和相关旧接口 52 项均通过；包括球面径向投影、开口球冠、近阈值精确端点、同顶点逆序折线、退化输入检查与旋转体积对照。
+
+## 平面分区、线段扫描、像素舍入与视域（已实现待双平台验收）
+
+- [Partition_2](https://github.com/CGAL/cgal/tree/v6.2.1/Partition_2)：`planar_polygons.partition_polygon` 提供 y 单调分区、两种近似凸分区及最少凸片分区。复核分区有效性，不引入新顶点，按原始行号返回逆时针片；区别于三角剖分。
+- [Surface_sweep_2](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_sweep_2)：`planar_segments` 提供任意相交快速判定、事件点及相交切分。允许指定共享端点是否算相交、是否保留重叠子段重数。对 6.2.1 快速 visitor 漏掉的纯共端点事件用精确端点表补判。浮点输出不容许不同事件合并。
+- [Snap_rounding_2](https://github.com/CGAL/cgal/tree/v6.2.1/Snap_rounding_2)：`planar_segments.snap_round_segments` 绑定普通与迭代像素舍入；每条原线段对应一条像素中心折线，即使落在单个像素也保留单点。输入仍为线段端点，不是逐点 round。200 条格线交叉实测 10,000 交点、20,200 切分线段、舍入保留 200 条源折线。
+- [Visibility_2](https://github.com/CGAL/cgal/tree/v6.2.1/Visibility_2)：`planar_polygons.get_visibility_polygon` 使用三角展开，支持带孔凹多边形、内点及边界查询。输出正则闭域的逆时针外环，不返回零宽视线。共用精确面域校验；歧义边界点显式拒绝。安排结构是算法内部支撑，未新增通用排列 Python 接口。
+- 四个包均采用 GPL-3.0-or-later 或商业许可，不添加新运行依赖。Windows/Linux 全量回归待执行。
+- Linux x64 CPython 3.12.16：四组原生模块以及受影响的既有布尔、Minkowski 模块编译通过，37 项新增与 47 项相关回归全部通过。

@@ -54,3 +54,32 @@ def minkowski_sum(left, right):
     from compas_cgal import _minkowski_2
 
     return _arrays(_minkowski_2.sum(_regions([left])[0], _regions([right])[0]))
+
+
+def partition_polygon(ring, *, method="convex"):
+    """把无孔简单环分成凸片或 y 单调片，返回各片的原始顶点行号。
+
+    method 可为 convex（近似凸分区）、greene（另一原生近似方法）、
+    optimal_convex（最少凸片，代价较高）或 y_monotone（纵向单调）。
+    输出逆时针，不新增或重复首尾顶点。
+    """
+    from compas_cgal import _polygon_partition
+
+    methods = {"y_monotone": 0, "convex": 1, "greene": 2, "optimal_convex": 3}
+    if method not in methods:
+        raise ValueError("Unknown polygon partition method")
+    return _polygon_partition.partition(_ring(ring), methods[method])
+
+
+def get_visibility_polygon(polygon, query):
+    """返回查询点在带孔面域中的正则可见域，输出逆时针 Nx2 外环。
+
+    polygon 为 [外环, 孔, ...]；允许查询在普通边或顶点上，并选择域内侧。
+    域外、孔内部及存在多个域内扇区的歧义顶点会抛异常。不返回零宽射线。
+    """
+    from compas_cgal import _planar_visibility
+
+    point = np.asarray(query, dtype=np.float64)
+    if point.shape != (2,):
+        raise ValueError("Expected a plane query point")
+    return _planar_visibility.visibility(_regions([polygon])[0], point.reshape(1,2))
