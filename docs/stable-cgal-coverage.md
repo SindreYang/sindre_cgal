@@ -345,3 +345,9 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Polyhedron](https://github.com/CGAL/cgal/tree/v6.2.1/Polyhedron)：`split_polyhedral_facet` 在有向流形面上沿指定非邻原点对拆分严格凸共面的单面；验证方向、切口和原行号，其他面及点不变，不全局重构；9 项专项。GPL3+ 或商业许可。
 - [可选 GLPK 多边形重建](glpk-reconstruction-opt-in.md)为默认关闭的本地原生实验选项，不计入默认绑定分子。Linux 19 项 opt-in 专项通过，Windows 未验证；不进入普通 wheel 或发布物。超时或子进程失败不会返回部分几何。
 - 默认功能 Linux x64 CPython 3.12.16：70 项新增和 96 项相关回归通过；独立扩充分支不覆盖 PR #2 的验收候选。
+
+## 共面拓扑合并及多材料四面体界面
+
+- [HalfedgeDS](https://github.com/CGAL/cgal/tree/v6.2.1/HalfedgeDS)：`join_coplanar_faces` 用原生 HalfedgeDS 装饰器消除指定共享边；验证有向流形、精确共面和简单合并轮廓，保留全部点、其他面与来源编号。26 项专项；51,200 面规模验证。LGPL3+ 或商业许可。
+- [SMDS_3](https://github.com/CGAL/cgal/tree/v6.2.1/SMDS_3)：`get_material_interfaces` 在既有体网格上提取原生 C3T3 材料内外界面、有向两侧单元与多材料交汇边，可筛选一个材料。没有全局排查不相邻单元重叠，也不重新划分。21 项专项；48,000 单元规模验证。GPL3+ 或商业许可。
+- Linux x64 CPython 3.12.16：47 项新增及 41 项相关回归通过；Windows/Linux 全套 wheel 验收尚未执行到该扩充提交。
