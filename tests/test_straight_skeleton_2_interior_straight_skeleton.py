@@ -1,5 +1,5 @@
 from compas.geometry import Point, Polygon
-from compas_cgal.straight_skeleton_2 import interior_straight_skeleton
+from sindre_cgal.straight_skeleton_2 import interior_straight_skeleton
 
 
 def test_interior_straight_skeleton():

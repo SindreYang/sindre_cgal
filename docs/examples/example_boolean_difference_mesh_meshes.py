@@ -5,8 +5,7 @@ from compas.geometry import Polyhedron
 from compas.geometry import Sphere
 from compas_viewer import Viewer
 
-from compas_cgal.booleans import boolean_chain
-
+from sindre_cgal.booleans import boolean_chain
 
 # =============================================================================
 # Classic CSG: rounded cube drilled along three axes.

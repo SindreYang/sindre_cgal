@@ -1,0 +1,112 @@
+// CGAL 三角面 AABB 树：保留输入面号，支持重复的最近点与线段查询。
+#include "repair_soup.h"
+#include <CGAL/AABB_traits_3.h>
+#include <CGAL/AABB_tree.h>
+#include <CGAL/AABB_triangle_primitive_3.h>
+#include <CGAL/squared_distance_3.h>
+#include <nanobind/stl/vector.h>
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+
+namespace {
+using Kernel = compas::Kernel;
+using Point = compas::Point;
+using Triangle = Kernel::Triangle_3;
+using Index = std::vector<Triangle>::const_iterator;
+using Primitive = CGAL::AABB_triangle_primitive_3<Kernel, Index>;
+using Tree = CGAL::AABB_tree<CGAL::AABB_traits_3<Kernel, Primitive>>;
+using PointsMatrix = Eigen::Ref<const compas::RowMatrixXd>;
+using FacesMatrix = Eigen::Ref<const compas::RowMatrixXi>;
+
+// 校验查询数据后才进入 CGAL 几何运算。
+void check_points(PointsMatrix points)
+{
+    if (points.cols() != 3 || !points.allFinite())
+        throw std::invalid_argument("query points must be finite and have shape (N, 3)");
+}
+
+Point to_point(PointsMatrix points, Eigen::Index i)
+{
+    return Point(points(i, 0), points(i, 1), points(i, 2));
+}
+
+class TriangleAABBTree {
+    // Tree 的面 ID 是 triangles 的迭代器；成员生命周期顺序不可交换。
+    std::vector<Triangle> triangles;
+    Tree tree;
+
+public:
+    TriangleAABBTree(const TriangleAABBTree&) = delete;
+    TriangleAABBTree& operator=(const TriangleAABBTree&) = delete;
+
+    TriangleAABBTree(PointsMatrix vertices, FacesMatrix faces)
+    {
+        auto [points, indices] = sindre_repair::read_soup(vertices, faces);
+        if (indices.empty())
+            throw std::invalid_argument("AABB tree requires at least one triangle");
+        triangles.reserve(indices.size());
+        for (const auto& row : indices) {
+            Triangle triangle(points[row[0]], points[row[1]], points[row[2]]);
+            if (triangle.is_degenerate())
+                throw std::invalid_argument("AABB tree does not accept degenerate triangles");
+            triangles.push_back(triangle);
+        }
+        tree.insert(triangles.cbegin(), triangles.cend());
+        tree.build();
+        if (!tree.accelerate_distance_queries())
+            throw std::runtime_error("Could not accelerate AABB distance queries");
+    }
+
+    // 最近点、原输入面号与平方距离分别返回。
+    std::tuple<compas::RowMatrixXd, Eigen::VectorXi, Eigen::VectorXd>
+    closest(PointsMatrix points) const
+    {
+        check_points(points);
+        compas::RowMatrixXd xyz(points.rows(), 3);
+        Eigen::VectorXi ids(points.rows());
+        Eigen::VectorXd distances(points.rows());
+        for (Eigen::Index i = 0; i < points.rows(); ++i) {
+            const Point query = to_point(points, i);
+            const auto hit = tree.closest_point_and_primitive(query);
+            xyz.row(i) << CGAL::to_double(hit.first.x()), CGAL::to_double(hit.first.y()), CGAL::to_double(hit.first.z());
+            ids(i) = static_cast<int>(hit.second - triangles.cbegin());
+            distances(i) = CGAL::to_double(CGAL::squared_distance(query, hit.first));
+        }
+        if (!xyz.allFinite() || !distances.allFinite())
+            throw std::overflow_error("AABB distance query produced a nonfinite result");
+        return {std::move(xyz), std::move(ids), std::move(distances)};
+    }
+
+    // 每条线段返回排序后的原输入面索引，不推断实体内外。
+    std::vector<std::vector<int>> intersected_faces(PointsMatrix start, PointsMatrix end) const
+    {
+        check_points(start);
+        check_points(end);
+        if (start.rows() != end.rows())
+            throw std::invalid_argument("segment endpoints must have matching lengths");
+        std::vector<std::vector<int>> result(static_cast<std::size_t>(start.rows()));
+        for (Eigen::Index i = 0; i < start.rows(); ++i) {
+            const Point a = to_point(start, i);
+            const Point b = to_point(end, i);
+            if (a == b)
+                throw std::invalid_argument("segment endpoints must differ");
+            std::vector<Index> hits;
+            tree.all_intersected_primitives(Kernel::Segment_3(a, b), std::back_inserter(hits));
+            auto& ids = result[static_cast<std::size_t>(i)];
+            ids.reserve(hits.size());
+            for (const auto hit : hits)
+                ids.push_back(static_cast<int>(hit - triangles.cbegin()));
+            std::sort(ids.begin(), ids.end());
+        }
+        return result;
+    }
+};
+}
+
+NB_MODULE(_aabb, m) {
+    nb::class_<TriangleAABBTree>(m, "TriangleAABBTree")
+        .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
+        .def("closest", &TriangleAABBTree::closest, "points"_a)
+        .def("intersected_faces", &TriangleAABBTree::intersected_faces, "start"_a, "end"_a);
+}

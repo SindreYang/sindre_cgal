@@ -4,7 +4,7 @@ from compas.geometry import Line
 from compas.geometry import Sphere
 from compas_viewer import Viewer
 
-from compas_cgal.booleans import boolean_difference_mesh_mesh_with_edges
+from sindre_cgal.booleans import boolean_difference_mesh_mesh_with_edges
 
 
 def input():

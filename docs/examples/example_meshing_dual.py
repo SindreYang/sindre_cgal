@@ -4,7 +4,7 @@ from compas.datastructures import Mesh
 from compas.geometry import Line
 from compas_viewer import Viewer
 
-from compas_cgal.meshing import trimesh_dual
+from sindre_cgal.meshing import trimesh_dual
 
 # =============================================================================
 # Input mesh

@@ -1,0 +1,61 @@
+"""CGAL 定向三角网格边界查询和单孔补片。"""
+
+import math
+from typing import NamedTuple
+
+import numpy as np
+from numpy.typing import NDArray
+
+from ._mesh_query import _query_mesh_arrays
+
+
+class HoleFillResult(NamedTuple):
+    """补孔后的网格及追加的面、顶点行号。"""
+
+    vertices: NDArray[np.float64]
+    faces: NDArray[np.int32]
+    patch_face_indices: NDArray[np.int32]
+    patch_vertex_indices: NDArray[np.int32]
+
+
+def get_mesh_boundary_loops(mesh):
+    """返回有向流形三角网格的边界环，每个环为原始 int32 顶点行号。
+
+    沿原生边界方向，最小行号在首位，不重复闭合点；封闭网格返回空列表。
+    这是拓扑查询，并不表示某个环可被补成无相交曲面。
+    """
+    from ._mesh_hole_filling import loops
+
+    v, f = _query_mesh_arrays(mesh)
+    return [np.asarray(loop, dtype=np.int32) for loop in loops(v, f)]
+
+
+def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
+                   prefer_planar=True, allow_cubic=False):
+    """以 CGAL 原生方法补一个完整边界环，返回新网格和补片行号。
+
+    boundary 是按环走向排列的原始顶点行号；接受轮换、反向及尾端重复首点。
+    仅填选定环；原始顶点坐标及原始面行号、索引、绕序完全保留。
+    默认仅三角化、不增顶点；refine=True 可在补片内部按 density 细化，
+    density 范围 [1,4]，值大更密。prefer_planar 优先尝试拟合平面的 2D
+    Delaunay，再尝试 3D Delaunay；关闭此选项将直接用 3D。
+    默认不走立方复杂度搜索；可显式开启，环最多 256 点。
+
+    要求原始网格有向、流形、无退化面或自相交。补片必须恰好沿该环缝合，
+    形成连通拓扑圆盘，且不触碰其它边界或造成自相交；失败将报错，不返回
+    部分结果。不会平滑、翻转原始面或把整个网格隐式封闭。
+    """
+    from ._mesh_hole_filling import fill
+
+    for value in (refine, prefer_planar, allow_cubic):
+        if not isinstance(value, (bool, np.bool_)):
+            raise TypeError("refine, prefer_planar and allow_cubic must be booleans")
+    vertices, faces = _query_mesh_arrays(mesh)
+    loop = np.asarray(boundary)
+    if loop.ndim != 1 or loop.dtype.kind not in "iu" or loop.size < 3:
+        raise ValueError("Expected an ordered one-dimensional integer boundary loop")
+    if int(loop.min()) < 0 or int(loop.max()) >= len(vertices) or int(loop.max()) > np.iinfo(np.int32).max:
+        raise ValueError("Boundary index out of range")
+    result = fill(vertices, faces, np.asarray(loop, dtype=np.int32, order="C"),
+                  bool(refine), float(density), bool(prefer_planar), bool(allow_cubic))
+    return HoleFillResult(*result)

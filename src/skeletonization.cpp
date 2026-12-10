@@ -1,86 +1,86 @@
+// CGAL 原生骨架提取，校验封闭流形前置条件并保留单节点结果。
 #include "skeletonization.h"
+#include "checked_mesh_query.h"
 
-typedef CGAL::Mean_curvature_flow_skeletonization<compas::Mesh> Skeletonization;
-typedef Skeletonization::Skeleton Skeleton;
-typedef boost::graph_traits<Skeleton>::vertex_descriptor SkeletonVertex;
-typedef boost::graph_traits<Skeleton>::edge_descriptor SkeletonEdge;
+#include <CGAL/Mean_curvature_flow_skeletonization.h>
+#include <CGAL/Polygon_mesh_processing/connected_components.h>
+#include <CGAL/Polygon_mesh_processing/manifoldness.h>
+#include <CGAL/boost/graph/helpers.h>
+#include <iterator>
+#include <limits>
+#include <vector>
 
-std::tuple<std::vector<double>, std::vector<double>, std::vector<std::vector<int>>, std::vector<std::vector<int>>>
-pmp_mesh_skeleton(
-    Eigen::Ref<const compas::RowMatrixXd> vertices,
-    Eigen::Ref<const compas::RowMatrixXi> faces)
+namespace PMP = CGAL::Polygon_mesh_processing;
+using Skeletonization = CGAL::Mean_curvature_flow_skeletonization<compas::Mesh>;
+
+SkeletonGraph pmp_mesh_skeleton_graph(mesh_query::VRef vertices, mesh_query::FRef faces)
 {
-    compas::Mesh mesh = compas::mesh_from_vertices_and_faces(vertices, faces);
-
-    Skeleton skeleton;
-    Skeletonization mcs(mesh);
-
-    // Create a vertex index map for the mesh
-    std::map<compas::Mesh::Vertex_index, int> vertex_index_map;
+    auto mesh = mesh_query::make_query_mesh(vertices, faces);
+    if (mesh.number_of_faces() == 0 || !CGAL::is_closed(mesh)) {
+        throw std::invalid_argument("Skeletonization requires a nonempty closed mesh");
+    }
     for (auto v : mesh.vertices()) {
-        vertex_index_map[v] = v.idx();
+        if (mesh.is_isolated(v)) {
+            throw std::invalid_argument("Skeletonization does not support isolated vertices");
+        }
+    }
+    if (!CGAL::is_valid_polygon_mesh(mesh)) {
+        throw std::invalid_argument("Skeletonization requires a valid triangle mesh");
+    }
+    std::vector<compas::Mesh::Halfedge_index> non_manifold;
+    PMP::non_manifold_vertices(mesh, std::back_inserter(non_manifold));
+    if (!non_manifold.empty()) {
+        throw std::invalid_argument("Skeletonization requires a manifold mesh");
+    }
+    auto face_components = mesh.add_property_map<compas::Mesh::Face_index, std::size_t>("f:component", 0).first;
+    if (PMP::connected_components(mesh, face_components) != 1) {
+        throw std::invalid_argument("Skeletonization requires one connected component");
     }
 
-    mcs.contract_until_convergence();
-    mcs.convert_to_skeleton(skeleton);
+    Skeletonization::Skeleton skeleton;
+    Skeletonization mcs(mesh);
+    mcs(skeleton);
 
-    // Initialize vectors to store start and end points and vertex indices
-    std::vector<double> start_points;
-    std::vector<double> end_points;
-    std::vector<std::vector<int>> start_vertex_indices;
-    std::vector<std::vector<int>> end_vertex_indices;
-
-    // Reserve space for efficiency
-    size_t num_edges = boost::num_edges(skeleton);
-    start_points.reserve(num_edges * 3);  // Each point has 3 coordinates
-    end_points.reserve(num_edges * 3);
-    start_vertex_indices.reserve(num_edges);
-    end_vertex_indices.reserve(num_edges);
-
-    // Extract skeleton edges
-    for (SkeletonEdge edge : CGAL::make_range(edges(skeleton))) {
-        SkeletonVertex source_vertex = source(edge, skeleton);
-        SkeletonVertex target_vertex = target(edge, skeleton);
-
-        const compas::Kernel::Point_3& start = skeleton[source_vertex].point;
-        const compas::Kernel::Point_3& end = skeleton[target_vertex].point;
-
-        // Add start point coordinates
-        start_points.push_back(start.x());
-        start_points.push_back(start.y());
-        start_points.push_back(start.z());
-
-        // Add end point coordinates
-        end_points.push_back(end.x());
-        end_points.push_back(end.y());
-        end_points.push_back(end.z());
-
-        // Extract vertex indices for start vertex
-        std::vector<int> start_indices;
-        for (auto v : skeleton[source_vertex].vertices) {
-            start_indices.push_back(vertex_index_map[v]);
-        }
-        start_vertex_indices.push_back(start_indices);
-
-        // Extract vertex indices for end vertex
-        std::vector<int> end_indices;
-        for (auto v : skeleton[target_vertex].vertices) {
-            end_indices.push_back(vertex_index_map[v]);
-        }
-        end_vertex_indices.push_back(end_indices);
+    const auto node_count = boost::num_vertices(skeleton);
+    const auto edge_count = boost::num_edges(skeleton);
+    const auto limit = static_cast<std::size_t>((std::numeric_limits<int>::max)());
+    if (node_count == 0 || node_count >= limit || edge_count > limit) {
+        throw std::runtime_error("Skeleton graph is empty or exceeds the index limit");
     }
 
-    return std::make_tuple(start_points, end_points, start_vertex_indices, end_vertex_indices);
-};
+    // CGAL 的 vecS 顶点描述符可直接用作骨架点的行索引。
+    compas::RowMatrixXd nodes(node_count, 3);
+    compas::RowMatrixXi edges(edge_count, 2);
+    Eigen::VectorXi offsets(node_count + 1), source_ids(vertices.rows());
+    std::vector<bool> seen(vertices.rows(), false);
+    Eigen::Index cursor = 0;
+    offsets[0] = 0;
+    for (std::size_t i = 0; i < node_count; ++i) {
+        const auto& node = skeleton[i];
+        nodes.row(i) << node.point.x(), node.point.y(), node.point.z();
+        for (auto v : node.vertices) {
+            const std::size_t index = v.idx();
+            if (index >= seen.size() || seen[index]) {
+                throw std::runtime_error("Invalid skeleton source vertex mapping");
+            }
+            seen[index] = true;
+            source_ids[cursor++] = static_cast<int>(index);
+        }
+        offsets[i + 1] = static_cast<int>(cursor);
+    }
+    if (!nodes.allFinite() || cursor != vertices.rows()) {
+        throw std::runtime_error("Incomplete or nonfinite skeleton graph");
+    }
+    Eigen::Index i = 0;
+    for (auto edge : CGAL::make_range(boost::edges(skeleton))) {
+        edges.row(i++) << static_cast<int>(boost::source(edge, skeleton)),
+                          static_cast<int>(boost::target(edge, skeleton));
+    }
+    return {std::move(nodes), std::move(edges), std::move(offsets), std::move(source_ids)};
+}
 
-NB_MODULE(_skeletonization, m) {
-
-
-    m.def(
-        "mesh_skeleton",
-        &pmp_mesh_skeleton,
-        "Create a geometric skeleton from a mesh using mean curvature flow",
-        "vertices"_a,
-        "faces"_a
-    );
+NB_MODULE(_skeletonization, m)
+{
+    using namespace nanobind::literals;
+    m.def("get_mesh_skeleton_graph", &pmp_mesh_skeleton_graph, "vertices"_a, "faces"_a);
 }

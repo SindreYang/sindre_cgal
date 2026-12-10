@@ -1,12 +1,12 @@
-from compas.geometry import Box
-from compas_cgal.skeletonization import mesh_skeleton, mesh_skeleton_with_mapping
+import numpy as np
+import pytest
+from sindre_cgal.skeletonization import get_mesh_skeleton_graph, mesh_skeleton, mesh_skeleton_with_mapping
 
 
 def test_mesh_skeleton():
     """Test mesh skeletonization with a simple box."""
     # Create test box mesh
-    box = Box.from_width_height_depth(2.0, 2.0, 2.0)
-    mesh = box.to_vertices_and_faces(triangulated=True)
+    mesh = _box()
 
     # Get skeleton
     edges = mesh_skeleton(mesh)
@@ -22,8 +22,7 @@ def test_mesh_skeleton():
 def test_mesh_skeleton_with_mapping():
     """Test mesh skeletonization with vertex mapping."""
     # Create test box mesh
-    box = Box.from_width_height_depth(2.0, 2.0, 2.0)
-    mesh = box.to_vertices_and_faces(triangulated=True)
+    mesh = _box()
     vertices, faces = mesh
 
     # Get skeleton with mapping
@@ -56,3 +55,59 @@ def test_mesh_skeleton_with_mapping():
             assert 0 <= idx < num_vertices
         for idx in end_indices:
             assert 0 <= idx < num_vertices
+
+
+def _box():
+    v = np.array([[0., 0., 0.], [4., 0., 0.], [4., 1., 0.], [0., 1., 0.],
+                  [0., 0., 1.], [4., 0., 1.], [4., 1., 1.], [0., 1., 1.]])
+    f = np.array([[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7],
+                  [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5],
+                  [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]])
+    return v, f
+
+
+def test_skeleton_graph_connectivity_and_complete_source_partition():
+    v, f = _box()
+    nodes, edges, groups = get_mesh_skeleton_graph((v, f))
+    assert nodes.ndim == 2 and nodes.shape[1] == 3 and np.isfinite(nodes).all()
+    assert edges.shape[1] == 2 and np.all((edges >= 0) & (edges < len(nodes)))
+    assert len(groups) == len(nodes)
+    np.testing.assert_array_equal(np.sort(np.concatenate(groups)), np.arange(len(v)))
+
+
+def test_skeleton_graph_rejects_open_surface_before_solving():
+    v, f = _box()
+    with pytest.raises(ValueError, match="closed"):
+        get_mesh_skeleton_graph((v, f[1:]))
+
+
+def test_skeleton_graph_rejects_disconnected_closed_shells():
+    v, f = _box()
+    with pytest.raises(ValueError, match="one connected component"):
+        get_mesh_skeleton_graph((np.vstack([v, v + 10]), np.vstack([f, f + len(v)])))
+
+
+def test_skeleton_graph_rejects_pinched_manifold():
+    v = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1],
+                  [-1, 0, 0], [0, -1, 0], [0, 0, -1]])
+    f1 = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+    f2 = np.array([0, 4, 5, 6])[f1][:, ::-1]
+    with pytest.raises(ValueError, match="manifold|topology|valid triangle"):
+        get_mesh_skeleton_graph((v, np.vstack([f1, f2])))
+
+
+@pytest.mark.parametrize("bad_index", [2**32, -1, 2.5])
+def test_legacy_skeleton_rejects_lossy_indices(bad_index):
+    v, f = _box()
+    f = f.astype(np.float64 if isinstance(bad_index, float) else np.int64)
+    f[0, 0] = bad_index
+    with pytest.raises(ValueError, match="index|indices"):
+        mesh_skeleton((v, f))
+
+
+def test_skeleton_graph_rejects_empty_mesh_and_isolated_input():
+    with pytest.raises(ValueError, match="nonempty closed"):
+        get_mesh_skeleton_graph((np.empty((0, 3)), np.empty((0, 3), dtype=np.int32)))
+    v, f = _box()
+    with pytest.raises(ValueError, match="isolated"):
+        get_mesh_skeleton_graph((np.vstack([v, [11., 12., 13.]]), f))

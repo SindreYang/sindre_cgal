@@ -9,9 +9,9 @@ own sequence, and that every failure mode raises rather than returning a wrong f
 import numpy as np
 import pytest
 
-from compas_cgal.geodesics import ExactGeodesicSolver
-from compas_cgal.geodesics import exact_geodesic_distances
-from compas_cgal.geodesics import exact_geodesic_distances_from_points
+from sindre_cgal.geodesics import ExactGeodesicSolver
+from sindre_cgal.geodesics import exact_geodesic_distances
+from sindre_cgal.geodesics import exact_geodesic_distances_from_points
 
 # A source vertex's own distance is zero by construction, so anything above pure
 # accumulation round-off on a unit-scale fixture is a defect, not noise.
@@ -181,3 +181,35 @@ def test_duplicate_point_sources_are_kept_rather_than_collapsed():
     twice, ordinals = exact_geodesic_distances_from_points((vertices, faces), vertices[[0, 0]], return_sources=True)
     assert np.array_equal(once, twice), "a repeated source point must not change the field"
     assert set(np.unique(ordinals).tolist()) <= {0, 1}
+
+
+def test_exact_path_crosses_face_interior():
+    vertices = np.array([[0., 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]])
+    solver = ExactGeodesicSolver((vertices, [[0, 1, 2], [0, 2, 3]]))
+    paths, distances, nearest = solver.get_shortest_paths([1], [3])
+    np.testing.assert_allclose(distances, [np.sqrt(2)])
+    np.testing.assert_array_equal(nearest, [0])
+    np.testing.assert_allclose(paths[0][0], vertices[3])
+    np.testing.assert_allclose(paths[0][-1], vertices[1])
+    assert any(np.allclose(p, [.5, .5, 0]) for p in paths[0][1:-1])
+
+
+def test_exact_path_from_projected_points():
+    solver = ExactGeodesicSolver(([[0., 0, 0], [2, 0, 0], [0, 2, 0]], [[0, 1, 2]]))
+    paths, distances, nearest = solver.get_shortest_paths_from_points(
+        [[.25, .25, 1]], [[.5, .25, 2]],
+    )
+    np.testing.assert_allclose(distances, [.25])
+    np.testing.assert_array_equal(nearest, [0])
+    np.testing.assert_allclose(paths[0][[0, -1]], [[.5, .25, 0], [.25, .25, 0]])
+
+
+def test_exact_path_reports_unreachable_per_target():
+    v = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [3, 0, 0], [4, 0, 0], [3, 1, 0]]
+    solver = ExactGeodesicSolver((v, [[0, 1, 2], [3, 4, 5]]))
+    paths, distances, nearest = solver.get_shortest_paths([0], [1, 3])
+    np.testing.assert_allclose(distances[0], 1)
+    assert np.isinf(distances[1]) and paths[1].shape == (0, 3)
+    np.testing.assert_array_equal(nearest, [0, -1])
+    with pytest.raises(ValueError, match="Target"):
+        solver.get_shortest_paths([0], [len(v)])

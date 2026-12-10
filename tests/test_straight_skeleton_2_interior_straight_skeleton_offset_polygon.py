@@ -1,4 +1,4 @@
-from compas_cgal.straight_skeleton_2 import offset_polygon, offset_polygon_with_holes
+from sindre_cgal.straight_skeleton_2 import offset_polygon, offset_polygon_with_holes
 
 
 def test_offset_polygon_with_holes():

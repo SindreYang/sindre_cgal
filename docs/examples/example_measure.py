@@ -1,9 +1,9 @@
 from compas.datastructures import Mesh
 from compas.geometry import Box
 
-from compas_cgal.measure import mesh_area
-from compas_cgal.measure import mesh_centroid
-from compas_cgal.measure import mesh_volume
+from sindre_cgal.measure import mesh_area
+from sindre_cgal.measure import mesh_centroid
+from sindre_cgal.measure import mesh_volume
 
 # ==============================================================================
 # Input geometry

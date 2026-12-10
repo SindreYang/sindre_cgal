@@ -3,10 +3,9 @@ from compas.geometry import Polyhedron
 from compas.geometry import Translation
 from compas_viewer import Viewer
 
-from compas_cgal.subdivision import mesh_subdivide_catmull_clark
-from compas_cgal.subdivision import mesh_subdivide_loop
-from compas_cgal.subdivision import mesh_subdivide_sqrt3
-
+from sindre_cgal.subdivision import mesh_subdivide_catmull_clark
+from sindre_cgal.subdivision import mesh_subdivide_loop
+from sindre_cgal.subdivision import mesh_subdivide_sqrt3
 
 # ==============================================================================
 # Input geometry

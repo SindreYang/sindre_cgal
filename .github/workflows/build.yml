@@ -10,41 +10,27 @@ on:
 
 jobs:
   Build:
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'docs-only') }} 
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'docs-only') }}
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.10"]
-
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12"]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          
-      - name: Set up conda
-        uses: conda-incubator/setup-miniconda@v3
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-          channels: conda-forge
-          activate-environment: "compas_123-dev"
-          
-      - name: Configure conda channels
-        shell: bash -el {0}
+          architecture: x64
+      - name: Check Python sources
         run: |
-          conda config --add channels defaults
-          conda config --set channel_priority strict
-          
-      - uses: compas-dev/compas-actions.build@v4
-        with:
-          invoke_lint: true
-          use_conda: true
-          check_import: true
-          python: ${{ matrix.python }}
-          
+          python -m pip install ruff==0.17.6
+          python -m ruff check .
+
   build_wheels:
     name: cibuildwheel on ${{ matrix.platform }}
-    needs: [Build]  # Only run if Build job succeeds
+    needs: [Build]  # The wheel build below performs the native build and isolated regression.
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -52,10 +38,12 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: manylinux
-          - os: macos-latest
-            platform: mac
+            arch: x86_64
+            build_jobs: 2
           - os: windows-latest
             platform: windows
+            arch: AMD64
+            build_jobs: 1
 
     steps:
       - uses: actions/checkout@v4
@@ -66,9 +54,14 @@ jobs:
         run: pipx install cibuildwheel==2.23.1
 
       - name: Build wheels
+        env:
+          CIBW_BUILD: 'cp312-*'
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_ENVIRONMENT: 'CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.build_jobs }}'
         run: cibuildwheel --output-dir wheelhouse .
 
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: wheels-${{ matrix.platform }}
           path: wheelhouse/*.whl

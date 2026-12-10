@@ -5,10 +5,10 @@ import numpy as np
 
 from compas.geometry import Sphere
 from compas.datastructures import Mesh
-from compas_cgal.geodesics import geodesic_isolines
-from compas_cgal.geodesics import geodesic_isolines_split
-from compas_cgal.geodesics import heat_geodesic_distances
-from compas_cgal.geodesics import HeatGeodesicSolver
+from sindre_cgal.geodesics import geodesic_isolines
+from sindre_cgal.geodesics import geodesic_isolines_split
+from sindre_cgal.geodesics import heat_geodesic_distances
+from sindre_cgal.geodesics import HeatGeodesicSolver
 
 IFILE = Path(__file__).parent.parent / "data" / "flat_star_disk_irregular_rim.off"
 
@@ -191,7 +191,7 @@ def test_heat_geodesic_multisource_boundary_sources():
     when the fixture was generated) — the test needs no external oracle, and the
     euclidean distance is a hard LOWER bound everywhere.
 
-    CGAL's ``Heat_method_3`` (backend up to compas_cgal 0.9.4) collapses here: its
+    CGAL's ``Heat_method_3`` (backend up to sindre_cgal 0.9.4) collapses here: its
     source-set normalization ``min_s |phi(i) - phi(s)|`` folds every vertex whose
     Poisson potential lands inside the source-value spread. Measured on this
     fixture (band = 2h..6h of euclidean distance to the source set):

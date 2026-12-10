@@ -7,8 +7,8 @@ from compas.geometry import Polyline
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
-from compas_cgal.geodesics import exact_geodesic_distances_from_points
-from compas_cgal.isolines import isolines
+from sindre_cgal.geodesics import exact_geodesic_distances_from_points
+from sindre_cgal.isolines import isolines
 
 mesh = Mesh.from_off(Path(__file__).parent.parent.parent / "data" / "elephant.off")
 mesh.quads_to_triangles()

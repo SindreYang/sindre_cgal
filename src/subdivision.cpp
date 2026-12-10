@@ -1,14 +1,42 @@
 #include "subdivision.h"
 
+#include <limits>
+#include <set>
+#include <stdexcept>
+
 std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
 subd_catmullclark(
     Eigen::Ref<const compas::RowMatrixXd> vertices,
     const std::vector<std::vector<int>>& faces,
     unsigned int num_iterations)
 {
+    if (num_iterations == 0 || faces.empty() || vertices.cols() != 3 ||
+        vertices.rows() > (std::numeric_limits<int>::max)() || !vertices.allFinite()) {
+        throw std::invalid_argument("Expected finite Nx3 vertices, polygon faces and at least one iteration");
+    }
+    // 先校验索引，避免共享转换函数访问越界或静默丢面。
+    for (const auto& ring : faces) {
+        std::set<int> seen;
+        if (ring.size() < 3) {
+            throw std::invalid_argument("Each face must have at least three vertices");
+        }
+        for (int index : ring) {
+            if (index < 0 || index >= vertices.rows() || !seen.insert(index).second) {
+                throw std::invalid_argument("Invalid or repeated vertex index in polygon face");
+            }
+        }
+    }
     compas::Mesh mesh = compas::ngon_from_vertices_and_faces(vertices, faces);
+    if (mesh.number_of_faces() != faces.size()) {
+        throw std::invalid_argument("Invalid polygon mesh topology: not all faces could be added");
+    }
     CGAL::Subdivision_method_3::CatmullClark_subdivision(mesh, CGAL::parameters::number_of_iterations(num_iterations));
     mesh.collect_garbage();
+    for (auto face : mesh.faces()) {
+        if (mesh.degree(face) != 4) {
+            throw std::runtime_error("Catmull-Clark produced a non-quad face");
+        }
+    }
     return compas::quadmesh_to_vertices_and_faces(mesh);
 }
 

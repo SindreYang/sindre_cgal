@@ -16,10 +16,10 @@ alt="Developer guide overview" />
 
 ## File and Folder Structure
 
-The compas_cgal package contains numerous files and folders. For a
+The sindre_cgal package contains numerous files and folders. For a
 simpler reference, check out the minimal [nanobind binding
 example](https://github.com/wjakob/nanobind_example). Comparing it with
-compas_cgal helps understand the additional features provided by the
+sindre_cgal helps understand the additional features provided by the
 COMPAS framework. For basic CGAL bindings, you'll mainly work with the
 `src` folder, `tests`, and `scripts`. The `CMakeLists.txt` is
 pre-configured to automatically include any new C++ source files, so you
@@ -28,7 +28,7 @@ typically won't need to modify it.
 ### Source Code
 
 - `src/` - C++ backend code
-- `src/compas_cgal/` - Python frontend code
+- `src/sindre_cgal/` - Python frontend code
 
 ### Build & Dependencies
 

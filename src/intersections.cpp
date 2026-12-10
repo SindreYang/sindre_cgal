@@ -11,7 +11,7 @@ pmp_intersection_mesh_mesh(
     compas::Mesh mesh_b = compas::mesh_from_vertices_and_faces(vertices_b, faces_b);
 
     compas::Polylines polylines;
-    CGAL::Polygon_mesh_processing::surface_intersection(mesh_a, mesh_b, std::back_inserter(polylines));
+    CGAL::Polygon_mesh_processing::intersection_polylines(mesh_a, mesh_b, std::back_inserter(polylines));
 
     std::vector<compas::RowMatrixXd> result = compas::polylines_to_lists_of_points(polylines);
     return result;

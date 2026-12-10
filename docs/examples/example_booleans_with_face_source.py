@@ -6,9 +6,8 @@ from compas.geometry import Frame
 from compas.geometry import Sphere
 from compas_viewer import Viewer
 
-from compas_cgal.booleans import boolean_chain_with_face_source
-from compas_cgal.booleans import split_by_source
-
+from sindre_cgal.booleans import boolean_chain_with_face_source
+from sindre_cgal.booleans import split_by_source
 
 # =============================================================================
 # Same CSG as example_boolean_difference_mesh_meshes.py, but every output face

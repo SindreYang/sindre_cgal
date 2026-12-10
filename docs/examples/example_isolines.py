@@ -6,9 +6,9 @@ from compas.datastructures import Mesh
 from compas.geometry import Polyline
 from compas_viewer import Viewer
 
-from compas_cgal.geodesics import heat_geodesic_distances
-from compas_cgal.isolines import isolines
-from compas_cgal.subdivision import mesh_subdivide_loop
+from sindre_cgal.geodesics import heat_geodesic_distances
+from sindre_cgal.isolines import isolines
+from sindre_cgal.subdivision import mesh_subdivide_loop
 
 # =============================================================================
 # Load mesh and subdivide

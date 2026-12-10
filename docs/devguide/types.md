@@ -50,7 +50,7 @@ order:
 
 ``` python
 import numpy as np
-from compas_cgal.compas_cgal_ext import my_submodule
+from sindre_cgal.sindre_cgal_ext import my_submodule
 
 # Convert mesh vertices and faces to proper numpy arrays
 vertices1 = np.asarray(mesh1.vertices, dtype=np.float64)

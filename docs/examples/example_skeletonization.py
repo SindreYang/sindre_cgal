@@ -8,7 +8,7 @@ from compas.geometry import Scale
 from compas.geometry import Translation
 from compas_viewer import Viewer
 
-from compas_cgal.skeletonization import mesh_skeleton
+from sindre_cgal.skeletonization import mesh_skeleton
 
 # =============================================================================
 # Input

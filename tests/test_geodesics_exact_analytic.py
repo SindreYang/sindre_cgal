@@ -2,7 +2,7 @@
 
 Validating an exactness oracle against the implementation it replaces proves
 agreement, not correctness. These fixtures anchor
-:func:`compas_cgal.geodesics.exact_geodesic_distances` on surfaces whose
+:func:`sindre_cgal.geodesics.exact_geodesic_distances` on surfaces whose
 multi-source geodesic distance is known in closed form -- and, decisively, known
 *for the polyhedron*, not merely for the smooth surface the polyhedron
 approximates. On a boundary-aligned mesh the two coincide, so the residual left
@@ -97,7 +97,7 @@ import heapq
 import numpy as np
 import pytest
 
-from compas_cgal.geodesics import exact_geodesic_distances
+from sindre_cgal.geodesics import exact_geodesic_distances
 
 # The backend under test, isolated so it can be re-pointed in one line.
 BACKEND = exact_geodesic_distances
@@ -247,8 +247,10 @@ def cone_fan(rho, dz, n_rings, n_theta):
             b = base0 + (k + 1) % n_theta
             c = base1 + (k + 1) % n_theta
             d = base1 + k
-            faces.append((a, b, c))
-            faces.append((a, c, d))
+            # The apex fan already traverses its outer edge from a to b.
+            # The next strip must traverse that shared edge from b to a.
+            faces.append((a, c, b))
+            faces.append((a, d, c))
 
     vertices = np.asarray(vertices, dtype=np.float64)
     sources = np.arange(1 + (n_rings - 1) * n_theta, vertices.shape[0]).astype(np.int32)
