@@ -1,0 +1,46 @@
+"""CGAL Polygon_2 无孔闭环的属性检验和点侧分类。"""
+
+from typing import NamedTuple
+
+import numpy as np
+
+
+class PolygonProperties(NamedTuple):
+    """二维闭环简单性、凸性、有向面积与方向。"""
+
+    is_simple: bool
+    is_convex: bool
+    signed_area: float | None
+    orientation: int | None
+
+
+def _xy(rows):
+    array = np.asarray(rows)
+    if array.ndim != 2 or array.shape[1] != 2 or array.dtype.kind not in "iuf":
+        raise ValueError("Expected real (N,2) coordinate rows")
+    return np.asarray(array, dtype=np.float64, order="C")
+
+
+def get_polygon_properties(ring):
+    """返回无孔二维闭环属性；内部使用 CGAL 精确算术。
+
+    相邻重复点和重复首尾按现有轮廓输入约定移除；至少剩余三点。
+    非简单环的凸性为 False，而面积、方向未定义（None）。
+    简单环的方向以 +1 表示逆时针、-1 表示顺时针，有向面积转换为 float64；
+    若转换溢出或将非零面积下溢为零则抛 OverflowError。
+    """
+    from ._polygon_queries import properties
+
+    simple, convex, area, orientation = properties(_xy(ring))
+    return PolygonProperties(simple, convex, area if simple else None, orientation if simple else None)
+
+
+def classify_points_in_polygon(ring, queries):
+    """对简单无孔闭环批量分类；原查询行序返回内 +1、边界 0、外 -1。
+
+    边界包含边和顶点；结果不受环绕序影响。共享 Polygon_2 精确
+    谓词，不用浮点容差扩大边界。不支持非简单环，不隐式修补输入。
+    """
+    from ._polygon_queries import classify
+
+    return classify(_xy(ring), _xy(queries))

@@ -11,7 +11,7 @@
 | [Scale_space_reconstruction_3](https://doc.cgal.org/latest/Scale_space_reconstruction_3/index.html) | 现有 Jet 平滑不是该包的尺度空间重建；无对应调用。 | 候选：尺度构造后建面，输出索引及其坐标语义；其 Advancing Front mesher 不单独再包装，同上游算法共享实施位置；另核加权 PCA/Jet smoother 和 Alpha Shape mesher。后者不等于 Alpha Wrap。 |
 | [Polygonal_surface_reconstruction](https://doc.cgal.org/latest/Polygonal_surface_reconstruction/index.html) | 未发现候选面选择重建。既有三角网格布尔不能替代。 | 候选：点及主要平面组 → 紧凑的分片平面多边形网格；输出保留原多边形边界，不能仅用三角网格外观冒充。先核 MIP 求解依赖和 Windows/Linux wheel。 |
 | [Kinetic_surface_reconstruction](https://doc.cgal.org/latest/Kinetic_surface_reconstruction/index.html) | 未发现动态空间划分 + min-cut 选面流水线。 | 同为分片平面重建，但与 MIP 路径输入、内部切分和可扩展性有别；先比较两条路径公用返回合同，不按包名重复出接口。 |
-| [Kinetic_space_partition](https://doc.cgal.org/latest/Kinetic_space_partition/index.html) | 未见输入平面片驱动的凸体空间分区。 | 共用上述 Kinetic 路径；若公开，价值必须是可消费的分区单元和邻接，不暴露底层复杂容器当作完成。 |
+| [Kinetic_space_partition](https://doc.cgal.org/latest/Kinetic_space_partition/index.html) | 原生原型已编译，官方四片样例保存分区体积；合法对角平面 x=y 横穿盒边时 6.2.1 原生报 invalid face 后崩溃。 | 不在可靠输入范围尚未确定前暴露或计入；待上游修复或可证明的保护范围。 |
 | [Shape_detection](https://doc.cgal.org/latest/Shape_detection/index.html) | PCA 法线不是分组识别，网格骨架/普通平面截交也不是形状检测；未发现 Efficient RANSAC、Region Growing 调用。 | 候选：点/网格上的几何基元分组，输出原索引及未分配元素；共享返回结构，保留 RANSAC 与区域生长的实质区别。 |
 | [Shape_regularization](https://doc.cgal.org/latest/Shape_regularization/index.html) | 已有 `shape_regularization` 的三维平面及有序二维折线/闭环规则化。 | 三维正交选项需显式轴；无需 OSQP，有序轮廓不等同于未公开的任意线段 QP。 |
 | [Optimal_transportation_reconstruction_2](https://doc.cgal.org/latest/Optimal_transportation_reconstruction_2/index.html) | 已有 `transport_reconstruction.reconstruct_pointset_2d` 加权最优传输重建。 | 返回图边、孤立点和来源；折叠预算、目标节点和容差同一接口，不与 Alpha Wrap 闭轮廓混用。 |

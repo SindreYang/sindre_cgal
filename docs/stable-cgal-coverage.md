@@ -282,3 +282,12 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Surface_mesh_approximation](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_mesh_approximation)：`approximate_surface_vsa` 对连通有向流形三角面进行 L2,1 代理聚类，返回原始面标签和代理法向。可选网格仅在上游成功且拓扑、几何有效性复核通过时返回；不承诺近似误差或体积。立方体 192 面近似为闭合 18 面；20 项专项。
 - [Shape_regularization](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_regularization)：对已检测三维平面做关系规则化，并提供有序二维开放、闭合轮廓规则化，二者都不需要 OSQP。三维正交选项需显式对称轴；未接任意无序线段 QP。官方轮廓 81 点规则化为 66 点，复核无交叉；34 项专项。
 - 所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：90 项新增测试与 95 项相关回归通过；Windows/Linux 全量验收待执行。
+
+## 平面排列、单模可脱离、环谓词与原生内蕴热法（已实现待双平台验收）
+
+- [Arrangement_on_surface_2](https://github.com/CGAL/cgal/tree/v6.2.1/Arrangement_on_surface_2)：`SegmentArrangement2` 原生精确线段排列，保留交叉、重叠、反向重复的全部源行号，返回有限顶点、完整半边及面环/孔，查询可定位点、边、面。81×81 网格的 6,400 有界面定位全部吻合；8 项专项。
+- [Set_movable_separability_2](https://github.com/CGAL/cgal/tree/v6.2.1/Set_movable_separability_2)：`planar_mold_casting` 返回给定方向对应的出口边，以及每条边的顺时针闭可行角域，精确端点可追溯原边号。单模平移脱离，不是任意两物体的通用运动规划；18 项专项。
+- [Polygon](https://github.com/CGAL/cgal/tree/v6.2.1/Polygon)：`polygon_queries` 直接返回普通二维环的简单性、凸性、精确有向面积和绕序，以及精确点侧分类。不为非简单环假定面积值；21 项专项。LGPL-3.0-or-later 或商业许可。
+- [Heat_method_3](https://github.com/CGAL/cgal/tree/v6.2.1/Heat_method_3)：`get_intrinsic_heat_geodesic_distances` 用 CGAL 内蕴 Delaunay 剖分和一次复用的分解，对不同源单独求距离后逐点取最小。默认自有热法不改，不使用 CGAL 的多源合并后位势折叠策略。508 源凹起伏圆盘中，原始合并策略约 83.4% 违反测试下界，独立源最小值无此类违例，所有源精确为零。偏斜平面 43×41 网格同输入对照既有直接热法，平均相对误差由 35.45% 降至 1.35%（该样例，不泛推至所有网格）；13 项专项。
+- [Nef_2](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_2)：`PlanarNefSet` 用精确有理扩展内核构造有界多边形和无界半平面，支持交、并、差、对称差、补、内部、闭包和边界；组合后保留孤立点与边，按真实成员查询而非正则化近似。10 项专项。
+- 除 Polygon 外，以上所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：70 项新增及 39 项相关回归通过；Windows/Linux 全量验收仍待执行。

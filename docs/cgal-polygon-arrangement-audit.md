@@ -4,10 +4,10 @@
 
 | 官方包 | 已有或重叠 | 去重结论 |
 |---|---|---|
-| [Polygon](https://doc.cgal.org/latest/Polygon/index.html) | 内部构建 Polygon_2 和带孔多边形；未见把有向面积、简单性、凸性、内外/边界分类单独交给调用方。 | 优先共用一组二维环谓词；与内核谓词共享实现，不重复暴露容器、顶点迭代与文件 I/O。 |
+| [Polygon](https://doc.cgal.org/latest/Polygon/index.html) | 已有 `polygon_queries` 的有向面积、简单性、凸性、绕序及精确点侧。 | 不重复容器与文件 IO；非简单环不给面积/点侧。 |
 | [Polygon_repair](https://doc.cgal.org/latest/Polygon_repair/index.html) | 现有三角汤修复是 3D；CDT 接受边界但不是自交环面域修复。 | 无效环/多环按奇偶或非零绕数生成有效多面域；选择归作同一修复入口的规则选项。 |
 | [Boolean_set_operations_2](https://doc.cgal.org/latest/Boolean_set_operations_2/index.html) | 已有 3D 三角网格 corefinement；无二维面域正则布尔。 | 二维带孔/多面域的并交差、异或、补及相交语义；仅点、边相触不输出零面积面域。曲边支持另在共用曲线输入层归档。 |
-| [Nef_2](https://doc.cgal.org/latest/Nef_2/index.html) | 没有 Nef 平面集合。 | 只为保留孤立点、边、开闭边界或无界分量补能力；普通正则面域布尔不再做一套。 |
+| [Nef_2](https://doc.cgal.org/latest/Nef_2/index.html) | 已有 `PlanarNefSet`，以环或半平面组合出保留孤立点、边、开闭边界与无界分量的平面集合。 | 只作精确集合语义及成员查询，不重复有界正则多边形布尔输出。 |
 | [Nef_S2](https://doc.cgal.org/latest/Nef_S2/index.html) | 没有单位球面 Nef 集合。 | 球面半空间与大圆弧定义的集合运算、边界提取语义不同于 XY，也不等于 3D 体布尔。 |
 | [Partition_2](https://doc.cgal.org/latest/Partition_2/index.html) | 已有 CDT 产生三角形，没有分解成较大凸片或 y 单调片。 | 合并为索引化分区入口，区分凸分解（最优/近似）与单调分解；验收面积守恒、内部不重叠、无新增点。 |
 | [Straight_skeleton_2](https://doc.cgal.org/latest/Straight_skeleton_2/index.html) | 已有内直骨架（有/无孔）、内外普通偏移（有/无孔）、无孔加权内外偏移及带孔/加权拉伸；原生已有几何输出。 | 候选是直接取得加权/外骨架、带孔加权偏移及其分量归属；优先扩展既有入口，不复制普通偏移或拉伸。 |
@@ -15,8 +15,8 @@
 | [Polyline_simplification_2](https://doc.cgal.org/latest/Polyline_simplification_2/index.html) | 已有自写 XY Douglas–Peucker，逐条独立简化，不约束相互穿越。 | 原入口增加拓扑保持选择或共用后端调用约定；不是第二套默认折线简化。验收包含共享端点、近邻两线、闭环和原交点。 |
 | [Frechet_distance](https://doc.cgal.org/latest/Frechet_distance/index.html) | 已有折线最近点 AABB，未计算两条有序折线的连续 Fréchet。 | 阈值判定、容差内距离与重复查询可复用判定；验收反向穿越与离散最近点相同而连续距离不同的折线。 |
 | [Visibility_2](https://doc.cgal.org/latest/Visibility_2/index.html) | 已有 3D 射线/线段求交，不返回二维可见域。 | 查询点和带孔边界 → 可见域环；选择算法后端不拆重复接口，顶点/边上查询明确列入契约。 |
-| [Set_movable_separability_2](https://doc.cgal.org/latest/Set_movable_separability_2/index.html) | 没有平面运动可分离性测试。 | 候选为两简单多边形是否沿某平移方向可撤离及候选方向；不是通用运动规划，不能用静态相交直接替代。 |
-| [Arrangement_on_surface_2](https://doc.cgal.org/latest/Arrangement_on_surface_2/index.html) | 没有公开曲线诱导的顶点、半边、面及查询结果；CDT 工具不提供同等面域分解。 | 先给线段排列明确拓扑返回及点定位；曲线 traits 和 DCEL 内部化。与扫描线、修复、布尔共用转换，不逐包重抄。 |
+| [Set_movable_separability_2](https://doc.cgal.org/latest/Set_movable_separability_2/index.html) | 已有 `planar_mold_casting`，可从给定平移方向查询原始出口边，以及给出出口边的可行方向区间。 | 原生合同是单模，不是任意两刚体运动检测。 |
+| [Arrangement_on_surface_2](https://doc.cgal.org/latest/Arrangement_on_surface_2/index.html) | 已有线段排列的交叉/重叠切分、完整半边与面环邻接及精确定位。 | 追溯原段源编号，不对外暴露 DCEL 编辑器；曲边尚无接口。 |
 | [Surface_sweep_2](https://doc.cgal.org/latest/Surface_sweep_2/index.html) | 现有网格交线和 AABB 查询并非平面曲线集合全交点。 | 一次扫描支持任意相交判定、交点和分段等数值合同；交点、重叠区间和端点接触分别验收。 |
 | [Snap_rounding_2](https://doc.cgal.org/latest/Snap_rounding_2/index.html) | 三角汤自相交修复支持迭代坐标舍入，但不是二维线段 snap rounding。 | 二维线网转固定格并保持事件连接，SR/ISR 复用一个入口；输出折线和来源，不是逐点 round。 |
 | [Envelope_2](https://doc.cgal.org/latest/Envelope_2/index.html) | 已有 `segment_envelope.get_segment_envelope` 的二维线段上/下包络，不是凸包。 | 精确断点、开区间与各自产生的原始线段行号；圆弧等其他曲线待单独支持。 |
