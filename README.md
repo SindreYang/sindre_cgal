@@ -24,6 +24,8 @@ The independent package-name migration is planned; until it is completed, import
 The provided functionality can be used directly from the `compas_cgal` package
 or from `compas.geometry` through the plugin mechanism in COMPAS.
 
+For crash isolation and multiprocessing, see [isolated algorithm execution](docs/process-isolation.md).
+
 For examples, see <https://compas.dev/compas_cgal/latest/examples.html>.
 
 ## License
