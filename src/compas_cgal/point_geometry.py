@@ -53,3 +53,25 @@ def get_spherical_delaunay(points, *, center=(0, 0, 0), radius=1.0):
         c.reshape(1, 3),
         radius,
     )
+
+
+def get_periodic_delaunay(points, *, period=1.0, origin=None):
+    """正方形或立方体周期域上的 Delaunay，返回 (原行号, 每角整数偏移)。
+
+    输入位于半开域 [origin, origin+period)，不自动回绕，也不接受重合点。
+    二维结果为三角形，三维为四面体；将偏移乘 period 加到对应原始点，
+    得到一个展开的单纯形。周期等价的重复单纯形不输出。
+    """
+    coords = np.asarray(points, dtype=np.float64, order="C")
+    if coords.ndim != 2 or coords.shape[1] not in (2, 3):
+        raise ValueError("Expected Nx2 or Nx3 points")
+    dim = coords.shape[1]
+    offset = np.zeros(dim) if origin is None else np.asarray(origin, dtype=np.float64)
+    if offset.shape != (dim,):
+        raise ValueError("Expected origin with matching dimension")
+    if dim == 2:
+        from compas_cgal import _periodic_delaunay_2 as native
+    else:
+        from compas_cgal import _periodic_delaunay_3 as native
+    simplices, offsets = native.triangulate(coords, offset.reshape(1, dim), period)
+    return simplices, offsets.reshape(-1, dim + 1, dim)

@@ -2,7 +2,7 @@
 
 以 [官方 126 个包与基线索引](cgal-6.2.1-package-inventory.md) 为起点，扣除三个已明确排除的显示包，在范围内共 123 个。首轮逐包核对 123/123；这不是功能实现率。
 
-按「有至少一个可从 Python 调用的原生算法」的口径，本分支保守核实 **45/123（36.6%）**：基线 14 个、扩充组另外 31 个。保留同名包的去重，不把 C++ 内部依赖、计划条目或一个包里的多个功能重复计数。部分包可能尚有未计入的可用入口，包数量本身不等于函数覆盖、Python 行覆盖或双平台验收率。
+按「有至少一个可从 Python 调用的原生算法」的口径，本分支保守核实 **49/123（39.8%）**：基线 14 个、扩充组另外 35 个。保留同名包的去重，不把 C++ 内部依赖、计划条目或一个包里的多个功能重复计数。部分包可能尚有未计入的可用入口，包数量本身不等于函数覆盖、Python 行覆盖或双平台验收率。
 
 基线 14 个：`Straight_skeleton_2`、`Triangulation_2`、`Mesh_2`、`Alpha_wrap_3`、`Poisson_surface_reconstruction_3`、`Polygon_mesh_processing`、`PMP_Boolean_operations`、`PMP_Remeshing`、`PMP_Mesh_repair`、`Subdivision_method_3`、`Surface_mesh_shortest_path`、`Surface_mesh_skeletonization`、`Point_set_processing_3`、`AABB_tree`。基线 CI 的 Windows/Linux 各 144 项只验证原基线，不代表扩充分支。
 
@@ -39,5 +39,9 @@
 | `Surface_sweep_2` | planar_segments 相交判定、交点事件及线段切分 |
 | `Snap_rounding_2` | planar_segments.snap_round_segments（普通、迭代） |
 | `Visibility_2` | planar_polygons.get_visibility_polygon（带孔可见域，支持边界视点） |
+| `Periodic_2_triangulation_2` | point_geometry.get_periodic_delaunay（二维三角形和整数偏移） |
+| `Periodic_3_triangulation_3` | point_geometry.get_periodic_delaunay（三维四面体和整数偏移） |
+| `Weights` | geometry_weights 局部余切等数值权重和区域面积 |
+| `Polytope_distance_d` | geometry_primitives.get_convex_hull_distance（高维凸包见证点和支撑点） |
 
 当新增算法属于已计入的包时，更新[稳定功能覆盖台账](stable-cgal-coverage.md)，但这里的分子不变。补齐功能后对扩充分支的准确提交在 Windows/Linux x64、Python 3.12 集中验收。

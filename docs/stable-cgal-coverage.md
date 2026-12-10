@@ -190,3 +190,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Visibility_2](https://github.com/CGAL/cgal/tree/v6.2.1/Visibility_2)：`planar_polygons.get_visibility_polygon` 使用三角展开，支持带孔凹多边形、内点及边界查询。输出正则闭域的逆时针外环，不返回零宽视线。共用精确面域校验；歧义边界点显式拒绝。安排结构是算法内部支撑，未新增通用排列 Python 接口。
 - 四个包均采用 GPL-3.0-or-later 或商业许可，不添加新运行依赖。Windows/Linux 全量回归待执行。
 - Linux x64 CPython 3.12.16：四组原生模块以及受影响的既有布尔、Minkowski 模块编译通过，37 项新增与 47 项相关回归全部通过。
+
+## 周期剖分、网格裁剪、局部权重和凸包距离（已实现待双平台验收）
+
+- [Periodic_2_triangulation_2](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_2_triangulation_2) 与 [Periodic_3_triangulation_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_triangulation_3)：`point_geometry.get_periodic_delaunay` 接收半开正方形/立方体内点，精确映射到单位格；输出每个唯一三角形/四面体的原点行号和各角周期整数偏移。可展开验证总体积、跨边面配对和单站点多周期副本。周期加权剖分另待补。
+- [PMP_Boolean_operations](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Boolean_operations)：现有包新增 `mesh_clipping.clip_mesh_plane`，支持两侧选择和实体封口；输入与浮点输出都复检几何，允许裁空，不把平面裁剪作为普通网格 split 或体布尔。CGAL `bunny00.off` 的 75,408 面裁至 38,409 面，Armadillo 的 52,000 面裁至 26,624 面，两组均复核保留侧正确。
+- [Weights](https://github.com/CGAL/cgal/tree/v6.2.1/Weights)：`geometry_weights` 暴露二维/三维的批量余切、authalic、离散调和、均值、切线与 Wachspress 原始局部权重，以及三角面积、重心和混合 Voronoi 分配及均匀权重；不与现有插值坐标归一化或热法内部组装重复。
+- [Polytope_distance_d](https://github.com/CGAL/cgal/tree/v6.2.1/Polytope_distance_d)：`geometry_primitives.get_convex_hull_distance` 绑定精确 QP 后端，返回任意维凸包平方距离、两侧见证点和支撑行号；包含退化凸包及交叠。不引入独立求解器接口。
+- Weights 的所用实现为 LGPL-3.0-or-later 或商业许可；其余所用 CGAL 算法为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：五个原生模块构建，44 个新增及 44 个相关回归全部通过。Windows/Linux 集中全量验收待执行。

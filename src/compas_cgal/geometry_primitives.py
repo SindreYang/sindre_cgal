@@ -69,3 +69,14 @@ def get_oriented_bounding_box(points):
     from compas_cgal import _oriented_box
 
     return _oriented_box.get_box(_array(points))
+
+
+def get_convex_hull_distance(left, right):
+    """计算两点集凸包的最短距离，返回 (平方距离, 左右见证点, 左右支撑行号)。
+
+    支撑行号各对应一个输入数组。允许低秩，凸包相交时距离为零。
+    维数只须匹配，不限二维或三维；内部精确求解，输出转 float64。
+    """
+    from compas_cgal import _convex_distance
+
+    return _convex_distance.distance(_array(left), _array(right))
