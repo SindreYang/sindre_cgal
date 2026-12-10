@@ -257,3 +257,13 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Stream_lines_2](https://github.com/CGAL/cgal/tree/v6.2.1/Stream_lines_2)：`trace_streamlines` 以种子和规则二维向量场调用 CGAL RK 中点积分，给出折线和边界、静止、步数上限、近闭合等停因。不含自动布种与显示。官方 39×39 向量场得到 405,796 个有限域内点；9 项专项。
 - 已计入的 [Shape_detection](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_detection) 补 `shape_ransac.detect_pointset_shapes_ransac`：Efficient RANSAC 原生拟合平面、球、圆柱、圆锥及圆环面，返回原行标签和类型化模型。使用三维邻域聚类、可复现种子；不取代既有平面区域生长。官方 926 点球面全部归于同一球、半径 9.99962；24 项专项。
 - 除另列 Generator 外采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：115 项新增测试、86 项相关回归通过；Windows/Linux 全量验收仍待执行。
+
+## 周期体网格、高维剖分与点到盒索引（已实现待双平台验收）
+
+- [Periodic_3_mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_mesh_3)：`generate_periodic_volume_mesh` 原生三线性周期场支持单位立方体内单相和双相，返回逐角整数偏移、正向四面体与定向界面标签。Schwarz P 的 24³ 网格生成 10,308 个四面体，总体积为 1；15 项专项。
+- [Triangulation](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation)：`get_delaunay_triangulation` 返回 4～8 维点的正向单纯形、互逆面邻接、定向凸包面与重复点首次行号。要求满秩，不替代已有低维剖分，不公开 C++ 容器。1,000 个四维点得 25,723 个正向单元，复核凸包边界；13 项专项。
+- [SearchStructures](https://github.com/CGAL/cgal/tree/v6.2.1/SearchStructures)：`BoxIndex` 用分层线段树对固定的 2～4 维盒做重复点包含查询，支持闭/半开边界、稳定原行号与 CSR 结果。5,832 个三维盒的中心点和边角两批查询与解析计数一致；20 项专项。
+- [Voronoi_diagram_2](https://github.com/CGAL/cgal/tree/v6.2.1/Voronoi_diagram_2)：`VoronoiDiagram2` 使用 CGAL 精确点站点适配器，返回有限交汇点、分段边、射线及直线，原始代表站点编号，并定位单面、边和顶点的全部精确等距代表。5,000 站点得到 9,981 交汇点、14,963 段和 17 射线，1,000 查询对照穷举；11 项专项。
+- [Classification](https://github.com/CGAL/cgal/tree/v6.2.1/Classification)：`geometry_classification` 提供点云局部协方差谱特征和 ETHZ 监督分类，可重复查询模型并保留原类别编号，支持训练忽略行，无 OpenCV 或模型序列化。官方 b9 点云的单场景留出 610 个点全部正确，不代表跨场景准确率；24 项专项。
+- [Optimal_transportation_reconstruction_2](https://github.com/CGAL/cgal/tree/v6.2.1/Optimal_transportation_reconstruction_2)：`reconstruct_pointset_2d` 从带权无序点生成开放/闭合边图与孤立点，允许坐标重定位并标记来源，用目标点数、折叠预算与 Wasserstein 容差终止，复核平面图。两个官方加权或带噪台阶样本各由 160 个点生成 49 个顶点；18 项专项。
+- 所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：101 项新增测试与 103 项相关回归通过；Windows/Linux 全量验收仍待执行。

@@ -7,11 +7,11 @@
 | [Segment_Delaunay_graph_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_2/) | 已有 `segment_delaunay.SegmentDelaunayGraph2` 的点、线段欧氏最近站点及有限邻接，继承全部共享端点和重复站点的来源。 | 拒绝未切分交叉和重叠；不输出无限对偶边或线段站点的对偶曲线。 |
 | [Segment_Delaunay_graph_Linf_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_Linf_2/) | 未见 L∞ 线段站点。 | 与线段站点共用坐标和索引合同，度量作为选项；不要把 L∞ 误当作欧氏最近结果或普通点 KNN。 |
 | [Apollonius_graph_2](https://doc.cgal.org/latest/Apollonius_graph_2/) | 已接入 `apollonius.ApolloniusGraph2` 的加性有权最近站点、可见/隐藏站点与邻接。 | 加性欧氏距离减权重，与基于平方距离减权重的 power 图独立。 |
-| [Voronoi_diagram_2](https://doc.cgal.org/latest/Voronoi_diagram_2/) | 点 Delaunay 已有；trimesh_dual 是三维曲面异类对偶，不是二维 Voronoi。 | 共享已有点三角化语义与站点数组转换，补可消费的平面单元/边和所属站点；对偶适配器不单出容器。 |
+| [Voronoi_diagram_2](https://doc.cgal.org/latest/Voronoi_diagram_2/) | 已有 `VoronoiDiagram2` 的平面点站点、交汇点、线段、射线和直线。 | 保留关联站点及等距定位，不公开通用适配器内部；裁剪及加权站点暂未外露。 |
 | [Point_set_2](https://doc.cgal.org/latest/Point_set_2/) | 已有 `planar_point_set.PlanarPointSet`，可插删并返回闭三角形或闭矩形内原点行号；重合点共享几何点，编号独立。 | 不重复现有 KNN 或圆范围查询。 |
 | [Interval_skip_list](https://doc.cgal.org/latest/Interval_skip_list/) | 已有 `interval_index.IntervalIndex` 一维区间包含查询和增量插删。 | 各端点分别开闭，CSR 返回稳定区间编号；不复制 d 维盒配对。 |
 | [Spatial_searching](https://doc.cgal.org/latest/Spatial_searching/) | 平均间距、PCA 法线等内部使用邻域，但无面向点坐标的可复用 KNN。AABB 解决的是连续线段或三角面，不是点样本。 | 统一点查询，区分最近/最远、精确/近似及范围，返回原点号与定义清楚的距离；只按可验证的模式扩充。 |
-| [SearchStructures](https://doc.cgal.org/latest/SearchStructures/) | 无高维轴对齐范围树/矩形刺查询。 | 与点范围共享输出；如需维护区间/盒并用点反查，按盒查询合同实现，不再做同义的点范围 API。 |
+| [SearchStructures](https://doc.cgal.org/latest/SearchStructures/) | 已有 `box_index.BoxIndex`，可对同批 2～4 维盒反复查询包含点的盒原编号。 | 闭/半开边界, CSR 返回；不重复批量盒对或点 KD。 |
 | [Box_intersection_d](https://doc.cgal.org/latest/Box_intersection_d/) | 已有 `box_intersection.get_box_overlap_pairs` 的单集合和双集合轴对齐盒重叠对，不与网格相交混用。 | 1 至 4 维，闭或半开，返回稳定去重的原始行号；任意维未公开。 |
 | [Orthtree](https://doc.cgal.org/latest/Orthtree/) | 已有 `point_orthtree.partition_points` 的二维及三维点分区，保留原始行到叶的映射。 | 输出分区父子及边界；不重复最近邻、点云降采样，暂未暴露 grade 和邻接策略。 |
 | [Spatial_sorting](https://doc.cgal.org/latest/Spatial_sorting/) | 已有 `spatial_sorting.get_spatial_sort_order` 的二维/三维 Hilbert 和多尺度排序。 | 中位数或坐标中点，返回原始索引；不新增排序 traits、数据对象或显示。 |

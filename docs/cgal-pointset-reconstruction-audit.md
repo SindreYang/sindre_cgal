@@ -14,7 +14,7 @@
 | [Kinetic_space_partition](https://doc.cgal.org/latest/Kinetic_space_partition/index.html) | 未见输入平面片驱动的凸体空间分区。 | 共用上述 Kinetic 路径；若公开，价值必须是可消费的分区单元和邻接，不暴露底层复杂容器当作完成。 |
 | [Shape_detection](https://doc.cgal.org/latest/Shape_detection/index.html) | PCA 法线不是分组识别，网格骨架/普通平面截交也不是形状检测；未发现 Efficient RANSAC、Region Growing 调用。 | 候选：点/网格上的几何基元分组，输出原索引及未分配元素；共享返回结构，保留 RANSAC 与区域生长的实质区别。 |
 | [Shape_regularization](https://doc.cgal.org/latest/Shape_regularization/index.html) | 未发现 2D 线段/轮廓、3D 平面关系正规化。现有折线简化删点，不保证平行/正交/共线。 | 候选：按输入类型做角度、偏移或平面共面等约束；通用求解 traits/适配器不单列。 |
-| [Optimal_transportation_reconstruction_2](https://doc.cgal.org/latest/Optimal_transportation_reconstruction_2/index.html) | 已有二维 Delaunay 与折线简化，但无从无序二维点重建连线的最优传输过程。 | 候选：返回顶点、边与孤立点；权重和迭代/容差是同一算法选项，不拆成多个重复函数。 |
+| [Optimal_transportation_reconstruction_2](https://doc.cgal.org/latest/Optimal_transportation_reconstruction_2/index.html) | 已有 `transport_reconstruction.reconstruct_pointset_2d` 加权最优传输重建。 | 返回图边、孤立点和来源；折叠预算、目标节点和容差同一接口，不与 Alpha Wrap 闭轮廓混用。 |
 
 ## 既有入口优先修，不新增同义入口
 

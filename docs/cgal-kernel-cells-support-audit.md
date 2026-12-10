@@ -26,7 +26,7 @@
 | [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | `surface_ridges.get_surface_ridges` 已从给定主曲率、主方向与导数提取脊线；脐点检测暂未暴露。 |
 | [Jet_fitting_3](https://doc.cgal.org/latest/Jet_fitting_3/index.html) | Jet 平滑仍归点集处理；`surface_differentials.fit_surface_jet` 已提供主曲率、主方向和三四阶 Monge 系数。 |
 | [Stream_lines_2](https://doc.cgal.org/latest/Stream_lines_2/index.html) | 已有 `streamlines.trace_streamlines` 的二维规则向量场种子流线；不含自动布种、显示或物理时间积分。 |
-| [Classification](https://doc.cgal.org/latest/Classification/index.html) | 没有监督几何分类；形状检测与分割不等价，先明确特征和标签合同。 |
+| [Classification](https://doc.cgal.org/latest/Classification/index.html) | 已有 `geometry_classification` 点云局部谱特征与 ETHZ 随机森林（输入原始标签编号、支持忽略行），不与无监督形状分割混用。 |
 | [Bounding_volumes](https://doc.cgal.org/latest/Bounding_volumes/index.html) | 现有 AABB 不是最小包围圆、球、椭球或二维定向包围；共用包围体查询。 |
 | [Inscribed_areas](https://doc.cgal.org/latest/Inscribed_areas/index.html) | 无最大面积/周长内接 k 边形；复用凸包并返回原点索引。 |
 | [Polytope_distance_d](https://doc.cgal.org/latest/Polytope_distance_d/index.html) | 已有点到面距离；凸体之间的距离和两侧见证点未覆盖。 |
