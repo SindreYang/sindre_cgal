@@ -35,6 +35,7 @@
 - [sindre_cgal.intersections](#sindre_cgal-intersections)
 - [sindre_cgal.interval_index](#sindre_cgal-interval_index)
 - [sindre_cgal.intrinsic_geodesics](#sindre_cgal-intrinsic_geodesics)
+- [sindre_cgal.isolation](#sindre_cgal-isolation)
 - [sindre_cgal.isolines](#sindre_cgal-isolines)
 - [sindre_cgal.isosurfacing](#sindre_cgal-isosurfacing)
 - [sindre_cgal.kernel_d_predicates](#sindre_cgal-kernel_d_predicates)
@@ -465,6 +466,23 @@
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/intrinsic_geodesics.py)
 
 - `get_intrinsic_heat_geodesic_distances(mesh, sources)` 以 CGAL 内蕴 Delaunay 热法逐源求距离，再取逐顶点最小值。
+
+<a id="sindre_cgal-isolation"></a>
+
+## sindre_cgal.isolation
+
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/main/src/sindre_cgal/isolation.py)
+
+- 类 `WorkerCrashedError` 工作进程提前退出；该任务未重试。
+  - `__init__(self, algorithm, pid, exitcode)`
+- 类 `AlgorithmTimeoutError` 本次任务超时；出问题的工作进程已被结束。
+- 类 `RemoteAlgorithmError` 工作进程报告的 Python 错误；原错误类型与调用栈保留为文本。
+  - `__init__(self, algorithm, remote_type, remote_traceback)`
+- 类 `IsolatedAlgorithmPool` 复用独立工作进程；每个进程一次只处理一项，崩溃或超时不影响其他通道。
+  - `__init__(self, max_workers=2, *, timeout=120.0)`
+  - `submit(self, algorithm, /, *args, **kwargs)` 提交 module:function；参数和返回值可直接使用普通 NumPy 数组。
+  - `run(self, algorithm, /, *args, **kwargs)` 同步执行；适合单项调用，批量并行使用 submit。
+  - `shutdown(self, wait=True, *, cancel_futures=False)` 关闭池；wait=False 时仍会在已领取任务结束后回收进程。
 
 <a id="sindre_cgal-isolines"></a>
 

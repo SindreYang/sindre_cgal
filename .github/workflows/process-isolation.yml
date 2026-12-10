@@ -1,0 +1,35 @@
+name: Native process isolation acceptance
+
+on:
+  push:
+    branches: [feat/process-isolation]
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: manylinux
+            arch: x86_64
+            jobs: 2
+          - os: windows-2025
+            platform: windows
+            arch: AMD64
+            jobs: 1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned cibuildwheel
+        run: pipx install cibuildwheel==2.23.1
+      - name: Test from clean installed CPython 3.12 wheel
+        env:
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_ENVIRONMENT: "CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.jobs }}"
+        run: cibuildwheel --output-dir wheelhouse .

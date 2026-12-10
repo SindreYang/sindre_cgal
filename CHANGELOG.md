@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 增加可并行的原生算法隔离进程池，单任务崩溃或超时只回收对应进程。
+
 ## [1.0.0]
 
 - PyPI 发行名为 `sindre-cgal`，Python 导入名为 `sindre_cgal`，不覆盖 COMPAS 上游。
