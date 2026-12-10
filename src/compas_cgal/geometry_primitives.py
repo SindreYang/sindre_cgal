@@ -1,0 +1,59 @@
+"""NumPy 几何谓词、包围体和拟合，无须构造网格容器。"""
+import numpy as np
+
+from compas_cgal import _geometry_primitives as _native
+
+
+def _array(x):
+    return np.asarray(x, dtype=np.float64, order="C")
+
+
+def _simplex(simplex):
+    x = _array(simplex)
+    if x.ndim < 2 or x.shape[-1] not in (2, 3) or x.shape[-2] != x.shape[-1] + 1:
+        raise ValueError("Expected (...,3,2) triangles or (...,4,3) tetrahedra")
+    return x
+
+
+def get_orientation(simplex):
+    """返回二维或三维单纯形的方向 -1、0、+1，支持任意前导批维。"""
+    x = _simplex(simplex)
+    d = x.shape[-1]
+    return _native.predicate(x.reshape(-1, d*(d+1)), d, False).reshape(x.shape[:-2])
+
+
+def get_circumball_side(simplex, query):
+    """外接圆或球的内部 +1、边界 0、外部 -1；与顶点绕序无关。"""
+    x = _simplex(simplex)
+    d = x.shape[-1]
+    q = _array(query)
+    if q.shape != (*x.shape[:-2], d):
+        raise ValueError("One query is required for each simplex")
+    packed = np.concatenate((x, q[..., None, :]), axis=-2).reshape(-1, d*(d+2))
+    return _native.predicate(packed, d, True).reshape(x.shape[:-2])
+
+
+def get_min_enclosing_ball(points):
+    """返回最小包围圆/球的 (center, radius)；允许重复点，不允许空输入。
+
+    二维中心精确构造后转 float64；三维为浮点优化。均复查输出包围半径。
+    """
+    x = _array(points)
+    if x.ndim != 2 or x.shape[1] not in (2, 3):
+        raise ValueError("Expected Nx2 or Nx3 points")
+    return _native.circle(x) if x.shape[1] == 2 else _native.sphere(x)
+
+
+def get_min_bounding_rectangle(points):
+    """返回最小面积矩形的四个有序边界角点；要求非共线二维坐标。"""
+    return _native.rectangle(_array(points))
+
+
+def fit_pointset_line(points):
+    """三维点拟合直线，返回 (centroid, unit_direction, fit_quality)。"""
+    return _native.fit(_array(points), False)
+
+
+def fit_pointset_plane(points):
+    """三维点拟合平面，返回 (centroid, unit_normal, fit_quality)。"""
+    return _native.fit(_array(points), True)

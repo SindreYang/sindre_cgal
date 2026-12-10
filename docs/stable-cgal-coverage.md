@@ -161,3 +161,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 点云平面区域增长（已实现待验收）
 
 `shape_detection.detect_pointset_planes` 绑定 CGAL 6.2.1 [Shape Detection](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_detection) 中的近邻区域增长和最小二乘平面拟合，输出原点行序标签和归一化平面方程；未分配为 -1。该模块使用 GPL-3.0-or-later 或商业许可。尚不包含 RANSAC 与非平面基元。Linux x64 CPython 3.12.16 原生编译，14 项专项通过；CGAL `building.xyz` 的 8,075 点得到 7 个平面、538 个未分配点，与上游同参数示例一致。另见[已有 Python 算法入口的包数](cgal-binding-package-count.md)。
+
+## 批量几何谓词、最小包围和点集拟合（已实现待验收）
+
+`geometry_primitives` 一批接入三个尚未单列的 CGAL 6.2.1 包：Kernel_23 的批量二维/三维方向与外接圆球内外判断（EPECK；浮点输入的精确判定）；Bounding_volumes 的最小包围圆、三维包围球和最小面积旋转矩形（二维精确构造再转 float64，三维浮点优化并复核半径）；Principal_component_analysis 的点集最小二乘直线和平面（输出质心、单位方向和质量，不承诺方向正负）。Bounding Volumes 与 PCA 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，21 项专项通过；35,947 点 Bunny 的三维球复核无遗漏，二维投影可求包围矩形。全量双平台回归待执行。
