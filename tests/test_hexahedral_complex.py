@@ -31,13 +31,13 @@ def verify_incidence(vertices, cells, result):
     assert len({tuple(sorted(f)) for f in faces}) == len(faces)
     for c, row in enumerate(cells):
         orig = row[FACETS]
-        for l, fid in enumerate(local[c]):
+        for local_facet, fid in enumerate(local[c]):
             owner, neighbor = owners[fid]
             assert c in [owner, neighbor]
-            sign = signs[c, l]
+            sign = signs[c, local_facet]
             assert sign == (1 if c == owner else -1)
             a = faces[fid] if sign == 1 else faces[fid, ::-1]
-            assert any(np.array_equal(orig[l], np.roll(a, r)) for r in range(4))
+            assert any(np.array_equal(orig[local_facet], np.roll(a, r)) for r in range(4))
             p, q, r = vertices[a[:3]]
             assert np.dot(vertices[row].mean(axis=0)-p, np.cross(q-p, r-p)) < 0
 

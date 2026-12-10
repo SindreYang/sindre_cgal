@@ -27,7 +27,8 @@ def grid():
 
 def minimum_angle(v,f):
     a,b,c=v[f].transpose(1,0,2)
-    dot=lambda u,v: np.einsum("ij,ij->i",u,v)
+    def dot(u, v):
+        return np.einsum("ij,ij->i",u,v)
     areas=np.linalg.norm(np.cross(b-a,c-a),axis=1)
     return np.min(np.hstack([np.arctan2(areas,dot(u,v))
                               for u,v in [(b-a,c-a),(a-b,c-b),(a-c,b-c)]]))

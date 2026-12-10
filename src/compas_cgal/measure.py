@@ -4,8 +4,8 @@ from compas.plugins import plugin
 from compas_cgal import _measure  # type: ignore
 from compas_cgal import _types_std  # type: ignore
 
-from .types import VerticesFaces
 from ._mesh_query import _query_mesh_arrays
+from .types import VerticesFaces
 
 
 def mesh_area(mesh: VerticesFaces) -> float:

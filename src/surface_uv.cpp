@@ -1,5 +1,7 @@
 // 三角曲面数值展平；保留原始顶点索引和面连接。
 #include "checked_mesh_query.h"
+#include "surface_uv_arap.h"
+#include <CGAL/Polygon_2_algorithms.h>
 #include <CGAL/Polygon_mesh_processing/border.h>
 #include <CGAL/Polygon_mesh_processing/connected_components.h>
 #include <CGAL/Surface_mesh_parameterization/Barycentric_mapping_parameterizer_3.h>
@@ -46,6 +48,8 @@ compas::RowMatrixXd parameterize(VRef vertices, FRef faces, const std::string& m
         status = SMP::parameterize(mesh, SMP::Discrete_conformal_map_parameterizer_3<Mesh>{}, border, uv);
     } else if (method == "lscm") {
         status = SMP::parameterize(mesh, SMP::LSCM_parameterizer_3<Mesh>{}, border, uv);
+    } else if (method == "arap") {
+        status = surface_uv::arap(mesh,border,uv);
     } else {
         throw std::invalid_argument("Unsupported parameterization method");
     }
@@ -67,6 +71,17 @@ compas::RowMatrixXd parameterize(VRef vertices, FRef faces, const std::string& m
         sign = orientation;
     }
     if (sign == CGAL::CLOCKWISE) result.col(1) *= -1.0;
+
+    // 圆盘三角面同向且边界是简单环，排除自由边界发生跨越或自接触。
+    if (method == "arap") {
+        std::vector<Point2> outline;
+        for (const auto h:CGAL::halfedges_around_face(border,mesh)) {
+            const auto i=mesh.source(h).idx();
+            outline.emplace_back(result(i,0),result(i,1));
+        }
+        if (!CGAL::is_simple_2(outline.begin(),outline.end(),compas::Kernel{}))
+            throw std::runtime_error("ARAP parameterization contains a self-intersecting boundary");
+    }
     return result;
 }
 } // namespace

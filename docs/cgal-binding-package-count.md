@@ -89,4 +89,4 @@
 | `Linear_cell_complex` | hexahedral_complex.get_hexahedral_incidence（六面体有向拼合与边界） |
 | `Matrix_search` | sorted_pair_sums.get_pair_sum_lower_bound（隐式有序配对和矩阵） |
 
-当新增算法属于已计入的包时，更新[稳定功能覆盖台账](stable-cgal-coverage.md)，但这里的分子不变。补齐功能后对扩充分支的准确提交在 Windows/Linux x64、Python 3.12 集中验收。
+当新增算法属于已计入的包时，更新[稳定功能覆盖台账](stable-cgal-coverage.md)，但这里的分子不变。补齐稳定功能范围后对扩充分支的准确提交在 Windows/Linux x64、Python 3.12 [集中验收](cgal-expansion-acceptance.md)。

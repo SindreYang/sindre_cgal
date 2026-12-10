@@ -7,7 +7,6 @@ from compas_viewer import Viewer
 
 from compas_cgal.booleans import boolean_chain
 
-
 # =============================================================================
 # Classic CSG: rounded cube drilled along three axes.
 #   step 1: rounded cube  =  cube  ∩  sphere

@@ -308,3 +308,10 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - 已计入的 Minkowski_sum_2 增加 `rounded_offsets_2`：原生近似圆盘外扩（含洞）及简单环内缩，显式误差容限，不将真实直线段/圆弧离散成折线。两个官方内缩样例及一外扩样例采样校验；14 项专项。精确 conic 路径仍依赖未接入的 CORE/LEDA，不冒充精确偏置。
 - 已计入的 Periodic_3_triangulation_3 增加 `get_periodic_regular_triangulation`：三维加权周期剖分返回四面体、逐角整数偏移、重复/外显关系与隐藏点标记；依 CGAL 限制权重为 0≤w<P²/64。75 加权站点样例得到 475 四面体、3 隐藏点，复查缝合、体积及最小周期幂距离。18 项专项。
 - Linux x64 CPython 3.12.16：86 项新增与 100 项相关回归通过；Windows/Linux 全量验收待执行。
+
+## 扩充分支集中验收准备
+
+- 已计入的 PMP_Mesh_repair 新增 `get_mesh_boundary_loops` 和 `fill_mesh_hole`，按原始索引指定一条环，单独三角化或细化，保持其他孔及输入数组前缀；复核缝合、原始边、连通圆盘和自交。官方鲨鱼网格的四个孔逐次独立填补，其余三个每次保持；18 项专项。
+- 已计入的 Surface_mesh_parameterization 为 `parameterize_disk` 增加原生 ARAP 自由边界模式，不替代原有五种默认/选项，也不是三维形变。切缝圆柱两侧保持独立编号，最大边长相对误差约 0.016%；新增 4 项、原 7 项复测通过。
+- 已计入的 Arrangement_on_surface_2 补 `CircularArrangement2`，直接保存混合线段和通过三点定义的有向圆弧排列、半边拓扑和原始来源；无采样近似，整圆可由两段表达。500 条输入的压力样本验证拓扑、定位和半边关系；9 项专项。
+- 加入 [未单列包及集中验收账](cgal-expansion-acceptance.md)，包级分子不变。PR build 保证 Windows/Linux x64 CPython 3.12、有限并行、同架构 wheel 隔离安装后全量回归；不公开 PR 的二进制 wheel。

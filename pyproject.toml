@@ -64,8 +64,8 @@ doctest_optionflags = [
 [tool.scikit-build]
 minimum-version = "build-system.requires"
 build-dir = "build/{wheel_tag}"
-wheel.py-api = "cp312"                    # Build all Python currently supported versions.
-cmake.version = ">=3.15"
+wheel.py-api = "cp312"                    # Stable ABI floor for the validated wheels.
+cmake.version = ">=3.26"
 cmake.build-type = "Release"
 
 [tool.scikit-build.metadata.version]
@@ -93,13 +93,26 @@ strict-config = false
 # ============================================================================
 
 [tool.cibuildwheel]
-# build = ["cp38-*", "cp39-*", "cp31?-*"] # Build for specific Python versions.
+build = "cp312-*"
 build-verbosity = 3
 test-requires = ["numpy>=1.24", "compas>=2.15", "pytest", "build"]
-test-command = "pip list && pytest {project}/tests"
+test-command = [
+    "python -c \"import struct, sys; print(sys.version); assert sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 12) and struct.calcsize('P') == 8, sys.version\"",
+    "python -m pip check",
+    'python -m pytest "{project}/tests"',
+]
 build-frontend = "pip"
 manylinux-x86_64-image = "manylinux_2_28"
 skip = ["*_i686", "*-musllinux_*", "*-win32", "pp*"]
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+environment = { CMAKE_BUILD_PARALLEL_LEVEL = "2" }
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+environment = { CMAKE_BUILD_PARALLEL_LEVEL = "1" }
+
 
 # ============================================================================
 # replace bumpversion.cfg

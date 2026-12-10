@@ -5,8 +5,8 @@ import numpy as np
 
 from compas_cgal import _aabb  # type: ignore
 from compas_cgal import _mesh_query_native  # type: ignore
-from compas_cgal._mesh_query import _query_mesh_arrays
 from compas_cgal import _point_search  # type: ignore
+from compas_cgal._mesh_query import _query_mesh_arrays
 from compas_cgal.repair import _validate
 
 

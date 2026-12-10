@@ -19,8 +19,10 @@ option(ENABLE_PRECOMPILED_HEADERS "Enable precompiled headers for the build" OFF
 # =====================================================================
 
 if(MSVC)
-set(CMAKE_GENERATOR_PLATFORM x64)
-    add_compile_options(/Zm1200) 
+    # 精确谓词的区间过滤依赖可变舍入模式；架构由 runner/wheel 工具链决定。
+    add_compile_options(/Zm1200 /fp:strict)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-frounding-math)
 endif()
 
 # =====================================================================
@@ -82,7 +84,7 @@ if(NOT EXISTS "${BOOST_SOURCE_DIR}")
         SOURCE_DIR "${BOOST_SOURCE_DIR}"
         CONFIGURE_COMMAND ""
         BUILD_COMMAND ""
-        INSTALL_COMMAND ${CMAKE_COMMAND} -E copy_directory <SOURCE_DIR>/boost ${BOOST_SOURCE_DIR}/boost
+        INSTALL_COMMAND ""
         LOG_DOWNLOAD
         ON
     )
@@ -183,6 +185,10 @@ endif()
 find_package(Python 3.8
     REQUIRED COMPONENTS Interpreter Development.Module
     OPTIONAL_COMPONENTS Development.SABIModule)
+# wheel.py-api=cp312 的候选必须真的链接 Limited API，不能静默退回普通 ABI。
+if(SKBUILD AND Python_VERSION VERSION_GREATER_EQUAL "3.12" AND NOT TARGET Python::SABIModule)
+    message(FATAL_ERROR "The cp312-abi3 wheel requires Python Development.SABIModule")
+endif()
 
 # Import nanobind through CMake's find_package mechanism
 find_package(nanobind CONFIG REQUIRED)
@@ -288,7 +294,7 @@ add_nanobind_module(_planar_polygons "src/planar_polygons.cpp;src/planar_repair.
 add_nanobind_module(_mesh_plane_clip src/mesh_plane_clip.cpp)
 add_nanobind_module(_mesh_query_native src/mesh_query_native.cpp)
 add_nanobind_module(_mesh_segmentation src/mesh_segmentation.cpp)
-add_nanobind_module(_surface_uv src/surface_uv.cpp)
+add_nanobind_module(_surface_uv "src/surface_uv.cpp;src/surface_uv_arap.cpp")
 target_compile_definitions(_surface_uv PRIVATE CGAL_EIGEN3_ENABLED)
 add_nanobind_module(_surface_simplification src/surface_simplification.cpp)
 add_nanobind_module(_surface_deformation src/surface_deformation.cpp)
@@ -388,3 +394,5 @@ set_property(TARGET _labeled_volume_meshing PROPERTY INTERPROCEDURAL_OPTIMIZATIO
 add_nanobind_module(_sorted_pair_sums src/sorted_pair_sums.cpp)
 add_nanobind_module(_rounded_offsets_2 src/rounded_offsets_2.cpp)
 add_nanobind_module(_periodic_regular_3 src/periodic_regular_3.cpp)
+add_nanobind_module(_mesh_hole_filling "src/mesh_hole_filling.cpp;src/mesh_hole_filling_checks.cpp")
+add_nanobind_module(_circular_arrangement src/circular_arrangement.cpp)

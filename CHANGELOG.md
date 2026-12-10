@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* 扩充原生 CGAL NumPy 几何接口，包括精确平面/空间集合和圆曲面求交、二维与高维剖分、点云处理、曲面修复与分区、多材料和周期体网格；见 [功能台账](docs/stable-cgal-coverage.md)。
+* 为输入前置条件、退化边界、精度、来源索引与真实模型补充原生测试，按 Windows/Linux x64 CPython 3.12 集中验收。
+
 * Added the exact geodesics example (`docs/examples/example_geodesics_exact.py`) with screenshot.
 * Restored the developer guide as Markdown pages (`docs/devguide.md`, `docs/devguide/`) and added it to the nav.
 * Documented source installation with conda, uv and pixi in `docs/installation.md`.

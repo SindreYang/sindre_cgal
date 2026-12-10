@@ -7,7 +7,6 @@ from compas_cgal.subdivision import mesh_subdivide_catmull_clark
 from compas_cgal.subdivision import mesh_subdivide_loop
 from compas_cgal.subdivision import mesh_subdivide_sqrt3
 
-
 # ==============================================================================
 # Input geometry
 # ==============================================================================

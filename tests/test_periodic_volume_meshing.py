@@ -1,5 +1,5 @@
 """验证周期性偏移、材料及界面，覆盖闭合周期单元体积。"""
-from collections import Counter, defaultdict
+from collections import defaultdict
 from itertools import combinations
 
 import numpy as np

@@ -6,9 +6,9 @@ from typing import Sequence
 from typing import Union
 
 import numpy as np
+from compas.datastructures import Mesh
 from numpy.typing import NDArray
 
-from compas.datastructures import Mesh
 from compas_cgal._isolines import isolines as _isolines
 from compas_cgal.types import PolylinesNumpy
 
