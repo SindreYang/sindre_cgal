@@ -13,7 +13,7 @@
 | [Periodic_4_hyperbolic_triangulation_2](https://doc.cgal.org/latest/Periodic_4_hyperbolic_triangulation_2/index.html) | 无 Bolza 曲面的周期双曲剖分。 | 与通用双曲曲面共用域数据及返回结构，只保留 Bolza 特有的插入/周期语义，不重复公开普通翻边。  当前锁定依赖不含原生头强制要求的 CORE／LEDA，不能沿用已绑定的双曲圆盘精确圆内核替代。 |
 | [TDS_3](https://doc.cgal.org/latest/TDS_3/index.html) | 无 3D TDS 直接调用。 | 内部承载四面体，不导出通用 C++ 容器；索引邻接按用户查询需要纳入剖分。 |
 | [Constrained_triangulation_3](https://doc.cgal.org/latest/Constrained_triangulation_3/index.html) | 已有单闭壳 `get_constrained_tetrahedralization`，保留壳内外掩码、约束子面及 Steiner 点来源。 | 不重复质量导向 Mesh_3；暂不公开内部/开放约束或多壳。 |
-| [Periodic_3_triangulation_3](https://doc.cgal.org/latest/Periodic_3_triangulation_3/index.html) | 无周期 3D Delaunay/regular。 | 与二维周期合同共用规则，四面体的整数平移偏移不能省；支持范围以上游实际度量为准。 |
+| [Periodic_3_triangulation_3](https://doc.cgal.org/latest/Periodic_3_triangulation_3/index.html) | 已有 3D 周期 Delaunay 与 regular。 | 均保留逐角整数偏移；加权接口保留隐藏和重复点来源，权重严格按原生周期上界限制。 |
 | [Triangulation](https://doc.cgal.org/latest/Triangulation/index.html) | 已有 `high_dimensional_geometry.get_delaunay_triangulation` 的 4～8 维无权剖分、凸包面及邻接。 | 不替换 2D/3D API；高维 regular 等策略暂未接。 |
 | [Alpha_shapes_2](https://doc.cgal.org/latest/Alpha_shapes_2/index.html) | 2D Delaunay 已有，未见 Alpha 分类。 | 补固定 α 的点/边/面分类、边界及阈值变化；共用剖分数据，不把凸包或外包络计入。 |
 | [Alpha_shapes_3](https://doc.cgal.org/latest/Alpha_shapes_3/index.html) | 已有 3D Alpha Wrap，不是 3D Alpha Shapes。 | 后者从输入点单纯形分类，可有奇异面/边；支持普通与正则模式、阈值，测试须区分外包络。 |
@@ -21,7 +21,7 @@
 | [Surface_mesher](https://doc.cgal.org/latest/Surface_mesher/index.html) | 没有旧 Surface_mesher 的隐式域接口。 | 上游已弃用；数值的仅表面网格生成归 Mesh_3 或相应等值面接口，不新增旧后端。 |
 | [Skin_surface_3](https://doc.cgal.org/latest/Skin_surface_3/index.html) | 已有 `skin_surface.generate_skin_surface` 从加权球和收缩生成曲面。 | 支持原生球并集极限、细分和连通壳标签；不以 Poisson、等值面或 Alpha Wrap 替代。 |
 | [SMDS_3](https://doc.cgal.org/latest/SMDS_3/index.html) | 无 3D 复形容器的对外接口。 | Mesh_3 内部使用，外部保留有限四面体、域号及表面片/特征索引，不单独公开容器。 |
-| [Mesh_3](https://doc.cgal.org/latest/Mesh_3/index.html) | 已接入 `volume_meshing.tetrahedralize_closed_surface`，从一层闭壳生成带域标签及边界片的正向四面体。 | 多域、内腔、隐式或图像域、可选 sliver 优化暂未暴露；纯表面模式不重复新增。 |
+| [Mesh_3](https://doc.cgal.org/latest/Mesh_3/index.html) | 已接入 `volume_meshing.tetrahedralize_closed_surface`，从一层闭壳生成带域标签及边界片的正向四面体。 | 另有有界标量网格的多材料域 API，支持无三相交汇的闭合材料界面；不重复纯表面模式。直接图像对象、坐标回调和可选 sliver 优化未暴露。 |
 | [Isosurfacing_3](https://doc.cgal.org/latest/Isosurfacing_3/index.html) | 现已提供规则格点标量场等值面；与三角面上的一维 isolines 不同。 | 已接入 Marching Cubes/拓扑正确变体、Dual Contouring；保留八叉树和其他域类型差异。 |
 | [Tetrahedral_remeshing](https://doc.cgal.org/latest/Tetrahedral_remeshing/index.html) | 已接入 `tetrahedral_remeshing.remesh_tetrahedra`，区别于曲面重网格和从域生成四面体。 | 常量目标边长、材料标签与可选边界细化；局部尺寸场、显式特征映射暂未外露。 |
 | [Periodic_3_mesh_3](https://doc.cgal.org/latest/Periodic_3_mesh_3/index.html) | 已有 `generate_periodic_volume_mesh` 的周期标量场体网格。 | 表/体标签与逐角整数周期偏移，不与只剖分输入站点的周期 Delaunay 混为一谈。 |

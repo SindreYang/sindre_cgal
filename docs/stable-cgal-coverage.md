@@ -193,7 +193,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 周期剖分、网格裁剪、局部权重和凸包距离（已实现待双平台验收）
 
-- [Periodic_2_triangulation_2](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_2_triangulation_2) 与 [Periodic_3_triangulation_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_triangulation_3)：`point_geometry.get_periodic_delaunay` 接收半开正方形/立方体内点，精确映射到单位格；输出每个唯一三角形/四面体的原点行号和各角周期整数偏移。可展开验证总体积、跨边面配对和单站点多周期副本。周期加权剖分另待补。
+- [Periodic_2_triangulation_2](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_2_triangulation_2) 与 [Periodic_3_triangulation_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_triangulation_3)：`point_geometry.get_periodic_delaunay` 接收半开正方形/立方体内点，精确映射到单位格；输出每个唯一三角形/四面体的原点行号和各角周期整数偏移。可展开验证总体积、跨边面配对和单站点多周期副本。三维周期加权见后续扩充；二维加权原生模式未绑定。
 - [PMP_Boolean_operations](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Boolean_operations)：现有包新增 `mesh_clipping.clip_mesh_plane`，支持两侧选择和实体封口；输入与浮点输出都复检几何，允许裁空，不把平面裁剪作为普通网格 split 或体布尔。CGAL `bunny00.off` 的 75,408 面裁至 38,409 面，Armadillo 的 52,000 面裁至 26,624 面，两组均复核保留侧正确。
 - [Weights](https://github.com/CGAL/cgal/tree/v6.2.1/Weights)：`geometry_weights` 暴露二维/三维的批量余切、authalic、离散调和、均值、切线与 Wachspress 原始局部权重，以及三角面积、重心和混合 Voronoi 分配及均匀权重；不与现有插值坐标归一化或热法内部组装重复。
 - [Polytope_distance_d](https://github.com/CGAL/cgal/tree/v6.2.1/Polytope_distance_d)：`geometry_primitives.get_convex_hull_distance` 绑定精确 QP 后端，返回任意维凸包平方距离、两侧见证点和支撑行号；包含退化凸包及交叠。不引入独立求解器接口。
@@ -299,3 +299,12 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - 已计入的 PMP_Remeshing 补 `smooth_mesh_angles` 原生仅角度平滑，保持顶点编号、面及边界、用户约束，不引入 Ceres；拒绝自交、反转或全局最小角退化。官方 bear 27,648 面最小角 21.73°→28.51°；17 项专项。
 - 已计入的 Point_set_processing_3 补 `get_average_point_spacing` 及 `get_local_point_scales` 的二维/三维点集邻距与自适应尺度。CGAL 局部平方距离转原坐标单位半径；官方 21,000 点样本的 840 查询中邻数中位 70、半径中位约 0.09354；14 项专项。上述已计入包不增加覆盖分子。
 - Linux x64 CPython 3.12.16：67 项新增与 61 项相关回归通过；Windows/Linux 全量验收待执行。
+
+## 六面体拼合、隐式有序矩阵与有界多材料 Mesh_3（已实现待双平台验收）
+
+- [Linear_cell_complex](https://github.com/CGAL/cgal/tree/v6.2.1/Linear_cell_complex)：`get_hexahedral_incidence` 直接构建、检查并拼合原生六面体胞腔，返回有向四边面、原始单元所有权与边界。拒绝非法共享面、不一致方向和多余非流形轨道；不是全局非邻单元相交检测。官方接口上验证 1,728 个单元的 5,616 个唯一面及 864 个边界面与解析计数吻合；15 项专项。LGPL-3.0-or-later 或商业许可。
+- [Matrix_search](https://github.com/CGAL/cgal/tree/v6.2.1/Matrix_search)：`get_pair_sum_lower_bound` 原生排序矩阵搜索最小满足阈值的配对和及最早字典序见证。用各轴复制末值的虚拟方阵避免 6.2.1 长方阵填充行列交错，既不产生新值也不物化全矩阵。5 万×6 万的 30 亿个隐式候选返回精确和值 222,222，分数和枚举交叉验证；19 项专项。GPL-3.0-or-later 或商业许可。
+- 已计入的 Mesh_3 补 `generate_labeled_volume_mesh` 多材料有界标量网格，以浮点体素内插生正向四面体和一致定向的材料界面。允许嵌套及断开相同材料区域，明确拒绝原生三相交汇标签不一致。32³ 的三材料样本生成 8,755 四面体，三个解析体积的绝对误差均小于 0.00111；20 项专项；不新增包计数。
+- 已计入的 Minkowski_sum_2 增加 `rounded_offsets_2`：原生近似圆盘外扩（含洞）及简单环内缩，显式误差容限，不将真实直线段/圆弧离散成折线。两个官方内缩样例及一外扩样例采样校验；14 项专项。精确 conic 路径仍依赖未接入的 CORE/LEDA，不冒充精确偏置。
+- 已计入的 Periodic_3_triangulation_3 增加 `get_periodic_regular_triangulation`：三维加权周期剖分返回四面体、逐角整数偏移、重复/外显关系与隐藏点标记；依 CGAL 限制权重为 0≤w<P²/64。75 加权站点样例得到 475 四面体、3 隐藏点，复查缝合、体积及最小周期幂距离。18 项专项。
+- Linux x64 CPython 3.12.16：86 项新增与 100 项相关回归通过；Windows/Linux 全量验收待执行。

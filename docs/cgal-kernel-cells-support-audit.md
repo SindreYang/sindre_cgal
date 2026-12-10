@@ -9,7 +9,7 @@
 | [Modular_arithmetic](https://doc.cgal.org/latest/Modular_arithmetic/index.html) | 后端模映射和 CRT，不新增通用代数库。 |
 | [Polynomial](https://doc.cgal.org/latest/Polynomial/index.html) | 系数转换按实际根/交点使用，不公开模板容器。 |
 | [Algebraic_kernel_d](https://doc.cgal.org/latest/Algebraic_kernel_d/index.html) | 已有 `algebraic_roots.get_real_root_intervals` 的一元实根隔离与重数，不外露多元代数对象或通用 solver。 |
-| [Matrix_search](https://doc.cgal.org/latest/Matrix_search/index.html) | 无独立有序/单调矩阵搜索；按数值选优合同接入。 |
+| [Matrix_search](https://doc.cgal.org/latest/Matrix_search/index.html) | 已有 `get_pair_sum_lower_bound`：不物化有序配对和矩阵并返回最小可行和值及见证。 |
 | [QP_solver](https://doc.cgal.org/latest/QP_solver/index.html) | Eigen 稀疏分解不是约束 QP；独立 LP/QP 候选，验可行、无界与不可行。 |
 | [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
 | [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 已有 `kernel_d_predicates` 的 4～64 维仿射秩、单纯形/外接球谓词和距离比较；不外露 C++ 内核或代数容器。 |
@@ -19,7 +19,7 @@
 | [HalfedgeDS](https://doc.cgal.org/latest/HalfedgeDS/index.html) | 半边表示在内部；请求拓扑时返回索引。 |
 | [Combinatorial_map](https://doc.cgal.org/latest/Combinatorial_map/index.html) | 可定向胞腔容器为内部依赖；拓扑结果由算法返回。 |
 | [Generalized_map](https://doc.cgal.org/latest/Generalized_map/index.html) | 不可定向组合结构为依赖；实际算法须区分适用域。 |
-| [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 胞腔空间划分、跨维邻接有独立价值；和动态空间划分统一结果，不外露容器。 |
+| [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 已有 `get_hexahedral_incidence`：验证原生六面体胞腔拼合，返回共享面和外边界、所有者及定向；不外露通用容器或空间分区。 |
 | [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 已有 `SpatialNefSet` 从开闭半空间构造并组合三维集合，精确区分低维、开闭和无界成员；不重复普通网格布尔。 |
 | [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 已有 `convex_decomposition.decompose_convex_pieces` 的单闭壳精确凸分解与体积验证；多壳及体内分区仍未暴露。 |
 | [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 已有 `solid_minkowski.get_minkowski_sum` 的闭壳精确 Minkowski 和，复用壳验证；不是并集，不暴露无界或多壳输出。 |
