@@ -247,8 +247,10 @@ def cone_fan(rho, dz, n_rings, n_theta):
             b = base0 + (k + 1) % n_theta
             c = base1 + (k + 1) % n_theta
             d = base1 + k
-            faces.append((a, b, c))
-            faces.append((a, c, d))
+            # The apex fan already traverses its outer edge from a to b.
+            # The next strip must traverse that shared edge from b to a.
+            faces.append((a, c, b))
+            faces.append((a, d, c))
 
     vertices = np.asarray(vertices, dtype=np.float64)
     sources = np.arange(1 + (n_rings - 1) * n_theta, vertices.shape[0]).astype(np.int32)

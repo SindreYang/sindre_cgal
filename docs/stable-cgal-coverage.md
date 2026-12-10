@@ -358,3 +358,12 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Triangulation](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation)：`get_furthest_delaunay_triangulation` 用现代 Epeck_d 精确抬升，取上壳并投影得到 4–8 维最远点 Delaunay。保留 int64 全宽度，对照精确球约束与体积，区别于现有最近点 API。弃用的 Convex_hull_d 不计入。
 - [Triangulation_on_hyperbolic_surface_2](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_on_hyperbolic_surface_2)：`generate_genus2_hyperbolic_domain` 和 `triangulate_genus2_hyperbolic_domain` 直接用原生有理核构造并翻边。接受满足精确面积 4π、严格凸和对边粘合的自定义基本域；比较局部图幅的跨缝边长，逐角验证商曲面为单顶点、九边、六面。不是固定 Bolza 或普通圆盘剖分，不依赖 CORE/GMP/MPFR。GPL3+ 或商业许可。
 - Linux x64 CPython 3.12.16：41 项新测试及 31 项关联回归通过；闭合双曲度量接口使用分别验证的默认构建目标。Windows 尚未验收。
+
+## 精确凸球面求交
+
+- [Nef_S2](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_S2)：`intersect_convex_spherical_polygons` 只接受同一开放上半球中的两个闭合严格凸轮廓，用一次原生 Nef 求交并以独立的齐次整数半空间约束验证实际标注球图与边界。仅接触或验证不符时拒绝，不支持任意布尔链、XOR 或孤点。此前观察到的原生广义布尔错误未修复，不能将此范围扩大到任意球面 Nef。GPL3+ 或商业许可。
+- Linux x64 CPython 3.12.16：17 项新测试和 28 项相关回归通过；另有 250 对严格凸轮廓与独立分数交集逐项一致。Windows 尚未验收。
+
+## 已发现的全量回归问题
+
+- [94 包候选的 Linux wheel 回归](https://github.com/SindreYang/sindre_cgal/actions/runs/48464999654/job/148874784080)完成构建及安装，1,576 通过、4 失败。四项共用的圆锥／平盘样例中，扇面和第一环的一侧沿共享边采用相同方向，原生 Surface_mesh 正确拒绝。复现旧样例的四项失败后仅纠正环面的绕向，不修改网格点、三角形集合、断言阈值或测地线实现；Linux 3.12 的 61 项精确／解析及内禀热法专项通过。新的完整构建与回归不能沿用旧提交的状态。
