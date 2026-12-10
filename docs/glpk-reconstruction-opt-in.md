@@ -25,11 +25,13 @@
 在 x64 Native Tools Command Prompt for VS 2022 中核验 GNU 源码哈希（PowerShell Get-FileHash -Algorithm SHA256 glpk-5.0.tar.gz），解压，在 glpk-5.0/w64 执行：
 
     copy /Y config_VC config.h
-    set CL=/MD
+    set CL=
+    set _CL_=/MD
     nmake /f makefile_VC glpk.lib
     nmake /f makefile_VC check
+    set _CL_=
 
-使用与扩展相同的 Release CRT（/MD），只链接由原生静态 makefile_VC 生成的 w64/glpk.lib，不得使用 makefile_VC_DLL 的 DLL 导入库。头文件目录为 glpk-5.0/src。用没装 GLPK 的 CPython 3.12 环境安装本地生成的 wheel，用 dumpbin /DEPENDENTS 确认无需 GLPK DLL 并运行真实重建。Windows 路径尚未实测。
+使用与扩展相同的 Release CRT（/MD），只链接由原生静态 makefile_VC 生成的 w64/glpk.lib，不得使用 makefile_VC_DLL 的 DLL 导入库。头文件目录为 glpk-5.0/src。用没装 GLPK 的 CPython 3.12 环境安装本地生成的 wheel，用 dumpbin /DEPENDENTS 确认无需 GLPK DLL 并运行真实重建。已在 [Windows Server 2025 x64 / CPython 3.12.10](https://github.com/SindreYang/sindre_cgal/actions/runs/48470855650/job/148894393198) 实测单模块：MSVC x64 /MD 静态归档运行独立整数求解（松弛最优 1.5，整数最优 1.0）；隔离目录的原生 .pyd 无 GLPK/GMP 等外部 DLL 依赖，19 项回归通过、0 跳过。Linux x64 CPython 3.12 隔离目录同为 19 项通过。此证据不等同于可选 wheel 安装或发行验收。
 
 ### 构建选项
 

@@ -14,7 +14,7 @@
 | 内部几何容器，不单独包装 | `Point_set_3` | 一般网格、点集、剖分数据结构作算法内部支撑，数组合同暴露有用的单元、标签、属性和邻接。不把容器句柄当算法覆盖。若发现独立的稳定应用合同，按该行为评估。 |
 | I/O 支撑，不纳入 | `Stream_support` | 继续用 NumPy 原生数组；不新增文件读取、写入及序列化。 |
 | 旧接口，不重复新增 | `Convex_hull_d`、`Surface_mesher` | CGAL 已弃用；现有 dD 剖分提供高维凸包面，新曲面生成由 `Mesh_3` / `Isosurfacing_3` 等承载。按新后端测额外稳定语义，不回绑旧后端。 |
-| 上游或依赖暂缓，仍非已覆盖 | `Polygonal_surface_reconstruction` | 需要原生 MIP 后端；官方示例只接受真实的 SCIP 或 GLPK；当前 wheel 未配置。Linux 上已用隔离 GLPK 5.0 完成原生原型：31,374 点完整官方样例得到 55 个闭合多边形面，约 115 秒；另线开放了[默认关闭的本地选项](glpk-reconstruction-opt-in.md)，支持隔离超时，不返回部分结果。Linux opt-in 的 19 项专项通过；Windows 和发行义务未验，不计入默认库。不为单模块静默引入新的 wheel 运行依赖。待批准且证实平台、许可证和依赖装入方案后，验实际分片平面重建。 |
+| 双平台验证的可选构建，仍非默认覆盖 | `Polygonal_surface_reconstruction` | 需要原生 MIP 后端；官方示例只接受真实的 SCIP 或 GLPK；当前 wheel 未配置。Linux 上已用隔离 GLPK 5.0 完成原生原型：31,374 点完整官方样例得到 55 个闭合多边形面，约 115 秒；另线开放了[默认关闭的本地选项](glpk-reconstruction-opt-in.md)，支持隔离超时，不返回部分结果。[Windows x64](https://github.com/SindreYang/sindre_cgal/actions/runs/48470855650/job/148894393198)及 Linux x64 的 Python 3.12 单模块各 19 项通过，Windows 实际整数最优解已验证；默认 wheel 未引入求解器。可选整轮 wheel 与发行义务另验，不计入默认 112。 |
 | 实验构建，仍非已覆盖 | `Kinetic_space_partition` | [默认关闭的隔离实验](kinetic-partition-experimental.md)对已定位的原生空面故障加局部防护，并在实际输出上校验面、单元、体积及谱系。Linux CPython 3.12 官方平面样本和 26 项实验专项通过；Windows 和更多几何边界未验，不计默认库。 |
 | 上游输出未达验收，仍非已覆盖 | `Kinetic_surface_reconstruction` | 官方 100,000 点样本在关闭地面假设的测试配置下给出拓扑有效的开放面，但是实际坐标中有 6 对自相交，两个无共享顶点的交线通过精确判定；17 个面中两个也不能匹配检测到的支撑平面。不补洞、删面或放宽精度来算通过。稳定范围要求开放流形、实际零自相交且面来源明确。 |
 
