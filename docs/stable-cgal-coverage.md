@@ -157,3 +157,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## Jet 与 VCM 点云法线（已实现待验收）
 
 在原有 `reconstruction.pointset_normal_estimation` 上增加 `method="jet"` 与 `method="vcm"`，PCA 默认路径不变。Jet 原生使用局部二次曲面拟合；VCM 绑定 Voronoi 协方差估计，公开偏移半径和可选卷积半径。输出先归一化再执行 CGAL MST；点和法线始终成对，可选择丢弃未定向点，不承诺原行序或全局朝外。CGAL [Point Set Processing 3](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_processing_3) 采用 GPL-3.0-or-later 或商业许可。 Linux x64 CPython 3.12.16 原生编译，18 项专项与 6 项既有法线回归均通过；覆盖平面、二次曲面、球面、参数和退化输入。Oni 1,435 点对照其文件附带法线，Jet/VCM 的无符号角差中位数为 8.41°/10.97°，P95 为 51.34°/73.69°；这是本样本的参考一致性，不是跨场景精度结论。双平台全量回归待执行。
+
+## 点云平面区域增长（已实现待验收）
+
+`shape_detection.detect_pointset_planes` 绑定 CGAL 6.2.1 [Shape Detection](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_detection) 中的近邻区域增长和最小二乘平面拟合，输出原点行序标签和归一化平面方程；未分配为 -1。该模块使用 GPL-3.0-or-later 或商业许可。尚不包含 RANSAC 与非平面基元。Linux x64 CPython 3.12.16 原生编译，14 项专项通过；CGAL `building.xyz` 的 8,075 点得到 7 个平面、538 个未分配点，与上游同参数示例一致。另见[已有 Python 算法入口的包数](cgal-binding-package-count.md)。
