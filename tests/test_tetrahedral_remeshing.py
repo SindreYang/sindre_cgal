@@ -83,6 +83,39 @@ def test_opt_in_boundary_refinement():
     assert volumes.sum() == pytest.approx(1/6, rel=0.08)
 
 
+@pytest.mark.parametrize("world_offset", [2**50, 2**52, -(2**53), 2**54])
+def test_boundary_refinement_at_large_offset(world_offset):
+    # 原生 EPICK 投影射线以两个点储存。此量级下，单位法向的小分量会
+    # 在 p + n 时被舍掉；旧实现把退化射线送进共面相交并触发断言。
+    origin = float(world_offset)
+    side = 128.0
+    model = SIMPLEX * side + origin
+    v, f, m = remesh_tetrahedra(model, SINGLE, 0.40 * side, remesh_boundaries=True)
+    local = (v - origin) / side
+    assert len(f) > len(SINGLE) and np.all(m == 1)
+    volumes = signed_volume(local, f)
+    assert (volumes > 0).all()
+    assert volumes.sum() == pytest.approx(1/6, rel=0.08)
+    faces = surfaces(local, f, m)
+    boundary_edges = defaultdict(int)
+    for triangle, _ in faces:
+        for edge in combinations(triangle, 2):
+            boundary_edges[edge] += 1
+        for x, y, z in triangle:
+            # 按该世界坐标的浮点单位复检真实返回数组，不允许投影任意漂移。
+            assert min(abs(x), abs(y), abs(z), abs(x+y+z-1)) <= 3 * np.spacing(abs(origin)) / side
+    assert set(boundary_edges.values()) == {2}
+    protected_v, protected_f, protected_m = remesh_tetrahedra(model, SINGLE, 0.40 * side)
+    assert surfaces(protected_v, protected_f, protected_m) == surfaces(model, SINGLE, [1])
+
+
+def test_boundary_refinement_rejects_output_rounding_collapse():
+    # 单位体仍可由世界坐标精确表示；但较细顶点在该 float64 网格中会重合。
+    model = SIMPLEX + float(2**52)
+    with pytest.raises(RuntimeError, match="Coincident|inverted tetrahedron"):
+        remesh_tetrahedra(model, SINGLE, 0.40, remesh_boundaries=True)
+
+
 def test_nonconvex_domain_is_not_filled():
     p, t, labels = lattice(2, lambda pos: 1 if pos[0] == 0 or pos[1] == 0 else 0)
     v, f, m = remesh_tetrahedra(p, t, 0.72)

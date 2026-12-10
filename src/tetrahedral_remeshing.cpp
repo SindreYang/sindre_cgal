@@ -1,6 +1,10 @@
 // CGAL 四面体等向重网格：使用原单元和材料标签。
 #include "compas.h"
+#include <CGAL/Cartesian_converter.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#include <CGAL/Exact_rational.h>
+#include <CGAL/Simple_cartesian.h>
+#include <CGAL/intersections.h>
 #include <CGAL/SMDS_3/tet_soup_to_c3t3.h>
 #include <CGAL/Tetrahedral_remeshing/Remeshing_triangulation_3.h>
 #include <CGAL/tetrahedral_remeshing.h>
@@ -14,7 +18,82 @@
 #include <tuple>
 
 namespace {
-using K = CGAL::Exact_predicates_inexact_constructions_kernel;
+using Remesh_base_kernel = CGAL::Exact_predicates_inexact_constructions_kernel;
+using Exact_ray_kernel = CGAL::Simple_cartesian<CGAL::Exact_rational>;
+
+// AABB 投影会将射线平移到三角形顶点再判断是否平行；EPICK 对两个
+// 原点分别舍入时可能误入要求严格共面的相交分支。只在该基元对上
+// 精确求交，求得交点后再舍入，其他重网格运算仍使用原来的 EPICK。
+struct K : Remesh_base_kernel {
+    struct Construct_ray_3 : Remesh_base_kernel::Construct_ray_3 {
+        using Remesh_base_kernel::Construct_ray_3::operator();
+
+        Remesh_base_kernel::Ray_3 operator()(const Remesh_base_kernel::Point_3& p,const Remesh_base_kernel::Vector_3& d) const {
+            const Remesh_base_kernel::Construct_ray_3 construct;
+            const auto ray=construct(p,d);
+            if (!ray.is_degenerate() || d==CGAL::NULL_VECTOR) return ray;
+
+            // CGAL 的 EPICK 射线用两个点保存。若 p+d 舍入回 p，则
+            // 用二的整数次幂放大 d，只改变参数尺度，不改变射线方向。
+            const double components[]{d.x(),d.y(),d.z()};
+            const double source[]{p.x(),p.y(),p.z()};
+            int axis=0;
+            for (int k=1;k<3;++k)
+                if (std::abs(components[k])>std::abs(components[axis])) axis=k;
+            const int shift=(std::max)(1,(source[axis] == 0 ? std::ilogb(std::abs(components[axis])) : std::ilogb(std::abs(source[axis])))-
+                                           std::ilogb(std::abs(components[axis]))-48);
+            const Remesh_base_kernel::Vector_3 enlarged(std::scalbn(components[0],shift),
+                                    std::scalbn(components[1],shift),
+                                    std::scalbn(components[2],shift));
+            return construct(p,enlarged);
+        }
+    };
+
+    struct Construct_opposite_ray_3 : Remesh_base_kernel::Construct_opposite_ray_3 {
+        using Remesh_base_kernel::Construct_opposite_ray_3::operator();
+        Remesh_base_kernel::Ray_3 operator()(const Remesh_base_kernel::Ray_3& ray) const {
+            return Construct_ray_3()(ray.source(),-ray.to_vector());
+        }
+    };
+    Construct_ray_3 construct_ray_3_object() const { return {}; }
+    Construct_opposite_ray_3 construct_opposite_ray_3_object() const { return {}; }
+
+    struct Do_intersect_3 : Remesh_base_kernel::Do_intersect_3 {
+        using Remesh_base_kernel::Do_intersect_3::operator();
+        bool operator()(const Remesh_base_kernel::Ray_3& ray,const Remesh_base_kernel::Triangle_3& triangle) const {
+            const CGAL::Cartesian_converter<Remesh_base_kernel,Exact_ray_kernel> exact;
+            const auto r=exact(ray);
+            const auto t=exact(triangle);
+            // 零法向没有可用的投影射线；不向 AABB 返回需除以零的交点。
+            return !r.is_degenerate() && CGAL::do_intersect(r,t);
+        }
+        bool operator()(const Remesh_base_kernel::Triangle_3& triangle,const Remesh_base_kernel::Ray_3& ray) const {
+            return (*this)(ray,triangle);
+        }
+    };
+
+    struct Intersect_3 : Remesh_base_kernel::Intersect_3 {
+        using Remesh_base_kernel::Intersect_3::operator();
+        using Result = CGAL::Intersection_traits<Remesh_base_kernel,Remesh_base_kernel::Ray_3,Remesh_base_kernel::Triangle_3>::result_type;
+        Result operator()(const Remesh_base_kernel::Ray_3& ray,const Remesh_base_kernel::Triangle_3& triangle) const {
+            const CGAL::Cartesian_converter<Remesh_base_kernel,Exact_ray_kernel> exact;
+            const CGAL::Cartesian_converter<Exact_ray_kernel,Remesh_base_kernel> rounded;
+            const auto r=exact(ray);
+            const auto t=exact(triangle);
+            if (r.is_degenerate()) return std::nullopt;
+            const auto hit=CGAL::intersection(r,t);
+            if (!hit) return std::nullopt;
+            if (const auto* p=std::get_if<Exact_ray_kernel::Point_3>(&*hit)) return rounded(*p);
+            return rounded(std::get<Exact_ray_kernel::Segment_3>(*hit));
+        }
+        Result operator()(const Remesh_base_kernel::Triangle_3& triangle,const Remesh_base_kernel::Ray_3& ray) const {
+            return (*this)(ray,triangle);
+        }
+    };
+
+    Do_intersect_3 do_intersect_3_object() const { return {}; }
+    Intersect_3 intersect_3_object() const { return {}; }
+};
 using Tr = CGAL::Tetrahedral_remeshing::Remeshing_triangulation_3<K>;
 using V = compas::RowMatrixXd;
 using I = compas::RowMatrixXi;
@@ -143,6 +222,19 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
     for (Eigen::Index i=0;i<t.rows();++i) cells.push_back({t(i,0),t(i,1),t(i,2),t(i,3)});
     const auto before=validate(p,cells,false);
 
+    // 仅对可移动边界启用局部坐标。同行同号且相差至多两倍时，
+    // 按 Sterbenz 引理减去偏移不会舍入，从而保留姿态和用户长度单位。
+    Eigen::RowVector3d origin=Eigen::RowVector3d::Zero();
+    if (remesh_boundaries) {
+        for (int j=0;j<3;++j) {
+            const double lo=v.col(j).minCoeff(), hi=v.col(j).maxCoeff();
+            if (lo>0 && hi/2<=lo) origin[j]=lo;
+            if (hi<0 && hi<=lo/2) origin[j]=hi;
+        }
+        if ((origin.array()!=0).any())
+            for (auto& q:p) q=Point(q.x()-origin[0],q.y()-origin[1],q.z()-origin[2]);
+    }
+
     // 从原单元连接关系构造，不重新 Delaunay 剖分。
     Tr mesh;
     if (!CGAL::SMDS_3::build_triangulation_with_subdomains_range(
@@ -164,7 +256,10 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
                 throw std::overflow_error("Too many tetrahedral vertices for int32 indices");
             const auto vj=ci->vertex(j);
             const auto [it,inserted]=ids.emplace(vj,static_cast<int>(out_p.size()));
-            if (inserted) out_p.push_back(vj->point());
+            if (inserted) {
+                const auto& q=vj->point();
+                out_p.emplace_back(q.x()+origin[0],q.y()+origin[1],q.z()+origin[2]);
+            }
             cell[j]=it->second;
         }
         out_cells.push_back(cell);
