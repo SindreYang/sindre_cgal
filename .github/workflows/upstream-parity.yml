@@ -45,9 +45,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     env:
-      PARITY_DIR: ${{ runner.temp }}/upstream-parity
-      SINDRE_CGAL_UPSTREAM_ROOT: ${{ runner.temp }}/upstream-parity/fixtures
-      SINDRE_CGAL_PARITY_BIN: ${{ runner.temp }}/upstream-parity/build/bin
       CIBW_BUILD: "cp312-*"
       CIBW_ARCHS: ${{ matrix.arch }}
       CIBW_ENVIRONMENT: "CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.jobs }}"
@@ -57,6 +54,12 @@ jobs:
         with:
           python-version: "3.12"
           architecture: x64
+      - name: Configure validation directories
+        shell: bash
+        run: |
+          echo "PARITY_DIR=$RUNNER_TEMP/upstream-parity" >> "$GITHUB_ENV"
+          echo "SINDRE_CGAL_UPSTREAM_ROOT=$RUNNER_TEMP/upstream-parity/fixtures" >> "$GITHUB_ENV"
+          echo "SINDRE_CGAL_PARITY_BIN=$RUNNER_TEMP/upstream-parity/build/bin" >> "$GITHUB_ENV"
       - name: Prepare original fixtures and pinned headers
         shell: bash
         run: python validation/upstream/prepare.py "$PARITY_DIR"
