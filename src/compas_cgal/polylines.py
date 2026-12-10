@@ -134,3 +134,28 @@ def simplify_planar_polylines(polylines, tolerance, *, closed=False):
         raise OverflowError("Polylines exceed the index limit")
     points, ranges = simplify(np.concatenate(lines), offsets.astype(np.int32), flags.astype(np.int32), tolerance)
     return [points[a:b].copy() for a, b in zip(ranges[:-1], ranges[1:])]
+
+
+def is_frechet_distance_larger(left, right, threshold):
+    """判定两条二维或三维有序折线的连续 Fréchet 距离是否大于给定阈值。"""
+    from compas_cgal import _frechet_distance
+
+    return _frechet_distance.exceeds(
+        np.asarray(left, dtype=np.float64, order="C"),
+        np.asarray(right, dtype=np.float64, order="C"),
+        threshold,
+    )
+
+
+def get_frechet_distance_interval(left, right, *, error):
+    """返回包含连续 Fréchet 距离的 [下界, 上界]，宽度不超过 error。
+
+    error 和坐标采用同一长度单位、必须为正；空线不允许，单点允许。
+    """
+    from compas_cgal import _frechet_distance
+
+    return _frechet_distance.interval(
+        np.asarray(left, dtype=np.float64, order="C"),
+        np.asarray(right, dtype=np.float64, order="C"),
+        error,
+    )

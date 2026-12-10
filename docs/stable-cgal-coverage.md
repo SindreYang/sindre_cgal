@@ -173,3 +173,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Cone_spanners_2](https://github.com/CGAL/cgal/tree/v6.2.1/Cone_spanners_2)：`spanners.get_cone_graph` 绑定原生 Theta、Yao 图，支持参数化锥数、方位及单双号扇区，返回无向边和欧氏权重；不公开 Boost 内部容器或渲染接口。
 - 上述 CGAL 实现头为 GPL-3.0-or-later 或商业许可，不引入额外运行依赖。Windows/Linux 集中验收待执行。
 - Linux x64 CPython 3.12.16 原生编译，新增 28 项与相关旧接口 29 项均通过。含凹多边形、孔保留与消失、穷举校验内接最优和最大空矩形、Theta/Yao 与直接搜索逐边对照。
+
+## 三维定向包围盒、连续 Fréchet 距离、球面剖分（已实现待双平台验收）
+
+- [Optimal_bounding_box](https://github.com/CGAL/cgal/tree/v6.2.1/Optimal_bounding_box)：`geometry_primitives.get_oriented_bounding_box` 对三维点使用 CGAL 的凸包加速和旋转优化，返回八角点，复检输入包含、正交性和角点连通关系。近似体积优化，不保证全局最优；拒绝共面及浮点落位失效。35,947 点 Bunny 输出体积约 0.002407，对照轴对齐盒约 0.002900；点包含复核通过。
+- [Frechet_distance](https://github.com/CGAL/cgal/tree/v6.2.1/Frechet_distance)：`polylines.is_frechet_distance_larger` 与 `get_frechet_distance_interval` 提供二维、三维连续 Fréchet 阈值及指定误差区间，保留行进顺序；非离散距离，也不是最近边距离。精确端点与单点路径比较，限制精度不足的二分参数，返回区间计入舍入余量。高维距离和重复查询索引另待补。
+- [Triangulation_on_sphere_2](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_on_sphere_2)：`point_geometry.get_spherical_delaunay` 使用 CGAL 球面投影 traits 和 Delaunay，输出同输入行序的投影点与索引，分开返回用于拓扑闭合的补面，不当作真实区域。径向重复或过近触发明确错误。CGAL 自带 9,031 点 `poste_france.xyz`：18,058 实面、无补面，半径 100 最大投影偏差约 2.9e-14。
+- 三组 CGAL 实现为 GPL-3.0-or-later 或商业许可。沿用现有依赖及 NumPy 输入；Windows/Linux 集中回归待执行。
+- Linux x64 CPython 3.12.16 构建三组原生模块，新增 27 项和相关旧接口 52 项均通过；包括球面径向投影、开口球冠、近阈值精确端点、同顶点逆序折线、退化输入检查与旋转体积对照。

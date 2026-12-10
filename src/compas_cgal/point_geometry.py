@@ -35,3 +35,21 @@ def tetrahedralize_points(points, *, weights=None):
     if w.ndim != 1 or len(w) != len(coords):
         raise ValueError("Expected one weight per point")
     return _point_geometry.regular3(coords, w[:, None])
+
+
+def get_spherical_delaunay(points, *, center=(0, 0, 0), radius=1.0):
+    """将三维输入沿径向投到指定球面，返回 (投影点, 实面, 补拓扑面)。
+
+    两组 Nx3 面索引都直接引用输入行号，补拓扑面不应作为实际表面使用。
+    超近径向方向、中心点和不能形成二维球面剖分的输入会抛异常。
+    """
+    from compas_cgal import _spherical_triangulation
+
+    c = np.asarray(center, dtype=np.float64)
+    if c.shape != (3,):
+        raise ValueError("Expected a center with three coordinates")
+    return _spherical_triangulation.triangulate(
+        np.asarray(points, dtype=np.float64, order="C"),
+        c.reshape(1, 3),
+        radius,
+    )

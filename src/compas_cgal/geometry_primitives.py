@@ -57,3 +57,15 @@ def fit_pointset_line(points):
 def fit_pointset_plane(points):
     """三维点拟合平面，返回 (centroid, unit_normal, fit_quality)。"""
     return _native.fit(_array(points), True)
+
+
+def get_oriented_bounding_box(points):
+    """为非共面三维点返回接近最小体积的八个有序包围盒角点。
+
+    CGAL 的优化不保证全局最优。角点 0、1、2、3 是同一面；
+    对侧对应角点依次为 5、6、7、4，沿用 CGAL make_hexahedron 顺序。
+    退化点集或浮点精度不足以保持正交、包含时抛异常。
+    """
+    from compas_cgal import _oriented_box
+
+    return _oriented_box.get_box(_array(points))
