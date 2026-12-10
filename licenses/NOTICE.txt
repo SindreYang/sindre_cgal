@@ -1,4 +1,4 @@
-sindre_cgal 1.0.0: third-party notices for the compiled distribution
+sindre_cgal 1.0.1: third-party notices for the compiled distribution
 
 The wrapper's original copyright and licensing notices are in LICENSE and
 the source files. This distribution uses CGAL 6.2.1 under its open-source

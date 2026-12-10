@@ -37,7 +37,7 @@ def reference():
         members = [node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and not node.name.startswith("_")]
         module = f"sindre_cgal.{path.stem}"
         heading = f"## {module}"
-        ref = "main" if path.stem == "isolation" else "releases/pypi-v1.0.0"
+        ref = "releases/pypi-v1.0.1"
         href = f"https://github.com/SindreYang/sindre_cgal/blob/{ref}/src/sindre_cgal/{path.name}"
         anchors.append(f"- [{module}](#{module.replace('.', '-')})")
         block = [f'<a id="{module.replace(chr(46), chr(45))}"></a>', "", heading, "", f"[源码与参数说明]({href})", ""]

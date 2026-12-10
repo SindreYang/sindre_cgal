@@ -1,8 +1,8 @@
-name: Validate and publish sindre-cgal 1.0.0
+name: Validate and publish sindre-cgal 1.0.1
 
 on:
   push:
-    branches: [feat/pypi-1.0.0, releases/pypi-v1.0.0]
+    branches: [feat/pypi-1.0.1, releases/pypi-v1.0.1]
 
 permissions:
   contents: read
@@ -12,40 +12,14 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RELEASE_VERSION: "1.0.0"
+  RELEASE_VERSION: "1.0.1"
 
 jobs:
   wheel:
-    name: Test and build ${{ matrix.platform }} wheel
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            platform: manylinux
-            arch: x86_64
-            jobs: 2
-          - os: windows-2025
-            platform: windows
-            arch: AMD64
-            jobs: 1
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install pinned cibuildwheel
-        run: pipx install cibuildwheel==2.23.1
-      - name: Build and run all tests from the installed wheel
-        env:
-          CIBW_BUILD: "cp312-*"
-          CIBW_ARCHS: ${{ matrix.arch }}
-          CIBW_ENVIRONMENT: "CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.jobs }}"
-        run: cibuildwheel --output-dir wheelhouse .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: wheel-${{ matrix.platform }}
-          path: wheelhouse/*.whl
-          if-no-files-found: error
+    name: Validate and build both release wheels
+    uses: ./.github/workflows/upstream-parity.yml
+    with:
+      upload_wheels: true
 
   source:
     runs-on: ubuntu-latest
@@ -92,7 +66,7 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS.txt)
 
   github_release:
-    if: github.ref == 'refs/heads/releases/pypi-v1.0.0'
+    if: github.ref == 'refs/heads/releases/pypi-v1.0.1'
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -126,11 +100,17 @@ jobs:
             echo "Release or tag already exists; will not overwrite it." >&2
             exit 1
           fi
-          printf '%s\n' '112-package default CGAL 6.2.1 scope. Windows x64 and Linux x86_64 wheels were independently installed and tested with CPython 3.12.' \
-            'The corresponding-source archive includes this exact revision, pinned dependency sources, build instructions and license notices. SHA256SUMS.txt lists checksums for all payloads.' \
-            "Verified source commit: $GITHUB_SHA" > release-notes.txt
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "sindre_cgal $tag" --notes-file release-notes.txt
-          gh release upload "$tag" dist/*.whl dist/*.tar.gz dist/SHA256SUMS.txt
+          (
+            printf '%s\n' 'Windows x64 and Linux x86_64 wheels for CPython 3.12.' \
+              'This release adds the process isolation API and fixes failures in non-manifold Boolean operations being reported as empty results.' \
+              'Both platforms passed the full wheel regression and same-input CGAL checks on pinned original fixtures.' \
+              'The corresponding-source archive contains the project sdist, pinned dependency sources, build instructions and license notices.' \
+              "Verified source commit: $GITHUB_SHA" '' 'SHA256 (public assets):' '' '```'
+            (cd dist && sha256sum *.whl *-corresponding-source.tar.gz)
+            printf '%s\n' '```' '' '[API reference](https://github.com/SindreYang/sindre_cgal/blob/v1.0.1/docs/api/index.md) · [Process isolation](https://github.com/SindreYang/sindre_cgal/blob/v1.0.1/docs/process-isolation.md)'
+          ) > release-notes.txt
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "sindre-cgal $tag" --notes-file release-notes.txt
+          gh release upload "$tag" dist/*.whl dist/*-corresponding-source.tar.gz
           gh api "repos/$GH_REPO/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\")" > draft-assets.json
           python - <<'PY'
           import hashlib
@@ -139,10 +119,10 @@ jobs:
           import subprocess
           import tempfile
           from pathlib import Path
-          expected = {p.name: p for p in Path("dist").iterdir() if p.is_file()}
+          expected = {p.name: p for p in Path("dist").iterdir() if p.name.endswith((".whl", "-corresponding-source.tar.gz"))}
           draft = json.loads(Path("draft-assets.json").read_text())
           actual = {a["name"]: a for a in draft["assets"]}
-          if not draft["draft"] or draft["target_commitish"] != os.environ["GITHUB_SHA"] or len(expected) != 5 or actual.keys() != expected.keys():
+          if not draft["draft"] or draft["target_commitish"] != os.environ["GITHUB_SHA"] or len(expected) != 3 or actual.keys() != expected.keys():
               raise SystemExit("Draft does not match validated candidate")
           for name, path in expected.items():
               asset = actual[name]
@@ -167,7 +147,7 @@ jobs:
           gh release view "$tag" --json tagName,url,assets
 
   publish_pypi:
-    if: github.ref == 'refs/heads/releases/pypi-v1.0.0'
+    if: github.ref == 'refs/heads/releases/pypi-v1.0.1'
     needs: [github_release]
     runs-on: ubuntu-latest
     environment:

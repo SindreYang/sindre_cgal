@@ -18,6 +18,12 @@ on:
       - 'validation/upstream/**'
       - '.github/workflows/upstream-parity.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      upload_wheels:
+        description: Retain the wheel files after both regression suites pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,3 +90,9 @@ jobs:
           python -m pip install wheelhouse/*.whl
           python -m pip check
           python -m pytest -v validation/upstream/tests
+      - uses: actions/upload-artifact@v4
+        if: inputs.upload_wheels == true
+        with:
+          name: wheel-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

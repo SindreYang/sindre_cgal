@@ -111,7 +111,7 @@
 
 ## sindre_cgal.algebraic_roots
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/algebraic_roots.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/algebraic_roots.py)
 
 - `get_real_root_intervals(coefficients)` 返回按实根严格升序排列的 (bounds, multiplicities)。
 
@@ -119,7 +119,7 @@
 
 ## sindre_cgal.alpha_shape
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/alpha_shape.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/alpha_shape.py)
 
 - 类 `AlphaShape2D` 为 (N,2) 点集建立 Alpha Shape，可选同长度的有限幂权重。
   - `__init__(self, points, *, weights=None)`
@@ -136,7 +136,7 @@
 
 ## sindre_cgal.alpha_wrapping
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/alpha_wrapping.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/alpha_wrapping.py)
 
 - `alpha_wrap_2d(primitives, *, alpha, offset, cavity_points=None)` 包围二维点集、线段汤或三角形汤，返回 [[外环, 孔, ...], ...]。
 
@@ -144,7 +144,7 @@
 
 ## sindre_cgal.apollonius
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/apollonius.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/apollonius.py)
 
 - 类 `ApolloniusGraph2` 构建二维加性有权站点的可复用 Apollonius 图。
   - `__init__(self, sites)`
@@ -157,7 +157,7 @@
 
 ## sindre_cgal.barycentric_coordinates_3
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/barycentric_coordinates_3.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/barycentric_coordinates_3.py)
 
 - `get_tetrahedron_barycentric_coordinates(tetrahedron, queries)` 对 (4,3) 非共面顶点及 (Q,3) 查询返回 (Q,4) 浮点权重。
 - `get_polyhedron_barycentric_coordinates(mesh, queries, *, method='mean_value')` 返回 (Q,N) 权重，每列对应闭合三角笼的一个原始顶点。
@@ -166,7 +166,7 @@
 
 ## sindre_cgal.bolza_triangulation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/bolza_triangulation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/bolza_triangulation.py)
 
 - 类 `BolzaTriangulation` 基本八边形内的顶点、闭合商曲面拓扑，以及每面的局部圆盘坐标。
 - `get_bolza_delaunay(points)` 计算固定 Bolza 曲面上的周期剖分，使用原生 CGAL CORE 模块。
@@ -175,7 +175,7 @@
 
 ## sindre_cgal.booleans
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/booleans.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/booleans.py)
 
 - `boolean_union_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -> VerticesFacesNumpy` Boolean union of two meshes.
 - `boolean_difference_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -> VerticesFacesNumpy` Boolean difference of two meshes.
@@ -196,7 +196,7 @@
 
 ## sindre_cgal.box_index
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/box_index.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/box_index.py)
 
 - 类 `BoxIndex` 静态 2D/3D/4D 包围盒分层线段树，用于多次点包含查询。
   - `__init__(self, boxes, *, topology='closed')`
@@ -206,7 +206,7 @@
 
 ## sindre_cgal.box_intersection
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/box_intersection.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/box_intersection.py)
 
 - `get_box_overlap_pairs(boxes, other=None, *, topology='closed')` 返回重叠盒对的原始行号，按字典序排列且无重复。
 
@@ -214,7 +214,7 @@
 
 ## sindre_cgal.canonical_hyperplanes
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/canonical_hyperplanes.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/canonical_hyperplanes.py)
 
 - `get_hyperplane_keys(coefficients, *, oriented=False)` 将 Nx3 / Nx4 的隐式直线/平面系数化为本原大整数系数。
 
@@ -222,7 +222,7 @@
 
 ## sindre_cgal.circular_arrangement
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/circular_arrangement.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/circular_arrangement.py)
 
 - 类 `CircularArrangementGeometry` 有向半边、圆弧几何与来源数组。
 - 类 `CircularArrangement2` 构造混合线段和圆弧的排列，不对圆弧采样。
@@ -234,7 +234,7 @@
 
 ## sindre_cgal.circular_intersections
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/circular_intersections.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/circular_intersections.py)
 
 - `intersect_circles(first, second)` 返回 (points, multiplicities, coincident)，圆为 (cx, cy, radius)。
 - `intersect_line_circle(line, circle)` 返回 (points, multiplicities)；两点 (2,2) 定义无限直线，不裁到线段。
@@ -244,7 +244,7 @@
 
 ## sindre_cgal.constrained_tetrahedralization
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/constrained_tetrahedralization.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/constrained_tetrahedralization.py)
 
 - `get_constrained_tetrahedralization(mesh)` 返回 CGAL 三维 PLC 共形约束剖分及原始面、点追溯。
 
@@ -252,7 +252,7 @@
 
 ## sindre_cgal.convex_decomposition
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/convex_decomposition.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/convex_decomposition.py)
 
 - `decompose_convex_pieces(mesh)` 将一个封闭的有向三角壳分解为凸体列表，每项为 (vertices, faces)。
 
@@ -260,7 +260,7 @@
 
 ## sindre_cgal.convex_spherical_intersection
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/convex_spherical_intersection.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/convex_spherical_intersection.py)
 
 - 类 `ConvexSphericalIntersection` 精确的原始整数射线以及供数值计算使用的近似单位向量。
 - `intersect_convex_spherical_polygons(left, right)` 求单位球上两个严格凸闭多边形的全维交集。
@@ -269,7 +269,7 @@
 
 ## sindre_cgal.deformation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/deformation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/deformation.py)
 
 - `deform_mesh(mesh, roi, controls, target_positions, *, method='spokes_and_rims', iterations=10, tolerance=0.0001)` 将控制点移到目标坐标，只允许 ROI 内顶点变动。
 
@@ -277,7 +277,7 @@
 
 ## sindre_cgal.edge_threshold_components
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/edge_threshold_components.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/edge_threshold_components.py)
 
 - `get_edge_threshold_components(vertices, edges, radii)` 按距离阈值过滤原有无向边并返回 (labels, sizes)。
 
@@ -285,7 +285,7 @@
 
 ## sindre_cgal.furthest_delaunay_nd
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/furthest_delaunay_nd.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/furthest_delaunay_nd.py)
 
 - `get_furthest_delaunay_triangulation(points)` 返回高维最远点 Delaunay 的 (cells, representatives)。
 
@@ -293,7 +293,7 @@
 
 ## sindre_cgal.generalized_polygon_gluings
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/generalized_polygon_gluings.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/generalized_polygon_gluings.py)
 
 - 类 `GeneralizedPolygonTopology` 保持原始侧边号的商曲面拓扑和定向分类。
 - `analyze_generalized_polygon_gluings(side_counts, pairings=None, *, same_direction=False)` 以 CGAL 广义映射粘接多边形，返回可定向性与曲面分类。
@@ -302,7 +302,7 @@
 
 ## sindre_cgal.geodesics
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/geodesics.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geodesics.py)
 
 - `heat_geodesic_distances(mesh: Mesh, sources: List[int]) -> NDArray`
 - `heat_geodesic_distances(mesh: VerticesFaces, sources: List[int]) -> NDArray`
@@ -343,7 +343,7 @@
 
 ## sindre_cgal.geometry_classification
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/geometry_classification.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geometry_classification.py)
 
 - `get_pointset_eigenfeatures(points, *, neighbors=12)` 返回每点三个升序的归一化局部协方差特征值，按输入行排列。
 - 类 `GeometryRandomForest` 以 CGAL ETHZ 随机森林学习点或网格等几何元素的数值特征。
@@ -356,7 +356,7 @@
 
 ## sindre_cgal.geometry_primitives
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/geometry_primitives.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geometry_primitives.py)
 
 - `get_orientation(simplex)` 返回二维或三维单纯形的方向 -1、0、+1，支持任意前导批维。
 - `get_circumball_side(simplex, query)` 外接圆或球的内部 +1、边界 0、外部 -1；与顶点绕序无关。
@@ -371,7 +371,7 @@
 
 ## sindre_cgal.geometry_weights
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/geometry_weights.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geometry_weights.py)
 
 - `get_local_weights(points, *, method='cotangent')` 批量计算原始局部权重，输入行序为 [p0, p1, p2, query]。
 - `get_triangle_region_areas(triangles, *, method='barycentric')` 批量计算三角形贡献；重心与混合 Voronoi 面积归属于中间顶点。
@@ -380,7 +380,7 @@
 
 ## sindre_cgal.halfedge_face_join
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/halfedge_face_join.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/halfedge_face_join.py)
 
 - 类 `CoplanarFaceJoinResult` 合并后的面数组、输出面对应的原始行号及合并来源。
 - `join_coplanar_faces(vertices, face_offsets, face_vertices, edge)` 删除选定内边，将两侧的简单共面多边形并为一面，不三角化。
@@ -389,7 +389,7 @@
 
 ## sindre_cgal.halfspace_projection
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/halfspace_projection.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/halfspace_projection.py)
 
 - `project_points_to_halfspaces(points, normals, offsets)` 把每个查询点正交投影到二维或三维闭凸区域。
 
@@ -397,7 +397,7 @@
 
 ## sindre_cgal.hexahedral_complex
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/hexahedral_complex.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/hexahedral_complex.py)
 
 - `get_hexahedral_incidence(vertices, cells)` 拼合已有六面体，返回 (facets, cell_facets, signs, facet_cells, boundary)。
 
@@ -405,7 +405,7 @@
 
 ## sindre_cgal.high_dimensional_geometry
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/high_dimensional_geometry.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/high_dimensional_geometry.py)
 
 - `get_delaunay_triangulation(points)` 返回 4 至 8 维点集的 (cells, neighbors, hull, representatives)。
 
@@ -413,7 +413,7 @@
 
 ## sindre_cgal.hyperbolic_surface
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/hyperbolic_surface.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/hyperbolic_surface.py)
 
 - 类 `Genus2HyperbolicTriangulation` 六个局部图幅和九条成对粘合边，商空间中恰有一个顶点。
 - `generate_genus2_hyperbolic_domain(seed)` 从 CGAL 的固定 seed 工厂取得四个逆时针顶点，负坐标补余四个。
@@ -423,7 +423,7 @@
 
 ## sindre_cgal.hyperbolic_triangulation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/hyperbolic_triangulation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/hyperbolic_triangulation.py)
 
 - `get_hyperbolic_delaunay(points)` 返回 (faces, edges, representatives)，均为 int32 原始点索引。
 
@@ -431,7 +431,7 @@
 
 ## sindre_cgal.interpolation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/interpolation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/interpolation.py)
 
 - 类 `NaturalNeighborInterpolator2D` 从 (N,2) 非共线、互不重复的有限点建立可复用的插值器。
   - `__init__(self, sites)`
@@ -443,7 +443,7 @@
 
 ## sindre_cgal.intersections
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/intersections.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/intersections.py)
 
 - `intersection_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -> PolylinesNumpy` Compute the intersection of tow meshes.
 
@@ -451,7 +451,7 @@
 
 ## sindre_cgal.interval_index
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/interval_index.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/interval_index.py)
 
 - 类 `IntervalIndex` 构造 CGAL 区间跳表，使用 float64 端点与原始区间行号。
   - `__init__(self, intervals, *, closed=(True, True))`
@@ -463,7 +463,7 @@
 
 ## sindre_cgal.intrinsic_geodesics
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/intrinsic_geodesics.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/intrinsic_geodesics.py)
 
 - `get_intrinsic_heat_geodesic_distances(mesh, sources)` 以 CGAL 内蕴 Delaunay 热法逐源求距离，再取逐顶点最小值。
 
@@ -471,7 +471,7 @@
 
 ## sindre_cgal.isolation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/main/src/sindre_cgal/isolation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/isolation.py)
 
 - 类 `WorkerCrashedError` 工作进程提前退出；该任务未重试。
   - `__init__(self, algorithm, pid, exitcode)`
@@ -488,7 +488,7 @@
 
 ## sindre_cgal.isolines
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/isolines.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/isolines.py)
 
 - `isolines(mesh: Mesh, scalars: Union[str, Sequence[float]], isovalues: Optional[List[float]]=None, n: Optional[int]=None, resample: Union[int, bool]=True, smoothing: int=0) -> PolylinesNumpy` Extract isoline polylines from vertex scalar field.
 
@@ -496,7 +496,7 @@
 
 ## sindre_cgal.isosurfacing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/isosurfacing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/isosurfacing.py)
 
 - `get_grid_isosurface(values, level=0.0, *, origin=(0, 0, 0), spacing=(1, 1, 1), method='topological_marching_cubes', quads=False)` 返回 (vertices, faces)：标量 values[i,j,k] 位于 origin+spacing*(i,j,k)。
 
@@ -504,7 +504,7 @@
 
 ## sindre_cgal.kernel_d_predicates
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/kernel_d_predicates.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/kernel_d_predicates.py)
 
 - `get_affine_rank(points)` 返回 (...,N,D) 点批各自的仿射维数；空点集为 -1，单点为 0。
 - `get_simplex_orientation(simplices)` 返回 (...,D+1,D) 单纯形方向：-1、0、+1，0 表示仿射退化。
@@ -516,7 +516,7 @@
 
 ## sindre_cgal.labeled_volume_meshing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/labeled_volume_meshing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/labeled_volume_meshing.py)
 
 - `generate_labeled_volume_mesh(fields, *, cell_size, material_ids=None, origin=(0.0, 0.0, 0.0), spacing=(1.0, 1.0, 1.0), facet_size=None, facet_distance=None, facet_angle=25.0, cell_radius_edge_ratio=3.0, max_vertices=100000, seed=0)` 从规则网格的有界材料场生成原生 CGAL Mesh_3 四面体。
 
@@ -524,7 +524,7 @@
 
 ## sindre_cgal.lattice_volumes
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/lattice_volumes.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/lattice_volumes.py)
 
 - `get_lattice_simplex_volumes(simplices)` 输入 (...,3,2) 三角形或 (...,4,3) 四面体，返回 Python 整数数组。
 
@@ -532,7 +532,7 @@
 
 ## sindre_cgal.material_interfaces
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/material_interfaces.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/material_interfaces.py)
 
 - `get_material_interfaces(vertices, cells, materials, material=None)` 提取已有体网格的界面，不重网格化：返回 (faces, face_cells, face_materials, junction_edges)。
 
@@ -540,7 +540,7 @@
 
 ## sindre_cgal.measure
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/measure.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/measure.py)
 
 - `mesh_area(mesh: VerticesFaces) -> float` Compute the area of a triangle mesh.
 - `mesh_volume(mesh: VerticesFaces) -> float` Compute the volume of a closed triangle mesh.
@@ -554,7 +554,7 @@
 
 ## sindre_cgal.mesh_angle_smoothing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/mesh_angle_smoothing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_angle_smoothing.py)
 
 - `smooth_mesh_angles(mesh, *, iterations=10, fixed_vertices=(), constrained_edges=(), project=True)` 执行原生 CGAL 角度平滑，返回 (vertices, faces)，不改变输入。
 
@@ -562,7 +562,7 @@
 
 ## sindre_cgal.mesh_clipping
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/mesh_clipping.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_clipping.py)
 
 - `clip_mesh_plane(mesh, plane, *, keep='negative', cap=False)` 裁剪三角网格到 ax+by+cz+d 的指定一侧，返回 (vertices, faces)。
 
@@ -570,7 +570,7 @@
 
 ## sindre_cgal.mesh_hole_filling
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/mesh_hole_filling.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_hole_filling.py)
 
 - 类 `HoleFillResult` 补孔后的网格及追加的面、顶点行号。
 - `get_mesh_boundary_loops(mesh)` 返回有向流形三角网格的边界环，每个环为原始 int32 顶点行号。
@@ -580,7 +580,7 @@
 
 ## sindre_cgal.mesh_seams
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/mesh_seams.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_seams.py)
 
 - `cut_mesh_seams(mesh, seam_edges)` 返回 (vertices, faces, source_vertex, seam_sides)。
 
@@ -588,7 +588,7 @@
 
 ## sindre_cgal.meshing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/meshing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/meshing.py)
 
 - `trimesh_remesh(mesh: VerticesFaces, target_edge_length: float, number_of_iterations: int=10, do_project: bool=True, protect_boundary: bool=False, protect_sharp_edges_angle_deg: float=0.0, keep_points=None) -> VerticesFacesNumpy` Remeshing of a triangle mesh.
 - `trimesh_dual(mesh: VerticesFaces, length_factor: float=1.0, number_of_iterations: int=10, angle_radians: float=0.9, scale_factor: float=1.0, fixed_vertices: list[int]=[]) -> tuple[np.ndarray, list[list[int]]]` Create a dual mesh from a triangular mesh with variable-length faces.
@@ -597,7 +597,7 @@
 
 ## sindre_cgal.parameterization
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/parameterization.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/parameterization.py)
 
 - `parameterize_disk(mesh, *, method='mean_value')` 返回原顶点顺序的 Nx2 UV，支持已切开的单个拓扑圆盘。
 
@@ -605,7 +605,7 @@
 
 ## sindre_cgal.periodic_regular
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/periodic_regular.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/periodic_regular.py)
 
 - `get_periodic_regular_triangulation(points, weights, *, period=1.0, origin=None)` 返回 (tetrahedra, offsets, representative_rows, hidden) 的 NumPy 数组。
 
@@ -613,7 +613,7 @@
 
 ## sindre_cgal.periodic_volume_meshing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/periodic_volume_meshing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/periodic_volume_meshing.py)
 
 - `generate_periodic_volume_mesh(values, *, level=0.0, cell_size, facet_size=None, facet_distance=None, facet_angle=25.0, cell_radius_edge_ratio=3.0, mesh_both=True, max_vertices=100000, seed=0)` 在单位周期立方体 [0,1)^3 内生成原生 CGAL 周期四面体网格。
 
@@ -621,7 +621,7 @@
 
 ## sindre_cgal.planar_edge_flip
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_edge_flip.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_edge_flip.py)
 
 - 类 `PlanarEdgeFlipResult` 翻转后的面、对边邻面、变更行号和新对角线。
 - `flip_planar_triangulation_edge(vertices, faces, edge)` 只翻转既有二维三角剖分的一条内边，不重新三角化或移动顶点。
@@ -630,7 +630,7 @@
 
 ## sindre_cgal.planar_mold_casting
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_mold_casting.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_mold_casting.py)
 
 - `get_mold_pullout_edges(polygon, directions)` 返回每个平移方向的脱模出口边原始编号，不能脱模时为 -1。
 - `get_mold_pullout_ranges(polygon)` 返回 (top_edges, boundary_directions, boundary_refs)。
@@ -639,7 +639,7 @@
 
 ## sindre_cgal.planar_nef
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_nef.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_nef.py)
 
 - 类 `PlanarNefSet` 可组合的精确平面集合，仅对外提供数组构造及批量成员查询。
   - `__init__(self, native)`
@@ -654,7 +654,7 @@
 
 ## sindre_cgal.planar_optimization
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_optimization.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_optimization.py)
 
 - `get_maximum_inscribed_polygon(points, k, *, objective='area')` 返回凸包上面积或周长最大的 k 边形，有序输出原始点行号。
 - `get_largest_empty_rectangle(points, bounds)` 返回给定轴对齐区域内最大的轴对齐空矩形，点可落在边界上。
@@ -663,7 +663,7 @@
 
 ## sindre_cgal.planar_point_set
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_point_set.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_point_set.py)
 
 - 类 `PlanarPointSet` 管理二维点并重复查询闭三角形与轴对齐矩形。
   - `__init__(self, points)`
@@ -676,7 +676,7 @@
 
 ## sindre_cgal.planar_polygons
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_polygons.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_polygons.py)
 
 - `repair_polygon(ring, *, rule='even_odd')` 修复自交二维轮廓，返回 [[外环, 孔, ...], ...]，不重复首点。
 - `polygon_boolean(left, right, *, operation)` 计算两个多面域的并、交、差或异或。
@@ -688,7 +688,7 @@
 
 ## sindre_cgal.planar_segments
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/planar_segments.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_segments.py)
 
 - `has_segment_intersections(segments, *, include_shared_endpoints=False)` 用扫描线判定任意一对线段相交；默认不计两端点恰好相接。
 - `get_segment_intersection_points(segments, *, include_endpoints=False)` 返回 N×2 精确扫描得到的事件点；默认省略仅共享端点。
@@ -699,7 +699,7 @@
 
 ## sindre_cgal.point_distance_bounds
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/point_distance_bounds.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/point_distance_bounds.py)
 
 - `get_point_distance_bounds(left, right)` 返回逐点欧氏距离的最窄 float64 闭区间 [..., 2]，与坐标同单位。
 - `compare_point_distances(left, right, radius)` 精确比较逐点欧氏距离与有限非负半径，返回 int8 的 -1、0、+1。
@@ -708,7 +708,7 @@
 
 ## sindre_cgal.point_geometry
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/point_geometry.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/point_geometry.py)
 
 - `convex_hull_indices(points)` 返回点集凸包，不复制顶点，支持二维和三维坐标。
 - `tetrahedralize_points(points, *, weights=None)` 返回原始点索引构成的正向四面体，仅用于无边界约束的点集。
@@ -719,7 +719,7 @@
 
 ## sindre_cgal.point_orthtree
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/point_orthtree.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/point_orthtree.py)
 
 - `partition_points(points, *, max_depth=10, max_points=20)` 按格子容量构建四叉树/八叉树，返回 (bounds, parent, children, point_leaf)。
 
@@ -727,7 +727,7 @@
 
 ## sindre_cgal.pointset_scales
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/pointset_scales.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/pointset_scales.py)
 
 - `get_average_point_spacing(points, neighbors=6)` 返回 CGAL 的全局平均欧氏邻距，单位与坐标相同。
 - `get_local_point_scales(points, queries=None)` 返回查询位置的 (估计邻居数, 局部半径) 原生 CGAL 数组。
@@ -736,7 +736,7 @@
 
 ## sindre_cgal.polygon_gluings
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/polygon_gluings.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polygon_gluings.py)
 
 - 类 `GluedPolygonTopology` 侧边和整体拓扑；所有索引/计数为 int32。
 - `analyze_polygon_edge_gluings(side_counts, pairings=None)` 按需反向粘接抽象多边形的侧边，返回商曲面拓扑。
@@ -745,7 +745,7 @@
 
 ## sindre_cgal.polygon_mesh_connectivity
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/polygon_mesh_connectivity.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polygon_mesh_connectivity.py)
 
 - 类 `PolygonMeshConnectivity` 整型半边表、输入面环对照、顶点出边扇区。
 - `get_polygon_mesh_connectivity(vertices, face_offsets, face_vertices)` 查询三角面与任意多边形面混合网格的半边、面环、顶点扇区。
@@ -754,7 +754,7 @@
 
 ## sindre_cgal.polygon_queries
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/polygon_queries.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polygon_queries.py)
 
 - 类 `PolygonProperties` 二维闭环简单性、凸性、有向面积与方向。
 - `get_polygon_properties(ring)` 返回无孔二维闭环属性；内部使用 CGAL 精确算术。
@@ -764,7 +764,7 @@
 
 ## sindre_cgal.polyhedral_facet_split
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/polyhedral_facet_split.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polyhedral_facet_split.py)
 
 - `split_polyhedral_facet(vertices, face_offsets, face_vertices, facet_id, endpoint_a, endpoint_b)` 返回新面的 CSR 偏移、角点索引和各面的原始行号。
 
@@ -772,7 +772,7 @@
 
 ## sindre_cgal.polylines
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/polylines.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polylines.py)
 
 - `simplify_polylines(polylines: List[PointsList], threshold: float) -> List[NDArray]` Simplify multiple polylines using Douglas-Peucker algorithm.
 - `simplify_polyline(polyline: PointsList, threshold: float) -> NDArray` Simplify a single polyline using Douglas-Peucker algorithm.
@@ -785,7 +785,7 @@
 
 ## sindre_cgal.polynomial_algorithms
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/polynomial_algorithms.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polynomial_algorithms.py)
 
 - `get_polynomial_gcd(left, right)` 返回两个一元多项式的首一最大公因子；系数由常数项起排列。
 - `square_free_decompose(coefficients)` 返回 (leading, factors, multiplicities)，满足 leading * ∏ factors[i]**multiplicities[i]。
@@ -794,7 +794,7 @@
 
 ## sindre_cgal.projection
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/projection.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/projection.py)
 
 - `project_mesh_on_mesh(mesh_source: VerticesFaces, mesh_target: VerticesFaces) -> VerticesFaces` Project mesh_source vertices onto mesh_target surface.
 - `pull_mesh_on_mesh(mesh_source: VerticesFaces, mesh_target: VerticesFaces) -> VerticesFaces` Pull mesh_source vertices onto mesh_target surface using mesh_source normals.
@@ -805,7 +805,7 @@
 
 ## sindre_cgal.reconstruction
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/reconstruction.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/reconstruction.py)
 
 - `advancing_front_surface_reconstruction(points, *, radius_ratio_bound=5.0, beta=0.52)` 从无须法线的点集重建三角曲面，返回 (M,3) 原始顶点行索引。
 - `scale_space_surface_reconstruction(points, *, iterations=2, smoothing_radius=None, max_edge_length=0.0, radius_ratio_bound=5.0, beta=0.52, mesher='advancing_front', alpha_radius=None, force_manifold=False)` 对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引。
@@ -823,7 +823,7 @@
 
 ## sindre_cgal.repair
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/repair.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/repair.py)
 
 - `get_self_intersections(vertices, faces)` 返回 (K, 2) 原始面索引，退化面按 CGAL 约定为 (i,i)。
 - `has_self_intersections(vertices, faces)` 判断三角面集合是否存在自相交或退化面。
@@ -837,7 +837,7 @@
 
 ## sindre_cgal.rounded_offsets_2
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/rounded_offsets_2.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/rounded_offsets_2.py)
 
 - 类 `RoundedOffsetLoop` 环由统一的有向边数据表示。
 - `approximated_disk_offset(polygon, radius, *, error_bound)` 用 CGAL 有误差界的圆盘偏移扩大 [外环, 孔, ...]，保留圆弧。
@@ -847,7 +847,7 @@
 
 ## sindre_cgal.segment_arrangement
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/segment_arrangement.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segment_arrangement.py)
 
 - 类 `SegmentArrangementGeometry` 排列图的坐标和整型连接表。
 - 类 `SegmentArrangement2` 从 (N,2,2) 线段建立原生 CGAL 二维排列。
@@ -859,7 +859,7 @@
 
 ## sindre_cgal.segment_delaunay
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/segment_delaunay.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segment_delaunay.py)
 
 - 类 `SegmentDelaunayGraph2` 构建可重复查询的点/线段图，输入点 (N,2)、线段 (M,2,2)。
   - `__init__(self, points=None, segments=None, *, metric='euclidean')`
@@ -871,7 +871,7 @@
 
 ## sindre_cgal.segment_envelope
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/segment_envelope.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segment_envelope.py)
 
 - `get_segment_envelope(segments, *, side='lower')` 返回 (intervals, events, interval_offsets, interval_ids, event_offsets, event_ids)。
 
@@ -879,7 +879,7 @@
 
 ## sindre_cgal.segmentation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/segmentation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segmentation.py)
 
 - `get_shape_diameter(mesh, *, rays=25, cone_angle=120.0, normalized=True)` 返回朝外封闭曲面的逐面形状直径，用输入面的原始顺序。
 - `segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26)` 按形状直径切分曲面，返回逐面分区标签及实际分区数量。
@@ -888,7 +888,7 @@
 
 ## sindre_cgal.shape_detection
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/shape_detection.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_detection.py)
 
 - `detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10)` 以 CGAL 近邻区域增长找平面，返回 (labels, planes)。
 
@@ -896,7 +896,7 @@
 
 ## sindre_cgal.shape_ransac
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/shape_ransac.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_ransac.py)
 
 - 类 `PlaneModel` 单位法向和平面常数；方程为 normal · x + offset = 0。
 - 类 `SphereModel` 球心与半径，使用原坐标单位。
@@ -909,7 +909,7 @@
 
 ## sindre_cgal.shape_regularization
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/shape_regularization.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_regularization.py)
 
 - `regularize_planes(points, planes, labels, *, parallel=True, orthogonal=False, coplanar=True, symmetry_axis=None, max_angle=10.0, max_offset=0.01)` 正规化已拟合的三维平面关系，返回同顺序 (M,4) 系数。
 - `regularize_contour_2d(contour, *, max_offset, closed=True, method='multiple', max_angle=10.0, min_edge_length=0.0)` 正规化二维有序轮廓的近似平行、正交与共线关系，返回 (K,2) 浮点坐标。
@@ -918,7 +918,7 @@
 
 ## sindre_cgal.simplex_sampling
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/simplex_sampling.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/simplex_sampling.py)
 
 - `sample_triangle_mesh(vertices, faces, count, *, seed=0)` 按面积在二维三角形或三维三角面上均匀、有放回地采样。
 - `sample_tetrahedral_mesh(vertices, tetrahedra, count, *, seed=0)` 按绝对体积在四面体内均匀、有放回地采样。
@@ -927,7 +927,7 @@
 
 ## sindre_cgal.simplification
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/simplification.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/simplification.py)
 
 - `simplify_mesh(mesh, edge_ratio, *, preserve_boundary=True, feature_edges=None)` 按目标边数比例减面，返回新的 (vertices, faces)。
 
@@ -935,7 +935,7 @@
 
 ## sindre_cgal.skeletonization
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/skeletonization.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/skeletonization.py)
 
 - `get_mesh_skeleton_graph(mesh: VerticesFaces) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]` 返回骨架点 (K,3)、索引边 (L,2) 和逐骨架点的原顶点索引。
 - `mesh_skeleton(mesh: VerticesFaces) -> PolylinesNumpySkeleton` 以原有的端点坐标列表返回曲线骨架的边。
@@ -945,7 +945,7 @@
 
 ## sindre_cgal.skin_surface
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/skin_surface.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/skin_surface.py)
 
 - `generate_skin_surface(centers, weights, *, shrink_factor=0.5, grow_balls=True, subdivisions=0, max_faces=300000)` 从 (N,3) 球心及 N 个正平方半径生成 Skin Surface。
 
@@ -953,7 +953,7 @@
 
 ## sindre_cgal.slicer
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/slicer.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/slicer.py)
 
 - `slice_mesh_planes(mesh: VerticesFaces, planes: list[Plane]) -> PolylinesNumpy` Slice a mesh by a list of planes.
 
@@ -961,7 +961,7 @@
 
 ## sindre_cgal.solid_minkowski
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/solid_minkowski.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/solid_minkowski.py)
 
 - `get_minkowski_sum(left, right)` 接受两个一致朝外的闭合三角壳，返回和体的顶点/三角面数组。
 
@@ -969,7 +969,7 @@
 
 ## sindre_cgal.sorted_pair_sums
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/sorted_pair_sums.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/sorted_pair_sums.py)
 
 - `get_pair_sum_lower_bound(left, right, threshold)` 返回不小于阈值的最小 a[i]+b[j] 及原始索引 (sum, i, j)。
 
@@ -977,7 +977,7 @@
 
 ## sindre_cgal.spanners
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/spanners.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spanners.py)
 
 - `get_cone_graph(points, *, method='theta', cones=6, direction=(1, 0), selection='all')` 返回 (原始点行号的无向边 Mx2, 欧氏边长 M)。
 
@@ -985,7 +985,7 @@
 
 ## sindre_cgal.spatial
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/spatial.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spatial.py)
 
 - 类 `TriangleAABBTree` 复制三角形数据并建立 AABB 树，可重复查询，允许开口网格。
   - `__init__(self, vertices, faces)`
@@ -1005,7 +1005,7 @@
 
 ## sindre_cgal.spatial_nef
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/spatial_nef.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spatial_nef.py)
 
 - 类 `SpatialNefSet` 原生三维 Nef 集合。按输入 float64 的精确二进制有理值计算。
   - `__init__(self, native)`
@@ -1023,7 +1023,7 @@
 
 ## sindre_cgal.spatial_sorting
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/spatial_sorting.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spatial_sorting.py)
 
 - `get_spatial_sort_order(points, *, method='hilbert', pivot='median')` 返回原始点的行号排列；不改变坐标，重复行、退化轴均可保留。
 
@@ -1031,7 +1031,7 @@
 
 ## sindre_cgal.spherical_intersections
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/spherical_intersections.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spherical_intersections.py)
 
 - `intersect_spheres(first, second)` 返回 (points, circles, coincident)，球面为 (cx,cy,cz,r)，r>0。
 - `intersect_plane_sphere(plane, sphere)` 返回 (points, circles)，结果格式与两球面相同但没有重合状态。
@@ -1042,7 +1042,7 @@
 
 ## sindre_cgal.straight_skeleton_2
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/straight_skeleton_2.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/straight_skeleton_2.py)
 
 - `graph_from_skeleton_data(points: VerticesNumpy, indices: IntNx1, edges: IntNx2, edge_types: IntNx1) -> Graph` Create a graph from the skeleton data.
 - `interior_straight_skeleton(points, as_graph=True) -> Union[Graph, Tuple[VerticesNumpy, IntNx1, IntNx2, IntNx1]]` Compute the skeleton of a 2D polygon.
@@ -1056,7 +1056,7 @@
 
 ## sindre_cgal.streamlines
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/streamlines.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/streamlines.py)
 
 - 类 `StreamlineStop` 沿种子每个方向的停止原因。
 - `trace_streamlines(field, seeds, *, origin=(0, 0), spacing=(1, 1), step=None, max_steps=1024, direction='both')` 从种子追踪流线，返回 (list_of_polylines, stop_codes)。
@@ -1065,7 +1065,7 @@
 
 ## sindre_cgal.subdivision
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/subdivision.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/subdivision.py)
 
 - `mesh_subdivide_catmull_clark(mesh: tuple[Sequence, Sequence[Sequence[int]] | np.ndarray], k=1) -> tuple[np.ndarray, np.ndarray | list[list[int]]]` Subdivide a mesh with the Catmull Clark scheme.
 - `mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy` Subdivide a mesh with the Loop scheme.
@@ -1075,7 +1075,7 @@
 
 ## sindre_cgal.surface_approximation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/surface_approximation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_approximation.py)
 
 - 类 `SurfaceApproximation` 原面标签、L2,1 代理法向、可选网格及提取状态。
 - `approximate_surface_vsa(mesh, *, max_proxies, iterations=20, min_error_drop=0.0, seeding='hierarchical', reconstruct=False, subdivision_ratio=5.0, optimize_anchors=True)` 以 CGAL Variational Shape Approximation 拟合三角曲面的法向代理。
@@ -1084,7 +1084,7 @@
 
 ## sindre_cgal.surface_cycle_topology
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/surface_cycle_topology.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_cycle_topology.py)
 
 - 类 `SurfaceCycleTopology` 复用单个连通、闭合、定向流形三角网格的拓扑索引。
   - `__init__(self, vertices, faces)`
@@ -1095,7 +1095,7 @@
 
 ## sindre_cgal.surface_differentials
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/surface_differentials.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_differentials.py)
 
 - `fit_surface_jet(points, normal, *, degree=2, order=2)` 返回 (origin, frame, coefficients, condition_number)。
 
@@ -1103,7 +1103,7 @@
 
 ## sindre_cgal.surface_ridges
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/surface_ridges.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_ridges.py)
 
 - 类 `RidgeType` CGAL 原生曲线类型，与返回的类型数组值对应。
 - `get_surface_ridges(mesh, curvatures, extremalities, maximal_directions, minimal_directions, *, kind='max', ridge_tests=None)` 在带边界或封闭的有向流形三角网格上追踪 CGAL 脊线。
@@ -1112,7 +1112,7 @@
 
 ## sindre_cgal.tetrahedral_complex
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/tetrahedral_complex.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/tetrahedral_complex.py)
 
 - `get_tetrahedral_incidence(vertices, cells)` 返回已有共形四面体网格的有向面、邻接和边星，不重建网格。
 
@@ -1120,7 +1120,7 @@
 
 ## sindre_cgal.tetrahedral_remeshing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/tetrahedral_remeshing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/tetrahedral_remeshing.py)
 
 - `remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *, labels=None, iterations=1, remesh_boundaries=False)` 等向重网格化已有体网格，返回 (顶点, 四面体, 材料编号)。
 
@@ -1128,7 +1128,7 @@
 
 ## sindre_cgal.transport_reconstruction
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/transport_reconstruction.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/transport_reconstruction.py)
 
 - `reconstruct_pointset_2d(points, *, masses=None, target_vertices=None, max_collapses=None, wasserstein_tolerance=None, relocation_steps=0)` 返回 (vertices, edges, isolated, source_rows, stats)；可表示开放曲线、点和分支。
 
@@ -1136,7 +1136,7 @@
 
 ## sindre_cgal.triangle_envelope
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/triangle_envelope.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/triangle_envelope.py)
 
 - 类 `EnvelopeProjection` XY 投影图的顶点、边邻接和源面索引。
 - 类 `TriangleEnvelope3` 由一组三维三角形建立按 z 取极值的原生 CGAL 包络图。
@@ -1148,7 +1148,7 @@
 
 ## sindre_cgal.triangulation
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/triangulation.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/triangulation.py)
 
 - `delaunay_triangulation(points: list[Point]) -> FacesNumpy` Construct a Delaunay triangulation from a set of points.
 - `constrained_delaunay_triangulation(boundary: list[Point], points=None, holes=None, curves=None) -> VerticesFacesNumpy` 约束 Delaunay 三角剖分，自动精确拆分相交线约束。
@@ -1159,7 +1159,7 @@
 
 ## sindre_cgal.types
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/types.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/types.py)
 
 本模块提供类型别名等支撑，请参阅源码。
 
@@ -1168,7 +1168,7 @@
 
 ## sindre_cgal.volume_meshing
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/volume_meshing.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/volume_meshing.py)
 
 - `tetrahedralize_closed_surface(mesh, *, cell_size, facet_size=None, facet_distance=None, edge_size=None, facet_angle=25.0, cell_radius_edge_ratio=3.0, feature_angle=60.0, max_vertices=200000, seed=0)` 将一个外向、无自交的闭合三角壳体离散成三维四面体。
 
@@ -1176,7 +1176,7 @@
 
 ## sindre_cgal.voronoi_2
 
-[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.0/src/sindre_cgal/voronoi_2.py)
+[源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/voronoi_2.py)
 
 - 类 `VoronoiGeometry` 有限几何及原始站点的 NumPy 连接表。
 - 类 `VoronoiDiagram2` 构建欧氏点站点 Voronoi 图，允许零个点或共线输入。

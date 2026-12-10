@@ -4,10 +4,10 @@ This fork supports Windows x64 and Linux x64. Acceptance tests run on CPython 3.
 
 ## PyPI
 
-After 1.0.0 is published, install and check the wheel with CPython 3.12:
+Install and check the wheel with CPython 3.12:
 
 ```bash
-python -m pip install "sindre-cgal==1.0.0"
+python -m pip install "sindre-cgal==1.0.1"
 python -c "import sindre_cgal; print(sindre_cgal.__version__)"
 ```
 
