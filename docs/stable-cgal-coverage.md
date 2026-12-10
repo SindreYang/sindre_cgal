@@ -165,3 +165,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 批量几何谓词、最小包围和点集拟合（已实现待验收）
 
 `geometry_primitives` 一批接入三个尚未单列的 CGAL 6.2.1 包：Kernel_23 的批量二维/三维方向与外接圆球内外判断（EPECK；浮点输入的精确判定）；Bounding_volumes 的最小包围圆、三维包围球和最小面积旋转矩形（二维精确构造再转 float64，三维浮点优化并复核半径）；Principal_component_analysis 的点集最小二乘直线和平面（输出质心、单位方向和质量，不承诺方向正负）。Bounding Volumes 与 PCA 采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16 原生编译，21 项专项通过；35,947 点 Bunny 的三维球复核无遗漏，二维投影可求包围矩形。全量双平台回归待执行。
+
+## 二维 Minkowski 和、内接优化、锥图（已实现待双平台验收）
+
+- [Minkowski_sum_2](https://github.com/CGAL/cgal/tree/v6.2.1/Minkowski_sum_2)：`planar_polygons.minkowski_sum` 原生精确约简卷积；支持凹外环、孔与任意输入绕序，沿用 NumPy 环。返回 float64，检查非有限或相邻点坍缩；不以直骨架偏移或凸包代替。圆弧的严格膨胀/侵蚀另待补。
+- [Inscribed_areas](https://github.com/CGAL/cgal/tree/v6.2.1/Inscribed_areas)：`planar_optimization.get_maximum_inscribed_polygon` 以凸包为候选，返回 k 个原始点行号；面积精确、周长浮点。独立的 `get_largest_empty_rectangle` 返回给定矩形内避开点集的最大轴对齐矩形，用精确内核处理。
+- [Cone_spanners_2](https://github.com/CGAL/cgal/tree/v6.2.1/Cone_spanners_2)：`spanners.get_cone_graph` 绑定原生 Theta、Yao 图，支持参数化锥数、方位及单双号扇区，返回无向边和欧氏权重；不公开 Boost 内部容器或渲染接口。
+- 上述 CGAL 实现头为 GPL-3.0-or-later 或商业许可，不引入额外运行依赖。Windows/Linux 集中验收待执行。
+- Linux x64 CPython 3.12.16 原生编译，新增 28 项与相关旧接口 29 项均通过。含凹多边形、孔保留与消失、穷举校验内接最优和最大空矩形、Theta/Yao 与直接搜索逐边对照。

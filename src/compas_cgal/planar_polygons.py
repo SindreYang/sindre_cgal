@@ -43,3 +43,14 @@ def polygon_boolean(left, right, *, operation):
     if operation not in ("union", "intersection", "difference", "xor"):
         raise ValueError("operation must be union, intersection, difference or xor")
     return _arrays(_planar_polygons.boolean(_regions(left), _regions(right), operation))
+
+
+def minkowski_sum(left, right):
+    """计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]。
+
+    允许凹环及孔，绕序由内部统一。输出沿用布尔的 [[外环, 孔, ...]]；
+    内部精确构造，最终坐标转换为 float64。不等同于直骨架偏移。
+    """
+    from compas_cgal import _minkowski_2
+
+    return _arrays(_minkowski_2.sum(_regions([left])[0], _regions([right])[0]))
