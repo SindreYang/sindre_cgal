@@ -12,7 +12,7 @@
 | [Triangulation_on_hyperbolic_surface_2](https://doc.cgal.org/latest/Triangulation_on_hyperbolic_surface_2/index.html) | 无用户给定基本域的双曲曲面翻边/提升。 | 输入基本域或已有剖分及边配对，输出 Delaunay 化与有限提升；和曲面路径同伦是分开的操作。 |
 | [Periodic_4_hyperbolic_triangulation_2](https://doc.cgal.org/latest/Periodic_4_hyperbolic_triangulation_2/index.html) | 无 Bolza 曲面的周期双曲剖分。 | 与通用双曲曲面共用域数据及返回结构，只保留 Bolza 特有的插入/周期语义，不重复公开普通翻边。 |
 | [TDS_3](https://doc.cgal.org/latest/TDS_3/index.html) | 无 3D TDS 直接调用。 | 内部承载四面体，不导出通用 C++ 容器；索引邻接按用户查询需要纳入剖分。 |
-| [Constrained_triangulation_3](https://doc.cgal.org/latest/Constrained_triangulation_3/index.html) | 已有二维 CDT；未发现 3D 多面体面约束切成四面体。 | 保留约束面及 Steiner 点来源；不与无约束 3D Delaunay、带质量目标的体网格生成重复。 |
+| [Constrained_triangulation_3](https://doc.cgal.org/latest/Constrained_triangulation_3/index.html) | 已有单闭壳 `get_constrained_tetrahedralization`，保留壳内外掩码、约束子面及 Steiner 点来源。 | 不重复质量导向 Mesh_3；暂不公开内部/开放约束或多壳。 |
 | [Periodic_3_triangulation_3](https://doc.cgal.org/latest/Periodic_3_triangulation_3/index.html) | 无周期 3D Delaunay/regular。 | 与二维周期合同共用规则，四面体的整数平移偏移不能省；支持范围以上游实际度量为准。 |
 | [Triangulation](https://doc.cgal.org/latest/Triangulation/index.html) | 只有专用低维实现。 | 补 dD Delaunay/regular 与凸包边界读取；优先通用索引输入，不替换已有效的 2D 接口。 |
 | [Alpha_shapes_2](https://doc.cgal.org/latest/Alpha_shapes_2/index.html) | 2D Delaunay 已有，未见 Alpha 分类。 | 补固定 α 的点/边/面分类、边界及阈值变化；共用剖分数据，不把凸包或外包络计入。 |

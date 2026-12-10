@@ -8,7 +8,7 @@
 | [Segment_Delaunay_graph_Linf_2](https://doc.cgal.org/latest/Segment_Delaunay_graph_Linf_2/) | 未见 L∞ 线段站点。 | 与线段站点共用坐标和索引合同，度量作为选项；不要把 L∞ 误当作欧氏最近结果或普通点 KNN。 |
 | [Apollonius_graph_2](https://doc.cgal.org/latest/Apollonius_graph_2/) | 已接入 `apollonius.ApolloniusGraph2` 的加性有权最近站点、可见/隐藏站点与邻接。 | 加性欧氏距离减权重，与基于平方距离减权重的 power 图独立。 |
 | [Voronoi_diagram_2](https://doc.cgal.org/latest/Voronoi_diagram_2/) | 点 Delaunay 已有；trimesh_dual 是三维曲面异类对偶，不是二维 Voronoi。 | 共享已有点三角化语义与站点数组转换，补可消费的平面单元/边和所属站点；对偶适配器不单出容器。 |
-| [Point_set_2](https://doc.cgal.org/latest/Point_set_2/) | 未公开可维护二维点集的范围或邻居查询；现有 CDT 只返回剖分。 | 先与统一点查询合并重叠；只有动态更新或二维几何范围等实质不同的合同才单列。 |
+| [Point_set_2](https://doc.cgal.org/latest/Point_set_2/) | 已有 `planar_point_set.PlanarPointSet`，可插删并返回闭三角形或闭矩形内原点行号；重合点共享几何点，编号独立。 | 不重复现有 KNN 或圆范围查询。 |
 | [Interval_skip_list](https://doc.cgal.org/latest/Interval_skip_list/) | 已有 `interval_index.IntervalIndex` 一维区间包含查询和增量插删。 | 各端点分别开闭，CSR 返回稳定区间编号；不复制 d 维盒配对。 |
 | [Spatial_searching](https://doc.cgal.org/latest/Spatial_searching/) | 平均间距、PCA 法线等内部使用邻域，但无面向点坐标的可复用 KNN。AABB 解决的是连续线段或三角面，不是点样本。 | 统一点查询，区分最近/最远、精确/近似及范围，返回原点号与定义清楚的距离；只按可验证的模式扩充。 |
 | [SearchStructures](https://doc.cgal.org/latest/SearchStructures/) | 无高维轴对齐范围树/矩形刺查询。 | 与点范围共享输出；如需维护区间/盒并用点反查，按盒查询合同实现，不再做同义的点范围 API。 |

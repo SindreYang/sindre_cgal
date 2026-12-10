@@ -14,7 +14,7 @@
 | [Kernel_23](https://doc.cgal.org/latest/Kernel_23/index.html) | 已有 EPICK/EPECK，补基础批量谓词与几何交集，已公开网格查询不重做。 |
 | [Kernel_d](https://doc.cgal.org/latest/Kernel_d/index.html) | 无 dD 线性谓词/交集；与低维共用数组合同，不外露内核。 |
 | [Circular_kernel_2](https://doc.cgal.org/latest/Circular_kernel_2/index.html) | 已有 `circular_intersections` 中的圆交、直线圆交和圆弧交（可返回重叠弧），未暴露曲边排列。 |
-| [Circular_kernel_3](https://doc.cgal.org/latest/Circular_kernel_3/index.html) | 无球、圆、弧交集；不是球面三角化。 |
+| [Circular_kernel_3](https://doc.cgal.org/latest/Circular_kernel_3/index.html) | 已有 `spherical_intersections` 球交、平面球交、直线/线段球交、圆球交；三维弧交暂未暴露。 |
 | [Polyhedron](https://doc.cgal.org/latest/Polyhedron/index.html) | 已有 Polyhedron_3 转换与 Poisson 内部使用，不另建容器。 |
 | [HalfedgeDS](https://doc.cgal.org/latest/HalfedgeDS/index.html) | 半边表示在内部；请求拓扑时返回索引。 |
 | [Combinatorial_map](https://doc.cgal.org/latest/Combinatorial_map/index.html) | 可定向胞腔容器为内部依赖；拓扑结果由算法返回。 |
@@ -22,10 +22,10 @@
 | [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 胞腔空间划分、跨维邻接有独立价值；和动态空间划分统一结果，不外露容器。 |
 | [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 既有网格布尔不支持 Nef 的低维、开闭或无界语义；只补区别部分。 |
 | [Convex_decomposition_3](https://doc.cgal.org/latest/Convex_decomposition_3/index.html) | 已有 `convex_decomposition.decompose_convex_pieces` 的单闭壳精确凸分解与体积验证；多壳及体内分区仍未暴露。 |
-| [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 闭合体 Minkowski 和缺失；可复用 Nef 与凸分解，不能用并集替代。 |
+| [Minkowski_sum_3](https://doc.cgal.org/latest/Minkowski_sum_3/index.html) | 已有 `solid_minkowski.get_minkowski_sum` 的闭壳精确 Minkowski 和，复用壳验证；不是并集，不暴露无界或多壳输出。 |
 | [Ridges_3](https://doc.cgal.org/latest/Ridges_3/index.html) | `surface_ridges.get_surface_ridges` 已从给定主曲率、主方向与导数提取脊线；脐点检测暂未暴露。 |
 | [Jet_fitting_3](https://doc.cgal.org/latest/Jet_fitting_3/index.html) | Jet 平滑仍归点集处理；`surface_differentials.fit_surface_jet` 已提供主曲率、主方向和三四阶 Monge 系数。 |
-| [Stream_lines_2](https://doc.cgal.org/latest/Stream_lines_2/index.html) | 无二维数值向量场流线；只补积分/布局的几何结果，不做显示。 |
+| [Stream_lines_2](https://doc.cgal.org/latest/Stream_lines_2/index.html) | 已有 `streamlines.trace_streamlines` 的二维规则向量场种子流线；不含自动布种、显示或物理时间积分。 |
 | [Classification](https://doc.cgal.org/latest/Classification/index.html) | 没有监督几何分类；形状检测与分割不等价，先明确特征和标签合同。 |
 | [Bounding_volumes](https://doc.cgal.org/latest/Bounding_volumes/index.html) | 现有 AABB 不是最小包围圆、球、椭球或二维定向包围；共用包围体查询。 |
 | [Inscribed_areas](https://doc.cgal.org/latest/Inscribed_areas/index.html) | 无最大面积/周长内接 k 边形；复用凸包并返回原点索引。 |
@@ -39,6 +39,6 @@
 | [Weights](https://doc.cgal.org/latest/Weights/index.html) | 热法内部用权重；可重用边/角权重的数值输出是独立用途，不重做求解器。 |
 | [Cone_spanners_2](https://doc.cgal.org/latest/Cone_spanners_2/index.html) | 无 Theta/Yao 锥形稀疏图；候选输出边与权重，不包含绘图。 |
 | [Circulator](https://doc.cgal.org/latest/Circulator/index.html) | 句柄和循环访问器是实现细节，必要时返回邻接索引。 |
-| [Generator](https://doc.cgal.org/latest/Generator/index.html) | 可控采样、扰动和退化用例生成有独立几何用途；与表面采样共用合同。 |
+| [Generator](https://doc.cgal.org/latest/Generator/index.html) | 已有 `simplex_sampling` 三角面按面积、四面体按体积采样，附来源索引和种子；其他分布未外露。 |
 | [Miscellany](https://doc.cgal.org/latest/Miscellany/index.html) | 计时、哈希、并查集是通用设施，不另公开。 |
 | [Stream_support](https://doc.cgal.org/latest/Stream_support/index.html) | 流式读写及格式化不加，输入仍用原生数组。 |

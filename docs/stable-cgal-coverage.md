@@ -246,3 +246,14 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Circular_kernel_2](https://github.com/CGAL/cgal/tree/v6.2.1/Circular_kernel_2)：`circular_intersections` 直接提供圆/圆、无界直线/圆、圆弧/圆弧交集。区分相切、重合与多段重叠；交点精确确定后才转 float64，不允许不同点在舍入后合并。5,000 组随机圆对与解析检查一致；覆盖尺度 1e-200 到 1e200。22 项专项通过。
 - [Interval_skip_list](https://github.com/CGAL/cgal/tree/v6.2.1/Interval_skip_list)：`interval_index.IntervalIndex` 提供一维批量点到区间包含查询，支持每一侧独立闭/开、重复区间，以及动态增删。CSR 命中为稳定编号，不做 epsilon 位移。60,000 个输入区间的 60,004 次查询得到 240,000 个命中，与解析结果一致；29 项专项通过。
 - CGAL 实现皆为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：51 项新增、60 项相关回归通过；全量 Windows/Linux 验收待执行。
+
+## 三维实体和、球面求交、采样与数值查询（已实现待双平台验收）
+
+- [Minkowski_sum_3](https://github.com/CGAL/cgal/tree/v6.2.1/Minkowski_sum_3)：`solid_minkowski.get_minkowski_sum` 使用精确 Nef 计算两个闭壳固体的集合和，支持非凸，复查各轴极值和 float64 壳体。输出多壳或不可无退化转换时明确拒绝；非凸 L 形棱柱与盒的和体积为解析值 24。9 项专项。
+- [Circular_kernel_3](https://github.com/CGAL/cgal/tree/v6.2.1/Circular_kernel_3)：`spherical_intersections` 提供球/球、平面/球、直线或闭线段/球、圆/球的原生精确分类与交集。区分相离、相切、交圆、重合；拒绝不同交点转 float64 后合并。6,000 组随机输入与解析检查一致；20 项专项。
+- [Generator](https://github.com/CGAL/cgal/tree/v6.2.1/Generator)：`simplex_sampling` 直接使用原生三角形或四面体随机迭代器，按面积或体积有放回采样，返回原面/单元行号，支持每调用种子。Bunny 75,408 面生成 100,000 点，来源面最大偏差 6.76e-17；20 项专项。此项为 LGPL-3.0-or-later 或商业许可。
+- [Constrained_triangulation_3](https://github.com/CGAL/cgal/tree/v6.2.1/Constrained_triangulation_3)：`get_constrained_tetrahedralization` 对单闭壳给出正向有限四面体及壳内外、约束子面来源，Steiner 点为 -1，不作 Mesh_3 质量细化。官方 cross.off 生成 225 四面体（152 壳内）及 130 可追溯约束面；13 项专项。
+- [Point_set_2](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_2)：`PlanarPointSet` 支持动态插删与精确闭三角形／闭矩形范围查询；重合点在剖分内共享顶点，对外保留各自稳定编号。Bunny 投影 37,706 点的 60 次矩形查询吻合穷举；20 项专项。
+- [Stream_lines_2](https://github.com/CGAL/cgal/tree/v6.2.1/Stream_lines_2)：`trace_streamlines` 以种子和规则二维向量场调用 CGAL RK 中点积分，给出折线和边界、静止、步数上限、近闭合等停因。不含自动布种与显示。官方 39×39 向量场得到 405,796 个有限域内点；9 项专项。
+- 已计入的 [Shape_detection](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_detection) 补 `shape_ransac.detect_pointset_shapes_ransac`：Efficient RANSAC 原生拟合平面、球、圆柱、圆锥及圆环面，返回原行标签和类型化模型。使用三维邻域聚类、可复现种子；不取代既有平面区域生长。官方 926 点球面全部归于同一球、半径 9.99962；24 项专项。
+- 除另列 Generator 外采用 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：115 项新增测试、86 项相关回归通过；Windows/Linux 全量验收仍待执行。
