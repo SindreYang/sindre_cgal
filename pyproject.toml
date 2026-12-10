@@ -95,7 +95,9 @@ strict-config = false
 [tool.cibuildwheel]
 build = "cp312-*"
 build-verbosity = 3
-test-requires = ["numpy>=1.24", "compas>=2.15,<3", "pytest", "build"]
+# NumPy and COMPAS are installed with the wheel from its runtime metadata.
+# Only add the test tools here; cmd.exe interprets a second pip command with < as redirection.
+test-requires = ["pytest", "build"]
 test-command = [
     "python -c \"import struct, sys; print(sys.version); assert sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 12) and struct.calcsize('P') == 8, sys.version\"",
     "python -m pip check",
