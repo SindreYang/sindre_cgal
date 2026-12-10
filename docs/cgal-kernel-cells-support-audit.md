@@ -17,7 +17,7 @@
 | [Circular_kernel_3](https://doc.cgal.org/latest/Circular_kernel_3/index.html) | 已有 `spherical_intersections` 球交、平面球交、直线/线段球交、圆球交；三维弧交暂未暴露。 |
 | [Polyhedron](https://doc.cgal.org/latest/Polyhedron/index.html) | 已有 Polyhedron_3 转换与 Poisson 内部使用，不另建容器。 |
 | [HalfedgeDS](https://doc.cgal.org/latest/HalfedgeDS/index.html) | 半边表示在内部；请求拓扑时返回索引。 |
-| [Combinatorial_map](https://doc.cgal.org/latest/Combinatorial_map/index.html) | 可定向胞腔容器为内部依赖；拓扑结果由算法返回。 |
+| [Combinatorial_map](https://doc.cgal.org/latest/Combinatorial_map/index.html) | 已有 `analyze_polygon_edge_gluings`，原生粘接输入指定的多边形有向边，输出抽象胞腔轨道、边界环、可定向拓扑族；不暴露容器句柄。 |
 | [Generalized_map](https://doc.cgal.org/latest/Generalized_map/index.html) | 不可定向组合结构为依赖；实际算法须区分适用域。 |
 | [Linear_cell_complex](https://doc.cgal.org/latest/Linear_cell_complex/index.html) | 已有 `get_hexahedral_incidence`：验证原生六面体胞腔拼合，返回共享面和外边界、所有者及定向；不外露通用容器或空间分区。 |
 | [Nef_3](https://doc.cgal.org/latest/Nef_3/index.html) | 已有 `SpatialNefSet` 从开闭半空间构造并组合三维集合，精确区分低维、开闭和无界成员；不重复普通网格布尔。 |

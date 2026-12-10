@@ -331,3 +331,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Miscellany](https://github.com/CGAL/cgal/tree/v6.2.1/Miscellany)：`get_edge_threshold_components` 仅在给定原始边上按精确欧氏长度阈值合并，原生 Union_find 一次累积处理多半径，返回稳定原始代表行号与大小；不隐式生成最近邻图。16 项专项；4 万点格的解析计数一致。LGPL3+ 或商业许可。
 - [Number_types](https://github.com/CGAL/cgal/tree/v6.2.1/Number_types)：`point_distance_bounds` 用 CGAL MP_Float 和向外区间算点对欧氏距离认证区间，以精确运算确认邻接 float64 端点，浮点位相邻及溢出均定义；精确半径比较不把舍入相等当作真实相等。18 项专项，3,190+ 条独立有理 oracle 检查。LGPL3+ 或商业许可。
 - Linux x64 CPython 3.12.16：46 项新增及 41 项相关回归通过；以上不改变正在运行的双平台验收候选。
+
+## 抽象曲面的定向边粘接
+
+- [Combinatorial_map](https://github.com/CGAL/cgal/tree/v6.2.1/Combinatorial_map)：`analyze_polygon_edge_gluings` 从显式反向边配对构造原生二维图，输出顶点、边、面轨道、边界环、连通分量及 Euler/亏格。严格核对局部顶点链、边界和可定向流形，不依赖坐标焊接。不支持同向扭转，不暴露原生容器。4,200 四边形磁盘/环面和 250 随机真值映射均通过；LGPL-3.0-or-later 或商业许可。
+- Linux x64 CPython 3.12.16：21 项专项与 55 项相关回归通过。未改动正在执行的 PR #2 验收头。
