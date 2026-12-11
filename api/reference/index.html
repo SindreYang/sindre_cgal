@@ -1,0 +1,5646 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://sindreyang.github.io/sindre_cgal/api/reference/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../sindre_cgal.booleans/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../public/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>完整接口签名 - sindre_cgal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#python-api" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="https://github.com/SindreYang/sindre_cgal/" title="sindre_cgal" class="md-header__button md-logo" aria-label="sindre_cgal" data-md-component="logo">
+      
+  <img src="../../assets/logos/compas_icon_white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            sindre_cgal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              完整接口签名
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/SindreYang/sindre_cgal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SindreYang/sindre_cgal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/example_booleans/" class="md-tabs__link">
+          
+  
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://github.com/SindreYang/sindre_cgal/" title="sindre_cgal" class="md-nav__button md-logo" aria-label="sindre_cgal" data-md-component="logo">
+      
+  <img src="../../assets/logos/compas_icon_white.png" alt="logo">
+
+    </a>
+    sindre_cgal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/SindreYang/sindre_cgal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SindreYang/sindre_cgal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_3" id="__nav_1_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/conda_environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conda Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compiler Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/cmake_configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CMake Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/contribute/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../acknowledgements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acknowledgements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_booleans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_booleans_with_edges/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans With Edges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_booleans_with_face_source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans With Face Source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_boolean_difference_mesh_meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CSG Drilled Rounded Cube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_geodesics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geodesics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_geodesics_exact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geodesics Exact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_intersections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intersections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_isolines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Isolines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_measure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_meshing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_meshing_dual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshing Dual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_normal_estimation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Normal Estimation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_outlier_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outlier Removal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_reduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point Reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_poisson_surface_reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poisson Surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_simplify_polylines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polylines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_skeletonization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skeletonization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_skeletonization_with_mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skeletonization With Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_slicer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Slicer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Interior
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton_offset_polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Offset Polygon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton_weighted_offset_polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Weighted Offset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton_with_holes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton With Holes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_extrude/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Extrusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_subdivision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subdivision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_triangulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triangulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完整接口签名
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完整接口签名
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalalgebraic_roots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.algebraic_roots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalalpha_shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.alpha_shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalalpha_wrapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.alpha_wrapping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalapollonius" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.apollonius
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbarycentric_coordinates_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.barycentric_coordinates_3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbolza_triangulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.bolza_triangulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbooleans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.booleans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbox_index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.box_index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbox_intersection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.box_intersection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalcanonical_hyperplanes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.canonical_hyperplanes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalcircular_arrangement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.circular_arrangement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalcircular_intersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.circular_intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalconstrained_tetrahedralization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.constrained_tetrahedralization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalconvex_decomposition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.convex_decomposition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalconvex_spherical_intersection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.convex_spherical_intersection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaldeformation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.deformation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaledge_threshold_components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.edge_threshold_components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalfurthest_delaunay_nd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.furthest_delaunay_nd
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeneralized_polygon_gluings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.generalized_polygon_gluings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeodesics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geodesics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeometry_classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geometry_classification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeometry_primitives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geometry_primitives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeometry_weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geometry_weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhalfedge_face_join" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.halfedge_face_join
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhalfspace_projection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.halfspace_projection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhexahedral_complex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.hexahedral_complex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhigh_dimensional_geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.high_dimensional_geometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhyperbolic_surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.hyperbolic_surface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhyperbolic_triangulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.hyperbolic_triangulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalinterpolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.interpolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalintersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalinterval_index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.interval_index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalintrinsic_geodesics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.intrinsic_geodesics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalisolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalisolines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.isolines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalisosurfacing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.isosurfacing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalkernel_d_predicates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.kernel_d_predicates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgallabeled_volume_meshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.labeled_volume_meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgallattice_volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.lattice_volumes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmaterial_interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.material_interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmeasure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.measure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_angle_smoothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_angle_smoothing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_clipping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_clipping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_hole_filling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_hole_filling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_seams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_seams
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmeshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalparameterization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.parameterization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalperiodic_regular" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.periodic_regular
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalperiodic_volume_meshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.periodic_volume_meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_edge_flip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_edge_flip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_mold_casting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_mold_casting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_nef" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_nef
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_optimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_optimization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_point_set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_point_set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_polygons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_polygons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_segments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_segments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpoint_distance_bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.point_distance_bounds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpoint_geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.point_geometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpoint_orthtree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.point_orthtree
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpointset_scales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.pointset_scales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolygon_gluings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polygon_gluings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolygon_mesh_connectivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polygon_mesh_connectivity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolygon_queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polygon_queries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolyhedral_facet_split" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polyhedral_facet_split
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolylines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polylines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolynomial_algorithms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polynomial_algorithms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalprojection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.projection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalreconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.reconstruction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalrepair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.repair
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalrounded_offsets_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.rounded_offsets_2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegment_arrangement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segment_arrangement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegment_delaunay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segment_delaunay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegment_envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segment_envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segmentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalshape_detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.shape_detection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalshape_ransac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.shape_ransac
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalshape_regularization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.shape_regularization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsimplex_sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.simplex_sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsimplification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.simplification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalskeletonization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.skeletonization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalskin_surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.skin_surface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalslicer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.slicer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsolid_minkowski" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.solid_minkowski
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsorted_pair_sums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.sorted_pair_sums
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspanners" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spanners
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspatial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spatial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspatial_nef" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spatial_nef
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspatial_sorting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spatial_sorting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspherical_intersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spherical_intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalstraight_skeleton_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.straight_skeleton_2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalstreamlines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.streamlines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsubdivision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.subdivision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_approximation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_approximation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_cycle_topology" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_cycle_topology
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_differentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_differentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_ridges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_ridges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltetrahedral_complex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.tetrahedral_complex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltetrahedral_remeshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.tetrahedral_remeshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltransport_reconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.transport_reconstruction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltriangle_envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.triangle_envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltriangulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.triangulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltypes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalvolume_meshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.volume_meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalvoronoi_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.voronoi_2
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.booleans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.booleans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.geodesics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.geodesics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.intersections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.intersections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.isolines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.isolines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.measure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.measure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.meshing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.meshing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.polylines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.polylines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.reconstruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.skeletonization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.skeletonization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.slicer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.slicer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.straight_skeleton_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.straight_skeleton_2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.subdivision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.subdivision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.triangulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.triangulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sindre_cgal.types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalalgebraic_roots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.algebraic_roots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalalpha_shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.alpha_shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalalpha_wrapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.alpha_wrapping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalapollonius" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.apollonius
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbarycentric_coordinates_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.barycentric_coordinates_3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbolza_triangulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.bolza_triangulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbooleans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.booleans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbox_index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.box_index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalbox_intersection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.box_intersection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalcanonical_hyperplanes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.canonical_hyperplanes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalcircular_arrangement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.circular_arrangement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalcircular_intersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.circular_intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalconstrained_tetrahedralization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.constrained_tetrahedralization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalconvex_decomposition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.convex_decomposition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalconvex_spherical_intersection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.convex_spherical_intersection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaldeformation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.deformation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaledge_threshold_components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.edge_threshold_components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalfurthest_delaunay_nd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.furthest_delaunay_nd
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeneralized_polygon_gluings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.generalized_polygon_gluings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeodesics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geodesics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeometry_classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geometry_classification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeometry_primitives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geometry_primitives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalgeometry_weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.geometry_weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhalfedge_face_join" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.halfedge_face_join
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhalfspace_projection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.halfspace_projection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhexahedral_complex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.hexahedral_complex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhigh_dimensional_geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.high_dimensional_geometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhyperbolic_surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.hyperbolic_surface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalhyperbolic_triangulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.hyperbolic_triangulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalinterpolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.interpolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalintersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalinterval_index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.interval_index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalintrinsic_geodesics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.intrinsic_geodesics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalisolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalisolines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.isolines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalisosurfacing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.isosurfacing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalkernel_d_predicates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.kernel_d_predicates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgallabeled_volume_meshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.labeled_volume_meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgallattice_volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.lattice_volumes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmaterial_interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.material_interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmeasure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.measure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_angle_smoothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_angle_smoothing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_clipping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_clipping
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_hole_filling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_hole_filling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmesh_seams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.mesh_seams
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalmeshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalparameterization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.parameterization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalperiodic_regular" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.periodic_regular
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalperiodic_volume_meshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.periodic_volume_meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_edge_flip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_edge_flip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_mold_casting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_mold_casting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_nef" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_nef
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_optimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_optimization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_point_set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_point_set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_polygons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_polygons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalplanar_segments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.planar_segments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpoint_distance_bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.point_distance_bounds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpoint_geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.point_geometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpoint_orthtree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.point_orthtree
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpointset_scales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.pointset_scales
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolygon_gluings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polygon_gluings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolygon_mesh_connectivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polygon_mesh_connectivity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolygon_queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polygon_queries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolyhedral_facet_split" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polyhedral_facet_split
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolylines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polylines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalpolynomial_algorithms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.polynomial_algorithms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalprojection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.projection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalreconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.reconstruction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalrepair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.repair
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalrounded_offsets_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.rounded_offsets_2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegment_arrangement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segment_arrangement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegment_delaunay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segment_delaunay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegment_envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segment_envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsegmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.segmentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalshape_detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.shape_detection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalshape_ransac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.shape_ransac
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalshape_regularization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.shape_regularization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsimplex_sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.simplex_sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsimplification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.simplification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalskeletonization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.skeletonization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalskin_surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.skin_surface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalslicer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.slicer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsolid_minkowski" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.solid_minkowski
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsorted_pair_sums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.sorted_pair_sums
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspanners" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spanners
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspatial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spatial
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspatial_nef" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spatial_nef
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspatial_sorting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spatial_sorting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalspherical_intersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.spherical_intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalstraight_skeleton_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.straight_skeleton_2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalstreamlines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.streamlines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsubdivision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.subdivision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_approximation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_approximation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_cycle_topology" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_cycle_topology
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_differentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_differentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalsurface_ridges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.surface_ridges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltetrahedral_complex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.tetrahedral_complex
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltetrahedral_remeshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.tetrahedral_remeshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltransport_reconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.transport_reconstruction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltriangle_envelope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.triangle_envelope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltriangulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.triangulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgaltypes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalvolume_meshing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.volume_meshing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sindre_cgalvoronoi_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sindre_cgal.voronoi_2
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="python-api">Python API 签名<a class="headerlink" href="#python-api" title="Permanent link">¤</a></h1>
+<p>下列签名由当前发行源码生成。详细参数、拓扑前置条件和异常见链接内的函数文档。</p>
+<ul>
+<li><a href="#sindre_cgal-algebraic_roots">sindre_cgal.algebraic_roots</a></li>
+<li><a href="#sindre_cgal-alpha_shape">sindre_cgal.alpha_shape</a></li>
+<li><a href="#sindre_cgal-alpha_wrapping">sindre_cgal.alpha_wrapping</a></li>
+<li><a href="#sindre_cgal-apollonius">sindre_cgal.apollonius</a></li>
+<li><a href="#sindre_cgal-barycentric_coordinates_3">sindre_cgal.barycentric_coordinates_3</a></li>
+<li><a href="#sindre_cgal-bolza_triangulation">sindre_cgal.bolza_triangulation</a></li>
+<li><a href="#sindre_cgal-booleans">sindre_cgal.booleans</a></li>
+<li><a href="#sindre_cgal-box_index">sindre_cgal.box_index</a></li>
+<li><a href="#sindre_cgal-box_intersection">sindre_cgal.box_intersection</a></li>
+<li><a href="#sindre_cgal-canonical_hyperplanes">sindre_cgal.canonical_hyperplanes</a></li>
+<li><a href="#sindre_cgal-circular_arrangement">sindre_cgal.circular_arrangement</a></li>
+<li><a href="#sindre_cgal-circular_intersections">sindre_cgal.circular_intersections</a></li>
+<li><a href="#sindre_cgal-constrained_tetrahedralization">sindre_cgal.constrained_tetrahedralization</a></li>
+<li><a href="#sindre_cgal-convex_decomposition">sindre_cgal.convex_decomposition</a></li>
+<li><a href="#sindre_cgal-convex_spherical_intersection">sindre_cgal.convex_spherical_intersection</a></li>
+<li><a href="#sindre_cgal-deformation">sindre_cgal.deformation</a></li>
+<li><a href="#sindre_cgal-edge_threshold_components">sindre_cgal.edge_threshold_components</a></li>
+<li><a href="#sindre_cgal-furthest_delaunay_nd">sindre_cgal.furthest_delaunay_nd</a></li>
+<li><a href="#sindre_cgal-generalized_polygon_gluings">sindre_cgal.generalized_polygon_gluings</a></li>
+<li><a href="#sindre_cgal-geodesics">sindre_cgal.geodesics</a></li>
+<li><a href="#sindre_cgal-geometry_classification">sindre_cgal.geometry_classification</a></li>
+<li><a href="#sindre_cgal-geometry_primitives">sindre_cgal.geometry_primitives</a></li>
+<li><a href="#sindre_cgal-geometry_weights">sindre_cgal.geometry_weights</a></li>
+<li><a href="#sindre_cgal-halfedge_face_join">sindre_cgal.halfedge_face_join</a></li>
+<li><a href="#sindre_cgal-halfspace_projection">sindre_cgal.halfspace_projection</a></li>
+<li><a href="#sindre_cgal-hexahedral_complex">sindre_cgal.hexahedral_complex</a></li>
+<li><a href="#sindre_cgal-high_dimensional_geometry">sindre_cgal.high_dimensional_geometry</a></li>
+<li><a href="#sindre_cgal-hyperbolic_surface">sindre_cgal.hyperbolic_surface</a></li>
+<li><a href="#sindre_cgal-hyperbolic_triangulation">sindre_cgal.hyperbolic_triangulation</a></li>
+<li><a href="#sindre_cgal-interpolation">sindre_cgal.interpolation</a></li>
+<li><a href="#sindre_cgal-intersections">sindre_cgal.intersections</a></li>
+<li><a href="#sindre_cgal-interval_index">sindre_cgal.interval_index</a></li>
+<li><a href="#sindre_cgal-intrinsic_geodesics">sindre_cgal.intrinsic_geodesics</a></li>
+<li><a href="#sindre_cgal-isolation">sindre_cgal.isolation</a></li>
+<li><a href="#sindre_cgal-isolines">sindre_cgal.isolines</a></li>
+<li><a href="#sindre_cgal-isosurfacing">sindre_cgal.isosurfacing</a></li>
+<li><a href="#sindre_cgal-kernel_d_predicates">sindre_cgal.kernel_d_predicates</a></li>
+<li><a href="#sindre_cgal-labeled_volume_meshing">sindre_cgal.labeled_volume_meshing</a></li>
+<li><a href="#sindre_cgal-lattice_volumes">sindre_cgal.lattice_volumes</a></li>
+<li><a href="#sindre_cgal-material_interfaces">sindre_cgal.material_interfaces</a></li>
+<li><a href="#sindre_cgal-measure">sindre_cgal.measure</a></li>
+<li><a href="#sindre_cgal-mesh_angle_smoothing">sindre_cgal.mesh_angle_smoothing</a></li>
+<li><a href="#sindre_cgal-mesh_clipping">sindre_cgal.mesh_clipping</a></li>
+<li><a href="#sindre_cgal-mesh_hole_filling">sindre_cgal.mesh_hole_filling</a></li>
+<li><a href="#sindre_cgal-mesh_seams">sindre_cgal.mesh_seams</a></li>
+<li><a href="#sindre_cgal-meshing">sindre_cgal.meshing</a></li>
+<li><a href="#sindre_cgal-parameterization">sindre_cgal.parameterization</a></li>
+<li><a href="#sindre_cgal-periodic_regular">sindre_cgal.periodic_regular</a></li>
+<li><a href="#sindre_cgal-periodic_volume_meshing">sindre_cgal.periodic_volume_meshing</a></li>
+<li><a href="#sindre_cgal-planar_edge_flip">sindre_cgal.planar_edge_flip</a></li>
+<li><a href="#sindre_cgal-planar_mold_casting">sindre_cgal.planar_mold_casting</a></li>
+<li><a href="#sindre_cgal-planar_nef">sindre_cgal.planar_nef</a></li>
+<li><a href="#sindre_cgal-planar_optimization">sindre_cgal.planar_optimization</a></li>
+<li><a href="#sindre_cgal-planar_point_set">sindre_cgal.planar_point_set</a></li>
+<li><a href="#sindre_cgal-planar_polygons">sindre_cgal.planar_polygons</a></li>
+<li><a href="#sindre_cgal-planar_segments">sindre_cgal.planar_segments</a></li>
+<li><a href="#sindre_cgal-point_distance_bounds">sindre_cgal.point_distance_bounds</a></li>
+<li><a href="#sindre_cgal-point_geometry">sindre_cgal.point_geometry</a></li>
+<li><a href="#sindre_cgal-point_orthtree">sindre_cgal.point_orthtree</a></li>
+<li><a href="#sindre_cgal-pointset_scales">sindre_cgal.pointset_scales</a></li>
+<li><a href="#sindre_cgal-polygon_gluings">sindre_cgal.polygon_gluings</a></li>
+<li><a href="#sindre_cgal-polygon_mesh_connectivity">sindre_cgal.polygon_mesh_connectivity</a></li>
+<li><a href="#sindre_cgal-polygon_queries">sindre_cgal.polygon_queries</a></li>
+<li><a href="#sindre_cgal-polyhedral_facet_split">sindre_cgal.polyhedral_facet_split</a></li>
+<li><a href="#sindre_cgal-polylines">sindre_cgal.polylines</a></li>
+<li><a href="#sindre_cgal-polynomial_algorithms">sindre_cgal.polynomial_algorithms</a></li>
+<li><a href="#sindre_cgal-projection">sindre_cgal.projection</a></li>
+<li><a href="#sindre_cgal-reconstruction">sindre_cgal.reconstruction</a></li>
+<li><a href="#sindre_cgal-repair">sindre_cgal.repair</a></li>
+<li><a href="#sindre_cgal-rounded_offsets_2">sindre_cgal.rounded_offsets_2</a></li>
+<li><a href="#sindre_cgal-segment_arrangement">sindre_cgal.segment_arrangement</a></li>
+<li><a href="#sindre_cgal-segment_delaunay">sindre_cgal.segment_delaunay</a></li>
+<li><a href="#sindre_cgal-segment_envelope">sindre_cgal.segment_envelope</a></li>
+<li><a href="#sindre_cgal-segmentation">sindre_cgal.segmentation</a></li>
+<li><a href="#sindre_cgal-shape_detection">sindre_cgal.shape_detection</a></li>
+<li><a href="#sindre_cgal-shape_ransac">sindre_cgal.shape_ransac</a></li>
+<li><a href="#sindre_cgal-shape_regularization">sindre_cgal.shape_regularization</a></li>
+<li><a href="#sindre_cgal-simplex_sampling">sindre_cgal.simplex_sampling</a></li>
+<li><a href="#sindre_cgal-simplification">sindre_cgal.simplification</a></li>
+<li><a href="#sindre_cgal-skeletonization">sindre_cgal.skeletonization</a></li>
+<li><a href="#sindre_cgal-skin_surface">sindre_cgal.skin_surface</a></li>
+<li><a href="#sindre_cgal-slicer">sindre_cgal.slicer</a></li>
+<li><a href="#sindre_cgal-solid_minkowski">sindre_cgal.solid_minkowski</a></li>
+<li><a href="#sindre_cgal-sorted_pair_sums">sindre_cgal.sorted_pair_sums</a></li>
+<li><a href="#sindre_cgal-spanners">sindre_cgal.spanners</a></li>
+<li><a href="#sindre_cgal-spatial">sindre_cgal.spatial</a></li>
+<li><a href="#sindre_cgal-spatial_nef">sindre_cgal.spatial_nef</a></li>
+<li><a href="#sindre_cgal-spatial_sorting">sindre_cgal.spatial_sorting</a></li>
+<li><a href="#sindre_cgal-spherical_intersections">sindre_cgal.spherical_intersections</a></li>
+<li><a href="#sindre_cgal-straight_skeleton_2">sindre_cgal.straight_skeleton_2</a></li>
+<li><a href="#sindre_cgal-streamlines">sindre_cgal.streamlines</a></li>
+<li><a href="#sindre_cgal-subdivision">sindre_cgal.subdivision</a></li>
+<li><a href="#sindre_cgal-surface_approximation">sindre_cgal.surface_approximation</a></li>
+<li><a href="#sindre_cgal-surface_cycle_topology">sindre_cgal.surface_cycle_topology</a></li>
+<li><a href="#sindre_cgal-surface_differentials">sindre_cgal.surface_differentials</a></li>
+<li><a href="#sindre_cgal-surface_ridges">sindre_cgal.surface_ridges</a></li>
+<li><a href="#sindre_cgal-tetrahedral_complex">sindre_cgal.tetrahedral_complex</a></li>
+<li><a href="#sindre_cgal-tetrahedral_remeshing">sindre_cgal.tetrahedral_remeshing</a></li>
+<li><a href="#sindre_cgal-transport_reconstruction">sindre_cgal.transport_reconstruction</a></li>
+<li><a href="#sindre_cgal-triangle_envelope">sindre_cgal.triangle_envelope</a></li>
+<li><a href="#sindre_cgal-triangulation">sindre_cgal.triangulation</a></li>
+<li><a href="#sindre_cgal-types">sindre_cgal.types</a></li>
+<li><a href="#sindre_cgal-volume_meshing">sindre_cgal.volume_meshing</a></li>
+<li><a href="#sindre_cgal-voronoi_2">sindre_cgal.voronoi_2</a></li>
+</ul>
+<p><a id="sindre_cgal-algebraic_roots"></a></p>
+<h2 id="sindre_cgalalgebraic_roots">sindre_cgal.algebraic_roots<a class="headerlink" href="#sindre_cgalalgebraic_roots" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/algebraic_roots.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_real_root_intervals(coefficients)</code> 返回按实根严格升序排列的 (bounds, multiplicities)。</li>
+</ul>
+<p><a id="sindre_cgal-alpha_shape"></a></p>
+<h2 id="sindre_cgalalpha_shape">sindre_cgal.alpha_shape<a class="headerlink" href="#sindre_cgalalpha_shape" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/alpha_shape.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>AlphaShape2D</code> 为 (N,2) 点集建立 Alpha Shape，可选同长度的有限幂权重。</li>
+<li><code>__init__(self, points, *, weights=None)</code></li>
+<li><code>get_hidden_vertices(self)</code> 返回未进入正则三角剖分的原始点行号；非加权时为空。</li>
+<li><code>get_shape(self, alpha, *, regularized=True)</code> 返回 (faces, boundary_edges, singular_edges, isolated_vertices)。</li>
+<li><code>get_critical_alphas(self)</code> 返回原生 Alpha 谱的 float64 近似值，用于选取尺度。</li>
+<li>类 <code>AlphaShape3D</code> 为非共面的 (N,3) 点集建立可复用的三维 Alpha Shape。</li>
+<li><code>__init__(self, points, *, weights=None)</code></li>
+<li><code>get_hidden_vertices(self)</code> 返回被其他权重点遮蔽而未进入剖分的输入行号；非加权为空。</li>
+<li><code>get_shape(self, alpha, *, regularized=True)</code> 返回体四面体、朝外边界面、奇异面、奇异边和孤立点索引。</li>
+<li><code>get_critical_alphas(self)</code> 返回原生 Alpha 谱的 float64 近似值，用于选取尺度。</li>
+</ul>
+<p><a id="sindre_cgal-alpha_wrapping"></a></p>
+<h2 id="sindre_cgalalpha_wrapping">sindre_cgal.alpha_wrapping<a class="headerlink" href="#sindre_cgalalpha_wrapping" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/alpha_wrapping.py">源码与参数说明</a></p>
+<ul>
+<li><code>alpha_wrap_2d(primitives, *, alpha, offset, cavity_points=None)</code> 包围二维点集、线段汤或三角形汤，返回 [[外环, 孔, ...], ...]。</li>
+</ul>
+<p><a id="sindre_cgal-apollonius"></a></p>
+<h2 id="sindre_cgalapollonius">sindre_cgal.apollonius<a class="headerlink" href="#sindre_cgalapollonius" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/apollonius.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>ApolloniusGraph2</code> 构建二维加性有权站点的可复用 Apollonius 图。</li>
+<li><code>__init__(self, sites)</code></li>
+<li><code>get_nearest(self, queries)</code> 输入 Mx2 查询点，返回长度 M 的 int32 原站点行号；空图返回 -1。</li>
+<li><code>get_edges(self)</code> 返回 CGAL 对偶图中排序去重的无向可见站点边，形状 (E, 2)。</li>
+<li><code>get_visible_indices(self)</code> 返回排序后的可见站点代表行号。</li>
+<li><code>get_hidden_indices(self)</code> 返回其余行号，包含几何隐藏站点与重复输入。</li>
+</ul>
+<p><a id="sindre_cgal-barycentric_coordinates_3"></a></p>
+<h2 id="sindre_cgalbarycentric_coordinates_3">sindre_cgal.barycentric_coordinates_3<a class="headerlink" href="#sindre_cgalbarycentric_coordinates_3" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/barycentric_coordinates_3.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_tetrahedron_barycentric_coordinates(tetrahedron, queries)</code> 对 (4,3) 非共面顶点及 (Q,3) 查询返回 (Q,4) 浮点权重。</li>
+<li><code>get_polyhedron_barycentric_coordinates(mesh, queries, *, method='mean_value')</code> 返回 (Q,N) 权重，每列对应闭合三角笼的一个原始顶点。</li>
+</ul>
+<p><a id="sindre_cgal-bolza_triangulation"></a></p>
+<h2 id="sindre_cgalbolza_triangulation">sindre_cgal.bolza_triangulation<a class="headerlink" href="#sindre_cgalbolza_triangulation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/bolza_triangulation.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>BolzaTriangulation</code> 基本八边形内的顶点、闭合商曲面拓扑，以及每面的局部圆盘坐标。</li>
+<li><code>get_bolza_delaunay(points)</code> 计算固定 Bolza 曲面上的周期剖分，使用原生 CGAL CORE 模块。</li>
+</ul>
+<p><a id="sindre_cgal-booleans"></a></p>
+<h2 id="sindre_cgalbooleans">sindre_cgal.booleans<a class="headerlink" href="#sindre_cgalbooleans" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/booleans.py">源码与参数说明</a></p>
+<ul>
+<li><code>boolean_union_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesNumpy</code> Boolean union of two meshes.</li>
+<li><code>boolean_difference_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesNumpy</code> Boolean difference of two meshes.</li>
+<li><code>boolean_intersection_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesNumpy</code> Boolean intersection of two meshes.</li>
+<li><code>split_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesNumpy</code> Split one mesh with another.</li>
+<li><code>boolean_union_mesh_mesh_with_edges(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesEdgesNumpy</code> Boolean union returning (V, F, E) where E lists vertex-index pairs of intersection-curve edges.</li>
+<li><code>boolean_difference_mesh_mesh_with_edges(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesEdgesNumpy</code> Boolean difference returning (V, F, E). See <code>boolean_union_mesh_mesh_with_edges</code>.</li>
+<li><code>boolean_intersection_mesh_mesh_with_edges(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesEdgesNumpy</code> Boolean intersection returning (V, F, E). See <code>boolean_union_mesh_mesh_with_edges</code>.</li>
+<li><code>boolean_union_mesh_mesh_with_face_source(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesSourceNumpy</code> Boolean union returning (V, F, S) where S[i] = [mesh_id, face_id] of the input face that produced output face i.</li>
+<li><code>boolean_difference_mesh_mesh_with_face_source(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesSourceNumpy</code> Boolean difference returning (V, F, S). See <code>boolean_union_mesh_mesh_with_face_source</code>.</li>
+<li><code>boolean_intersection_mesh_mesh_with_face_source(A: VerticesFaces, B: VerticesFaces) -&gt; VerticesFacesSourceNumpy</code> Boolean intersection returning (V, F, S). See <code>boolean_union_mesh_mesh_with_face_source</code>.</li>
+<li><code>boolean_chain(meshes: Iterable[VerticesFaces], operations: Iterable[Literal['union', 'difference', 'intersection', 'xor']], hybrid: bool=False) -&gt; VerticesFacesNumpy</code> Run a chain of boolean operations entirely in C++ without round-tripping intermediates.</li>
+<li><code>boolean_chain_with_face_source(meshes: Iterable[VerticesFaces], operations: Iterable[Literal['union', 'difference', 'intersection']], hybrid: bool=False) -&gt; VerticesFacesSourceNumpy</code> Boolean chain that also tracks, for every output face, which input mesh</li>
+<li><code>split_by_source(V: np.ndarray, F: np.ndarray, S: np.ndarray) -&gt; dict[int, tuple[np.ndarray, np.ndarray]]</code> Split a face-source-tagged boolean result into one mesh per source.</li>
+<li><code>boolean_difference_mesh_meshes(A: VerticesFaces, Bs: Iterable[VerticesFaces]) -&gt; VerticesFacesNumpy</code> Subtract many meshes from A in a single corefinement.</li>
+</ul>
+<p><a id="sindre_cgal-box_index"></a></p>
+<h2 id="sindre_cgalbox_index">sindre_cgal.box_index<a class="headerlink" href="#sindre_cgalbox_index" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/box_index.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>BoxIndex</code> 静态 2D/3D/4D 包围盒分层线段树，用于多次点包含查询。</li>
+<li><code>__init__(self, boxes, *, topology='closed')</code></li>
+<li><code>get_containing(self, points)</code> 返回 int32 的 (offsets, box_ids)，用 offsets 切分每个点的命中盒。</li>
+</ul>
+<p><a id="sindre_cgal-box_intersection"></a></p>
+<h2 id="sindre_cgalbox_intersection">sindre_cgal.box_intersection<a class="headerlink" href="#sindre_cgalbox_intersection" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/box_intersection.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_box_overlap_pairs(boxes, other=None, *, topology='closed')</code> 返回重叠盒对的原始行号，按字典序排列且无重复。</li>
+</ul>
+<p><a id="sindre_cgal-canonical_hyperplanes"></a></p>
+<h2 id="sindre_cgalcanonical_hyperplanes">sindre_cgal.canonical_hyperplanes<a class="headerlink" href="#sindre_cgalcanonical_hyperplanes" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/canonical_hyperplanes.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_hyperplane_keys(coefficients, *, oriented=False)</code> 将 Nx3 / Nx4 的隐式直线/平面系数化为本原大整数系数。</li>
+</ul>
+<p><a id="sindre_cgal-circular_arrangement"></a></p>
+<h2 id="sindre_cgalcircular_arrangement">sindre_cgal.circular_arrangement<a class="headerlink" href="#sindre_cgalcircular_arrangement" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/circular_arrangement.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>CircularArrangementGeometry</code> 有向半边、圆弧几何与来源数组。</li>
+<li>类 <code>CircularArrangement2</code> 构造混合线段和圆弧的排列，不对圆弧采样。</li>
+<li><code>__init__(self, segments=None, arcs=None)</code></li>
+<li><code>get_geometry(self)</code> 返回有限顶点、完整半边连通、按无向边编号的曲线种类和来源。</li>
+<li><code>locate(self, xy)</code> 返回 (cells,offsets,source_ids)，cells 行为 (维数,编号)。</li>
+</ul>
+<p><a id="sindre_cgal-circular_intersections"></a></p>
+<h2 id="sindre_cgalcircular_intersections">sindre_cgal.circular_intersections<a class="headerlink" href="#sindre_cgalcircular_intersections" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/circular_intersections.py">源码与参数说明</a></p>
+<ul>
+<li><code>intersect_circles(first, second)</code> 返回 (points, multiplicities, coincident)，圆为 (cx, cy, radius)。</li>
+<li><code>intersect_line_circle(line, circle)</code> 返回 (points, multiplicities)；两点 (2,2) 定义无限直线，不裁到线段。</li>
+<li><code>intersect_circular_arcs(first, second)</code> 返回 (points, multiplicities, overlapping_arcs)。</li>
+</ul>
+<p><a id="sindre_cgal-constrained_tetrahedralization"></a></p>
+<h2 id="sindre_cgalconstrained_tetrahedralization">sindre_cgal.constrained_tetrahedralization<a class="headerlink" href="#sindre_cgalconstrained_tetrahedralization" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/constrained_tetrahedralization.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_constrained_tetrahedralization(mesh)</code> 返回 CGAL 三维 PLC 共形约束剖分及原始面、点追溯。</li>
+</ul>
+<p><a id="sindre_cgal-convex_decomposition"></a></p>
+<h2 id="sindre_cgalconvex_decomposition">sindre_cgal.convex_decomposition<a class="headerlink" href="#sindre_cgalconvex_decomposition" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/convex_decomposition.py">源码与参数说明</a></p>
+<ul>
+<li><code>decompose_convex_pieces(mesh)</code> 将一个封闭的有向三角壳分解为凸体列表，每项为 (vertices, faces)。</li>
+</ul>
+<p><a id="sindre_cgal-convex_spherical_intersection"></a></p>
+<h2 id="sindre_cgalconvex_spherical_intersection">sindre_cgal.convex_spherical_intersection<a class="headerlink" href="#sindre_cgalconvex_spherical_intersection" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/convex_spherical_intersection.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>ConvexSphericalIntersection</code> 精确的原始整数射线以及供数值计算使用的近似单位向量。</li>
+<li><code>intersect_convex_spherical_polygons(left, right)</code> 求单位球上两个严格凸闭多边形的全维交集。</li>
+</ul>
+<p><a id="sindre_cgal-deformation"></a></p>
+<h2 id="sindre_cgaldeformation">sindre_cgal.deformation<a class="headerlink" href="#sindre_cgaldeformation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/deformation.py">源码与参数说明</a></p>
+<ul>
+<li><code>deform_mesh(mesh, roi, controls, target_positions, *, method='spokes_and_rims', iterations=10, tolerance=0.0001)</code> 将控制点移到目标坐标，只允许 ROI 内顶点变动。</li>
+</ul>
+<p><a id="sindre_cgal-edge_threshold_components"></a></p>
+<h2 id="sindre_cgaledge_threshold_components">sindre_cgal.edge_threshold_components<a class="headerlink" href="#sindre_cgaledge_threshold_components" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/edge_threshold_components.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_edge_threshold_components(vertices, edges, radii)</code> 按距离阈值过滤原有无向边并返回 (labels, sizes)。</li>
+</ul>
+<p><a id="sindre_cgal-furthest_delaunay_nd"></a></p>
+<h2 id="sindre_cgalfurthest_delaunay_nd">sindre_cgal.furthest_delaunay_nd<a class="headerlink" href="#sindre_cgalfurthest_delaunay_nd" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/furthest_delaunay_nd.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_furthest_delaunay_triangulation(points)</code> 返回高维最远点 Delaunay 的 (cells, representatives)。</li>
+</ul>
+<p><a id="sindre_cgal-generalized_polygon_gluings"></a></p>
+<h2 id="sindre_cgalgeneralized_polygon_gluings">sindre_cgal.generalized_polygon_gluings<a class="headerlink" href="#sindre_cgalgeneralized_polygon_gluings" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/generalized_polygon_gluings.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>GeneralizedPolygonTopology</code> 保持原始侧边号的商曲面拓扑和定向分类。</li>
+<li><code>analyze_generalized_polygon_gluings(side_counts, pairings=None, *, same_direction=False)</code> 以 CGAL 广义映射粘接多边形，返回可定向性与曲面分类。</li>
+</ul>
+<p><a id="sindre_cgal-geodesics"></a></p>
+<h2 id="sindre_cgalgeodesics">sindre_cgal.geodesics<a class="headerlink" href="#sindre_cgalgeodesics" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geodesics.py">源码与参数说明</a></p>
+<ul>
+<li><code>heat_geodesic_distances(mesh: Mesh, sources: List[int]) -&gt; NDArray</code></li>
+<li><code>heat_geodesic_distances(mesh: VerticesFaces, sources: List[int]) -&gt; NDArray</code></li>
+<li><code>heat_geodesic_distances(mesh: MeshInput, sources: List[int]) -&gt; NDArray</code> Compute geodesic distances from source vertices using the heat method.</li>
+<li>类 <code>HeatGeodesicSolver</code> Precomputed heat method solver for repeated geodesic queries.</li>
+<li><code>__init__(self, mesh: Mesh) -&gt; None</code></li>
+<li><code>__init__(self, mesh: VerticesFaces) -&gt; None</code></li>
+<li><code>__init__(self, mesh: MeshInput) -&gt; None</code></li>
+<li><code>solve(self, sources: List[int]) -&gt; NDArray</code> Compute geodesic distances from source vertices.</li>
+<li><code>num_vertices(self) -&gt; int</code> Number of vertices in the mesh.</li>
+<li><code>geodesic_isolines_split(mesh: Mesh, sources: List[int], isovalues: List[float]) -&gt; List[VerticesFacesNumpy]</code></li>
+<li><code>geodesic_isolines_split(mesh: VerticesFaces, sources: List[int], isovalues: List[float]) -&gt; List[VerticesFacesNumpy]</code></li>
+<li><code>geodesic_isolines_split(mesh: MeshInput, sources: List[int], isovalues: List[float]) -&gt; List[VerticesFacesNumpy]</code> Split mesh into components along geodesic isolines.</li>
+<li><code>geodesic_isolines(mesh: Mesh, sources: List[int], isovalues: List[float]) -&gt; PolylinesNumpy</code></li>
+<li><code>geodesic_isolines(mesh: VerticesFaces, sources: List[int], isovalues: List[float]) -&gt; PolylinesNumpy</code></li>
+<li><code>geodesic_isolines(mesh: MeshInput, sources: List[int], isovalues: List[float]) -&gt; PolylinesNumpy</code> Extract isoline polylines from geodesic distance field.</li>
+<li><code>exact_geodesic_distances(mesh: MeshInput, sources: List[int], *, return_sources: Literal[False]=False) -&gt; NDArray</code></li>
+<li><code>exact_geodesic_distances(mesh: MeshInput, sources: List[int], *, return_sources: Literal[True]) -&gt; Tuple[NDArray, NDArray]</code></li>
+<li><code>exact_geodesic_distances(mesh: MeshInput, sources: List[int], *, return_sources: bool=False) -&gt; Union[NDArray, Tuple[NDArray, NDArray]]</code> Exact polyhedral geodesic distances from a set of source vertices.</li>
+<li><code>exact_geodesic_distances_from_points(mesh: MeshInput, points: PointsLike, *, return_sources: Literal[False]=False) -&gt; NDArray</code></li>
+<li><code>exact_geodesic_distances_from_points(mesh: MeshInput, points: PointsLike, *, return_sources: Literal[True]) -&gt; Tuple[NDArray, NDArray]</code></li>
+<li><code>exact_geodesic_distances_from_points(mesh: MeshInput, points: PointsLike, *, return_sources: bool=False) -&gt; Union[NDArray, Tuple[NDArray, NDArray]]</code> Exact geodesic distances from source points located on the surface.</li>
+<li>类 <code>ExactGeodesicSolver</code> Exact geodesic solver retaining one mesh across source sets.</li>
+<li><code>__init__(self, mesh: Mesh) -&gt; None</code></li>
+<li><code>__init__(self, mesh: VerticesFaces) -&gt; None</code></li>
+<li><code>__init__(self, mesh: MeshInput) -&gt; None</code></li>
+<li><code>solve(self, sources: List[int], *, return_sources: Literal[False]=False) -&gt; NDArray</code></li>
+<li><code>solve(self, sources: List[int], *, return_sources: Literal[True]) -&gt; Tuple[NDArray, NDArray]</code></li>
+<li><code>solve(self, sources: List[int], *, return_sources: bool=False) -&gt; Union[NDArray, Tuple[NDArray, NDArray]]</code> Exact geodesic distances from source vertices.</li>
+<li><code>solve_from_points(self, points: PointsLike, *, return_sources: Literal[False]=False) -&gt; NDArray</code></li>
+<li><code>solve_from_points(self, points: PointsLike, *, return_sources: Literal[True]) -&gt; Tuple[NDArray, NDArray]</code></li>
+<li><code>solve_from_points(self, points: PointsLike, *, return_sources: bool=False) -&gt; Union[NDArray, Tuple[NDArray, NDArray]]</code> Exact geodesic distances from source points located on the surface.</li>
+<li><code>get_shortest_paths(self, sources: Sequence[int], targets: Sequence[int])</code> 查询目标顶点到最近源顶点的曲面路径。</li>
+<li><code>get_shortest_paths_from_points(self, sources: PointsLike, targets: PointsLike)</code> 将三维源与目标投影到曲面，返回目标到源的真实曲面路径。</li>
+<li><code>num_vertices(self) -&gt; int</code> Number of vertices in the mesh.</li>
+</ul>
+<p><a id="sindre_cgal-geometry_classification"></a></p>
+<h2 id="sindre_cgalgeometry_classification">sindre_cgal.geometry_classification<a class="headerlink" href="#sindre_cgalgeometry_classification" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geometry_classification.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_pointset_eigenfeatures(points, *, neighbors=12)</code> 返回每点三个升序的归一化局部协方差特征值，按输入行排列。</li>
+<li>类 <code>GeometryRandomForest</code> 以 CGAL ETHZ 随机森林学习点或网格等几何元素的数值特征。</li>
+<li><code>__init__(self, features, labels, *, trees=25, max_depth=20)</code></li>
+<li><code>get_classes(self)</code> 返回排序后的原始类别编号，也是预测概率的列顺序。</li>
+<li><code>predict(self, features)</code> 返回各行的原始类别编号；得分相同时优先较小编号。</li>
+<li><code>predict_proba(self, features)</code> 返回 (Q,C) 森林分类得分；每行和约为 1，不代表独立校准的置信度。</li>
+</ul>
+<p><a id="sindre_cgal-geometry_primitives"></a></p>
+<h2 id="sindre_cgalgeometry_primitives">sindre_cgal.geometry_primitives<a class="headerlink" href="#sindre_cgalgeometry_primitives" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geometry_primitives.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_orientation(simplex)</code> 返回二维或三维单纯形的方向 -1、0、+1，支持任意前导批维。</li>
+<li><code>get_circumball_side(simplex, query)</code> 外接圆或球的内部 +1、边界 0、外部 -1；与顶点绕序无关。</li>
+<li><code>get_min_enclosing_ball(points)</code> 返回最小包围圆/球的 (center, radius)；允许重复点，不允许空输入。</li>
+<li><code>get_min_bounding_rectangle(points)</code> 返回最小面积矩形的四个有序边界角点；要求非共线二维坐标。</li>
+<li><code>fit_pointset_line(points)</code> 三维点拟合直线，返回 (centroid, unit_direction, fit_quality)。</li>
+<li><code>fit_pointset_plane(points)</code> 三维点拟合平面，返回 (centroid, unit_normal, fit_quality)。</li>
+<li><code>get_oriented_bounding_box(points)</code> 为非共面三维点返回接近最小体积的八个有序包围盒角点。</li>
+<li><code>get_convex_hull_distance(left, right)</code> 计算两点集凸包的最短距离，返回 (平方距离, 左右见证点, 左右支撑行号)。</li>
+</ul>
+<p><a id="sindre_cgal-geometry_weights"></a></p>
+<h2 id="sindre_cgalgeometry_weights">sindre_cgal.geometry_weights<a class="headerlink" href="#sindre_cgalgeometry_weights" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/geometry_weights.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_local_weights(points, *, method='cotangent')</code> 批量计算原始局部权重，输入行序为 [p0, p1, p2, query]。</li>
+<li><code>get_triangle_region_areas(triangles, *, method='barycentric')</code> 批量计算三角形贡献；重心与混合 Voronoi 面积归属于中间顶点。</li>
+</ul>
+<p><a id="sindre_cgal-halfedge_face_join"></a></p>
+<h2 id="sindre_cgalhalfedge_face_join">sindre_cgal.halfedge_face_join<a class="headerlink" href="#sindre_cgalhalfedge_face_join" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/halfedge_face_join.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>CoplanarFaceJoinResult</code> 合并后的面数组、输出面对应的原始行号及合并来源。</li>
+<li><code>join_coplanar_faces(vertices, face_offsets, face_vertices, edge)</code> 删除选定内边，将两侧的简单共面多边形并为一面，不三角化。</li>
+</ul>
+<p><a id="sindre_cgal-halfspace_projection"></a></p>
+<h2 id="sindre_cgalhalfspace_projection">sindre_cgal.halfspace_projection<a class="headerlink" href="#sindre_cgalhalfspace_projection" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/halfspace_projection.py">源码与参数说明</a></p>
+<ul>
+<li><code>project_points_to_halfspaces(points, normals, offsets)</code> 把每个查询点正交投影到二维或三维闭凸区域。</li>
+</ul>
+<p><a id="sindre_cgal-hexahedral_complex"></a></p>
+<h2 id="sindre_cgalhexahedral_complex">sindre_cgal.hexahedral_complex<a class="headerlink" href="#sindre_cgalhexahedral_complex" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/hexahedral_complex.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_hexahedral_incidence(vertices, cells)</code> 拼合已有六面体，返回 (facets, cell_facets, signs, facet_cells, boundary)。</li>
+</ul>
+<p><a id="sindre_cgal-high_dimensional_geometry"></a></p>
+<h2 id="sindre_cgalhigh_dimensional_geometry">sindre_cgal.high_dimensional_geometry<a class="headerlink" href="#sindre_cgalhigh_dimensional_geometry" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/high_dimensional_geometry.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_delaunay_triangulation(points)</code> 返回 4 至 8 维点集的 (cells, neighbors, hull, representatives)。</li>
+</ul>
+<p><a id="sindre_cgal-hyperbolic_surface"></a></p>
+<h2 id="sindre_cgalhyperbolic_surface">sindre_cgal.hyperbolic_surface<a class="headerlink" href="#sindre_cgalhyperbolic_surface" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/hyperbolic_surface.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>Genus2HyperbolicTriangulation</code> 六个局部图幅和九条成对粘合边，商空间中恰有一个顶点。</li>
+<li><code>generate_genus2_hyperbolic_domain(seed)</code> 从 CGAL 的固定 seed 工厂取得四个逆时针顶点，负坐标补余四个。</li>
+<li><code>triangulate_genus2_hyperbolic_domain(vertices)</code> 精确剖分基本域 (p0,p1,p2,p3,-p0,-p1,-p2,-p3)，仅支持对边粘合。</li>
+</ul>
+<p><a id="sindre_cgal-hyperbolic_triangulation"></a></p>
+<h2 id="sindre_cgalhyperbolic_triangulation">sindre_cgal.hyperbolic_triangulation<a class="headerlink" href="#sindre_cgalhyperbolic_triangulation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/hyperbolic_triangulation.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_hyperbolic_delaunay(points)</code> 返回 (faces, edges, representatives)，均为 int32 原始点索引。</li>
+</ul>
+<p><a id="sindre_cgal-interpolation"></a></p>
+<h2 id="sindre_cgalinterpolation">sindre_cgal.interpolation<a class="headerlink" href="#sindre_cgalinterpolation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/interpolation.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>NaturalNeighborInterpolator2D</code> 从 (N,2) 非共线、互不重复的有限点建立可复用的插值器。</li>
+<li><code>__init__(self, sites)</code></li>
+<li><code>get_weights(self, queries)</code> 返回 (offsets, indices, weights)，按查询存储压缩行权重。</li>
+<li><code>interpolate(self, queries, values)</code> 插值 (N,) 标量或 (N,K) 多通道值，凸包外结果为 NaN。</li>
+<li><code>get_polygon_barycentric_coordinates(polygon, queries, *, method='mean_value')</code> 返回 (Q,N) 广义重心权重，一列对应一个原多边形顶点。</li>
+</ul>
+<p><a id="sindre_cgal-intersections"></a></p>
+<h2 id="sindre_cgalintersections">sindre_cgal.intersections<a class="headerlink" href="#sindre_cgalintersections" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/intersections.py">源码与参数说明</a></p>
+<ul>
+<li><code>intersection_mesh_mesh(A: VerticesFaces, B: VerticesFaces) -&gt; PolylinesNumpy</code> Compute the intersection of tow meshes.</li>
+</ul>
+<p><a id="sindre_cgal-interval_index"></a></p>
+<h2 id="sindre_cgalinterval_index">sindre_cgal.interval_index<a class="headerlink" href="#sindre_cgalinterval_index" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/interval_index.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>IntervalIndex</code> 构造 CGAL 区间跳表，使用 float64 端点与原始区间行号。</li>
+<li><code>__init__(self, intervals, *, closed=(True, True))</code></li>
+<li><code>insert(self, intervals, *, closed=(True, True))</code> 插入区间批次，返回每一行的新 int32 编号；编号递增且不复用。</li>
+<li><code>remove(self, ids)</code> 删除一维整数编号数组中的区间；不存在、已删除或重复编号均拒绝。</li>
+<li><code>get_containing(self, points)</code> 返回 (offsets, interval_ids)，均为 int32 一维数组。</li>
+</ul>
+<p><a id="sindre_cgal-intrinsic_geodesics"></a></p>
+<h2 id="sindre_cgalintrinsic_geodesics">sindre_cgal.intrinsic_geodesics<a class="headerlink" href="#sindre_cgalintrinsic_geodesics" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/intrinsic_geodesics.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_intrinsic_heat_geodesic_distances(mesh, sources)</code> 以 CGAL 内蕴 Delaunay 热法逐源求距离，再取逐顶点最小值。</li>
+</ul>
+<p><a id="sindre_cgal-isolation"></a></p>
+<h2 id="sindre_cgalisolation">sindre_cgal.isolation<a class="headerlink" href="#sindre_cgalisolation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/isolation.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>WorkerCrashedError</code> 工作进程提前退出；该任务未重试。</li>
+<li><code>__init__(self, algorithm, pid, exitcode)</code></li>
+<li>类 <code>AlgorithmTimeoutError</code> 本次任务超时；出问题的工作进程已被结束。</li>
+<li>类 <code>RemoteAlgorithmError</code> 工作进程报告的 Python 错误；原错误类型与调用栈保留为文本。</li>
+<li><code>__init__(self, algorithm, remote_type, remote_traceback)</code></li>
+<li>类 <code>IsolatedAlgorithmPool</code> 复用独立工作进程；每个进程一次只处理一项，崩溃或超时不影响其他通道。</li>
+<li><code>__init__(self, max_workers=2, *, timeout=120.0)</code></li>
+<li><code>submit(self, algorithm, /, *args, **kwargs)</code> 提交 module:function；参数和返回值可直接使用普通 NumPy 数组。</li>
+<li><code>run(self, algorithm, /, *args, **kwargs)</code> 同步执行；适合单项调用，批量并行使用 submit。</li>
+<li><code>shutdown(self, wait=True, *, cancel_futures=False)</code> 关闭池；wait=False 时仍会在已领取任务结束后回收进程。</li>
+</ul>
+<p><a id="sindre_cgal-isolines"></a></p>
+<h2 id="sindre_cgalisolines">sindre_cgal.isolines<a class="headerlink" href="#sindre_cgalisolines" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/isolines.py">源码与参数说明</a></p>
+<ul>
+<li><code>isolines(mesh: Mesh, scalars: Union[str, Sequence[float]], isovalues: Optional[List[float]]=None, n: Optional[int]=None, resample: Union[int, bool]=True, smoothing: int=0) -&gt; PolylinesNumpy</code> Extract isoline polylines from vertex scalar field.</li>
+</ul>
+<p><a id="sindre_cgal-isosurfacing"></a></p>
+<h2 id="sindre_cgalisosurfacing">sindre_cgal.isosurfacing<a class="headerlink" href="#sindre_cgalisosurfacing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/isosurfacing.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_grid_isosurface(values, level=0.0, *, origin=(0, 0, 0), spacing=(1, 1, 1), method='topological_marching_cubes', quads=False)</code> 返回 (vertices, faces)：标量 values[i,j,k] 位于 origin+spacing*(i,j,k)。</li>
+</ul>
+<p><a id="sindre_cgal-kernel_d_predicates"></a></p>
+<h2 id="sindre_cgalkernel_d_predicates">sindre_cgal.kernel_d_predicates<a class="headerlink" href="#sindre_cgalkernel_d_predicates" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/kernel_d_predicates.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_affine_rank(points)</code> 返回 (...,N,D) 点批各自的仿射维数；空点集为 -1，单点为 0。</li>
+<li><code>get_simplex_orientation(simplices)</code> 返回 (...,D+1,D) 单纯形方向：-1、0、+1，0 表示仿射退化。</li>
+<li><code>is_in_simplex(simplices, queries)</code> 检测每个查询是否落在对应闭单纯形内，含边界。</li>
+<li><code>get_circumsphere_side(simplices, queries)</code> 对满维非退化单纯形的外接球分类：外部 -1、球面 0、内部 +1。</li>
+<li><code>compare_squared_distances(centers, left, right)</code> 比较对应中心到左点、右点的平方距离，返回 -1、0、+1。</li>
+</ul>
+<p><a id="sindre_cgal-labeled_volume_meshing"></a></p>
+<h2 id="sindre_cgallabeled_volume_meshing">sindre_cgal.labeled_volume_meshing<a class="headerlink" href="#sindre_cgallabeled_volume_meshing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/labeled_volume_meshing.py">源码与参数说明</a></p>
+<ul>
+<li><code>generate_labeled_volume_mesh(fields, *, cell_size, material_ids=None, origin=(0.0, 0.0, 0.0), spacing=(1.0, 1.0, 1.0), facet_size=None, facet_distance=None, facet_angle=25.0, cell_radius_edge_ratio=3.0, max_vertices=100000, seed=0)</code> 从规则网格的有界材料场生成原生 CGAL Mesh_3 四面体。</li>
+</ul>
+<p><a id="sindre_cgal-lattice_volumes"></a></p>
+<h2 id="sindre_cgallattice_volumes">sindre_cgal.lattice_volumes<a class="headerlink" href="#sindre_cgallattice_volumes" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/lattice_volumes.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_lattice_simplex_volumes(simplices)</code> 输入 (...,3,2) 三角形或 (...,4,3) 四面体，返回 Python 整数数组。</li>
+</ul>
+<p><a id="sindre_cgal-material_interfaces"></a></p>
+<h2 id="sindre_cgalmaterial_interfaces">sindre_cgal.material_interfaces<a class="headerlink" href="#sindre_cgalmaterial_interfaces" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/material_interfaces.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_material_interfaces(vertices, cells, materials, material=None)</code> 提取已有体网格的界面，不重网格化：返回 (faces, face_cells, face_materials, junction_edges)。</li>
+</ul>
+<p><a id="sindre_cgal-measure"></a></p>
+<h2 id="sindre_cgalmeasure">sindre_cgal.measure<a class="headerlink" href="#sindre_cgalmeasure" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/measure.py">源码与参数说明</a></p>
+<ul>
+<li><code>mesh_area(mesh: VerticesFaces) -&gt; float</code> Compute the area of a triangle mesh.</li>
+<li><code>mesh_volume(mesh: VerticesFaces) -&gt; float</code> Compute the volume of a closed triangle mesh.</li>
+<li><code>mesh_centroid(mesh: VerticesFaces) -&gt; list[float]</code> Compute the centroid of a the volume of a closed triangle mesh.</li>
+<li><code>get_face_areas(mesh: VerticesFaces) -&gt; np.ndarray</code> 按原面顺序返回逐面面积。</li>
+<li><code>get_mesh_normals(mesh: VerticesFaces) -&gt; tuple[np.ndarray, np.ndarray]</code> 返回面和顶点法线，分别保持输入顺序。</li>
+<li><code>get_sharp_edges(mesh: VerticesFaces, angle: float, *, include_boundary: bool=False) -&gt; np.ndarray</code> 按二面折角（度）提取锐边，返回原顶点索引对。</li>
+<li><code>get_face_component_ids(mesh: VerticesFaces) -&gt; np.ndarray</code> 返回逐面的连通分量编号，只有共享边才算相连。</li>
+</ul>
+<p><a id="sindre_cgal-mesh_angle_smoothing"></a></p>
+<h2 id="sindre_cgalmesh_angle_smoothing">sindre_cgal.mesh_angle_smoothing<a class="headerlink" href="#sindre_cgalmesh_angle_smoothing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_angle_smoothing.py">源码与参数说明</a></p>
+<ul>
+<li><code>smooth_mesh_angles(mesh, *, iterations=10, fixed_vertices=(), constrained_edges=(), project=True)</code> 执行原生 CGAL 角度平滑，返回 (vertices, faces)，不改变输入。</li>
+</ul>
+<p><a id="sindre_cgal-mesh_clipping"></a></p>
+<h2 id="sindre_cgalmesh_clipping">sindre_cgal.mesh_clipping<a class="headerlink" href="#sindre_cgalmesh_clipping" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_clipping.py">源码与参数说明</a></p>
+<ul>
+<li><code>clip_mesh_plane(mesh, plane, *, keep='negative', cap=False)</code> 裁剪三角网格到 ax+by+cz+d 的指定一侧，返回 (vertices, faces)。</li>
+</ul>
+<p><a id="sindre_cgal-mesh_hole_filling"></a></p>
+<h2 id="sindre_cgalmesh_hole_filling">sindre_cgal.mesh_hole_filling<a class="headerlink" href="#sindre_cgalmesh_hole_filling" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_hole_filling.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>HoleFillResult</code> 补孔后的网格及追加的面、顶点行号。</li>
+<li><code>get_mesh_boundary_loops(mesh)</code> 返回有向流形三角网格的边界环，每个环为原始 int32 顶点行号。</li>
+<li><code>fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0), prefer_planar=True, allow_cubic=False)</code> 以 CGAL 原生方法补一个完整边界环，返回新网格和补片行号。</li>
+</ul>
+<p><a id="sindre_cgal-mesh_seams"></a></p>
+<h2 id="sindre_cgalmesh_seams">sindre_cgal.mesh_seams<a class="headerlink" href="#sindre_cgalmesh_seams" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/mesh_seams.py">源码与参数说明</a></p>
+<ul>
+<li><code>cut_mesh_seams(mesh, seam_edges)</code> 返回 (vertices, faces, source_vertex, seam_sides)。</li>
+</ul>
+<p><a id="sindre_cgal-meshing"></a></p>
+<h2 id="sindre_cgalmeshing">sindre_cgal.meshing<a class="headerlink" href="#sindre_cgalmeshing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/meshing.py">源码与参数说明</a></p>
+<ul>
+<li><code>trimesh_remesh(mesh: VerticesFaces, target_edge_length: float, number_of_iterations: int=10, do_project: bool=True, protect_boundary: bool=False, protect_sharp_edges_angle_deg: float=0.0, keep_points=None) -&gt; VerticesFacesNumpy</code> Remeshing of a triangle mesh.</li>
+<li><code>trimesh_dual(mesh: VerticesFaces, length_factor: float=1.0, number_of_iterations: int=10, angle_radians: float=0.9, scale_factor: float=1.0, fixed_vertices: list[int]=[]) -&gt; tuple[np.ndarray, list[list[int]]]</code> Create a dual mesh from a triangular mesh with variable-length faces.</li>
+</ul>
+<p><a id="sindre_cgal-parameterization"></a></p>
+<h2 id="sindre_cgalparameterization">sindre_cgal.parameterization<a class="headerlink" href="#sindre_cgalparameterization" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/parameterization.py">源码与参数说明</a></p>
+<ul>
+<li><code>parameterize_disk(mesh, *, method='mean_value')</code> 返回原顶点顺序的 Nx2 UV，支持已切开的单个拓扑圆盘。</li>
+</ul>
+<p><a id="sindre_cgal-periodic_regular"></a></p>
+<h2 id="sindre_cgalperiodic_regular">sindre_cgal.periodic_regular<a class="headerlink" href="#sindre_cgalperiodic_regular" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/periodic_regular.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_periodic_regular_triangulation(points, weights, *, period=1.0, origin=None)</code> 返回 (tetrahedra, offsets, representative_rows, hidden) 的 NumPy 数组。</li>
+</ul>
+<p><a id="sindre_cgal-periodic_volume_meshing"></a></p>
+<h2 id="sindre_cgalperiodic_volume_meshing">sindre_cgal.periodic_volume_meshing<a class="headerlink" href="#sindre_cgalperiodic_volume_meshing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/periodic_volume_meshing.py">源码与参数说明</a></p>
+<ul>
+<li><code>generate_periodic_volume_mesh(values, *, level=0.0, cell_size, facet_size=None, facet_distance=None, facet_angle=25.0, cell_radius_edge_ratio=3.0, mesh_both=True, max_vertices=100000, seed=0)</code> 在单位周期立方体 [0,1)^3 内生成原生 CGAL 周期四面体网格。</li>
+</ul>
+<p><a id="sindre_cgal-planar_edge_flip"></a></p>
+<h2 id="sindre_cgalplanar_edge_flip">sindre_cgal.planar_edge_flip<a class="headerlink" href="#sindre_cgalplanar_edge_flip" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_edge_flip.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>PlanarEdgeFlipResult</code> 翻转后的面、对边邻面、变更行号和新对角线。</li>
+<li><code>flip_planar_triangulation_edge(vertices, faces, edge)</code> 只翻转既有二维三角剖分的一条内边，不重新三角化或移动顶点。</li>
+</ul>
+<p><a id="sindre_cgal-planar_mold_casting"></a></p>
+<h2 id="sindre_cgalplanar_mold_casting">sindre_cgal.planar_mold_casting<a class="headerlink" href="#sindre_cgalplanar_mold_casting" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_mold_casting.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_mold_pullout_edges(polygon, directions)</code> 返回每个平移方向的脱模出口边原始编号，不能脱模时为 -1。</li>
+<li><code>get_mold_pullout_ranges(polygon)</code> 返回 (top_edges, boundary_directions, boundary_refs)。</li>
+</ul>
+<p><a id="sindre_cgal-planar_nef"></a></p>
+<h2 id="sindre_cgalplanar_nef">sindre_cgal.planar_nef<a class="headerlink" href="#sindre_cgalplanar_nef" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_nef.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>PlanarNefSet</code> 可组合的精确平面集合，仅对外提供数组构造及批量成员查询。</li>
+<li><code>__init__(self, native)</code></li>
+<li><code>from_polygon(cls, vertices, *, closed=True)</code> 从简单无洞多边形构造，允许任意绕序与首尾重复。</li>
+<li><code>from_halfplane(cls, coefficients, *, closed=True)</code> a<em>x+b</em>y+c &gt;= 0 或 &gt; 0 一侧的无界集合。</li>
+<li><code>contains(self, points)</code> 按集合而非其闭包判断，返回逐行布尔值。</li>
+<li><code>interior(self)</code> 返回相对于二维平面的内部。</li>
+<li><code>closure(self)</code> 返回闭包。</li>
+<li><code>boundary(self)</code> 返回拓扑边界本身，可保留比面更低维的集合。</li>
+</ul>
+<p><a id="sindre_cgal-planar_optimization"></a></p>
+<h2 id="sindre_cgalplanar_optimization">sindre_cgal.planar_optimization<a class="headerlink" href="#sindre_cgalplanar_optimization" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_optimization.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_maximum_inscribed_polygon(points, k, *, objective='area')</code> 返回凸包上面积或周长最大的 k 边形，有序输出原始点行号。</li>
+<li><code>get_largest_empty_rectangle(points, bounds)</code> 返回给定轴对齐区域内最大的轴对齐空矩形，点可落在边界上。</li>
+</ul>
+<p><a id="sindre_cgal-planar_point_set"></a></p>
+<h2 id="sindre_cgalplanar_point_set">sindre_cgal.planar_point_set<a class="headerlink" href="#sindre_cgalplanar_point_set" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_point_set.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>PlanarPointSet</code> 管理二维点并重复查询闭三角形与轴对齐矩形。</li>
+<li><code>__init__(self, points)</code></li>
+<li><code>insert(self, points)</code> 插入 (M,2) 坐标，返回 M 个新分配的 int32 行号。</li>
+<li><code>remove(self, ids)</code> 删除一维整数编号数组；重复、未知或已删除的编号均拒绝。</li>
+<li><code>get_points_in_triangle(self, corners)</code> 返回 (3,2) 非退化三角形内的排序 int32 行号，包含边界，允许任一绕序。</li>
+<li><code>get_points_in_box(self, lower, upper)</code> 返回正面积轴对齐矩形内的排序 int32 行号，包含边界。</li>
+</ul>
+<p><a id="sindre_cgal-planar_polygons"></a></p>
+<h2 id="sindre_cgalplanar_polygons">sindre_cgal.planar_polygons<a class="headerlink" href="#sindre_cgalplanar_polygons" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_polygons.py">源码与参数说明</a></p>
+<ul>
+<li><code>repair_polygon(ring, *, rule='even_odd')</code> 修复自交二维轮廓，返回 [[外环, 孔, ...], ...]，不重复首点。</li>
+<li><code>polygon_boolean(left, right, *, operation)</code> 计算两个多面域的并、交、差或异或。</li>
+<li><code>minkowski_sum(left, right)</code> 计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]。</li>
+<li><code>partition_polygon(ring, *, method='convex')</code> 把无孔简单环分成凸片或 y 单调片，返回各片的原始顶点行号。</li>
+<li><code>get_visibility_polygon(polygon, query)</code> 返回查询点在带孔面域中的正则可见域，输出逆时针 Nx2 外环。</li>
+</ul>
+<p><a id="sindre_cgal-planar_segments"></a></p>
+<h2 id="sindre_cgalplanar_segments">sindre_cgal.planar_segments<a class="headerlink" href="#sindre_cgalplanar_segments" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/planar_segments.py">源码与参数说明</a></p>
+<ul>
+<li><code>has_segment_intersections(segments, *, include_shared_endpoints=False)</code> 用扫描线判定任意一对线段相交；默认不计两端点恰好相接。</li>
+<li><code>get_segment_intersection_points(segments, *, include_endpoints=False)</code> 返回 N×2 精确扫描得到的事件点；默认省略仅共享端点。</li>
+<li><code>split_segments_at_intersections(segments, *, keep_overlaps=False)</code> 在交点及重叠边界处切分，返回 N×2×2 线段，无来源索引。</li>
+<li><code>snap_round_segments(segments, pixel_size, *, iterated=True)</code> 将每条线段变为穿过像素中心的折线，列表顺序与输入线段一致。</li>
+</ul>
+<p><a id="sindre_cgal-point_distance_bounds"></a></p>
+<h2 id="sindre_cgalpoint_distance_bounds">sindre_cgal.point_distance_bounds<a class="headerlink" href="#sindre_cgalpoint_distance_bounds" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/point_distance_bounds.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_point_distance_bounds(left, right)</code> 返回逐点欧氏距离的最窄 float64 闭区间 [..., 2]，与坐标同单位。</li>
+<li><code>compare_point_distances(left, right, radius)</code> 精确比较逐点欧氏距离与有限非负半径，返回 int8 的 -1、0、+1。</li>
+</ul>
+<p><a id="sindre_cgal-point_geometry"></a></p>
+<h2 id="sindre_cgalpoint_geometry">sindre_cgal.point_geometry<a class="headerlink" href="#sindre_cgalpoint_geometry" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/point_geometry.py">源码与参数说明</a></p>
+<ul>
+<li><code>convex_hull_indices(points)</code> 返回点集凸包，不复制顶点，支持二维和三维坐标。</li>
+<li><code>tetrahedralize_points(points, *, weights=None)</code> 返回原始点索引构成的正向四面体，仅用于无边界约束的点集。</li>
+<li><code>get_spherical_delaunay(points, *, center=(0, 0, 0), radius=1.0)</code> 将三维输入沿径向投到指定球面，返回 (投影点, 实面, 补拓扑面)。</li>
+<li><code>get_periodic_delaunay(points, *, period=1.0, origin=None)</code> 正方形或立方体周期域上的 Delaunay，返回 (原行号, 每角整数偏移)。</li>
+</ul>
+<p><a id="sindre_cgal-point_orthtree"></a></p>
+<h2 id="sindre_cgalpoint_orthtree">sindre_cgal.point_orthtree<a class="headerlink" href="#sindre_cgalpoint_orthtree" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/point_orthtree.py">源码与参数说明</a></p>
+<ul>
+<li><code>partition_points(points, *, max_depth=10, max_points=20)</code> 按格子容量构建四叉树/八叉树，返回 (bounds, parent, children, point_leaf)。</li>
+</ul>
+<p><a id="sindre_cgal-pointset_scales"></a></p>
+<h2 id="sindre_cgalpointset_scales">sindre_cgal.pointset_scales<a class="headerlink" href="#sindre_cgalpointset_scales" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/pointset_scales.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_average_point_spacing(points, neighbors=6)</code> 返回 CGAL 的全局平均欧氏邻距，单位与坐标相同。</li>
+<li><code>get_local_point_scales(points, queries=None)</code> 返回查询位置的 (估计邻居数, 局部半径) 原生 CGAL 数组。</li>
+</ul>
+<p><a id="sindre_cgal-polygon_gluings"></a></p>
+<h2 id="sindre_cgalpolygon_gluings">sindre_cgal.polygon_gluings<a class="headerlink" href="#sindre_cgalpolygon_gluings" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polygon_gluings.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>GluedPolygonTopology</code> 侧边和整体拓扑；所有索引/计数为 int32。</li>
+<li><code>analyze_polygon_edge_gluings(side_counts, pairings=None)</code> 按需反向粘接抽象多边形的侧边，返回商曲面拓扑。</li>
+</ul>
+<p><a id="sindre_cgal-polygon_mesh_connectivity"></a></p>
+<h2 id="sindre_cgalpolygon_mesh_connectivity">sindre_cgal.polygon_mesh_connectivity<a class="headerlink" href="#sindre_cgalpolygon_mesh_connectivity" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polygon_mesh_connectivity.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>PolygonMeshConnectivity</code> 整型半边表、输入面环对照、顶点出边扇区。</li>
+<li><code>get_polygon_mesh_connectivity(vertices, face_offsets, face_vertices)</code> 查询三角面与任意多边形面混合网格的半边、面环、顶点扇区。</li>
+</ul>
+<p><a id="sindre_cgal-polygon_queries"></a></p>
+<h2 id="sindre_cgalpolygon_queries">sindre_cgal.polygon_queries<a class="headerlink" href="#sindre_cgalpolygon_queries" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polygon_queries.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>PolygonProperties</code> 二维闭环简单性、凸性、有向面积与方向。</li>
+<li><code>get_polygon_properties(ring)</code> 返回无孔二维闭环属性；内部使用 CGAL 精确算术。</li>
+<li><code>classify_points_in_polygon(ring, queries)</code> 对简单无孔闭环批量分类；原查询行序返回内 +1、边界 0、外 -1。</li>
+</ul>
+<p><a id="sindre_cgal-polyhedral_facet_split"></a></p>
+<h2 id="sindre_cgalpolyhedral_facet_split">sindre_cgal.polyhedral_facet_split<a class="headerlink" href="#sindre_cgalpolyhedral_facet_split" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polyhedral_facet_split.py">源码与参数说明</a></p>
+<ul>
+<li><code>split_polyhedral_facet(vertices, face_offsets, face_vertices, facet_id, endpoint_a, endpoint_b)</code> 返回新面的 CSR 偏移、角点索引和各面的原始行号。</li>
+</ul>
+<p><a id="sindre_cgal-polylines"></a></p>
+<h2 id="sindre_cgalpolylines">sindre_cgal.polylines<a class="headerlink" href="#sindre_cgalpolylines" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polylines.py">源码与参数说明</a></p>
+<ul>
+<li><code>simplify_polylines(polylines: List[PointsList], threshold: float) -&gt; List[NDArray]</code> Simplify multiple polylines using Douglas-Peucker algorithm.</li>
+<li><code>simplify_polyline(polyline: PointsList, threshold: float) -&gt; NDArray</code> Simplify a single polyline using Douglas-Peucker algorithm.</li>
+<li><code>closest_points_on_polyline(query_points: PointsList, polyline: PointsList) -&gt; NDArray</code> Find closest points on a polyline for a batch of query points.</li>
+<li><code>simplify_planar_polylines(polylines, tolerance, *, closed=False)</code> 联合简化 (Ni,2) 折线，保留端点、交会和不同折线的拓扑。</li>
+<li><code>is_frechet_distance_larger(left, right, threshold)</code> 判定两条二维或三维有序折线的连续 Fréchet 距离是否大于给定阈值。</li>
+<li><code>get_frechet_distance_interval(left, right, *, error)</code> 返回包含连续 Fréchet 距离的 [下界, 上界]，宽度不超过 error。</li>
+</ul>
+<p><a id="sindre_cgal-polynomial_algorithms"></a></p>
+<h2 id="sindre_cgalpolynomial_algorithms">sindre_cgal.polynomial_algorithms<a class="headerlink" href="#sindre_cgalpolynomial_algorithms" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/polynomial_algorithms.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_polynomial_gcd(left, right)</code> 返回两个一元多项式的首一最大公因子；系数由常数项起排列。</li>
+<li><code>square_free_decompose(coefficients)</code> 返回 (leading, factors, multiplicities)，满足 leading * ∏ factors[i]**multiplicities[i]。</li>
+</ul>
+<p><a id="sindre_cgal-projection"></a></p>
+<h2 id="sindre_cgalprojection">sindre_cgal.projection<a class="headerlink" href="#sindre_cgalprojection" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/projection.py">源码与参数说明</a></p>
+<ul>
+<li><code>project_mesh_on_mesh(mesh_source: VerticesFaces, mesh_target: VerticesFaces) -&gt; VerticesFaces</code> Project mesh_source vertices onto mesh_target surface.</li>
+<li><code>pull_mesh_on_mesh(mesh_source: VerticesFaces, mesh_target: VerticesFaces) -&gt; VerticesFaces</code> Pull mesh_source vertices onto mesh_target surface using mesh_source normals.</li>
+<li><code>project_points_on_mesh(points: list[list[float]], mesh: VerticesFaces) -&gt; list[list[float]]</code> Project points onto a mesh by closest perpendicular distance.</li>
+<li><code>pull_points_on_mesh(points: list[list[float]], normals: list[list[float]], mesh: VerticesFaces) -&gt; list[list[float]]</code> Pull points onto a mesh surface using ray-mesh intersection along normal vectors.</li>
+</ul>
+<p><a id="sindre_cgal-reconstruction"></a></p>
+<h2 id="sindre_cgalreconstruction">sindre_cgal.reconstruction<a class="headerlink" href="#sindre_cgalreconstruction" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/reconstruction.py">源码与参数说明</a></p>
+<ul>
+<li><code>advancing_front_surface_reconstruction(points, *, radius_ratio_bound=5.0, beta=0.52)</code> 从无须法线的点集重建三角曲面，返回 (M,3) 原始顶点行索引。</li>
+<li><code>scale_space_surface_reconstruction(points, *, iterations=2, smoothing_radius=None, max_edge_length=0.0, radius_ratio_bound=5.0, beta=0.52, mesher='advancing_front', alpha_radius=None, force_manifold=False)</code> 对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引。</li>
+<li><code>poisson_surface_reconstruction(points: Union[list[Point], FloatNx3], normals: Union[list[Vector], FloatNx3], sm_angle: float=20.0, sm_radius: float=30.0, sm_distance: float=0.375) -&gt; Tuple[FloatNx3, IntNx3]</code> Reconstruct a surface from a point cloud using the Poisson surface reconstruction algorithm.</li>
+<li><code>pointset_outlier_removal(points: Union[list[Point], FloatNx3], nnnbrs: int=10, radius: float=1.0) -&gt; FloatNx3</code> Remove outliers from a point cloud using the point set outlier removal algorithm.</li>
+<li><code>pointset_reduction(points: Union[list[Point], FloatNx3], spacing: float=2) -&gt; FloatNx3</code> Reduce a point cloud with CGAL grid simplification.</li>
+<li><code>get_pointset_hierarchy_indices(points, *, cluster_size=10, maximum_variation=1.0 / 3.0)</code> 按局部密度和表面变化自适应降采样，返回递增的原始 int32 行号。</li>
+<li><code>pointset_wlop_regularization(points, *, retain_percentage=20.0, neighbor_radius=None, iterations=35, require_uniform_sampling=False)</code> 按 WLOP 对无向点云降采样并去噪，返回新的 (M,3) float64 坐标。</li>
+<li><code>pointset_bilateral_smoothing(points, normals, *, neighbors=12, neighbor_radius=None, sharpness_angle=30.0, iterations=1)</code> 按局部法线方向做双边去噪，返回同顺序的 (points, normals) 两个 (N,3) 数组。</li>
+<li><code>pointset_edge_aware_upsampling(points, normals, *, target_count, neighbor_radius=None, sharpness_angle=30.0, edge_sensitivity=1.0)</code> 利用已定向法线做保边上采样，返回 (points, normals) 两个 (target_count,3) 数组。</li>
+<li><code>pointset_smoothing(points: Union[list[Point], FloatNx3], neighbors: int=8, iterations: int=1) -&gt; FloatNx3</code> Remove outliers from a point cloud using the point set outlier removal algorithm.</li>
+<li><code>pointset_normal_estimation(points: Union[list[Point], FloatNx3], neighbors: int=8, erase: bool=False, *, method='pca', offset_radius=None, convolution_radius=None) -&gt; Tuple[FloatNx3, FloatNx3]</code> 估计点云法线并用最小生成树统一方向。</li>
+</ul>
+<p><a id="sindre_cgal-repair"></a></p>
+<h2 id="sindre_cgalrepair">sindre_cgal.repair<a class="headerlink" href="#sindre_cgalrepair" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/repair.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_self_intersections(vertices, faces)</code> 返回 (K, 2) 原始面索引，退化面按 CGAL 约定为 (i,i)。</li>
+<li><code>has_self_intersections(vertices, faces)</code> 判断三角面集合是否存在自相交或退化面。</li>
+<li><code>autorefine(vertices, faces, *, iterations=5, grid_size=23)</code> 精确切分并迭代舍入；失败抛异常，不保证输出水密或流形。</li>
+<li><code>alpha_wrap(vertices, faces, *, alpha, offset)</code> 重建无自相交水密外壳，允许改变原始拓扑、边界及表面位置。</li>
+<li><code>alpha_wrap_points(points, *, alpha, offset)</code> 包裹非空 (N, 3) 点集，返回无自相交的水密三角网格。</li>
+<li><code>clean_triangle_soup(vertices, faces, *, require_same_orientation=True)</code> 合并坐标完全一致的顶点，移除退化面、重复面及孤立点。</li>
+<li><code>orient_triangle_soup(vertices, faces)</code> 返回绕序一致的面索引，不改顶点或输入数组。</li>
+</ul>
+<p><a id="sindre_cgal-rounded_offsets_2"></a></p>
+<h2 id="sindre_cgalrounded_offsets_2">sindre_cgal.rounded_offsets_2<a class="headerlink" href="#sindre_cgalrounded_offsets_2" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/rounded_offsets_2.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>RoundedOffsetLoop</code> 环由统一的有向边数据表示。</li>
+<li><code>approximated_disk_offset(polygon, radius, *, error_bound)</code> 用 CGAL 有误差界的圆盘偏移扩大 [外环, 孔, ...]，保留圆弧。</li>
+<li><code>approximated_disk_inset(ring, radius, *, error_bound)</code> 用 CGAL 有误差界的圆盘内缩缩小无孔简单环；格式同圆盘偏移。</li>
+</ul>
+<p><a id="sindre_cgal-segment_arrangement"></a></p>
+<h2 id="sindre_cgalsegment_arrangement">sindre_cgal.segment_arrangement<a class="headerlink" href="#sindre_cgalsegment_arrangement" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segment_arrangement.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>SegmentArrangementGeometry</code> 排列图的坐标和整型连接表。</li>
+<li>类 <code>SegmentArrangement2</code> 从 (N,2,2) 线段建立原生 CGAL 二维排列。</li>
+<li><code>__init__(self, segments)</code></li>
+<li><code>get_geometry(self)</code> 返回顶点、全半边、面数量、边界环和源线段 CSR。</li>
+<li><code>locate(self, xy)</code> 返回 (locations, offsets, source_ids)，形状分别 (N,2)、(N+1,)、一维。</li>
+</ul>
+<p><a id="sindre_cgal-segment_delaunay"></a></p>
+<h2 id="sindre_cgalsegment_delaunay">sindre_cgal.segment_delaunay<a class="headerlink" href="#sindre_cgalsegment_delaunay" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segment_delaunay.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>SegmentDelaunayGraph2</code> 构建可重复查询的点/线段图，输入点 (N,2)、线段 (M,2,2)。</li>
+<li><code>__init__(self, points=None, segments=None, *, metric='euclidean')</code></li>
+<li><code>get_sites(self)</code> 返回 (sites, offsets, sources)，按站点行号对齐的坐标和压缩来源索引。</li>
+<li><code>get_edges(self)</code> 返回图站点间 (E,2) 的排序去重邻接，不返回对偶边曲线或长度。</li>
+<li><code>get_nearest(self, queries)</code> 返回各查询点的最近图站点行号；等距由 CGAL 选择，空图返回 -1。</li>
+</ul>
+<p><a id="sindre_cgal-segment_envelope"></a></p>
+<h2 id="sindre_cgalsegment_envelope">sindre_cgal.segment_envelope<a class="headerlink" href="#sindre_cgalsegment_envelope" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segment_envelope.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_segment_envelope(segments, *, side='lower')</code> 返回 (intervals, events, interval_offsets, interval_ids, event_offsets, event_ids)。</li>
+</ul>
+<p><a id="sindre_cgal-segmentation"></a></p>
+<h2 id="sindre_cgalsegmentation">sindre_cgal.segmentation<a class="headerlink" href="#sindre_cgalsegmentation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/segmentation.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_shape_diameter(mesh, *, rays=25, cone_angle=120.0, normalized=True)</code> 返回朝外封闭曲面的逐面形状直径，用输入面的原始顺序。</li>
+<li><code>segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26)</code> 按形状直径切分曲面，返回逐面分区标签及实际分区数量。</li>
+</ul>
+<p><a id="sindre_cgal-shape_detection"></a></p>
+<h2 id="sindre_cgalshape_detection">sindre_cgal.shape_detection<a class="headerlink" href="#sindre_cgalshape_detection" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_detection.py">源码与参数说明</a></p>
+<ul>
+<li><code>detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10)</code> 以 CGAL 近邻区域增长找平面，返回 (labels, planes)。</li>
+</ul>
+<p><a id="sindre_cgal-shape_ransac"></a></p>
+<h2 id="sindre_cgalshape_ransac">sindre_cgal.shape_ransac<a class="headerlink" href="#sindre_cgalshape_ransac" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_ransac.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>PlaneModel</code> 单位法向和平面常数；方程为 normal · x + offset = 0。</li>
+<li>类 <code>SphereModel</code> 球心与半径，使用原坐标单位。</li>
+<li>类 <code>CylinderModel</code> 圆柱轴上的一点、单位方向和半径；轴的正负方向等价。</li>
+<li>类 <code>ConeModel</code> 锥顶、从锥顶指向锥体的轴向、轴线至锥面半角（弧度）。</li>
+<li>类 <code>TorusModel</code> 环心、单位对称轴、主半径和管半径。</li>
+<li><code>detect_pointset_shapes_ransac(points, normals, *, epsilon, cluster_epsilon, min_points=10, normal_angle=25.0, probability=0.05, models=('plane', 'sphere', 'cylinder', 'cone', 'torus'), seed=0)</code> 返回 (labels, models)，标签按原始点行序排列，-1 表示未分配。</li>
+</ul>
+<p><a id="sindre_cgal-shape_regularization"></a></p>
+<h2 id="sindre_cgalshape_regularization">sindre_cgal.shape_regularization<a class="headerlink" href="#sindre_cgalshape_regularization" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_regularization.py">源码与参数说明</a></p>
+<ul>
+<li><code>regularize_planes(points, planes, labels, *, parallel=True, orthogonal=False, coplanar=True, symmetry_axis=None, max_angle=10.0, max_offset=0.01)</code> 正规化已拟合的三维平面关系，返回同顺序 (M,4) 系数。</li>
+<li><code>regularize_contour_2d(contour, *, max_offset, closed=True, method='multiple', max_angle=10.0, min_edge_length=0.0)</code> 正规化二维有序轮廓的近似平行、正交与共线关系，返回 (K,2) 浮点坐标。</li>
+</ul>
+<p><a id="sindre_cgal-simplex_sampling"></a></p>
+<h2 id="sindre_cgalsimplex_sampling">sindre_cgal.simplex_sampling<a class="headerlink" href="#sindre_cgalsimplex_sampling" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/simplex_sampling.py">源码与参数说明</a></p>
+<ul>
+<li><code>sample_triangle_mesh(vertices, faces, count, *, seed=0)</code> 按面积在二维三角形或三维三角面上均匀、有放回地采样。</li>
+<li><code>sample_tetrahedral_mesh(vertices, tetrahedra, count, *, seed=0)</code> 按绝对体积在四面体内均匀、有放回地采样。</li>
+</ul>
+<p><a id="sindre_cgal-simplification"></a></p>
+<h2 id="sindre_cgalsimplification">sindre_cgal.simplification<a class="headerlink" href="#sindre_cgalsimplification" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/simplification.py">源码与参数说明</a></p>
+<ul>
+<li><code>simplify_mesh(mesh, edge_ratio, *, preserve_boundary=True, feature_edges=None)</code> 按目标边数比例减面，返回新的 (vertices, faces)。</li>
+</ul>
+<p><a id="sindre_cgal-skeletonization"></a></p>
+<h2 id="sindre_cgalskeletonization">sindre_cgal.skeletonization<a class="headerlink" href="#sindre_cgalskeletonization" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/skeletonization.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_mesh_skeleton_graph(mesh: VerticesFaces) -&gt; tuple[np.ndarray, np.ndarray, list[np.ndarray]]</code> 返回骨架点 (K,3)、索引边 (L,2) 和逐骨架点的原顶点索引。</li>
+<li><code>mesh_skeleton(mesh: VerticesFaces) -&gt; PolylinesNumpySkeleton</code> 以原有的端点坐标列表返回曲线骨架的边。</li>
+<li><code>mesh_skeleton_with_mapping(mesh: VerticesFaces) -&gt; tuple[PolylinesNumpySkeleton, SkeletonVertexMapping]</code> 以原有格式返回各骨架边的端点坐标及对应原顶点索引。</li>
+</ul>
+<p><a id="sindre_cgal-skin_surface"></a></p>
+<h2 id="sindre_cgalskin_surface">sindre_cgal.skin_surface<a class="headerlink" href="#sindre_cgalskin_surface" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/skin_surface.py">源码与参数说明</a></p>
+<ul>
+<li><code>generate_skin_surface(centers, weights, *, shrink_factor=0.5, grow_balls=True, subdivisions=0, max_faces=300000)</code> 从 (N,3) 球心及 N 个正平方半径生成 Skin Surface。</li>
+</ul>
+<p><a id="sindre_cgal-slicer"></a></p>
+<h2 id="sindre_cgalslicer">sindre_cgal.slicer<a class="headerlink" href="#sindre_cgalslicer" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/slicer.py">源码与参数说明</a></p>
+<ul>
+<li><code>slice_mesh_planes(mesh: VerticesFaces, planes: list[Plane]) -&gt; PolylinesNumpy</code> Slice a mesh by a list of planes.</li>
+</ul>
+<p><a id="sindre_cgal-solid_minkowski"></a></p>
+<h2 id="sindre_cgalsolid_minkowski">sindre_cgal.solid_minkowski<a class="headerlink" href="#sindre_cgalsolid_minkowski" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/solid_minkowski.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_minkowski_sum(left, right)</code> 接受两个一致朝外的闭合三角壳，返回和体的顶点/三角面数组。</li>
+</ul>
+<p><a id="sindre_cgal-sorted_pair_sums"></a></p>
+<h2 id="sindre_cgalsorted_pair_sums">sindre_cgal.sorted_pair_sums<a class="headerlink" href="#sindre_cgalsorted_pair_sums" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/sorted_pair_sums.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_pair_sum_lower_bound(left, right, threshold)</code> 返回不小于阈值的最小 a[i]+b[j] 及原始索引 (sum, i, j)。</li>
+</ul>
+<p><a id="sindre_cgal-spanners"></a></p>
+<h2 id="sindre_cgalspanners">sindre_cgal.spanners<a class="headerlink" href="#sindre_cgalspanners" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spanners.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_cone_graph(points, *, method='theta', cones=6, direction=(1, 0), selection='all')</code> 返回 (原始点行号的无向边 Mx2, 欧氏边长 M)。</li>
+</ul>
+<p><a id="sindre_cgal-spatial"></a></p>
+<h2 id="sindre_cgalspatial">sindre_cgal.spatial<a class="headerlink" href="#sindre_cgalspatial" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spatial.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>TriangleAABBTree</code> 复制三角形数据并建立 AABB 树，可重复查询，允许开口网格。</li>
+<li><code>__init__(self, vertices, faces)</code></li>
+<li><code>get_closest_points(self, points)</code> 返回最近点 (N,3)、面号 (N,) 和平方距离 (N,)；等距时不保证选中哪一面。</li>
+<li><code>get_segment_intersections(self, start, end)</code> 返回逐线段的相交面号列表，包含接触，不返回交点或内部判定。</li>
+<li>类 <code>PointKDTree</code> 索引三维离散样本，支持多次查询，重复坐标保留各自的原点号。</li>
+<li><code>__init__(self, points)</code></li>
+<li><code>get_neighbors(self, points, k, *, farthest=False)</code> 批量返回邻居索引和平方距离；并列时按原点号排序。</li>
+<li><code>get_points_in_radius(self, center, radius)</code> 返回闭球内的原点索引，按原输入顺序排列。</li>
+<li><code>get_points_in_box(self, lower, upper)</code> 返回闭合轴对齐盒内的原点索引，按原输入顺序排列。</li>
+<li>类 <code>ClosedMeshClassifier</code> 可复用的封闭三角网格点分类器；按壳层奇偶规则判定。</li>
+<li><code>__init__(self, vertices, faces)</code></li>
+<li><code>classify(self, points)</code> 按输入点顺序返回标签：1 内部、0 边界、-1 外部。</li>
+<li><code>get_mesh_hausdorff_distance(mesh_a, mesh_b, *, error_bound, symmetric=True)</code> 在指定绝对误差界内估计三角面之间的 Hausdorff 距离。</li>
+</ul>
+<p><a id="sindre_cgal-spatial_nef"></a></p>
+<h2 id="sindre_cgalspatial_nef">sindre_cgal.spatial_nef<a class="headerlink" href="#sindre_cgalspatial_nef" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spatial_nef.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>SpatialNefSet</code> 原生三维 Nef 集合。按输入 float64 的精确二进制有理值计算。</li>
+<li><code>__init__(self, native)</code></li>
+<li><code>empty(cls)</code> 构造空集。</li>
+<li><code>complete(cls)</code> 构造全集。</li>
+<li><code>from_halfspace(cls, coefficients, *, closed=True)</code> 构造 a<em>x+b</em>y+c*z+d &gt;= 0（或 &gt; 0）的无界半空间。</li>
+<li><code>locate(self, points)</code> 返回 (included, dimension)，逐行标记成员及所在 SNC 分划的 0–3 维。</li>
+<li><code>contains(self, points)</code> 按实际集合（而非闭包）判断，返回逐点布尔值。</li>
+<li><code>interior(self)</code> 返回相对于三维环境的内部。</li>
+<li><code>closure(self)</code> 返回集合的闭包。</li>
+<li><code>boundary(self)</code> 返回集合的拓扑边界。</li>
+<li><code>regularization(self)</code> 返回内部的闭包；明确移除独立低维片。</li>
+</ul>
+<p><a id="sindre_cgal-spatial_sorting"></a></p>
+<h2 id="sindre_cgalspatial_sorting">sindre_cgal.spatial_sorting<a class="headerlink" href="#sindre_cgalspatial_sorting" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spatial_sorting.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_spatial_sort_order(points, *, method='hilbert', pivot='median')</code> 返回原始点的行号排列；不改变坐标，重复行、退化轴均可保留。</li>
+</ul>
+<p><a id="sindre_cgal-spherical_intersections"></a></p>
+<h2 id="sindre_cgalspherical_intersections">sindre_cgal.spherical_intersections<a class="headerlink" href="#sindre_cgalspherical_intersections" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/spherical_intersections.py">源码与参数说明</a></p>
+<ul>
+<li><code>intersect_spheres(first, second)</code> 返回 (points, circles, coincident)，球面为 (cx,cy,cz,r)，r&gt;0。</li>
+<li><code>intersect_plane_sphere(plane, sphere)</code> 返回 (points, circles)，结果格式与两球面相同但没有重合状态。</li>
+<li><code>intersect_line_sphere(line, sphere, *, segment=False)</code> 返回 (points, multiplicities)，相切点重数为 2。</li>
+<li><code>intersect_circle_sphere(circle, sphere)</code> 返回 (points, multiplicities, contained)，整圆在球面上时 contained=True。</li>
+</ul>
+<p><a id="sindre_cgal-straight_skeleton_2"></a></p>
+<h2 id="sindre_cgalstraight_skeleton_2">sindre_cgal.straight_skeleton_2<a class="headerlink" href="#sindre_cgalstraight_skeleton_2" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/straight_skeleton_2.py">源码与参数说明</a></p>
+<ul>
+<li><code>graph_from_skeleton_data(points: VerticesNumpy, indices: IntNx1, edges: IntNx2, edge_types: IntNx1) -&gt; Graph</code> Create a graph from the skeleton data.</li>
+<li><code>interior_straight_skeleton(points, as_graph=True) -&gt; Union[Graph, Tuple[VerticesNumpy, IntNx1, IntNx2, IntNx1]]</code> Compute the skeleton of a 2D polygon.</li>
+<li><code>interior_straight_skeleton_with_holes(points, holes, as_graph=True) -&gt; Union[Graph, Tuple[VerticesNumpy, IntNx1, IntNx2, IntNx1]]</code> Compute the skeleton of a 2D polygon with holes.</li>
+<li><code>offset_polygon(points, offset) -&gt; list[Polygon]</code> Compute the offset from a 2D polygon.</li>
+<li><code>offset_polygon_with_holes(points, holes, offset) -&gt; list[Tuple[Polygon, list[Polygon]]]</code> Compute the offset from a 2D polygon with holes.</li>
+<li><code>weighted_offset_polygon(points, offset, weights) -&gt; list[Polygon]</code> Compute the offset from a 2D polygon with weights.</li>
+<li><code>extrude(points, holes=None, weights=None, angles=None, maximum_height=None) -&gt; Tuple[Mesh, List[Line]]</code> Extrude a 2D polygon into a closed 3D roof mesh using the straight skeleton.</li>
+</ul>
+<p><a id="sindre_cgal-streamlines"></a></p>
+<h2 id="sindre_cgalstreamlines">sindre_cgal.streamlines<a class="headerlink" href="#sindre_cgalstreamlines" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/streamlines.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>StreamlineStop</code> 沿种子每个方向的停止原因。</li>
+<li><code>trace_streamlines(field, seeds, *, origin=(0, 0), spacing=(1, 1), step=None, max_steps=1024, direction='both')</code> 从种子追踪流线，返回 (list_of_polylines, stop_codes)。</li>
+</ul>
+<p><a id="sindre_cgal-subdivision"></a></p>
+<h2 id="sindre_cgalsubdivision">sindre_cgal.subdivision<a class="headerlink" href="#sindre_cgalsubdivision" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/subdivision.py">源码与参数说明</a></p>
+<ul>
+<li><code>mesh_subdivide_catmull_clark(mesh: tuple[Sequence, Sequence[Sequence[int]] | np.ndarray], k=1) -&gt; tuple[np.ndarray, np.ndarray | list[list[int]]]</code> Subdivide a mesh with the Catmull Clark scheme.</li>
+<li><code>mesh_subdivide_loop(mesh: VerticesFaces, k=1) -&gt; VerticesFacesNumpy</code> Subdivide a mesh with the Loop scheme.</li>
+<li><code>mesh_subdivide_sqrt3(mesh: VerticesFaces, k=1) -&gt; VerticesFacesNumpy</code> Subdivide a mesh with the Sqrt3 scheme.</li>
+</ul>
+<p><a id="sindre_cgal-surface_approximation"></a></p>
+<h2 id="sindre_cgalsurface_approximation">sindre_cgal.surface_approximation<a class="headerlink" href="#sindre_cgalsurface_approximation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_approximation.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>SurfaceApproximation</code> 原面标签、L2,1 代理法向、可选网格及提取状态。</li>
+<li><code>approximate_surface_vsa(mesh, *, max_proxies, iterations=20, min_error_drop=0.0, seeding='hierarchical', reconstruct=False, subdivision_ratio=5.0, optimize_anchors=True)</code> 以 CGAL Variational Shape Approximation 拟合三角曲面的法向代理。</li>
+</ul>
+<p><a id="sindre_cgal-surface_cycle_topology"></a></p>
+<h2 id="sindre_cgalsurface_cycle_topology">sindre_cgal.surface_cycle_topology<a class="headerlink" href="#sindre_cgalsurface_cycle_topology" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_cycle_topology.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>SurfaceCycleTopology</code> 复用单个连通、闭合、定向流形三角网格的拓扑索引。</li>
+<li><code>__init__(self, vertices, faces)</code></li>
+<li><code>is_contractible(self, cycle)</code> 检测闭合边路径能否在网格曲面上连续收缩到一点。</li>
+<li><code>get_shortest_noncontractible_cycle(self, *, base_vertex=None)</code> 返回边数最少的不可收缩环（原顶点行号，首尾相同）。</li>
+</ul>
+<p><a id="sindre_cgal-surface_differentials"></a></p>
+<h2 id="sindre_cgalsurface_differentials">sindre_cgal.surface_differentials<a class="headerlink" href="#sindre_cgalsurface_differentials" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_differentials.py">源码与参数说明</a></p>
+<ul>
+<li><code>fit_surface_jet(points, normal, *, degree=2, order=2)</code> 返回 (origin, frame, coefficients, condition_number)。</li>
+</ul>
+<p><a id="sindre_cgal-surface_ridges"></a></p>
+<h2 id="sindre_cgalsurface_ridges">sindre_cgal.surface_ridges<a class="headerlink" href="#sindre_cgalsurface_ridges" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/surface_ridges.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>RidgeType</code> CGAL 原生曲线类型，与返回的类型数组值对应。</li>
+<li><code>get_surface_ridges(mesh, curvatures, extremalities, maximal_directions, minimal_directions, *, kind='max', ridge_tests=None)</code> 在带边界或封闭的有向流形三角网格上追踪 CGAL 脊线。</li>
+</ul>
+<p><a id="sindre_cgal-tetrahedral_complex"></a></p>
+<h2 id="sindre_cgaltetrahedral_complex">sindre_cgal.tetrahedral_complex<a class="headerlink" href="#sindre_cgaltetrahedral_complex" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/tetrahedral_complex.py">源码与参数说明</a></p>
+<ul>
+<li><code>get_tetrahedral_incidence(vertices, cells)</code> 返回已有共形四面体网格的有向面、邻接和边星，不重建网格。</li>
+</ul>
+<p><a id="sindre_cgal-tetrahedral_remeshing"></a></p>
+<h2 id="sindre_cgaltetrahedral_remeshing">sindre_cgal.tetrahedral_remeshing<a class="headerlink" href="#sindre_cgaltetrahedral_remeshing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/tetrahedral_remeshing.py">源码与参数说明</a></p>
+<ul>
+<li><code>remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *, labels=None, iterations=1, remesh_boundaries=False)</code> 等向重网格化已有体网格，返回 (顶点, 四面体, 材料编号)。</li>
+</ul>
+<p><a id="sindre_cgal-transport_reconstruction"></a></p>
+<h2 id="sindre_cgaltransport_reconstruction">sindre_cgal.transport_reconstruction<a class="headerlink" href="#sindre_cgaltransport_reconstruction" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/transport_reconstruction.py">源码与参数说明</a></p>
+<ul>
+<li><code>reconstruct_pointset_2d(points, *, masses=None, target_vertices=None, max_collapses=None, wasserstein_tolerance=None, relocation_steps=0)</code> 返回 (vertices, edges, isolated, source_rows, stats)；可表示开放曲线、点和分支。</li>
+</ul>
+<p><a id="sindre_cgal-triangle_envelope"></a></p>
+<h2 id="sindre_cgaltriangle_envelope">sindre_cgal.triangle_envelope<a class="headerlink" href="#sindre_cgaltriangle_envelope" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/triangle_envelope.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>EnvelopeProjection</code> XY 投影图的顶点、边邻接和源面索引。</li>
+<li>类 <code>TriangleEnvelope3</code> 由一组三维三角形建立按 z 取极值的原生 CGAL 包络图。</li>
+<li><code>__init__(self, vertices, faces, *, upper=False)</code></li>
+<li><code>evaluate(self, xy)</code> 返回 (z, dimension, source_offsets, source_ids)。</li>
+<li><code>get_projected_geometry(self)</code> 二维顶点和每边 (start,end,left_face,right_face)，左/右依起止方向。</li>
+</ul>
+<p><a id="sindre_cgal-triangulation"></a></p>
+<h2 id="sindre_cgaltriangulation">sindre_cgal.triangulation<a class="headerlink" href="#sindre_cgaltriangulation" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/triangulation.py">源码与参数说明</a></p>
+<ul>
+<li><code>delaunay_triangulation(points: list[Point]) -&gt; FacesNumpy</code> Construct a Delaunay triangulation from a set of points.</li>
+<li><code>constrained_delaunay_triangulation(boundary: list[Point], points=None, holes=None, curves=None) -&gt; VerticesFacesNumpy</code> 约束 Delaunay 三角剖分，自动精确拆分相交线约束。</li>
+<li><code>conforming_delaunay_triangulation(boundary, points=None, holes=None, curves=None) -&gt; VerticesFacesNumpy</code> 保留同样的边界、孔环与普通约束，允许插点以满足 Delaunay 条件。</li>
+<li><code>refined_delaunay_mesh(boundary, points=None, holes=None, curves=None, maxlength=None, is_optimized=False, *, min_angle: float | None=None) -&gt; VerticesFacesNumpy</code> Construct a refined Delaunay mesh.</li>
+</ul>
+<p><a id="sindre_cgal-types"></a></p>
+<h2 id="sindre_cgaltypes">sindre_cgal.types<a class="headerlink" href="#sindre_cgaltypes" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/types.py">源码与参数说明</a></p>
+<p>本模块提供类型别名等支撑，请参阅源码。</p>
+<p><a id="sindre_cgal-volume_meshing"></a></p>
+<h2 id="sindre_cgalvolume_meshing">sindre_cgal.volume_meshing<a class="headerlink" href="#sindre_cgalvolume_meshing" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/volume_meshing.py">源码与参数说明</a></p>
+<ul>
+<li><code>tetrahedralize_closed_surface(mesh, *, cell_size, facet_size=None, facet_distance=None, edge_size=None, facet_angle=25.0, cell_radius_edge_ratio=3.0, feature_angle=60.0, max_vertices=200000, seed=0)</code> 将一个外向、无自交的闭合三角壳体离散成三维四面体。</li>
+</ul>
+<p><a id="sindre_cgal-voronoi_2"></a></p>
+<h2 id="sindre_cgalvoronoi_2">sindre_cgal.voronoi_2<a class="headerlink" href="#sindre_cgalvoronoi_2" title="Permanent link">¤</a></h2>
+<p><a href="https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/voronoi_2.py">源码与参数说明</a></p>
+<ul>
+<li>类 <code>VoronoiGeometry</code> 有限几何及原始站点的 NumPy 连接表。</li>
+<li>类 <code>VoronoiDiagram2</code> 构建欧氏点站点 Voronoi 图，允许零个点或共线输入。</li>
+<li><code>__init__(self, points)</code></li>
+<li><code>get_geometry(self)</code> 返回 VoronoiGeometry；坐标 float64，索引 int32。</li>
+<li><code>locate(self, queries)</code> 返回 (dimensions, offsets, site_ids)，查询全部等距最近代表站点。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: API 总览">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                API 总览
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../sindre_cgal.booleans/" class="md-footer__link md-footer__link--next" aria-label="Next: sindre_cgal.booleans">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                sindre_cgal.booleans
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; ETH Zurich - Block Research Group
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.footnote.tooltips", "navigation.expand", "navigation.footer", "navigation.sections", "navigation.top", "navigation.tabs", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

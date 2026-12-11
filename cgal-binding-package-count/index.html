@@ -1,0 +1,2689 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://sindreyang.github.io/sindre_cgal/cgal-binding-package-count/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../public/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>已有 Python 算法入口的包数（CGAL 6.2.1） - sindre_cgal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#python-cgal-621" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="https://github.com/SindreYang/sindre_cgal/" title="sindre_cgal" class="md-header__button md-logo" aria-label="sindre_cgal" data-md-component="logo">
+      
+  <img src="../assets/logos/compas_icon_white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            sindre_cgal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              已有 Python 算法入口的包数（CGAL 6.2.1）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/SindreYang/sindre_cgal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SindreYang/sindre_cgal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href=".." class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../examples/example_booleans/" class="md-tabs__link">
+          
+  
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://github.com/SindreYang/sindre_cgal/" title="sindre_cgal" class="md-nav__button md-logo" aria-label="sindre_cgal" data-md-component="logo">
+      
+  <img src="../assets/logos/compas_icon_white.png" alt="logo">
+
+    </a>
+    sindre_cgal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/SindreYang/sindre_cgal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SindreYang/sindre_cgal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_3" id="__nav_1_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/conda_environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conda Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compiler Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/cmake_configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CMake Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/contribute/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../devguide/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../acknowledgements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acknowledgements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_booleans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_booleans_with_edges/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans With Edges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_booleans_with_face_source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans With Face Source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_boolean_difference_mesh_meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CSG Drilled Rounded Cube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_geodesics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geodesics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_geodesics_exact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geodesics Exact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_intersections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intersections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_isolines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Isolines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_measure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_meshing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_meshing_dual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshing Dual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_reconstruction_pointset_normal_estimation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Normal Estimation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_reconstruction_pointset_outlier_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outlier Removal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_reconstruction_pointset_reduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point Reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_reconstruction_pointset_smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_reconstruction_poisson_surface_reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poisson Surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_simplify_polylines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polylines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_skeletonization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skeletonization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_skeletonization_with_mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skeletonization With Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_slicer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Slicer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_straight_skeleton_2_interior_straight_skeleton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Interior
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_straight_skeleton_2_interior_straight_skeleton_offset_polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Offset Polygon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_straight_skeleton_2_interior_straight_skeleton_weighted_offset_polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Weighted Offset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_straight_skeleton_2_interior_straight_skeleton_with_holes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton With Holes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_straight_skeleton_2_extrude/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Extrusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_subdivision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subdivision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/example_triangulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triangulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完整接口签名
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.booleans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.booleans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.geodesics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.geodesics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.intersections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.intersections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.isolines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.isolines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.measure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.measure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.meshing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.meshing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.polylines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.polylines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.reconstruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.skeletonization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.skeletonization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.slicer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.slicer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.straight_skeleton_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.straight_skeleton_2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.subdivision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.subdivision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.triangulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.triangulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sindre_cgal.types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="python-cgal-621">已有 Python 算法入口的包数（CGAL 6.2.1）<a class="headerlink" href="#python-cgal-621" title="Permanent link">¤</a></h1>
+<p>以 <a href="../cgal-6.2.1-package-inventory/">官方 126 个包与基线索引</a> 为起点，扣除三个已明确排除的显示包，在范围内共 123 个。首轮逐包核对 123/123；这不是功能实现率。</p>
+<p>按「有至少一个可从 Python 调用的原生算法」的口径，本分支保守核实 <strong>112/123（91.1%）</strong>：基线 14 个、扩充组另外 98 个。保留同名包的去重，不把 C++ 内部依赖、计划条目或一个包里的多个功能重复计数。部分包可能尚有未计入的可用入口，包数量本身不等于函数覆盖、Python 行覆盖或双平台验收率。</p>
+<p>基线 14 个：<code>Straight_skeleton_2</code>、<code>Triangulation_2</code>、<code>Mesh_2</code>、<code>Alpha_wrap_3</code>、<code>Poisson_surface_reconstruction_3</code>、<code>Polygon_mesh_processing</code>、<code>PMP_Boolean_operations</code>、<code>PMP_Remeshing</code>、<code>PMP_Mesh_repair</code>、<code>Subdivision_method_3</code>、<code>Surface_mesh_shortest_path</code>、<code>Surface_mesh_skeletonization</code>、<code>Point_set_processing_3</code>、<code>AABB_tree</code>。基线 CI 的 Windows/Linux 各 144 项只验证原基线，不代表扩充分支。</p>
+<table>
+<thead>
+<tr>
+<th>扩充后另计的包</th>
+<th>已有入口说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Convex_hull_2</code></td>
+<td>point_geometry.convex_hull_indices (二维)</td>
+</tr>
+<tr>
+<td><code>Convex_hull_3</code></td>
+<td>point_geometry.convex_hull_indices (三维)</td>
+</tr>
+<tr>
+<td><code>Triangulation_3</code></td>
+<td>point_geometry.tetrahedralize_points（Delaunay / regular）</td>
+</tr>
+<tr>
+<td><code>Spatial_searching</code></td>
+<td>spatial.PointKDTree</td>
+</tr>
+<tr>
+<td><code>Boolean_set_operations_2</code></td>
+<td>planar_polygons 的二维布尔</td>
+</tr>
+<tr>
+<td><code>Polygon_repair</code></td>
+<td>planar_polygons.repair_polygon</td>
+</tr>
+<tr>
+<td><code>Surface_mesh_segmentation</code></td>
+<td>曲面形状直径及分割</td>
+</tr>
+<tr>
+<td><code>Surface_mesh_parameterization</code></td>
+<td>曲面 UV 展平</td>
+</tr>
+<tr>
+<td><code>Surface_mesh_deformation</code></td>
+<td>控制点曲面形变</td>
+</tr>
+<tr>
+<td><code>Surface_mesh_simplification</code></td>
+<td>simplification.simplify_mesh</td>
+</tr>
+<tr>
+<td><code>Advancing_front_surface_reconstruction</code></td>
+<td>reconstruction.advancing_front_surface_reconstruction</td>
+</tr>
+<tr>
+<td><code>Interpolation</code></td>
+<td>interpolation.NaturalNeighborInterpolator2D</td>
+</tr>
+<tr>
+<td><code>Barycentric_coordinates_2</code></td>
+<td>interpolation.get_polygon_barycentric_coordinates</td>
+</tr>
+<tr>
+<td><code>Alpha_shapes_2</code></td>
+<td>alpha_shape.AlphaShape2D</td>
+</tr>
+<tr>
+<td><code>Alpha_shapes_3</code></td>
+<td>alpha_shape.AlphaShape3D</td>
+</tr>
+<tr>
+<td><code>Polyline_simplification_2</code></td>
+<td>polylines.simplify_planar_polylines</td>
+</tr>
+<tr>
+<td><code>Scale_space_reconstruction_3</code></td>
+<td>reconstruction.scale_space_surface_reconstruction</td>
+</tr>
+<tr>
+<td><code>Shape_detection</code></td>
+<td>shape_detection.detect_pointset_planes / shape_ransac.detect_pointset_shapes_ransac</td>
+</tr>
+<tr>
+<td><code>Kernel_23</code></td>
+<td>geometry_primitives.get_orientation / get_circumball_side</td>
+</tr>
+<tr>
+<td><code>Bounding_volumes</code></td>
+<td>geometry_primitives.get_min_enclosing_ball / get_min_bounding_rectangle</td>
+</tr>
+<tr>
+<td><code>Principal_component_analysis</code></td>
+<td>geometry_primitives.fit_pointset_line / fit_pointset_plane</td>
+</tr>
+<tr>
+<td><code>Minkowski_sum_2</code></td>
+<td>planar_polygons.minkowski_sum（凹环与孔）</td>
+</tr>
+<tr>
+<td><code>Inscribed_areas</code></td>
+<td>planar_optimization 最大面积/周长内接 k 边形和最大轴对齐空矩形</td>
+</tr>
+<tr>
+<td><code>Cone_spanners_2</code></td>
+<td>spanners.get_cone_graph（Theta / Yao）</td>
+</tr>
+<tr>
+<td><code>Optimal_bounding_box</code></td>
+<td>geometry_primitives.get_oriented_bounding_box（三维点集）</td>
+</tr>
+<tr>
+<td><code>Frechet_distance</code></td>
+<td>polylines 连续 Fréchet 阈值与误差区间（二维／三维）</td>
+</tr>
+<tr>
+<td><code>Triangulation_on_sphere_2</code></td>
+<td>point_geometry.get_spherical_delaunay（原点行号、实面与补拓扑面）</td>
+</tr>
+<tr>
+<td><code>Partition_2</code></td>
+<td>planar_polygons.partition_polygon（单调、近似凸、最少凸片）</td>
+</tr>
+<tr>
+<td><code>Surface_sweep_2</code></td>
+<td>planar_segments 相交判定、交点事件及线段切分</td>
+</tr>
+<tr>
+<td><code>Snap_rounding_2</code></td>
+<td>planar_segments.snap_round_segments（普通、迭代）</td>
+</tr>
+<tr>
+<td><code>Visibility_2</code></td>
+<td>planar_polygons.get_visibility_polygon（带孔可见域，支持边界视点）</td>
+</tr>
+<tr>
+<td><code>Periodic_2_triangulation_2</code></td>
+<td>point_geometry.get_periodic_delaunay（二维三角形和整数偏移）</td>
+</tr>
+<tr>
+<td><code>Periodic_3_triangulation_3</code></td>
+<td>point_geometry.get_periodic_delaunay（三维四面体和整数偏移）</td>
+</tr>
+<tr>
+<td><code>Weights</code></td>
+<td>geometry_weights 局部余切等数值权重和区域面积</td>
+</tr>
+<tr>
+<td><code>Polytope_distance_d</code></td>
+<td>geometry_primitives.get_convex_hull_distance（高维凸包见证点和支撑点）</td>
+</tr>
+<tr>
+<td><code>Isosurfacing_3</code></td>
+<td>isosurfacing.get_grid_isosurface（规则格点，Marching Cubes / Dual Contouring）</td>
+</tr>
+<tr>
+<td><code>Jet_fitting_3</code></td>
+<td>surface_differentials.fit_surface_jet（主曲率、方向，与三四阶系数）</td>
+</tr>
+<tr>
+<td><code>Ridges_3</code></td>
+<td>surface_ridges.get_surface_ridges（最大、最小和 crest 脊线）</td>
+</tr>
+<tr>
+<td><code>Tetrahedral_remeshing</code></td>
+<td>tetrahedral_remeshing.remesh_tetrahedra（多材料体网格等向重划）</td>
+</tr>
+<tr>
+<td><code>Apollonius_graph_2</code></td>
+<td>apollonius.ApolloniusGraph2（加性加权最近站点与邻接）</td>
+</tr>
+<tr>
+<td><code>Mesh_3</code></td>
+<td>volume_meshing.tetrahedralize_closed_surface（闭合壳体体网格）</td>
+</tr>
+<tr>
+<td><code>Alpha_wrap_2</code></td>
+<td>alpha_wrapping.alpha_wrap_2d（二维点、线段、三角面汤包络）</td>
+</tr>
+<tr>
+<td><code>Segment_Delaunay_graph_2</code></td>
+<td>segment_delaunay.SegmentDelaunayGraph2（欧氏线段/点最近站点与邻接）</td>
+</tr>
+<tr>
+<td><code>Box_intersection_d</code></td>
+<td>box_intersection.get_box_overlap_pairs（1 至 4 维轴对齐盒批量相交）</td>
+</tr>
+<tr>
+<td><code>Barycentric_coordinates_3</code></td>
+<td>barycentric_coordinates_3 四面体与闭合三角笼坐标</td>
+</tr>
+<tr>
+<td><code>Hyperbolic_triangulation_2</code></td>
+<td>hyperbolic_triangulation.get_hyperbolic_delaunay（Poincaré 圆盘）</td>
+</tr>
+<tr>
+<td><code>Orthtree</code></td>
+<td>point_orthtree.partition_points（四叉树、八叉树点分区）</td>
+</tr>
+<tr>
+<td><code>Spatial_sorting</code></td>
+<td>spatial_sorting.get_spatial_sort_order（Hilbert、多尺度排序）</td>
+</tr>
+<tr>
+<td><code>Convex_decomposition_3</code></td>
+<td>convex_decomposition.decompose_convex_pieces（单壳体精确凸分解）</td>
+</tr>
+<tr>
+<td><code>Skin_surface_3</code></td>
+<td>skin_surface.generate_skin_surface（加权球 Skin Surface 与球并集）</td>
+</tr>
+<tr>
+<td><code>Circular_kernel_2</code></td>
+<td>circular_intersections（圆、直线和有向圆弧交集）</td>
+</tr>
+<tr>
+<td><code>Interval_skip_list</code></td>
+<td>interval_index.IntervalIndex（一维动态区间查询）</td>
+</tr>
+<tr>
+<td><code>Minkowski_sum_3</code></td>
+<td>solid_minkowski.get_minkowski_sum（闭壳体精确三维和）</td>
+</tr>
+<tr>
+<td><code>Circular_kernel_3</code></td>
+<td>spherical_intersections（三维球、平面、直线/线段及圆交集）</td>
+</tr>
+<tr>
+<td><code>Generator</code></td>
+<td>simplex_sampling（三角面和四面体加权采样）</td>
+</tr>
+<tr>
+<td><code>Constrained_triangulation_3</code></td>
+<td>constrained_tetrahedralization.get_constrained_tetrahedralization（闭壳约束 Delaunay 剖分）</td>
+</tr>
+<tr>
+<td><code>Point_set_2</code></td>
+<td>planar_point_set.PlanarPointSet（可更新的二维三角形／矩形范围查询）</td>
+</tr>
+<tr>
+<td><code>Stream_lines_2</code></td>
+<td>streamlines.trace_streamlines（二维向量场种子流线追踪）</td>
+</tr>
+<tr>
+<td><code>Periodic_3_mesh_3</code></td>
+<td>periodic_volume_meshing.generate_periodic_volume_mesh（周期标量场体网格）</td>
+</tr>
+<tr>
+<td><code>Triangulation</code></td>
+<td>high_dimensional_geometry.get_delaunay_triangulation（4～8 维）</td>
+</tr>
+<tr>
+<td><code>SearchStructures</code></td>
+<td>box_index.BoxIndex（2～4 维点到盒索引）</td>
+</tr>
+<tr>
+<td><code>Voronoi_diagram_2</code></td>
+<td>voronoi_2.VoronoiDiagram2（平面点站点 Voronoi）</td>
+</tr>
+<tr>
+<td><code>Classification</code></td>
+<td>geometry_classification 的点云局部谱特征和 ETHZ 随机森林</td>
+</tr>
+<tr>
+<td><code>Optimal_transportation_reconstruction_2</code></td>
+<td>transport_reconstruction.reconstruct_pointset_2d（加权点到曲线图）</td>
+</tr>
+<tr>
+<td><code>Kernel_d</code></td>
+<td>kernel_d_predicates 高维单纯形、仿射秩、外接球与距离谓词</td>
+</tr>
+<tr>
+<td><code>Segment_Delaunay_graph_Linf_2</code></td>
+<td>SegmentDelaunayGraph2(metric="linf")（Chebyshev 线段／点站点）</td>
+</tr>
+<tr>
+<td><code>Envelope_2</code></td>
+<td>segment_envelope.get_segment_envelope（二维线段上下包络）</td>
+</tr>
+<tr>
+<td><code>Surface_mesh_topology</code></td>
+<td>surface_cycle_topology.SurfaceCycleTopology（闭壳边环同伦与不可收缩环）</td>
+</tr>
+<tr>
+<td><code>Envelope_3</code></td>
+<td>triangle_envelope.TriangleEnvelope3（三角面投影上下包络）</td>
+</tr>
+<tr>
+<td><code>Surface_mesh_approximation</code></td>
+<td>surface_approximation.approximate_surface_vsa（曲面面代理、可选几何重建）</td>
+</tr>
+<tr>
+<td><code>Shape_regularization</code></td>
+<td>shape_regularization（三维平面与有序二维轮廓规则化）</td>
+</tr>
+<tr>
+<td><code>Arrangement_on_surface_2</code></td>
+<td>segment_arrangement.SegmentArrangement2（线段排列、面拓扑及定位）</td>
+</tr>
+<tr>
+<td><code>Set_movable_separability_2</code></td>
+<td>planar_mold_casting（单模平移脱模方向与出口边）</td>
+</tr>
+<tr>
+<td><code>Polygon</code></td>
+<td>polygon_queries（简单性、凸性、有向面积、点所在侧）</td>
+</tr>
+<tr>
+<td><code>Heat_method_3</code></td>
+<td>intrinsic_geodesics.get_intrinsic_heat_geodesic_distances（CGAL 内蕴 Delaunay 热法）</td>
+</tr>
+<tr>
+<td><code>Nef_2</code></td>
+<td>planar_nef.PlanarNefSet（保留开闭、无界与低维交集）</td>
+</tr>
+<tr>
+<td><code>Nef_3</code></td>
+<td>spatial_nef.SpatialNefSet（三维精确半空间集合与分层成员）</td>
+</tr>
+<tr>
+<td><code>Algebraic_kernel_d</code></td>
+<td>algebraic_roots.get_real_root_intervals（精确一元实根区间与重数）</td>
+</tr>
+<tr>
+<td><code>Linear_cell_complex</code></td>
+<td>hexahedral_complex.get_hexahedral_incidence（六面体有向拼合与边界）</td>
+</tr>
+<tr>
+<td><code>Matrix_search</code></td>
+<td>sorted_pair_sums.get_pair_sum_lower_bound（隐式有序配对和矩阵）</td>
+</tr>
+<tr>
+<td><code>Modular_arithmetic</code></td>
+<td>lattice_volumes.get_lattice_simplex_volumes（整数晶格精确归一化体积）</td>
+</tr>
+<tr>
+<td><code>QP_solver</code></td>
+<td>halfspace_projection.project_points_to_halfspaces（闭半空间交集精确投影）</td>
+</tr>
+<tr>
+<td><code>Surface_mesh</code></td>
+<td>polygon_mesh_connectivity.get_polygon_mesh_connectivity（混合多边形网格半边拓扑）</td>
+</tr>
+<tr>
+<td><code>BGL</code></td>
+<td>mesh_seams.cut_mesh_seams（沿原网格边切缝并返回两侧来源）</td>
+</tr>
+<tr>
+<td><code>Polynomial</code></td>
+<td>polynomial_algorithms（精确一元多项式 GCD 与无平方分解）</td>
+</tr>
+<tr>
+<td><code>Algebraic_foundations</code></td>
+<td>canonical_hyperplanes.get_hyperplane_keys（精确直线／平面本原系数）</td>
+</tr>
+<tr>
+<td><code>Miscellany</code></td>
+<td>edge_threshold_components.get_edge_threshold_components（几何边连通扫描）</td>
+</tr>
+<tr>
+<td><code>Number_types</code></td>
+<td>point_distance_bounds（点对距离认证区间和精确阈值比较）</td>
+</tr>
+<tr>
+<td><code>Combinatorial_map</code></td>
+<td>polygon_gluings.analyze_polygon_edge_gluings（抽象可定向多边形粘接）</td>
+</tr>
+<tr>
+<td><code>Generalized_map</code></td>
+<td>generalized_polygon_gluings.analyze_generalized_polygon_gluings（含非可定向扭转的粘接）</td>
+</tr>
+<tr>
+<td><code>TDS_2</code></td>
+<td>planar_edge_flip.flip_planar_triangulation_edge（指定内边翻转）</td>
+</tr>
+<tr>
+<td><code>TDS_3</code></td>
+<td>tetrahedral_complex.get_tetrahedral_incidence（已有四面体的原生邻接和边星）</td>
+</tr>
+<tr>
+<td><code>Polyhedron</code></td>
+<td>polyhedral_facet_split.split_polyhedral_facet（保留来源的指定凸面拆分）</td>
+</tr>
+<tr>
+<td><code>HalfedgeDS</code></td>
+<td>halfedge_face_join.join_coplanar_faces（合并共享边两侧的共面多边形）</td>
+</tr>
+<tr>
+<td><code>SMDS_3</code></td>
+<td>material_interfaces.get_material_interfaces（已有四面体的材料界面与交汇边）</td>
+</tr>
+<tr>
+<td><code>Periodic_4_hyperbolic_triangulation_2</code></td>
+<td>bolza_triangulation.get_bolza_delaunay（闭合属二曲面的周期 Delaunay）</td>
+</tr>
+<tr>
+<td><code>Triangulation_on_hyperbolic_surface_2</code></td>
+<td>hyperbolic_surface.triangulate_genus2_hyperbolic_domain（可变度量属二曲面的精确剖分）</td>
+</tr>
+<tr>
+<td><code>Nef_S2</code></td>
+<td>convex_spherical_intersection.intersect_convex_spherical_polygons（经精确认证的单次凸球面求交）</td>
+</tr>
+</tbody>
+</table>
+<p>当新增算法属于已计入的包时，更新<a href="../stable-cgal-coverage/">稳定功能覆盖台账</a>，但这里的分子不变。补齐稳定功能范围后对扩充分支的准确提交在 Windows/Linux x64、Python 3.12 <a href="../cgal-expansion-acceptance/">集中验收</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; ETH Zurich - Block Research Group
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy", "content.footnote.tooltips", "navigation.expand", "navigation.footer", "navigation.sections", "navigation.top", "navigation.tabs", "search.highlight", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
