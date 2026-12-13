@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：13 包已记录首批源码证据，均为部分核对；全面审计完成 0/123。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
+- 当前：15 包已记录首批源码证据，均为部分核对；全面审计完成 0/123。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -73,10 +73,10 @@
 | Skin_surface_3 | P2 | 待审计 | — |
 | SMDS_3 | P2 | 待审计 | — |
 | Mesh_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
-| Isosurfacing_3 | P2 | 待审计 | — |
+| Isosurfacing_3 | P2 | 部分核对 | [原生与组合等值面模式](cgal-algorithm-completeness-first-pass.md#alpha-wrap-与等值面补充核对)，未穷举 |
 | Tetrahedral_remeshing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Periodic_3_mesh_3 | P1 | 待审计 | — |
-| Alpha_wrap_3 | P0 | 待审计 | — |
+| Alpha_wrap_3 | P0 | 部分核对 | [公开模式和示例边界](cgal-algorithm-completeness-first-pass.md#alpha-wrap-与等值面补充核对)，未验收 |
 | Poisson_surface_reconstruction_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Scale_space_reconstruction_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Advancing_front_surface_reconstruction | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
