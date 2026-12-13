@@ -231,6 +231,24 @@
 | TRI2-LOCATE | TRI2-TRI-LOCATE | [原生定位类型](https://github.com/CGAL/cgal/blob/v6.2.1/Triangulation_2/include/CGAL/Triangulation_2.h#L228-L234)区分顶点、边、面和凸包外等；现有 Voronoi 定位是对偶接口，不能当作此接口 | 未直接绑定；不重复封装已有对偶定位 |
 | TRI2-REGULAR | TRI2-REGULAR-WEIGHTED / TRI2-REGULAR-HIDDEN / TRI2-REGULAR-NEAREST-POWER | [原生二维加权正则三角剖分](https://github.com/CGAL/cgal/blob/v6.2.1/Triangulation_2/include/CGAL/Regular_triangulation_2.h)支持隐藏加权点及最近功率点；加权 Alpha Shape 和周期三维正则剖分不是同模式 | 缺口；优先静态加权面与可见／隐藏原始行，不先公开有状态句柄 |
 
+## 二维直骨架与偏移
+
+证据：[上游固定版本](https://github.com/CGAL/cgal/tree/v6.2.1/Straight_skeleton_2)、[原生绑定](../src/straight_skeleton_2.cpp)、[Python 入口](../src/sindre_cgal/straight_skeleton_2.py)、[仓库现有测试](../tests/test_straight_skeleton_2.py)。Linux x64 CPython 3.12 安装 v1.0.1＋Compas 2.16 后现有 10 项通过；加权外偏移和带洞外偏移测试主要为冒烟，不是独立 C++ 几何对照。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SS-BUILD | SS-BUILD-INNER / SS-BUILD-INNER-HOLES / SS-BUILD-OUTER | [原生内／外骨架](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_2/include/CGAL/create_straight_skeleton_2.h#L32-L157)；Python 简单及带孔内骨架可输出图或数组，外骨架有原生限幅和人工框 | 内部两项已绑定；原始外骨架缺口 |
+| SS-BUILD-WEIGHTED | SS-BUILD-WEIGHTED-INNER / SS-BUILD-WEIGHTED-INNER-HOLES / SS-BUILD-WEIGHTED-OUTER | [原生加权建骨架](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_2/doc/Straight_skeleton_2/CGAL/create_weighted_straight_skeleton_2.h) 与用于偏移的内部实现不是同一公开入口 | 三种原始骨架输出未绑定 |
+| SS-OFFSET | SS-OFFSET-INNER / SS-OFFSET-OUTER / SS-OFFSET-INNER-HOLES / SS-OFFSET-OUTER-HOLES | [原生偏移](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_2/doc/Straight_skeleton_2/CGAL/create_offset_polygons_2.h#L34-L155)；现接口用偏移距离符号区分内／外，外偏移不返回人工框，带洞保留轮廓层次 | 四项已有；按模式保留现有测试证据 |
+| SS-OFFSET-WEIGHTED | SS-OFFSET-WEIGHTED-INNER / SS-OFFSET-WEIGHTED-OUTER / SS-OFFSET-WEIGHTED-INNER-HOLES / SS-OFFSET-WEIGHTED-OUTER-HOLES | [固定版本加权带洞偏移](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_2/include/CGAL/create_weighted_offset_polygons_from_polygon_with_holes_2.h#L37-L160)；外偏移实现反转洞方向但传入原权重顺序，非均匀权重必须先核对几何与边身份 | 简单内／外已绑定；带洞两项缺口，优先内偏移 |
+| SS-OFFSET-REUSE | SS-OFFSET-REUSE-SKELETON | [原生从已有骨架切偏移](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_2/doc/Straight_skeleton_2/CGAL/create_offset_polygons_2.h#L6-L45)；Python 图或数组不等于可重用原生骨架 | 未绑定 |
+
+## 直骨架挤出
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SS-EXTRUDE | SS-EXTRUDE-BOUNDED-UP / SS-EXTRUDE-INWARD-UNBOUNDED / SS-EXTRUDE-BOUNDED-DOWN | [固定版挤出实现](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_extrusion_2/include/CGAL/extrude_skeleton.h#L1000-L1048)支持正负最大高度。独立 CGAL 6.2.1 实跑同一 8×6 矩形，均匀权重 +1/−1/0 各输入正负高度，六组均返回闭合 8 顶点／12 面，Z 区间分别为 [0,1] 与 [−1,0]。已装 Python v1.0.1 同输入 `maximum_height=-1` 对向内为无界高度、对向外／竖直抛异常 | 向上限高与向内不设限已有；向下缺口。拟显式选项，不改变旧 `None` 或非正数约定 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
