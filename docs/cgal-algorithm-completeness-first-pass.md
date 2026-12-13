@@ -1,0 +1,103 @@
+# CGAL 6.2.1：首批算法与模式证据
+
+基线：`2cba97ff65356e8f73c693cbe470dc0584c87203`。这是已核对的子集，不是包级审计完成声明。测试文件仅代表现有用例；旧版或单平台结果不记为本轮双平台验收。原台账 ID 作为分组引用，不单独计入算法/模式分母。依赖和许可随独立实现 PR 核对（下列核心组件以各固定版本 PackageDescription 为准），不改变发行范围。
+
+## 曲面重网格、平滑和简化
+
+证据：[CGAL PMP_Remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Remeshing)、[CGAL Surface_mesh_simplification](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_mesh_simplification)、[meshing.cpp](../src/meshing.cpp)、[mesh_angle_smoothing.cpp](../src/mesh_angle_smoothing.cpp)、[surface_simplification.cpp](../src/surface_simplification.cpp)、[简化回归](../tests/test_surface_simplification.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| REM-ISOTROPIC | REM-01 | `trimesh_remesh` 直接调用原生固定边长，全网格；现有边界/锐边约束不是任意指定边 | 已实现待验 |
+| REM-ISOTROPIC | REM-02 | 原生曲率自适应尺寸场由 [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 独立实现；不再开重复实现 | #6 待验 |
+| REM-ISOTROPIC | REM-03 / REM-04 | 任意面选区、显式受限边索引，原入口及 #6 不公开。应分别验选区边界与约束线保持 | 缺口候选；现入口确认未公开 |
+| REM-ISOTROPIC | REM-08 / REM-09 | 约束边完全冻结/可重采样及不同约束操作；调用者提供面 patch 标签并随拓扑输出。现入口固定保护策略，仅返回 V/F | 缺口候选；现入口确认未公开 |
+| REM-SPLIT-LONG | REM-07 | 指定边预拆分及目标尺寸；主 API 的重网格迭代内分边不等价 | 候选缺口 |
+| REM-ACVD | REM-10 | ACVD 的均匀、自适应与 QEM 两类用途；目标顶点数不是严格计数承诺 | 候选缺口 |
+| REM-DELAUNAY | REM-11 | Delaunay 表面重网格；体网格 Mesh_3 和内含 isotropic 的 dual 组合不等价 | 候选缺口 |
+| REM-PLANAR | REM-12 | 自动精确共面、角度容差、调用者提供近共面 patch/corner 及输出面型；需跟踪面映射、输出类型与回退 | 候选缺口 |
+| REM-REFINE | REM-13 | 指定区域 refine；补洞内 refine 只作用于新补面，不等价 | 候选缺口 |
+| REM-FAIR | REM-14 | 指定顶点 fair、连续性和求解失败反馈；需核对 Eigen 合同 | 候选缺口 |
+| REM-TANGENTIAL | REM-15 | 独立切向松弛；迭代内部松弛不是公开独立模式 | 候选缺口 |
+| REM-SMOOTH-SHAPE | REM-16 | 隐式平均曲率流、时间步与选区；与角度/面积平滑不同 | 候选缺口 |
+| REM-EXTRUDE | REM-17 | 开口面挤出，应区分平移与上下独立映射及侧壁 | 候选缺口 |
+| REM-TRIANGULATE-MESH | REM-18 | 面级、区域与全网格三角化为同算法；原面追踪单列模式 | 候选缺口；有内部调用 |
+| REM-TRIANGULATE-SOUP | REM-19 | 变长多边形 soup 批量三角化，不等价于二维 CDT 或面网格内部三角化 | 候选缺口 |
+| REM-PERTURB | REM-20 | 指定顶点的可复现随机扰动；不是平滑 | 候选缺口；筛选适用合同 |
+| REM-ANGLE-AREA | REM-ANGLE-01 | `smooth_mesh_angles` 全网格角度模式；固定不翻边并启用安全检查 | 已实现待验 |
+| REM-ANGLE-AREA | REM-05 / REM-21 | 面积及角度+面积（需 Ceres）、局部选区、可选翻边与安全设置 | 候选缺口；现入口确认无这些选项 |
+| SIM-EDGE-COLLAPSE | SIM-01 | `simplify_mesh` 原生 edge_collapse，Lindstrom–Turk、边界/任意受限边、固定法线过滤；预算用 `<=ceil(ratio*edges)`，与官方 `current/initial<ratio` 严格比较不同。达到约束极限时不保证预算 | 已实现待验；保留已有语义 |
+| SIM-EDGE-COLLAPSE | SIM-02 / SIM-03 | 官方绝对边数/面数/面比率/候选边长停止，length+midpoint、LT 权重、五种独立 QEM 策略；通用 GarlandHeckbert 类型是别名，不增加计数 | 候选缺口 |
+| SIM-EDGE-COLLAPSE | SIM-04 / SIM-05 | 可选 envelope 误差约束、法线组合、实际预算/终止原因诊断；不能把固定法线过滤当 Hausdorff 上界或无全局自交保证 | 候选缺口 |
+
+## 重建、体网格与体重网格
+
+证据：[Advancing Front](https://github.com/CGAL/cgal/tree/v6.2.1/Advancing_front_surface_reconstruction)、[Scale Space](https://github.com/CGAL/cgal/tree/v6.2.1/Scale_space_reconstruction_3)、[Poisson](https://github.com/CGAL/cgal/tree/v6.2.1/Poisson_surface_reconstruction_3)、[Mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Mesh_3)、[Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)、[重建入口](../src/sindre_cgal/reconstruction.py)、[体网格原生实现](../src/volume_meshing.cpp)、[多材料体网格](../src/labeled_volume_meshing.cpp)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| REC-AFR | REC-AFR-01 | 原生 advancing front，返回原始点索引面，公开 radius ratio/beta；[现有测试](../tests/test_reconstruction_advancing_front.py) | 已实现待验 |
+| REC-SSC | REC-SSC-01 / REC-SSC-02 | Weighted PCA 平滑 + advancing front 或 alpha shape；后一模式支持 force_manifold，不等于水密保证。见 [scale_space.cpp](../src/scale_space.cpp) | 已实现待验 |
+| REC-SSC | REC-SSC-03 / REC-SSC-04 | Jet smoother 模式及 alpha shape 的 shell/bubble/garbage 输出。通用点集 jet 与 scale-space 状态不是等价 | 候选缺口；当前入口未公开 |
+| REC-POI | REC-POI-01 | 定向法线 → 原生 Delaunay 表面重建，检查 native false 和空结果；[现有测试](../tests/test_reconstruction_poisson_surface_reconstruction.py) | 已实现待验；不承诺水密 |
+| REC-POI | REC-POI-02 | 隐式标量函数评估与求解器模式，当前只返回三角网格。固定版本 convenience header 存在组合拓扑命名参数调用，不能只传 Tag 就声称满足严格拓扑 | 候选缺口 |
+| M3-GEN | M3-GEN-01 / M3-GEN-02 | 单封闭壳含锐特征、标量准则 / 规则网格多材料隐式域，均直接调用 make_mesh_3；[官方球体对照源码](../validation/upstream/tests/test_official_mesh3_parity.py) 不代表覆盖其他模式 | 已实现待验 |
+| M3-GEN | M3-GEN-03 / M3-GEN-04 / M3-GEN-05 | 原生标签/灰度图像，任意隐式函数，多几何域/显式特征曲线及内部界面 | 候选缺口；上述已有入口不是通用合同 |
+| M3-GEN | M3-GEN-06 | 空间变化准则、拓扑策略、仅生成表面。Poisson 内部 surface_only 不能算通用 Mesh_3 接口 | 候选缺口 |
+| M3-REFINE | M3-REF-01 | 在已有 C3T3 和原域上 refine_mesh_3；tetrahedral remeshing 是另一算法 | 候选缺口 |
+| M3-ODT / M3-LLOYD / M3-PERTURB / M3-EXUDE | M3-OPT-01 / M3-OPT-02 / M3-OPT-03 / M3-OPT-04 | 四种原生优化各有语义；现有体网格不公开控制，显式禁用 perturb/exude | 候选缺口 |
+| TET-ISO | TET-ISO-01 | 固定目标尺寸、区域材料及是否重划边界；有 [常规测试](../tests/test_tetrahedral_remeshing.py) 和 [sphere.mesh 官方同输入比较源码](../validation/upstream/tests/test_official_volume_parity.py) | 已实现待验 |
+| TET-ISO | TET-ISO-02 / TET-ISO-03 | 空间变化尺寸场与显式单元选区，现有接口未公开 | 候选缺口 |
+| TET-ISO | TET-ISO-04 / TET-ISO-05 / TET-ISO-06 / TET-ISO-07 | 显式 edge/facet/vertex 约束与受限边平滑；当前原生 edge map 仅内部用于自动锐边，不是调用者可配置 | 候选缺口 |
+
+## 网格修复、布尔及裁剪
+
+证据：[CGAL 补洞](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h)、[CGAL Boolean/Corefinement](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Boolean_operations)、[补洞实现](../src/mesh_hole_filling.cpp)、[布尔实现](../src/booleans.cpp)、[官方布尔对照源码](../validation/upstream/tests/test_official_boolean_parity.py)。确认缺口前扫描了基线全部 275 个 Python/C++ 源文件；内部调用不算公开入口。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| REP-HOLE | REP-HOLE-TRI / REP-HOLE-REFINE | `fill_mesh_hole` 支持指定有序边界、CDT/3D Delaunay 及可选立方回退，`refine=True` 对补片原生细化，保留补片索引。见[测试](../tests/test_mesh_hole_filling.py) | 已实现待验 |
+| REP-HOLE | REP-HOLE-FAIR / REP-HOLE-3D-OFF / REP-HOLE-DISTANCE | 补片公平化、独立关闭 3D Delaunay、CDT 平面距离阈值；现入口不公开 | 确认缺口 |
+| REP-HOLE-POLYLINE | REP-HOLE-POINTS | 无承载网格的有序点列补面，不等价于指定网格边界 | 确认缺口 |
+| REP-SOUP-CLEAN | REP-SOUP-TRI / REP-SOUP-POLY | `clean_triangle_soup` 原生定长三角清理并重编索引；可变度数及独立清理操作未暴露。见[测试](../tests/test_soup_cleanup.py) | 三角已实现待验；多边形确认缺口 |
+| REP-SOUP-ORIENT | REP-ORIENT-PRESERVE / REP-ORIENT-DUP | `orient_triangle_soup` 公开保拓扑模式；拒绝上游为修正方向复制顶点的改变拓扑结果 | 保拓扑已实现待验；复制输出确认缺口 |
+| REP-STITCH | REP-STITCH-PAIR / REP-STITCH-AUTO | 指定半边对缝合；自动缝合全部/选定边界环。soup 清洗不等价 | 确认缺口 |
+| REP-NONMANIFOLD | REP-NONMANIFOLD-DUP | 原生复制非流形顶点；当前内部检测不返回修复拓扑 | 确认缺口 |
+| REP-DEGEN-EXACT / REP-DEGEN-NEAR | REP-DEGEN-TOPOLOGY / REP-DEGEN-THRESHOLD | 全部/选区拓扑退化修复；cap/needle 阈值近退化修复。soup 的共线丢面不等价 | 确认缺口 |
+| BOOL-COREFINE | BOOL-COREFINE-BOTH | 独立 `corefine` 返回两份一致细分网格；布尔内部调用不等于公开相同输出 | 确认缺口 |
+| BOOL-BOOLEAN | BOOL-BOOLEAN-MANIFOLD / BOOL-BOOLEAN-EDGES / BOOL-BOOLEAN-SOURCE | 原生并、交、差；相交边与来源分别为同算法的输出模式；区分合法空结果和非流形失败 | 已实现待验 |
+| BOOL-BOOLEAN | BOOL-BOOLEAN-MULTI / BOOL-BOOLEAN-SOUP | 一次共细化输出多个布尔结果；非流形 soup 输出。连续调用不等价，保留默认严格拒绝 | 确认缺口 |
+| BOOL-CLIP | BOOL-CLIP-PLANE-OPEN / BOOL-CLIP-PLANE-CAPPED | 平面 ± 两侧、开口/封口由 `clip_mesh_plane` 直接支持。见[测试](../tests/test_mesh_plane_clip.py) | 已实现待验 |
+| BOOL-CLIP | BOOL-CLIP-NONCOMPACT / BOOL-CLIP-MESH / BOOL-CLIP-BOX | 非紧致表面裁剪可去共面片；网格和盒子作为裁剪器并适用开口目标。封闭实体交集不是开口表面裁剪 | 确认缺口 |
+| BOOL-SPLIT | BOOL-SPLIT-MESH / BOOL-SPLIT-PLANE / BOOL-SPLIT-BOX | `split_mesh_mesh` 已调用原生 split；平面/盒切开并保留两侧不等价于只返回轮廓或裁掉一半 | 网格已实现待验；平面/盒确认缺口 |
+| BOOL-AUTOREFINE | BOOL-AUTOREFINE-SNAP / BOOL-AUTOREFINE-RAW | `repair.autorefine` 原生迭代吸附、可调迭代和网格，未开放不吸附模式。修复包交叉引用，不重复计数 | 吸附已实现待验；不吸附确认缺口 |
+| BOOL-ISOVALUE | BOOL-ISOVALUE-MESH | 等值集细化后返回网格/受限边；现等值线/测地线只内部调用 | 确认缺口 |
+| BOOL-SLICER / BOOL-CURVES | BOOL-SLICER-PLANES / BOOL-CURVES-MESH | 公开原生平面切片轮廓、两网格交线 | 已实现待验 |
+
+上游 `PMP::experimental::remove_self_intersections` 暂不纳入稳定绑定，正式稳定后复核；它不是稳定的 soup autorefinement，不能将二者混计。
+
+## 距离、AABB 及近邻搜索
+
+证据：[CGAL AABB_tree](https://github.com/CGAL/cgal/blob/v6.2.1/AABB_tree/include/CGAL/AABB_tree.h)、[CGAL Spatial_searching](https://github.com/CGAL/cgal/tree/v6.2.1/Spatial_searching/include/CGAL)、[CGAL 距离](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_mesh_processing/include/CGAL/Polygon_mesh_processing/distance.h)、[AABB 实现](../src/aabb.cpp)、[近邻实现](../src/point_search.cpp)、[空间测试](../tests/test_spatial.py)、[距离与分类测试](../tests/test_mesh_spatial_queries.py)、[点搜索测试](../tests/test_point_search.py)。确认缺口前扫描了该基线全部 275 个源文件。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| AABB-01 | AABB-01-TRI3 / AABB-01-POLYLINE | 三维三角 soup 最近点+原面 ID+平方距离；折线最近点仅位置，二维使用 z=0 提升 | 已实现待验 |
+| AABB-02 | AABB-02-SEGMENT-IDS / AABB-02-EXISTS-COUNT | 有限三维线段命中原面 ID，接触算交点；存在性和计数可由结果组合，不计作原生提前退出 | 已实现待验 |
+| AABB-02 | AABB-02-SEGMENT-GEOMETRY | 返回交点或重合线段及原 primitive ID；只有 ID 不能等价表达 | 确认缺口 |
+| AABB-02 | AABB-02-RAY-FIRST / AABB-02-RAY-ALL / AABB-02-INDEX-2D | 正向射线最近原始交点、全部命中、二维 primitive 相交；投影 API 的双向任意命中、回退及无 ID 不是等价 | 确认缺口 |
+| SPAT-01 | SPAT-01-K-EXACT | `PointKDTree` 三维欧氏距离精确固定 k 最近/最远，内部增量搜索不等于公开遍历。float 输入不是精确算术 | 已实现待验 |
+| SPAT-01 | SPAT-01-K-EPS / SPAT-01-BROWSE / SPAT-01-METRIC | 近似 epsilon、渐进遍历、其他维度及距离度量未公开 | 确认缺口 |
+| SPAT-02 | SPAT-02-RANGE-EXACT / SPAT-02-RANGE-FUZZY | 闭球和闭盒范围均有；非零 epsilon 模糊范围未公开 | 精确已实现待验；模糊确认缺口 |
+| DIST-01 | DIST-01-BOUNDED | `get_mesh_hausdorff_distance` 实际支持单向/双向可设误差界。上游此实现也没有并行模式，不列绑定缺失 | 已实现待验 |
+| DIST-01 | DIST-01-MATCH-FACES / DIST-01-THRESHOLD | 可选关闭默认匹配面预处理；阈值快速判定有不同边界语义，不以标量估计比较冒充 | 关闭预处理为候选；阈值确认缺口 |
+| DIST-02 | DIST-02-SAMPLED | 原生采样 Hausdorff 与有界误差实现不同，采样各模式待拆，TBB 不强加默认依赖 | 确认缺口 |
+| DIST-03 | DIST-03-POINT2MESH / DIST-03-MESH2POINT | 点到网格最大距离可由 AABB 平方距离组合；连续面到点集最大距离不能只测网格顶点 | 点到面组合已实现待验；反向确认缺口 |
+| DIST-04 | DIST-04-SAMPLING | PMP 的网格/soup 网格采样、Monte Carlo 及逐元素选项，现有同名 simplex 采样只重叠部分随机面语义 | 确认模式缺口 |
+| DIST-05 | DIST-05-CLASSIFY | `ClosedMeshClassifier` 用 `Side_of_triangle_mesh` 返内部/边界/外部分类，不是带符号距离 | 已实现待验 |
+
+首个实现候选优先保原子操作和原有入口，推荐：网格近退化选区修复（阈值及索引/拓扑合同）；AABB 有几何输出的最近射线；补洞公平化（保持补片索引、锁定边界）。另记录折线最近点的防御性输入检查：核对 Python 与 C++ 是否一致拒绝无效宽度及非有限坐标，保留已有合法空值及混合二维/三维行为，分别回归。
+
+## 读表注意
+
+每条分组内的多个模式 ID 需拆开做发行前证据追踪，不因共享测试文件而合并验收。状态仍为候选的项先做全库等价检查；优先扩已有入口，再评估选项及依赖。曲面形变见[独立证据](cgal-algorithm-completeness-deformation.md)。
