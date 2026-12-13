@@ -24,6 +24,12 @@
 | Hull / optimization / interpolation | 待补 | 凸包、包围体、几何优化、插值 |
 | Remaining official packages | 待逐包审计 | 明确纳入或排除理由 |
 
+## 无承载网格的折线补片（已实现待验收）
+
+- 审计项：REP-HOLE-POINTS。CGAL 6.2.1 [`triangulate_hole_polyline`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h#L804-L819) 对单个有序三维边界生成补片，不需要原网格。
+- Python：`sindre_cgal.mesh_hole_filling.triangulate_hole_polyline` 返回输入点的三角面索引，支持可选闭合重复点，不改网格输入接口。按原坐标核对补片拓扑及自交；相邻第三点引导、细化和多环不在本接口范围。
+- [回归](../tests/test_hole_polyline.py)：平面凹环、官方非平面四边形、绕序、闭合尾点、非法几何和资源上限。Linux/Windows CPython 3.12 wheel 验收待跑。
+
 ## 验收要求
 
 - 保留上游版权、许可及原有功能；逐包核对 CGAL GPL/LGPL/商业许可，不将 LGPL 封装视为底层授权豁免。
