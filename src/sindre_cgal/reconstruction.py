@@ -185,6 +185,8 @@ def pointset_outlier_removal(
     points: Union[list[Point], FloatNx3],
     nnnbrs: int = 10,
     radius: float = 1.0,
+    *,
+    max_remove_percent: float = 100.0,
 ) -> FloatNx3:
     """Remove outliers from a point cloud using the point set outlier removal algorithm.
 
@@ -195,7 +197,14 @@ def pointset_outlier_removal(
     nnnbrs
         The number of nearest neighbors to consider for each point.
     radius
-        The radius of the sphere to consider for each point as a multiplication factor of the average point spacing.
+        RMS nearest-neighbor distance threshold, expressed as a multiple of
+        average point spacing. This is not a spherical query radius.
+        Zero disables the distance criterion and uses only the percentage.
+    max_remove_percent
+        CGAL percentage limit in [0, 100] before rounding to whole points.
+        By default (100), only the distance criterion applies when nonzero.
+        CGAL rounds the minimum number of retained points down, so the
+        removed count may round up. Zero percent removes no points.
 
     Returns
     -------
@@ -204,7 +213,7 @@ def pointset_outlier_removal(
 
     """
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _reconstruction.pointset_outlier_removal(P, nnnbrs, radius)
+    return _reconstruction.pointset_outlier_removal(P, nnnbrs, radius, max_remove_percent)
 
 
 def pointset_reduction(
