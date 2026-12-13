@@ -249,6 +249,19 @@
 |---|---|---|---|
 | SS-EXTRUDE | SS-EXTRUDE-BOUNDED-UP / SS-EXTRUDE-INWARD-UNBOUNDED / SS-EXTRUDE-BOUNDED-DOWN | [固定版挤出实现](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_extrusion_2/include/CGAL/extrude_skeleton.h#L1000-L1048)支持正负最大高度。独立 CGAL 6.2.1 实跑同一 8×6 矩形，均匀权重 +1/−1/0 各输入正负高度，六组均返回闭合 8 顶点／12 面，Z 区间分别为 [0,1] 与 [−1,0]。已装 Python v1.0.1 同输入 `maximum_height=-1` 对向内为无界高度、对向外／竖直抛异常 | 向上限高与向内不设限已有；向下模式已提交 [Draft #23](https://github.com/SindreYang/sindre_cgal/pull/23) `623bb67`，用显式 `downward=True` 搭配有限正 `maximum_height`，不改变默认和旧 `None` 或非正数约定。隔离 Linux x64 CPython 3.12 实际编译链接并通过 24 项（14 新＋10 既有），验证三种斜率、水平底面、镜像、闭合朝向、孔环和旧调用。[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49174758519) Linux x64 CPython 3.12 已安装运行 **2,050 项通过**（含 14 项新用例）；Windows 仍运行 |
 
+## 三维凸包
+
+证据：[固定版官方全文](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/doc/Convex_hull_3/Convex_hull_3.txt)、[既有仓库检查](cgal-triangulation-hull-simplification-audit.md)。点集 Alpha Wrap、Nef 凸分解、凸体距离或 QP 半空间投影并不等同。没有可归入以下模式的当前公共 wheel 对照证据。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| CH3-STATIC | CH3-MESH-FULL / CH3-MESH-RANK01 / CH3-MESH-COPLANAR / CH3-RESULT-TYPED / CH3-INPUT-GRAPH / CH3-INDEXED-SOUP | [原生静态重载](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/doc/Convex_hull_3/CGAL/convex_hull_3.h#L3-L132)包括面图、类型分派、顶点图输入和索引面汤；[共面分支](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/include/CGAL/convex_hull_3.h#L418-L482)为投影二维轮廓及三角化，[官方 indexed 测试](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/test/Convex_hull_3/test_quickhull_indexed_triangle_set_3.cpp#L14-L58)覆盖点／线／三角／四面体及重复 | 缺口；优先静态 NumPy 顶点及三角索引，区分仿射维数及共面网格非闭合合同 |
+| CH3-EXTREME | CH3-EXTREME-INDICES | [官方属性映射示例](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/examples/Convex_hull_3/extreme_indices_3.cpp#L24-L34)直接返回输入极值点索引 | 缺口；紧凑顶点数组不是原始索引 |
+| CH3-CHECK | CH3-STRONG-CONVEX | [原生三维强凸性检查](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/include/CGAL/convexity_check_3.h#L72-L120) | 未公开原生等价入口 |
+| CH3-DYNAMIC | CH3-DYNAMIC-DEL-FACE-GRAPH | [原生三维 Delaunay 插入、删除后提取凸包面图](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/doc/Convex_hull_3/Convex_hull_3.txt#L134-L155) | 未公开有状态更新；不重复封装静态 Delaunay 输出 |
+| CH3-HALFSPACE | CH3-HALFSPACE-INTERIOR / CH3-HALFSPACE-DUAL / CH3-HALFSPACE-EXPLICIT-DUAL | [内部点线性规划](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/include/CGAL/Convex_hull_3/dual/halfspace_intersection_interior_point_3.h#L164-L190)与[两条半空间交路径](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/doc/Convex_hull_3/Convex_hull_3.txt#L102-L115)为不同能力 | 缺口；QP 最近点投影不生成交域边界 |
+| CH3-INTERSECTION | CH3-INTERSECT-RANGE-GRAPH / CH3-INTERSECT-HIERARCHY | [原生凸集相交及可复用层级](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/include/CGAL/Convex_hull_3/do_intersect.h#L289-L321) | 缺口；区分一般网格边界相交、凸集距离与专用相交查询 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
