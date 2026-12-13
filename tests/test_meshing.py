@@ -20,7 +20,7 @@ def sample_mesh():
         [0, 1, 1],
     ]
     faces = [
-        [0, 1, 2, 3],
+        [3, 2, 1, 0],
         [4, 5, 6, 7],  # top, bottom
         [0, 1, 5, 4],
         [2, 3, 7, 6],  # front, back
@@ -103,7 +103,7 @@ def test_remesh_protect_boundary_keeps_corners(square_with_hole):
     V, F = square_with_hole
     V_new, F_new = trimesh_remesh(
         (V, F),
-        target_edge_length=0.5,
+        target_edge_length=3.1,
         number_of_iterations=5,
         protect_boundary=True,
     )
@@ -121,7 +121,7 @@ def test_remesh_protect_boundary_keeps_boundary_vertex_count(square_with_hole):
     V, F = square_with_hole
     V_new, F_new = trimesh_remesh(
         (V, F),
-        target_edge_length=0.5,
+        target_edge_length=3.1,
         number_of_iterations=5,
         protect_boundary=True,
     )
@@ -174,3 +174,44 @@ def test_dual(sample_mesh):
     # Verify dual mesh is valid
     dual_mesh = Mesh.from_vertices_and_faces(V_dual, F_dual)
     assert dual_mesh.is_valid()
+
+
+def test_remesh_adaptive_and_invalid_input(square_with_hole):
+    """原生自适应尺寸场、输入不变及非法拓扑回归。"""
+    v, f = square_with_hole
+    original_v, original_f = v.copy(), f.copy()
+    nv, nf = trimesh_remesh(
+        (v, f), adaptive=True, min_edge_length=0.2, max_edge_length=0.7,
+        tolerance=0.02, number_of_iterations=2,
+    )
+    assert np.isfinite(nv).all() and len(nf) > 0
+    assert nf.min() >= 0 and nf.max() < len(nv)
+    np.testing.assert_array_equal(v, original_v)
+    np.testing.assert_array_equal(f, original_f)
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, f), adaptive=True, min_edge_length=1.0,
+                       max_edge_length=0.1, tolerance=0.02)
+    with pytest.raises(ValueError, match="Protected edge"):
+        trimesh_remesh((v, f), adaptive=True, min_edge_length=0.2,
+                       max_edge_length=0.7, tolerance=0.02, protect_boundary=True)
+    with pytest.raises(ValueError, match="Protected edge"):
+        trimesh_remesh((v, f), 0.5, protect_boundary=True)
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, np.vstack([f, f[0]])), 0.5)
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, f.astype(float)), 0.5)
+
+
+def test_remesh_adaptive_protected_boundary(square_with_hole):
+    """目标尺寸允许时保留两个开放边界。"""
+    v, f = square_with_hole
+    nv, nf = trimesh_remesh(
+        (v, f), adaptive=True, min_edge_length=3.1, max_edge_length=3.5,
+        tolerance=0.02, number_of_iterations=2, protect_boundary=True,
+    )
+    edges, counts = np.unique(
+        np.sort(nf[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1),
+        axis=0, return_counts=True,
+    )
+    assert len(edges[counts == 1]) == 8
+    assert _corner_set(v) <= _corner_set(nv)
