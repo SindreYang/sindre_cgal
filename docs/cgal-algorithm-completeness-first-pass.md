@@ -57,8 +57,9 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | REP-HOLE | REP-HOLE-TRI / REP-HOLE-REFINE | `fill_mesh_hole` 支持指定有序边界、CDT/3D Delaunay 及可选立方回退，`refine=True` 对补片原生细化，保留补片索引。见[测试](../tests/test_mesh_hole_filling.py) | 已实现待验 |
-| REP-HOLE | REP-HOLE-FAIR / REP-HOLE-3D-OFF / REP-HOLE-DISTANCE | 补片公平化、独立关闭 3D Delaunay、CDT 平面距离阈值；现入口不公开 | 确认缺口 |
-| REP-HOLE-POLYLINE | REP-HOLE-POINTS | 无承载网格的有序点列补面，不等价于指定网格边界 | 确认缺口 |
+| REP-HOLE | REP-HOLE-FAIR / REP-HOLE-3D-OFF / REP-HOLE-DISTANCE | [补片 fairing](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h#L525-L600)、[独立关闭 3D Delaunay 与 CDT 平面距离阈值](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h#L121-L218)；现入口不公开。Fairing 失败不代表前序补洞失败；仅立方路径是现有和待补选项的组合，不另计模式 | 确认缺口 |
+| REP-HOLE-POLYLINE | REP-HOLE-POINTS | [无承载网格的有序点列补面](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h#L640-L669)，不等价于指定网格边界。只输出引用原边界的面索引；重复首点可省略。官方示例含自交折线，不能作为简单边界几何质量验收 | 确认缺口，独立实现推进中 |
+| REP-HOLE-POLYLINE | REP-HOLE-POINTS-GUIDED | [为边界段提供关联面的第三点](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h#L724-L797)，影响 3D／立方路径的二面角代价；原生提前成功的平面 CDT 不使用第三点 | 确认缺口；与普通有序点列区分 |
 | REP-SOUP-CLEAN | REP-SOUP-TRI / REP-SOUP-POLY | `clean_triangle_soup` 原生定长三角清理并重编索引；可变度数及独立清理操作未暴露。见[测试](../tests/test_soup_cleanup.py) | 三角已实现待验；多边形确认缺口 |
 | REP-SOUP-ORIENT | REP-ORIENT-PRESERVE / REP-ORIENT-DUP | `orient_triangle_soup` 公开保拓扑模式；拒绝上游为修正方向复制顶点的改变拓扑结果 | 保拓扑已实现待验；复制输出确认缺口 |
 | REP-STITCH | REP-STITCH-PAIR / REP-STITCH-AUTO | 指定半边对缝合；自动缝合全部/选定边界环。soup 清洗不等价 | 确认缺口 |
@@ -136,6 +137,22 @@
 | REP-SOUP-ORIENT | REP-SOUP-ORIENT-VISITOR | [原生定向 visitor](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orient_polygon_soup.h#L529-L563)及其事件可报告复制、替换与翻面；已有严格定向入口不提供这些信息。无翻面的 soup 拆分不是等价功能 | 诊断候选，优先复用将来的定向修复入口 |
 
 验收优先覆盖三层同心壳（外壳、内腔与内层实体）、独立外壳、缝合阈值与相交/开口拒绝；体域分区比较集合而非任意标签编号。非流形输入需分别覆盖共享点双面扇、三面共享边，严格保留输入面及可追踪索引，不能被内部网格导入静默丢面。后续先做体域查询/分组与非流形证据合同，暂不承诺共享实现。
+
+## 二维排列：首批源码证据
+
+关联 [SegmentArrangement2](../src/segment_arrangement.cpp)、[CircularArrangement2](../src/circular_arrangement.cpp) 以及 [线段测试](../tests/test_segment_arrangement.py)、[圆弧测试](../tests/test_circular_arrangement.py)。以下只计具不同输入或输出合同的模式，不把每种模板实例或点定位策略都算新算法。
+
+| 算法 ID | 模式 ID | 原生语义和当前证据 | 状态 |
+|---|---|---|---|
+| ARR-BUILD | ARR-BUILD-SEG / ARR-BUILD-ARC / ARR-BUILD-CIRCLE | [聚合插入](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1991-L2053)和[圆与圆弧](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L4592-L4673)。两个入口使用原生范围插入；圆弧支持三点及混合直段。两半圆可拼形状，但形成两个来源，不等同单输入整圆 | 线段、圆弧已实现有专项；单输入整圆候选缺口 |
+| ARR-DCEL | ARR-DCEL-TOPO / ARR-DCEL-PROVENANCE | [DCEL](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L225-L348)和[曲线数据装饰](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1184-L1200)。两者都有半边、面、边界环、重叠来源。子边到输入行映射不等同可编辑原始曲线历史 | 已实现有专项 |
+| ARR-LOCATE | ARR-LOCATE-WALK / ARR-LOCATE-SWEEP | [点定位](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1300-L1400)与[原生批量扫描定位](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1627-L1665)。现有批量 Python 入口实际循环调用原生 walk；独立线段相交扫描不是定位 | walk 已实现；扫描定位候选缺口 |
+| ARR-QUERY | ARR-QUERY-RAY / ARR-QUERY-ZONE / ARR-QUERY-DECOMPOSE / ARR-QUERY-INTERSECTS | [垂直射线](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1550-L1624)、[zone](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1692-L1712)、[全顶点垂直分解](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L2176-L2209)、[与已有排列相交判定](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1946-L1975)（含孤立点）有不同输出，与定位或独立线段相交扫描不等价 | 现有排列无入口，跨库等价待查 |
+| ARR-EDIT | ARR-EDIT-CURVES / ARR-EDIT-POINT / ARR-EDIT-REMOVE | [增量曲线](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1724-L1858)、[插入点](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L1866-L1897)、[移除并合并](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L2130-L2172)更新原对象拓扑；插入点可以形成孤立点或分割边 | 现有对象构造后无公开编辑 |
+| ARR-COMPOSE | ARR-COMPOSE-OVERLAY / ARR-COMPOSE-HISTORY | [通用叠加](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L6161-L6220)返回双来源关系，[双向曲线历史](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L6480-L6520)支持原曲线和诱导边之间关系；重建和来源数组不是等价替换 | 现有排列无入口 |
+| ARR-DOMAIN | ARR-DOMAIN-UNBOUNDED | [无限直线、射线](https://github.com/CGAL/cgal/blob/v6.2.1/Arrangement_on_surface_2/doc/Arrangement_on_surface_2/Arrangement_on_surface_2.txt#L2293-L2335)，不是有限线段排列的无界面 | 现有排列无入口 |
+
+仍待核对球面等域、其他稳定曲线族、观察器与读写。建议验收：切触或重叠曲线、批量恢复输入行号、射线命中顶点或无命中、zone 沿边重叠、overlay 双来源。
 
 ## 读表注意
 
