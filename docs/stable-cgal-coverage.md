@@ -191,6 +191,10 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - 四个包均采用 GPL-3.0-or-later 或商业许可，不添加新运行依赖。Windows/Linux 全量回归待执行。
 - Linux x64 CPython 3.12.16：四组原生模块以及受影响的既有布尔、Minkowski 模块编译通过，37 项新增与 47 项相关回归全部通过。
 
+### 表面平面裁剪的共面排除（已实现待双平台验收）
+
+`clip_mesh_plane(..., keep_coplanar=False)` 将选项传给 CGAL 6.2.1 [原生平面裁剪](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L975-L988) 的 `use_compact_clipper`。默认保持共面，不与 `cap=True` 同时关闭。专项复现[上游完整共面三角形](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/test/PMP_Boolean_operations/test_pmp_clip.cpp#L326-L339)，另测两侧混合分量和显式拒绝冲突选项。
+
 ## 周期剖分、网格裁剪、局部权重和凸包距离（已实现待双平台验收）
 
 - [Periodic_2_triangulation_2](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_2_triangulation_2) 与 [Periodic_3_triangulation_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_triangulation_3)：`point_geometry.get_periodic_delaunay` 接收半开正方形/立方体内点，精确映射到单位格；输出每个唯一三角形/四面体的原点行号和各角周期整数偏移。可展开验证总体积、跨边面配对和单站点多周期副本。三维周期加权见后续扩充；二维加权原生模式未绑定。

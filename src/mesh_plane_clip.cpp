@@ -12,10 +12,12 @@ using ExactMesh=CGAL::Surface_mesh<K::Point_3>;
 using Matrix=compas::RowMatrixXd;
 using Indices=compas::RowMatrixXi;
 
-std::tuple<Matrix,Indices> clip(const Matrix& v,const Indices& f,const Matrix& plane,bool cap,bool positive)
+std::tuple<Matrix,Indices> clip(const Matrix& v,const Indices& f,const Matrix& plane,bool cap,bool positive,bool keep_coplanar)
 {
     if (plane.rows()!=1 || plane.cols()!=4 || !plane.allFinite() || plane.leftCols(3).isZero(0))
         throw std::invalid_argument("Expected a finite plane with a nonzero normal");
+    if (cap && !keep_coplanar)
+        throw std::invalid_argument("keep_coplanar=False requires cap=False");
     const auto topology=mesh_query::make_query_mesh(v,f);
     if (f.rows()==0) return {Matrix(0,3),Indices(0,3)};
     ExactMesh mesh;
@@ -36,7 +38,8 @@ std::tuple<Matrix,Indices> clip(const Matrix& v,const Indices& f,const Matrix& p
         throw std::invalid_argument("Capped clipping requires a closed mesh bounding a volume");
     const K::Plane_3 p0(plane(0,0),plane(0,1),plane(0,2),plane(0,3));
     const auto p=positive?p0.opposite():p0;
-    if (!PMP::clip(mesh,p,CGAL::parameters::clip_volume(cap).throw_on_self_intersection(true)))
+    if (!PMP::clip(mesh,p,CGAL::parameters::clip_volume(cap).throw_on_self_intersection(true)
+                                   .use_compact_clipper(keep_coplanar)))
         throw std::runtime_error("CGAL plane clipping did not produce a manifold result");
     if (mesh.number_of_faces()==0) return {Matrix(0,3),Indices(0,3)};
     PMP::remove_isolated_vertices(mesh);
@@ -67,6 +70,6 @@ std::tuple<Matrix,Indices> clip(const Matrix& v,const Indices& f,const Matrix& p
 
 NB_MODULE(_mesh_plane_clip,m)
 {
-    m.def("clip",&clip,"vertices"_a,"faces"_a,"plane"_a,"cap"_a,"positive"_a,
+    m.def("clip",&clip,"vertices"_a,"faces"_a,"plane"_a,"cap"_a,"positive"_a,"keep_coplanar"_a = true,
           nb::call_guard<nb::gil_scoped_release>());
 }
