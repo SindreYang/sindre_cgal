@@ -55,8 +55,9 @@ def scale_space_surface_reconstruction(
     是正半径（坐标单位，不是平方半径），None 表示使用平滑邻域半径。
     Alpha 模式默认保留原生双面薄片及非流形面。显式 force_manifold=True
     允许原生算法删面、去除薄片的其中一侧，并复检结果的流形及绕序。
-    允许开口和未使用点，不保证水密或无自交。无有效面或平滑退化时
-    抛出 RuntimeError，不回退到未平滑网格。
+    面顺序以及并列候选的选择由原生建面器决定，不保证逐面可重复。
+    允许开口和未使用点，不保证水密或无自交。流形清理后可能不剩任何面；
+    无有效面或平滑退化时抛出 RuntimeError，不回退到未平滑网格。
     """
     from operator import index
 
