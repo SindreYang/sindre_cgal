@@ -69,7 +69,8 @@
 | BOOL-BOOLEAN | BOOL-BOOLEAN-MANIFOLD / BOOL-BOOLEAN-EDGES / BOOL-BOOLEAN-SOURCE | 原生并、交、差；相交边与来源分别为同算法的输出模式；区分合法空结果和非流形失败 | 已实现待验 |
 | BOOL-BOOLEAN | BOOL-BOOLEAN-MULTI / BOOL-BOOLEAN-SOUP | 一次共细化输出多个布尔结果；非流形 soup 输出。连续调用不等价，保留默认严格拒绝 | 确认缺口 |
 | BOOL-CLIP | BOOL-CLIP-PLANE-OPEN / BOOL-CLIP-PLANE-CAPPED | 平面 ± 两侧、开口/封口由 `clip_mesh_plane` 直接支持。见[测试](../tests/test_mesh_plane_clip.py) | 已实现待验 |
-| BOOL-CLIP | BOOL-CLIP-NONCOMPACT / BOOL-CLIP-MESH / BOOL-CLIP-BOX | 非紧致表面裁剪可去共面片；网格和盒子作为裁剪器并适用开口目标。封闭实体交集不是开口表面裁剪 | 确认缺口 |
+| BOOL-CLIP | BOOL-CLIP-NONCOMPACT | [开口平面裁剪可不保留共面三角面](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/test/PMP_Boolean_operations/test_pmp_clip.cpp#L326-L339)；实体封口不提供同语义 | [Draft #15](https://github.com/SindreYang/sindre_cgal/pull/15) `8546b8c` 将 `keep_coplanar` 加入原接口，默认不变；C++／Python 语法通过，[原生轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49149543554)及[同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49149543519)待验；和 #14 同文件，合并前需要协调 |
+| BOOL-CLIP | BOOL-CLIP-MESH / BOOL-CLIP-BOX | 网格和盒子作为裁剪器并适用开口目标。封闭实体交集不是开口表面裁剪 | 确认缺口 |
 | BOOL-SPLIT | BOOL-SPLIT-MESH / BOOL-SPLIT-PLANE / BOOL-SPLIT-BOX | `split_mesh_mesh` 已调用原生 split；平面/盒切开并保留两侧不等价于只返回轮廓或裁掉一半 | 网格已实现待验；平面/盒确认缺口 |
 | BOOL-AUTOREFINE | BOOL-AUTOREFINE-SNAP / BOOL-AUTOREFINE-RAW | `repair.autorefine` 原生迭代吸附、可调迭代和网格，未开放不吸附模式。修复包交叉引用，不重复计数 | 吸附已实现待验；不吸附确认缺口 |
 | BOOL-ISOVALUE | BOOL-ISOVALUE-MESH | 等值集细化后返回网格/受限边；现等值线/测地线只内部调用 | 确认缺口 |
