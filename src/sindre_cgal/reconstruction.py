@@ -36,13 +36,18 @@ def scale_space_surface_reconstruction(
     mesher="advancing_front",
     alpha_radius=None,
     force_manifold=False,
+    smoother="weighted_pca",
+    jet_neighbors=None,
 ):
     """对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引。
 
-    使用密度加权 PCA 平滑，再通过所选算法连接点。顶点数量及行号不变，
+    默认使用密度加权 PCA 平滑，再通过所选算法连接点。顶点数量及行号不变，
     原始数组不修改，不需要法线；面索引也可用于输入坐标，以保留原始细节。
     输入须至少四个有限、不重复且不共线的点。iterations
-    须为正整数；smoothing_radius 为坐标单位的正半径，None 表示自动估计。
+    须为正整数；PCA 的 smoothing_radius 为坐标单位的正半径，None 表示自动估计。
+    smoother="jet" 使用 CGAL 二次 Jet 拟合，每次迭代重算近邻。
+    jet_neighbors 为整数且须满足 6 <= jet_neighbors < N，默认 min(12, N-1)。
+    Jet 不使用 smoothing_radius；选择 Alpha 建面时须显式提供 alpha_radius。
     默认推进前沿支持平面输入。max_edge_length 是平滑后的三角边长上限
     （坐标单位，0 表示不限），radius_ratio_bound 为正比值，beta 为
     (0, pi/2) 内的弧度值；这三个选项只用于推进前沿。
@@ -65,8 +70,25 @@ def scale_space_surface_reconstruction(
     radius = 0.0 if smoothing_radius is None else float(smoothing_radius)
     if smoothing_radius is not None and not radius > 0:
         raise ValueError("smoothing_radius must be positive or None")
+    if smoother not in ("weighted_pca", "jet"):
+        raise ValueError("smoother must be 'weighted_pca' or 'jet'")
+    neighbors = 0
+    if smoother == "jet":
+        if smoothing_radius is not None:
+            raise ValueError("Jet smoothing does not accept smoothing_radius")
+        neighbors = -1
+        if jet_neighbors is not None:
+            if isinstance(jet_neighbors, (bool, np.bool_)):
+                raise TypeError("jet_neighbors must be an integer, not a boolean")
+            neighbors = index(jet_neighbors)
+            if not 6 <= neighbors <= np.iinfo(np.int32).max:
+                raise ValueError("jet_neighbors must be at least 6 and fit in a 32-bit integer")
+    elif jet_neighbors is not None:
+        raise ValueError("jet_neighbors requires smoother='jet'")
     if mesher not in ("advancing_front", "alpha_shape"):
         raise ValueError("mesher must be 'advancing_front' or 'alpha_shape'")
+    if smoother == "jet" and mesher == "alpha_shape" and alpha_radius is None:
+        raise ValueError("Jet smoothing with alpha-shape meshing requires explicit alpha_radius")
     if not isinstance(force_manifold, (bool, np.bool_)):
         raise TypeError("force_manifold must be a boolean")
     alpha = 0.0 if alpha_radius is None else float(alpha_radius)
@@ -83,6 +105,7 @@ def scale_space_surface_reconstruction(
         mesher == "alpha_shape",
         alpha,
         bool(force_manifold),
+        neighbors,
     )
 
 
