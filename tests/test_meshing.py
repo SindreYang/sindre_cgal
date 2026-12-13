@@ -24,7 +24,7 @@ def sample_mesh():
         [4, 5, 6, 7],  # top, bottom
         [0, 1, 5, 4],
         [2, 3, 7, 6],  # front, back
-        [0, 3, 7, 4],
+        [3, 0, 4, 7],
         [1, 2, 6, 5],  # left, right
     ]
     mesh = Mesh.from_vertices_and_faces(vertices, faces)
