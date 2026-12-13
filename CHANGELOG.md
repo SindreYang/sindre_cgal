@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 建立 CGAL 6.2.1 逐包、逐算法、逐功能模式完整性专项与 123 包工作队列，区分包级入口统计、实现覆盖和双平台验收；本项仅为审计规范及台账，不新增原生算法。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。
