@@ -11,7 +11,7 @@
 | 功能族 | 已有 / 新增 | 后续补齐 |
 |---|---|---|
 | Kernel / arithmetic | 内部 EPICK/EPECK | 几何谓词、构造、精确数值 |
-| Mesh repair | 三角面集合检测、autorefinement 新增待验 | soup 修复、退化清理、缝合、补洞、拓扑检测 |
+| Mesh repair | 三角面集合检测、autorefinement、带来源映射的非流形 soup 拆分新增待验 | soup 修复、退化清理、缝合、补洞、拓扑检测 |
 | Boolean / corefinement | 布尔及面来源 | clip、split、corefine、体积语义 |
 | Mesh processing | remeshing、measure | 属性、法线、连通体、距离、边界 |
 | Alpha wrapping | 3D triangle soup 与点集绑定，点集待验 | 2D Alpha Wrap、真实模型形态误差 |
@@ -367,3 +367,9 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 已发现的全量回归问题
 
 - [94 包候选的 Linux wheel 回归](https://github.com/SindreYang/sindre_cgal/actions/runs/48464999654/job/148874784080)完成构建及安装，1,576 通过、4 失败。四项共用的圆锥／平盘样例中，扇面和第一环的一侧沿共享边采用相同方向，原生 Surface_mesh 正确拒绝。复现旧样例的四项失败后仅纠正环面的绕向，不修改网格点、三角形集合、断言阈值或测地线实现；Linux 3.12 的 61 项精确／解析及内禀热法专项通过。新的完整构建与回归不能沿用旧提交的状态。
+
+### 带来源映射的非流形三角面集合拆分（新增待验）
+
+- 固定 CGAL 6.2.1 [`duplicate_non_manifold_edges_in_polygon_soup`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orient_polygon_soup_extension.h#L60-L83)，GPL-3.0-or-later 或商业许可。
+- `sindre_cgal.repair.detach_nonmanifold_triangle_soup(vertices, faces)` 返回 `out_vertices, out_faces, source_vertex`。保留所有面、绕序及输入顶点；可用 `source_vertex` 传递原始逐点属性。同方向的两面共边也可能拆分；不自动定向、焊接、补洞或修复自交。
+- [专项测试](../tests/test_soup_detachment.py)覆盖保序映射、孤立及同坐标点、同向共边、共享点、多面共边、空面和非法数据；正式 wheel 跨平台回归以本 PR 的 CI 为证，未完成前不标验收。
