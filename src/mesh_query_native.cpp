@@ -5,6 +5,7 @@
 #include <CGAL/Polygon_mesh_processing/distance.h>
 #include <CGAL/Polygon_mesh_processing/self_intersections.h>
 #include <cmath>
+#include <utility>
 
 namespace {
 using namespace mesh_query;
@@ -45,21 +46,45 @@ public:
     }
 };
 
-double hausdorff(VRef va, FRef fa, VRef vb, FRef fb, double error, bool symmetric)
+// 两种 Hausdorff 查询使用相同的输入约束，不静默丢弃退化面。
+std::pair<Mesh, Mesh> hausdorff_surfaces(VRef va, FRef fa, VRef vb, FRef fb, double error)
 {
     if (!std::isfinite(error) || error <= 0) {
         throw std::invalid_argument("error_bound must be finite and positive");
     }
-    const auto a = make_query_mesh(va, fa);
-    const auto b = make_query_mesh(vb, fb);
+    auto a = make_query_mesh(va, fa);
+    auto b = make_query_mesh(vb, fb);
     if (a.number_of_faces() == 0 || b.number_of_faces() == 0) {
         throw std::invalid_argument("Hausdorff distance requires nonempty triangle surfaces");
     }
+    return {std::move(a), std::move(b)};
+}
+
+double hausdorff(VRef va, FRef fa, VRef vb, FRef fb, double error, bool symmetric)
+{
+    const auto [a, b] = hausdorff_surfaces(va, fa, vb, fb, error);
     const double d = symmetric
         ? PMP::bounded_error_symmetric_Hausdorff_distance<CGAL::Sequential_tag>(a, b, error)
         : PMP::bounded_error_Hausdorff_distance<CGAL::Sequential_tag>(a, b, error);
     if (!std::isfinite(d) || d < 0.0) throw std::runtime_error("CGAL did not return a finite distance");
     return d;
+}
+bool hausdorff_larger(VRef va, FRef fa, VRef vb, FRef fb,
+                      double distance_bound, double error, bool symmetric)
+{
+    // CGAL 对非正阈值直接返回 true；正阈值还必须能安全平方。
+    const double squared_bound = distance_bound * distance_bound;
+    if (!std::isfinite(distance_bound) || distance_bound <= 0 ||
+        !std::isfinite(squared_bound) || squared_bound == 0) {
+        throw std::invalid_argument("distance_bound must be finite and positive with a representable square");
+    }
+    const double squared_error = error * error;
+    if (!std::isfinite(squared_error) || squared_error == 0) {
+        throw std::invalid_argument("error_bound must have a representable positive square");
+    }
+    const auto [a, b] = hausdorff_surfaces(va, fa, vb, fb, error);
+    return PMP::is_Hausdorff_distance_larger<CGAL::Sequential_tag>(
+        a, b, distance_bound, error, CGAL::parameters::use_one_sided_hausdorff(!symmetric));
 }
 } // namespace
 
@@ -70,4 +95,6 @@ NB_MODULE(_mesh_query_native, m)
         .def("classify", &ClosedMeshClassifier::classify, "points"_a);
     m.def("hausdorff", &hausdorff, "vertices_a"_a, "faces_a"_a, "vertices_b"_a, "faces_b"_a,
           "error_bound"_a, "symmetric"_a);
+    m.def("hausdorff_larger", &hausdorff_larger, "vertices_a"_a, "faces_a"_a,
+          "vertices_b"_a, "faces_b"_a, "distance_bound"_a, "error_bound"_a, "symmetric"_a);
 }

@@ -81,3 +81,17 @@ def get_mesh_hausdorff_distance(mesh_a, mesh_b, *, error_bound, symmetric=True):
     return _mesh_query_native.hausdorff(
         *_query_mesh_arrays(mesh_a), *_query_mesh_arrays(mesh_b), float(error_bound), symmetric,
     )
+
+
+def is_mesh_hausdorff_distance_larger(mesh_a, mesh_b, *, distance_bound, error_bound, symmetric=True):
+    """使用 CGAL 原生判定两张三角表面的有界误差距离是否超过阈值。
+
+    distance_bound 与 error_bound 使用网格坐标单位，均须为有限正数，
+    且平方须为有限正数。默认取两个方向较大值；symmetric=False 只判定
+    mesh_a 到 mesh_b。两张网格均可有边界。接近阈值时结果受误差界和
+    浮点运算影响，不能当作精确的等值或公差认证。
+    """
+    return _mesh_query_native.hausdorff_larger(
+        *_query_mesh_arrays(mesh_a), *_query_mesh_arrays(mesh_b),
+        float(distance_bound), float(error_bound), symmetric,
+    )
