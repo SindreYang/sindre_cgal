@@ -85,6 +85,10 @@ std::tuple<Eigen::VectorXi, Matrix> detect_mesh(
         (v.size() && v.cwiseAbs().maxCoeff() > 1e50)) {
         throw std::invalid_argument("Invalid planar mesh region settings or coordinate magnitude");
     }
+    // 共用转换按 int 预留三倍面数的边容量，先检查乘法范围。
+    if (f.rows() > (std::numeric_limits<int>::max)() / 3) {
+        throw std::invalid_argument("Too many triangles for mesh index capacity");
+    }
     auto mesh = mesh_query::make_query_mesh(v, f);
     // 拒绝精确上非退化、但 double 面法向长度下溢到零的三角面。
     for (Eigen::Index i = 0; i < f.rows(); ++i) {
