@@ -1,4 +1,7 @@
 import numpy as np
+import pytest
+
+from sindre_cgal import _polylines
 
 from sindre_cgal.polylines import closest_points_on_polyline
 from sindre_cgal.polylines import simplify_polyline
@@ -114,3 +117,42 @@ class TestClosestPointsOnPolyline:
         queries = [[1, 1], [2, 2], [3, 3]]
         result = closest_points_on_polyline(queries, polyline)
         assert result.shape == (3, 2)
+
+
+@pytest.mark.parametrize(
+    ("queries", "polyline", "expected"),
+    [
+        ([[2, 0]], [[0, 0, 0], [2, 0, 2]], [[1, 0]]),
+        ([[2, 1, 4]], [[0, 0], [3, 0]], [[2, 0]]),
+    ],
+)
+def test_polyline_closest_preserves_mixed_dimensions(queries, polyline, expected):
+    """二维输入按 z=0 查询，并保留已有的较小输出维数。"""
+    np.testing.assert_allclose(closest_points_on_polyline(queries, polyline), expected)
+
+
+def test_polyline_closest_preserves_shaped_empty_arrays():
+    """保留空折线返回零值、空查询返回正确形状的合同。"""
+    np.testing.assert_array_equal(
+        closest_points_on_polyline(np.ones((2, 2)), np.empty((0, 3))),
+        np.zeros((2, 2)),
+    )
+    assert closest_points_on_polyline(np.empty((0, 3)), np.ones((2, 2))).shape == (0, 2)
+
+
+@pytest.mark.parametrize("invalid", [np.zeros((2, 1)), np.zeros((2, 4)), np.array([[np.nan, 0.]]), np.array([[0., np.inf]])])
+@pytest.mark.parametrize("function", [closest_points_on_polyline, _polylines.closest_points_on_polyline])
+def test_polyline_closest_rejects_bad_coordinates_at_both_boundaries(invalid, function):
+    """直接调用绑定时也应抛出异常，而不是继续读取错误位置。"""
+    valid = np.array([[0., 0.], [1., 0.]])
+    with pytest.raises(ValueError):
+        function(invalid, valid)
+    with pytest.raises(ValueError):
+        function(valid, invalid)
+
+
+@pytest.mark.parametrize("invalid", [np.zeros(2), np.zeros((1, 2, 1)), np.array([[1 + 1j, 0]])])
+def test_polyline_closest_rejects_wrong_rank_and_complex_values(invalid):
+    """Python 层必须在数值转换之前拒绝错维和复数。"""
+    with pytest.raises(ValueError):
+        closest_points_on_polyline(invalid, [[0, 0], [1, 0]])
