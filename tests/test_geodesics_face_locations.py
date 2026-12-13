@@ -99,3 +99,15 @@ def test_empty_batches_follow_path_query_contract():
     paths, distances, source_ids = solver.get_shortest_paths_from_face_locations([location], [])
     assert paths == []
     assert distances.shape == source_ids.shape == (0,)
+
+
+def test_face_row_order_is_captured_at_solver_creation():
+    vertices = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+    faces = np.array([[1, 2, 0]], dtype=np.int32)
+    solver = ExactGeodesicSolver((vertices, faces))
+    faces[0] = [0, 1, 2]
+    paths, distances, _ = solver.get_shortest_paths_from_face_locations(
+        [(0, [0.2, 0.1, 0.7])], [(0, [0.4, 0.25, 0.35])]
+    )
+    np.testing.assert_allclose(paths[0][[0, -1]], [[0.4, 0.25, 0.0], [0.2, 0.1, 0.0]], atol=1e-12)
+    assert distances[0] == pytest.approx(0.25)

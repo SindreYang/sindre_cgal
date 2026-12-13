@@ -47,7 +47,7 @@ FaceLocation = Tuple[int, Sequence[float]]
 """原始面行号，以及按该行顶点顺序给出的三个重心权重。"""
 
 
-def _as_face_locations(locations: Sequence[FaceLocation]) -> list[tuple[int, list[float]]]:
+def _as_face_locations(locations: Sequence[FaceLocation], face_rows: NDArray) -> list[tuple[int, list[int], list[float]]]:
     """校验明确面位置，不截断浮点面号，也不允许整数溢出。"""
     result = []
     for face, weights in locations:
@@ -57,12 +57,12 @@ def _as_face_locations(locations: Sequence[FaceLocation]) -> list[tuple[int, lis
             face = index(face)
         except TypeError:
             raise ValueError("Face location index must be an integer") from None
-        if not 0 <= face <= np.iinfo(np.int32).max:
+        if not 0 <= face < len(face_rows):
             raise ValueError("Face location index out of range")
         weights = np.asarray(weights)
         if weights.shape != (3,) or weights.dtype.kind not in "fiu":
             raise ValueError("Face location requires three real barycentric weights")
-        result.append((face, weights.astype(np.float64).tolist()))
+        result.append((face, face_rows[face].tolist(), weights.astype(np.float64).tolist()))
     return result
 
 
@@ -192,7 +192,7 @@ class HeatGeodesicSolver:
         不可达目标对应空路径、无穷距离和 -1。
         """
         paths, distances, source_ids = self._solver.paths_from_face_locations(
-            _as_face_locations(sources), _as_face_locations(targets)
+            _as_face_locations(sources, self._face_rows), _as_face_locations(targets, self._face_rows)
         )
         return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
 
@@ -449,7 +449,8 @@ class ExactGeodesicSolver:
             raise ValueError("Expected Mx3 integer face indices")
         if F.size and (F.min() < 0 or F.max() >= len(V) or F.max() > np.iinfo(np.int32).max):
             raise ValueError("Face index out of range")
-        self._solver = _ExactGeodesicSolver(V, np.asarray(F, dtype=np.int32, order="C"))
+        self._face_rows = np.array(F, dtype=np.int32, order="C", copy=True)
+        self._solver = _ExactGeodesicSolver(V, self._face_rows)
 
     @overload
     def solve(self, sources: List[int], *, return_sources: Literal[False] = False) -> NDArray: ...
