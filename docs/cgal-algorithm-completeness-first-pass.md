@@ -106,6 +106,7 @@
 |---|---|---|---|
 | REC-AW3 | REC-AW3-01 / REC-AW3-02 | 直接调用 Alpha Wrap 的点云与索引三角 soup 输入，输出外壳做闭合和自交检查。未带额外语义的网格图输入可用索引 soup 表达，不重复包装；包裹是允许偏移和拓扑改变的重建 | 已实现待验 |
 | REC-AW3 | REC-AW3-03 | [官方例子](https://github.com/CGAL/cgal/blob/v6.2.1/Alpha_wrap_3/examples/Alpha_wrap_3/wrap_from_cavity.cpp)经公开函数传入 cavity seeds；本库未公开，且种子未列于正式参考的命名参数文档 | 候选模式，先核实稳定性和输入合同 |
+| REC-AW3 | REC-AW3-04 | 混合退化的 soup 需验证严格包容及顶点流形。当前拒绝全部零面积三角输入；[简单开口测试](../tests/test_repair.py)不证明全部退化输入的上游合同 | 当前合同较窄，上游行为和真实数据待验 |
 | REC-ISO-MC | REC-ISO-01 | 原生 Marching Cubes；规则网格、标量等值、自动场插值 | 已实现待验 |
 | REC-ISO-TMC | REC-ISO-02 | 原生 Topologically Correct Marching Cubes；共享球体/平面测试不验证歧义单元拓扑，待补鞍点及隧道 | 已实现待验 |
 | REC-ISO-DC | REC-ISO-03 / REC-ISO-04 | 原生 Dual Contouring 四边形；三角输出是绑定将四边形沿对角线拆分，并非原生 DC 插入边与等值面交点的三角化 | 三角组合与原生四边形均已实现待验 |
@@ -125,9 +126,9 @@
 | REP-MESH-ORIENT | REP-MESH-ORIENT-COMPONENT / REP-MESH-ORIENT-NESTED | 各闭壳独立向内/外 vs 按嵌套壳体约束体域方向。后者目前仅用于内部 `skin_surface_validation`；共享边 soup 定向不是两者之一 | 确认公开缺口 |
 | REP-MESH-ORIENT-QUERY | REP-MESH-OUTWARD / REP-MESH-BOUNDS-VOLUME | 闭壳朝向检测与嵌套体域有效性查询有不同语义。目前只作为若干模块内部守卫；不能用水密或单个符号体积替代 | 确认公开缺口 |
 | REP-VOLUME-COMPONENTS | REP-VOLUME-COMPONENT-LABELS / REP-VOLUME-COMPONENT-DIAGNOSTICS | 面到体域标签（尊重/忽略方向），另返表面分组、壳体嵌套与错误诊断；`get_polygon_mesh_connectivity` 只给表面邻接数据 | 确认公开缺口 |
-| REP-MESH-REVERSE | REP-MESH-REVERSE-ALL / REP-MESH-REVERSE-SELECTED | 面整体反序可用简单数组操作等价，选区必须保持原生连通半边合同，不随意倒置任意面 | 整体暂不重复绑定；选区确认缺口，低优先 |
+| REP-MESH-REVERSE | REP-MESH-REVERSE-ALL / REP-MESH-REVERSE-SELECTED | 面整体反序可用简单数组操作等价，选区不得用未经检查的任意面集合；上游规定结果拓扑无效为未定义行为 | 整体暂不重复绑定；选区确认缺口，低优先 |
 | REP-REVERSIBLE-STITCH | REP-REVERSIBLE-STITCH-COMPONENT | 反转可兼容的连通分量再缝合，可设面数限制；不是已有 REP-STITCH 边对模式 | 确认公开缺口 |
-| REP-SOUP-ORIENT-REFERENCE | REP-SOUP-ORIENT-CLOSEST-TRIANGLE | 按参考网格最近非退化三角形定向，没有公开的几何参考输入 | 确认公开缺口 |
+| REP-SOUP-ORIENT-REFERENCE | REP-SOUP-ORIENT-CLOSEST-TRIANGLE | 按参考网格或参考三角 soup 的最近非退化三角形定向，没有公开的几何参考输入 | 确认公开缺口 |
 | REP-NONMANIFOLD | REP-NONMANIFOLD-INSPECT / REP-NONMANIFOLD-DUP-MAP | 返回共享点处独立面扇分组；修复可返回原点到新点和相关面映射。当前有内部守卫但没有该输出；后者是已有 REP-NONMANIFOLD-DUP 的细分模式 | 确认公开缺口 |
 | REP-SOUP-DETACH | REP-SOUP-DETACH-NONMANIFOLD | 复制非流形边/点但不翻原始面，区别于保拓扑定向模式 | 确认公开缺口 |
 
