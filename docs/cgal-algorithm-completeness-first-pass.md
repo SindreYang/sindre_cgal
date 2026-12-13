@@ -154,6 +154,33 @@
 
 仍待核对球面等域、其他稳定曲线族、观察器与读写。建议验收：切触或重叠曲线、批量恢复输入行号、射线命中顶点或无命中、zone 沿边重叠、overlay 双来源。
 
+## 裁剪与平面加边补充核对
+
+盒裁剪构造三角盒后进入网格裁剪；[闭合体裁剪等价布尔交](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L864-L911)，不重复计入。
+
+| 算法 ID | 模式 ID | 固定源码和差异 | 状态 |
+|---|---|---|---|
+| BOOL-CLIP | BOOL-CLIP-SURFACE-SELF-INTERSECT | [网格只读裁剪器](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L864-L911)、[平面表面裁剪](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L966-L1001)可以接受自交表面，此模式覆盖封口和抛错选项；现有[绑定](../src/mesh_plane_clip.cpp)禁止自交 | 缺口；不能推断 split 也消费同名开关 |
+| BOOL-CLIP | BOOL-CLIP-PLANE-CONVEX | [严格凸快路径](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L1027-L1034)须验证凸性、显式保持封口和三角化选项 | 缺口 |
+| BOOL-PLANE | BOOL-PLANE-POLYGON-OUTPUT / BOOL-PLANE-CUT-PROVENANCE | [多边形面保留](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L966-L1001)不承诺封口不三角化；[visitor](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/test/PMP_Boolean_operations/test_pmp_clip.cpp#L1257-L1294)记录拓扑更改，与通用 Boolean 来源标记不同 | 多边形入口缺口，visitor 为候选 |
+| BOOL-REFINE | BOOL-REFINE-PLANE | [沿平面交线原生加边](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/refine_with_plane.h#L168-L217)，两侧皆保留，不复制缝；可记录交边或侧别，不等于轮廓输出或切开 | 缺口，独立实现推进 |
+
+[官方共面用例](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/test/PMP_Boolean_operations/test_pmp_clip.cpp#L326-L338)可区分保留及去除，[相邻四边形验收](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/test/PMP_Boolean_operations/test_pmp_clip.cpp#L1045-L1062)证明原生加边拓扑。原生 split 实现不消费平面 clip 的自交选项。
+
+## 曲面精确最短路径
+
+仓库 [C++](../src/geodesics_exact.cpp) 与 [Python](../src/sindre_cgal/geodesics.py) 已使用原生求解。点投影和直接指定原面／重心坐标不等价。
+
+| 算法 ID | 模式 ID | 固定源码和差异 | 状态 |
+|---|---|---|---|
+| GEO-SOURCE | GEO-SOURCE-VERTEX / GEO-SOURCE-PROJECTED / GEO-SOURCE-FACE | [源点接口](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2334-L2411)接受顶点、或面和重心；现有顶点源及自动投影源 | 前两项已有；明确面坐标缺口 |
+| GEO-DIST | GEO-DIST-VERTEX-FIELD / GEO-DIST-VERTEX-SUBSET / GEO-DIST-FACE-QUERY | [距离查询](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2534-L2586)可返距离及源序号；已有全顶点场，切片全场不是原生查询，几何路径附距离也不是连续点只查距离 | 全场已有；选区性能候选，指定面距离缺口 |
+| GEO-PATH | GEO-PATH-VERTEX / GEO-PATH-PROJECTED / GEO-PATH-FACE / GEO-PATH-SIMPLEX | [几何路径](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2680-L2729)已有顶点及投影目标；[有序单纯形](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2590-L2674)原生返回顶点、半边与比例、面与重心，不能从 XYZ 还原 | 前两项已有；指定面与单纯形输出缺口 |
+| GEO-LOCATE | GEO-LOCATE-RAY | [射线点命中](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2990-L3092)返回面及重心，忽略共面线段，不等价 AABB 几何输出 | 缺口，低优先 |
+| GEO-SOURCES | GEO-SOURCES-EDIT | [源点修改、序列树复用](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2423-L2528)；现绑定只缓存网格／AABB，每次重置源 | 状态式候选 |
+
+验收：[鞍点和边界网格](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_1.cpp#L109-L440)、[重心距离及序列](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_2.cpp#L203-L218)、[射线](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_4.cpp#L99-L152)、[源移除](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_5.cpp#L95-L176)。直接面坐标必须映射原面和顶点顺序，不能再次自动投影。按跨边、不可达、浮点边界与等长路径验收，现有分析场用例不当作新模式已验。
+
 ## 读表注意
 
 每条分组内的多个模式 ID 需拆开做发行前证据追踪，不因共享测试文件而合并验收。状态仍为候选的项先做全库等价检查；优先扩已有入口，再评估选项及依赖。曲面形变见[独立证据](cgal-algorithm-completeness-deformation.md)。
