@@ -929,7 +929,7 @@
 
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/simplification.py)
 
-- `simplify_mesh(mesh, edge_ratio, *, preserve_boundary=True, feature_edges=None)` 按目标边数比例减面，返回新的 (vertices, faces)。
+- `simplify_mesh(mesh, edge_ratio=None, *, target_face_count=None, preserve_boundary=True, feature_edges=None)` 按保留边数比例或正整数目标面数减面（两者选一），返回新的 (vertices, faces)。目标面数是 `<=` 的停止条件，不同于 CGAL 原生谓词的严格 `<`；单次折叠可能低于目标，约束也可能使目标不可达。
 
 <a id="sindre_cgal-skeletonization"></a>
 
