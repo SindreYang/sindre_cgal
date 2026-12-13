@@ -39,7 +39,7 @@
 |---|---|---|---|
 | REC-AFR | REC-AFR-01 | 原生 advancing front，返回原始点索引面，公开 radius ratio/beta；[现有测试](../tests/test_reconstruction_advancing_front.py) | 已实现待验 |
 | REC-SSC | REC-SSC-01 / REC-SSC-02 | Weighted PCA 平滑 + advancing front 或 alpha shape；后一模式支持 force_manifold，不等于水密保证。见 [scale_space.cpp](../src/scale_space.cpp) | 已实现待验 |
-| REC-SSC | REC-SSC-03 / REC-SSC-04 | Jet smoother 模式及 alpha shape 的 shell/bubble/garbage 输出。通用点集 jet 与 scale-space 状态不是等价 | 候选缺口；当前入口未公开 |
+| REC-SSC | REC-SSC-03 / REC-SSC-04 | [Jet smoother 原生模式](https://github.com/CGAL/cgal/blob/v6.2.1/Scale_space_reconstruction_3/include/CGAL/Scale_space_reconstruction_3/Jet_smoother.h#L31-L90)及 alpha shape 的 shell/bubble/garbage 输出。通用点集 Jet 不等价于逐尺度重建状态 | REC-SSC-03 已提交 [Draft #22](https://github.com/SindreYang/sindre_cgal/pull/22) `0c36cbf`：逐尺度原生二次 Jet，保留原输入行和 PCA 默认；Jet 配 Alpha 需要显式正半径。固定 CGAL 6.2.1 C++20 语法与 Python AST 已核，13 项专项测试的 [Windows/Linux 3.12 生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49174432413)待验。REC-SSC-04 仍未公开 |
 | REC-POI | REC-POI-01 | 定向法线 → 原生 Delaunay 表面重建，检查 native false 和空结果；[现有测试](../tests/test_reconstruction_poisson_surface_reconstruction.py) | 已实现待验；不承诺水密 |
 | REC-POI | REC-POI-02 | 隐式标量函数评估与求解器模式，当前只返回三角网格。固定版本 convenience header 存在组合拓扑命名参数调用，不能只传 Tag 就声称满足严格拓扑 | 候选缺口 |
 | M3-GEN | M3-GEN-01 / M3-GEN-02 | 单封闭壳含锐特征、标量准则 / 规则网格多材料隐式域，均直接调用 make_mesh_3；[官方球体对照源码](../validation/upstream/tests/test_official_mesh3_parity.py) 不代表覆盖其他模式 | 已实现待验 |
