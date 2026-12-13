@@ -124,7 +124,7 @@
 | 算法 ID | 模式 ID | 原生能力与证据 | 当前状态 |
 |---|---|---|---|
 | REP-MESH-ORIENT | REP-MESH-ORIENT-COMPONENT / REP-MESH-ORIENT-NESTED | 各闭壳独立向内/外 vs 按嵌套壳体约束体域方向。后者目前仅用于内部 `skin_surface_validation`；共享边 soup 定向不是两者之一 | 确认公开缺口 |
-| REP-MESH-ORIENT-QUERY | REP-MESH-OUTWARD / REP-MESH-BOUNDS-VOLUME | 闭壳朝向检测与嵌套体域有效性查询有不同语义。[方向感知判定](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orientation.h#L1237-L1295)要求闭合、三角、无自交；全部顶层向内可表示无界体域，不能用水密、朝外或单个符号体积替代。目前只作为内部守卫 | 确认公开缺口 |
+| REP-MESH-ORIENT-QUERY | REP-MESH-OUTWARD / REP-MESH-BOUNDS-VOLUME | 闭壳朝向检测与嵌套体域有效性查询有不同语义。[方向感知判定](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orientation.h#L1237-L1295)要求闭合、三角、无自交；全部顶层向内可表示无界体域，不能用水密、朝外或单个符号体积替代。目前只作为内部守卫 | 朝向查询仍缺；体域判定已提交 [Draft #11](https://github.com/SindreYang/sindre_cgal/pull/11) `8261e752`，GCC C++20 语法通过；[双平台原生验证](https://github.com/SindreYang/sindre_cgal/actions/runs/49130494354) 待完成 |
 | REP-VOLUME-COMPONENTS | REP-VOLUME-COMPONENT-LABELS / REP-VOLUME-COMPONENT-DIAGNOSTICS | 面到体域标签（尊重/忽略方向），另返表面分组、直接包含关系与错误诊断；忽略方向时不报告方向向量。公开实现仍要求闭合，且不应将孤立顶点交给原生函数。`get_polygon_mesh_connectivity` 只给表面邻接数据 | 确认公开缺口 |
 | REP-VOLUME-COMPONENTS | REP-VOLUME-COMPONENT-INTERSECTION-DIAGNOSTICS | [可选择检测相交](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orientation.h#L665-L824)；区分单壳自交与不同壳互交，可附相交壳 ID 对；默认由调用者保证无交。组合诊断需另做上游输出比对 | 确认公开缺口，首批严格查询不包含此模式 |
 | REP-MESH-REVERSE | REP-MESH-REVERSE-ALL / REP-MESH-REVERSE-SELECTED | 面整体反序可用简单数组操作等价，选区不得用未经检查的任意面集合；上游规定结果拓扑无效为未定义行为 | 整体暂不重复绑定；选区确认缺口，低优先 |
@@ -132,7 +132,7 @@
 | REP-SOUP-ORIENT-REFERENCE | REP-SOUP-ORIENT-CLOSEST-TRIANGLE | 按参考网格或参考三角 soup 的最近非退化三角形定向，没有公开的几何参考输入 | 确认公开缺口 |
 | REP-NONMANIFOLD | REP-NONMANIFOLD-INSPECT / REP-NONMANIFOLD-DUP-MAP | 原生检查返回每个不连通伞面的代表入半边；单伞面夹缝可能只有一个代表，不能直接当成边界扇区分组。修复可返回原点及派生点 ID 分组，相关面可由严格保留的拓扑推导。当前有内部守卫但没有该输出；后者是已有 REP-NONMANIFOLD-DUP 的细分模式 | 确认公开缺口 |
 | REP-NONMANIFOLD | REP-NONMANIFOLD-IS-VERTEX / REP-NONMANIFOLD-DUP-CONSTRAINTS | [单点布尔查询](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/manifoldness.h#L38-L52)独立于全网格代表半边；[复制时的约束标记](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/manifoldness.h#L394-L423)标记原点和派生点，不是修复过滤条件 | 确认公开缺口 |
-| REP-SOUP-DETACH | REP-SOUP-DETACH-NONMANIFOLD | [固定版本实现](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orient_polygon_soup_extension.h#L68-L82)只复制顶点并改角索引，不翻面；同向二面共享边也可被拆开。不得用坐标反查原点或走可能丢面的通用网格导入 | 确认公开缺口 |
+| REP-SOUP-DETACH | REP-SOUP-DETACH-NONMANIFOLD | [固定版本实现](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orient_polygon_soup_extension.h#L68-L82)只复制顶点并改角索引，不翻面；同向二面共享边也可被拆开。不得用坐标反查原点或走可能丢面的通用网格导入 | 已提交 [Draft #12](https://github.com/SindreYang/sindre_cgal/pull/12) `53f9350f`，保留面顺序及绕序并给出顶点来源；GCC C++20 语法通过，[双平台原生验证](https://github.com/SindreYang/sindre_cgal/actions/runs/49130496990) 待完成 |
 | REP-SOUP-ORIENT | REP-SOUP-ORIENT-VISITOR | [原生定向 visitor](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orient_polygon_soup.h#L529-L563)及其事件可报告复制、替换与翻面；已有严格定向入口不提供这些信息。无翻面的 soup 拆分不是等价功能 | 诊断候选，优先复用将来的定向修复入口 |
 
 验收优先覆盖三层同心壳（外壳、内腔与内层实体）、独立外壳、缝合阈值与相交/开口拒绝；体域分区比较集合而非任意标签编号。非流形输入需分别覆盖共享点双面扇、三面共享边，严格保留输入面及可追踪索引，不能被内部网格导入静默丢面。后续先做体域查询/分组与非流形证据合同，暂不承诺共享实现。
