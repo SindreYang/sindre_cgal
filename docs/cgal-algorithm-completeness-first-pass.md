@@ -189,6 +189,24 @@
 
 验收：[鞍点和边界网格](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_1.cpp#L109-L440)、[重心距离及序列](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_2.cpp#L203-L218)、[射线](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_4.cpp#L99-L152)、[源移除](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/test/Surface_mesh_shortest_path/Surface_mesh_shortest_path_test_5.cpp#L95-L176)。直接面坐标必须映射原面和顶点顺序，不能再次自动投影。按跨边、不可达、浮点边界与等长路径验收，现有分析场用例不当作新模式已验。
 
+## 点集处理：已实现模式与实际缺口
+
+[现有重建及预处理](../src/sindre_cgal/reconstruction.py#L184)、[全局平均间距及局部尺度](../src/sindre_cgal/pointset_scales.py)：网格简化、含源行号分层简化、WLOP 密度补偿、双边平滑、边缘感知上采样、Jet 平滑、PCA/Jet/VCM 估计法线后 MST 批处理均已有，不重造。下列拆分的原生选项不能靠看接口名算已覆盖。
+
+| 分组 | 模式 ID | CGAL 6.2.1 合同及证据 | sindre_cgal 状态 |
+| --- | --- | --- | --- |
+| PSP-SUBSET | PSP-POISSON-ELIM / PSP-POISSON-PROGRESSIVE | [Poisson 固定数量消减与渐进输出](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L221-L279)、[官方测试](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/test/Point_set_processing_3/test_poisson_eliminate.cpp)；坐标退化可使自动半径为零，不能默默视为正确采样 | 确认缺口，独立实现推进；输出要保留源行号，渐进顺序不可排序丢失 |
+| PSP-SUBSET | PSP-GRID-MIN-COUNT / PSP-GRID-INDEXED | [网格最小占用与记录式点图](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/grid_simplify_point_set.h#L200-L232)、[官方索引用例](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/examples/Point_set_processing_3/grid_simplify_indices.cpp) | [已有坐标简化](../src/reconstruction.cpp#L106)只用默认占用，无源行号；分层保留行号不代表网格模式已有 |
+| PSP-SUBSET | PSP-RANDOM-SUBSET | [百分比随机保留](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/random_simplify_point_set.h#L29-L68)，原地洗牌，不是 Poisson 或网格表面随机采样 | 原生未绑定；可用通用 NumPy，补齐优先级低 |
+| PSP-GRAPH | PSP-CLUSTER / PSP-CLUSTER-ADJ | [点半径连接与可选簇间邻接](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/cluster_point_set.h#L62-L123)、[官方示例](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/examples/Point_set_processing_3/clustering_example.cpp) | 现有按边长切分的输入是显式边，不为无连接点建图 |
+| PSP-OUTLIER | PSP-OUTLIER-PERCENT / PSP-OUTLIER-QUERY-RADIUS | [最大剔除百分比、球形邻域](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/remove_outliers.h#L111-L140)；球形搜索半径不等于距离阈值 | [现有原生入口](../src/reconstruction.cpp#L76)百分比固定 100%、阈值为平均间距乘系数 |
+| PSP-VCM | PSP-VCM-K / PSP-VCM-COVARIANCE / PSP-VCM-FEATURE-EDGE | [固定 k 卷积及 Voronoi 协方差](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/vcm_estimate_normals.h#L228-L276)、[由 VCM 查边](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/vcm_estimate_edges.h#L23-L74)，[官方测试](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/test/Point_set_processing_3/vcm_all_test.cpp) | 当前 VCM 法线只映射浮点卷积半径；局部 PCA 不替代 Voronoi 协方差 |
+| PSP-ORIENT | PSP-MST-STANDALONE / PSP-MST-SEEDS / PSP-MST-RADIUS | [读取输入法线、指定传播源、球形搜索](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/mst_orient_normals.h#L533-L596) | 已有固定 k 的估计法线后再定向；未暴露独立定向、固定源和半径 |
+| PSP-ORIENT | PSP-SCANLINE-ID / PSP-SCANLINE-ANGLE / PSP-SCANLINE-FALLBACK | [按采集轨迹的定向模式](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/scanline_orient_normals.h#L361-L452)、[官方示例](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/examples/Point_set_processing_3/orient_scanlines_example.cpp) | 缺口，仅针对扫描顺序可靠的 2.5D 点，不以普通 MST 冒充 |
+| PSP-STRUCTURE | PSP-STRUCTURE-PLANES | [按已分组平面重采样并构造边及角](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/structure_point_set.h#L1475-L1559)、[官方测试](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/test/Point_set_processing_3/structuring_test.cpp) | 已有平面探测只返回标签／平面，不能代替结构化重建 |
+| PSP-SCALE | PSP-SCALE-GLOBAL-K / PSP-SCALE-GLOBAL-RANGE | [原生全局 k 尺度](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/estimate_scale.h#L516-L575)、[原生全局距离尺度](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/estimate_scale.h#L657-L724)以局部量的中位秩输出 | 局部接口已有，不能把平均间距当全局中位尺度；组合时仍需核验秩和归一化 |
+| PSP-JET | PSP-JET-FIT-NORMAL / PSP-JET-FIT-SMOOTH / PSP-JET-NEIGHBOR-RADIUS | [法线拟合阶次和搜索](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/jet_estimate_normals.h#L128-L151)、[平滑拟合及 Monge 阶次](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/jet_smooth_point_set.h#L129-L159) | 当前算法已绑定；阶次固定或沿用默认，未映射球形邻域，非整项缺失 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
