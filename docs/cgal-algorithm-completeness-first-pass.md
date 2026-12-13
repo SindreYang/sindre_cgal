@@ -219,6 +219,18 @@
 | SD-RG | SD-RG-MESH-PLANE-LSQ / SD-RG-MESH-PLANE-SEED / SD-RG-MESH-SORT-AREA / SD-RG-MESH-REGION-BOUNDARIES | [网格一环邻域、最小二乘／种子固定平面、排序和边界](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Polygon_mesh.h#L27-L33)，[官方网格示例](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/examples/Shape_detection/region_growing_planes_on_polygon_mesh.cpp) | 网格 SDF 分割、既有平面正则化不是此算法；[Draft #20](https://github.com/SindreYang/sindre_cgal/pull/20) `0d4ad45` 直接用一环与网格最小二乘策略，保留原面索引，未分组为 `-1`；隔离 Linux CPython 3.12 原生 33/33（19 新网格＋14 既有点云），含 [官方立方体数据](https://github.com/CGAL/cgal/blob/v6.2.1/Data/data/meshes/cube-sd.off)三角化适配而非不修改输入的 C++ 对照；[双平台生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49168294541)均已安装实跑，Linux x64 与 Windows x64 CPython 3.12 **各 2,055 项通过（含 19 项新增）**。其他三种模式仍分开登记 |
 | SD-RG | SD-RG-SEGMENT-LINE-LSQ / SD-RG-SEGMENT-LINE-SEED / SD-RG-SEGMENT-SORT-LENGTH | [原生 2D 线段输入策略](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Segment_set.h#L27-L30)，[官方线段示例](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/examples/Shape_detection/region_growing_lines_on_segment_set.cpp) | 确认缺口，与无拓扑点集的 2D 线检测分开 |
 
+## 二维三角剖分
+
+证据：[固定版上游包](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_2)、[Delaunay 绑定](../src/triangulation.cpp#L23-L52)、[约束绑定](../src/constrained_triangulation.cpp#L10-L52)、[平面对照测试](../tests/test_upstream_planar_regression.py#L41-L125)。本轮仅登记下列子集。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| TRI2-DT | TRI2-DT-FINITE-FACES / TRI2-DT-LOW-DIM-EMPTY | 普通二维 Delaunay 返回有限三角面，低维返回空面；官方 `triangulation_prog1.cin` 坐标已有凸包与精确外接圆不变量回归，另有低维用例 | 已绑定；不把这些不变量当作独立 C++ 同输入逐面结果 |
+| TRI2-CDT | TRI2-CDT-EPECK-CROSSING / TRI2-CDT-HOLE-RINGS / TRI2-CDT-CURVE-NO-HOLE | 精确构造的相交约束可被拆分；边界环和孔环与普通闭合约束曲线的域语义不同；已有官方 5×5 交叉夹具、环和曲线用例 | 已绑定，对照不代表公开子约束身份 |
+| TRI2-HIERARCHY | TRI2-CDT-HIERARCHY-SOURCE / TRI2-CDT-HIERARCHY-CONTEXTS | [原生约束层级](https://github.com/CGAL/cgal/blob/v6.2.1/Triangulation_2/include/CGAL/Constrained_triangulation_plus_2.h)区分输入约束上的顶点序列与每条子约束对应的上下文；现有 CDT 内部使用层级但未暴露遍历 | 缺口，需保留原约束标识 |
+| TRI2-LOCATE | TRI2-TRI-LOCATE | [原生定位类型](https://github.com/CGAL/cgal/blob/v6.2.1/Triangulation_2/include/CGAL/Triangulation_2.h#L228-L234)区分顶点、边、面和凸包外等；现有 Voronoi 定位是对偶接口，不能当作此接口 | 未直接绑定；不重复封装已有对偶定位 |
+| TRI2-REGULAR | TRI2-REGULAR-WEIGHTED / TRI2-REGULAR-HIDDEN / TRI2-REGULAR-NEAREST-POWER | [原生二维加权正则三角剖分](https://github.com/CGAL/cgal/blob/v6.2.1/Triangulation_2/include/CGAL/Regular_triangulation_2.h)支持隐藏加权点及最近功率点；加权 Alpha Shape 和周期三维正则剖分不是同模式 | 缺口；优先静态加权面与可见／隐藏原始行，不先公开有状态句柄 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
