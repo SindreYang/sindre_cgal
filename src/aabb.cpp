@@ -4,10 +4,13 @@
 #include <CGAL/AABB_tree.h>
 #include <CGAL/AABB_triangle_primitive_3.h>
 #include <CGAL/squared_distance_3.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/vector.h>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <optional>
+#include <variant>
 
 namespace {
 using Kernel = compas::Kernel;
@@ -78,6 +81,51 @@ public:
         return {std::move(xyz), std::move(ids), std::move(distances)};
     }
 
+    // 最近交点也可能为共面重合线段，保留几何及输入面索引。
+    using RayHit = std::optional<std::tuple<int, compas::RowMatrixXd>>;
+
+    std::vector<RayHit> first_ray_intersections(PointsMatrix origins, PointsMatrix through) const
+    {
+        check_points(origins);
+        check_points(through);
+        if (origins.rows() != through.rows())
+            throw std::invalid_argument("ray arrays must have matching lengths");
+
+        std::vector<RayHit> result(static_cast<std::size_t>(origins.rows()));
+        for (Eigen::Index i = 0; i < origins.rows(); ++i) {
+            const Point a = to_point(origins, i);
+            const Point b = to_point(through, i);
+            if (a == b || !(through.row(i) - origins.row(i)).allFinite())
+                throw std::invalid_argument("ray points must define a nonzero finite direction");
+            const auto hit = tree.first_intersection(Kernel::Ray_3(a, b));
+            if (!hit)
+                continue;
+
+            const auto* point = std::get_if<Point>(&hit->first);
+            const auto* segment = std::get_if<Kernel::Segment_3>(&hit->first);
+            if (!point && !segment)
+                throw std::runtime_error("Unexpected CGAL ray intersection geometry");
+            compas::RowMatrixXd xyz(point ? 1 : 2, 3);
+            const auto write = [&](Eigen::Index row, const Point& p) {
+                xyz.row(row) << CGAL::to_double(p.x()), CGAL::to_double(p.y()), CGAL::to_double(p.z());
+            };
+            if (point) {
+                write(0, *point);
+            } else {
+                const auto source = segment->source();
+                const auto target = segment->target();
+                const bool reverse = Kernel().compare_distance_3_object()(a, source, target) == CGAL::LARGER;
+                write(0, reverse ? target : source);
+                write(1, reverse ? source : target);
+            }
+            if (!xyz.allFinite())
+                throw std::overflow_error("AABB ray query produced a nonfinite result");
+            result[static_cast<std::size_t>(i)].emplace(
+                static_cast<int>(hit->second - triangles.cbegin()), std::move(xyz));
+        }
+        return result;
+    }
+
     // 每条线段返回排序后的原输入面索引，不推断实体内外。
     std::vector<std::vector<int>> intersected_faces(PointsMatrix start, PointsMatrix end) const
     {
@@ -108,5 +156,6 @@ NB_MODULE(_aabb, m) {
     nb::class_<TriangleAABBTree>(m, "TriangleAABBTree")
         .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
         .def("closest", &TriangleAABBTree::closest, "points"_a)
-        .def("intersected_faces", &TriangleAABBTree::intersected_faces, "start"_a, "end"_a);
+        .def("intersected_faces", &TriangleAABBTree::intersected_faces, "start"_a, "end"_a)
+        .def("first_ray_intersections", &TriangleAABBTree::first_ray_intersections, "origins"_a, "through"_a);
 }
