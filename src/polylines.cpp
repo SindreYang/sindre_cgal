@@ -1,5 +1,6 @@
 #include "polylines.h"
 #include <cmath>
+#include <stdexcept>
 
 // 3D types for AABB tree queries
 using Segment_3 = compas::Kernel::Segment_3;
@@ -130,11 +131,16 @@ pmp_closest_points_on_polyline(
     Eigen::Ref<const compas::RowMatrixXd> query_points,
     Eigen::Ref<const compas::RowMatrixXd> polyline)
 {
-    int n_queries = query_points.rows();
-    int q_cols = query_points.cols();
-    int n_poly = polyline.rows();
-    int p_cols = polyline.cols();
-    int out_cols = std::min(q_cols, p_cols);
+    const Eigen::Index n_queries = query_points.rows();
+    const Eigen::Index q_cols = query_points.cols();
+    const Eigen::Index n_poly = polyline.rows();
+    const Eigen::Index p_cols = polyline.cols();
+    // 原生入口也需要在读取坐标前确认列宽和有限性。
+    if ((q_cols != 2 && q_cols != 3) || (p_cols != 2 && p_cols != 3) ||
+        !query_points.allFinite() || !polyline.allFinite()) {
+        throw std::invalid_argument("Expected finite query and polyline arrays with 2 or 3 columns");
+    }
+    const Eigen::Index out_cols = std::min(q_cols, p_cols);
 
     compas::RowMatrixXd result(n_queries, out_cols);
 
@@ -145,8 +151,8 @@ pmp_closest_points_on_polyline(
 
     if (n_poly == 1) {
         // Degenerate: single point
-        for (int i = 0; i < n_queries; ++i) {
-            for (int j = 0; j < out_cols; ++j) {
+        for (Eigen::Index i = 0; i < n_queries; ++i) {
+            for (Eigen::Index j = 0; j < out_cols; ++j) {
                 result(i, j) = polyline(0, j);
             }
         }
@@ -156,7 +162,7 @@ pmp_closest_points_on_polyline(
     // Build segments from polyline
     std::vector<Segment_3> segments;
     segments.reserve(n_poly - 1);
-    for (int i = 0; i < n_poly - 1; ++i) {
+    for (Eigen::Index i = 0; i < n_poly - 1; ++i) {
         double z1 = (p_cols == 3) ? polyline(i, 2) : 0.0;
         double z2 = (p_cols == 3) ? polyline(i + 1, 2) : 0.0;
         compas::Point p1(polyline(i, 0), polyline(i, 1), z1);
@@ -168,8 +174,8 @@ pmp_closest_points_on_polyline(
 
     if (segments.empty()) {
         // All points coincide
-        for (int i = 0; i < n_queries; ++i) {
-            for (int j = 0; j < out_cols; ++j) {
+        for (Eigen::Index i = 0; i < n_queries; ++i) {
+            for (Eigen::Index j = 0; j < out_cols; ++j) {
                 result(i, j) = polyline(0, j);
             }
         }
@@ -181,7 +187,7 @@ pmp_closest_points_on_polyline(
     tree.build();
 
     // Query closest points
-    for (int i = 0; i < n_queries; ++i) {
+    for (Eigen::Index i = 0; i < n_queries; ++i) {
         double z = (q_cols == 3) ? query_points(i, 2) : 0.0;
         compas::Point query(query_points(i, 0), query_points(i, 1), z);
         compas::Point closest = tree.closest_point(query);
@@ -230,7 +236,7 @@ NB_MODULE(_polylines, m) {
         "Returns\n"
         "-------\n"
         "array\n"
-        "    Closest points on polyline (same dimensions as input)",
+        "    Closest points with shape (M, min(D_query, D_polyline))",
         "query_points"_a,
         "polyline"_a);
 }
