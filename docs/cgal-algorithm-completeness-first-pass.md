@@ -85,7 +85,7 @@
 | AABB-01 | AABB-01-TRI3 / AABB-01-POLYLINE | 三维三角 soup 最近点+原面 ID+平方距离；折线最近点仅位置，二维使用 z=0 提升 | 已实现待验 |
 | AABB-02 | AABB-02-SEGMENT-IDS / AABB-02-EXISTS-COUNT | 有限三维线段命中原面 ID，接触算交点；存在性和计数可由结果组合，不计作原生提前退出 | 已实现待验 |
 | AABB-02 | AABB-02-SEGMENT-GEOMETRY | 返回交点或重合线段及原 primitive ID；只有 ID 不能等价表达 | 确认缺口 |
-| AABB-02 | AABB-02-RAY-FIRST / AABB-02-RAY-ALL / AABB-02-INDEX-2D | 正向射线最近原始交点、全部命中、二维 primitive 相交；投影 API 的双向任意命中、回退及无 ID 不是等价 | 确认缺口 |
+| AABB-02 | AABB-02-RAY-FIRST / AABB-02-RAY-ALL / AABB-02-INDEX-2D | 正向射线最近原始交点、全部命中、二维 primitive 相交；投影 API 的双向任意命中、回退及无 ID 不是等价 | 最近正向射线由 [#10](https://github.com/SindreYang/sindre_cgal/pull/10) 实现待验；其余确认缺口 |
 | SPAT-01 | SPAT-01-K-EXACT | `PointKDTree` 三维欧氏距离精确固定 k 最近/最远，内部增量搜索不等于公开遍历。float 输入不是精确算术 | 已实现待验 |
 | SPAT-01 | SPAT-01-K-EPS / SPAT-01-BROWSE / SPAT-01-METRIC | 近似 epsilon、渐进遍历、其他维度及距离度量未公开 | 确认缺口 |
 | SPAT-02 | SPAT-02-RANGE-EXACT / SPAT-02-RANGE-FUZZY | 闭球和闭盒范围均有；非零 epsilon 模糊范围未公开 | 精确已实现待验；模糊确认缺口 |
