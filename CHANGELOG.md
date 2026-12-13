@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增 `point_geometry.coplanar_hull_indices`，以原始点索引返回三维共面凸包的开口三角面；旧三维凸包仍要求体积。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。

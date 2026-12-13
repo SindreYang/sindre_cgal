@@ -70,27 +70,42 @@ std::vector<Point3> unique3(Matrix points, SourceIndices& indices)
     return result;
 }
 
-// 以精确谓词判定仿射维度，避免把低维凸包误解释为闭合三角面。
-void require_volume(const std::vector<Point3>& p)
+// 去重后用精确谓词判断仿射秩，区分开口平面与闭合体积。
+int affine_dimension(const std::vector<Point3>& points)
 {
-    if (p.size() >= 4) {
-        const auto q = std::find_if(p.begin() + 2, p.end(), [&](const Point3& x) {
-            return !CGAL::collinear(p[0], p[1], x);
-        });
-        if (q != p.end() && std::any_of(q + 1, p.end(), [&](const Point3& x) {
-            return !CGAL::coplanar(p[0], p[1], *q, x);
-        })) {
-            return;
-        }
+    if (points.size() < 2) {
+        return points.empty() ? -1 : 0;
     }
-    throw std::invalid_argument("At least four noncoplanar points are required");
+    const auto third = std::find_if(points.begin() + 2, points.end(), [&](const Point3& p) {
+        return !CGAL::collinear(points[0], points[1], p);
+    });
+    if (third == points.end()) {
+        return 1;
+    }
+    const bool has_volume = std::any_of(third + 1, points.end(), [&](const Point3& p) {
+        return !CGAL::coplanar(points[0], points[1], *third, p);
+    });
+    return has_volume ? 3 : 2;
 }
 
-Indices hull3(Matrix points)
+void require_volume(const std::vector<Point3>& points)
+{
+    if (affine_dimension(points) != 3) {
+        throw std::invalid_argument("At least four noncoplanar points are required");
+    }
+}
+
+Indices hull3_faces(Matrix points, bool require_planar)
 {
     SourceIndices indices;
     const auto input = unique3(points, indices);
-    require_volume(input);
+    if (require_planar) {
+        if (affine_dimension(input) != 2) {
+            throw std::invalid_argument("Expected coplanar points spanning a noncollinear plane");
+        }
+    } else {
+        require_volume(input);
+    }
 
     compas::Mesh hull;
     CGAL::convex_hull_3(input.begin(), input.end(), hull);
@@ -171,7 +186,8 @@ Indices regular3(Matrix points, Matrix weights)
 NB_MODULE(_point_geometry, m)
 {
     m.def("hull2", &hull2, "points"_a);
-    m.def("hull3", &hull3, "points"_a);
+    m.def("hull3", [](Matrix points) { return hull3_faces(points, false); }, "points"_a);
+    m.def("coplanar_hull3", [](Matrix points) { return hull3_faces(points, true); }, "points"_a);
     m.def("delaunay3", &delaunay3, "points"_a);
     m.def("regular3", &regular3, "points"_a, "weights"_a);
 }

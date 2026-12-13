@@ -19,6 +19,20 @@ def convex_hull_indices(points):
     return _point_geometry.hull3(coords)
 
 
+def coplanar_hull_indices(points):
+    """返回三维共面点集的开口凸包三角面。
+
+    输入为有限的 Nx3 坐标，去重后必须精确共面且不共线。
+    返回形状为 (面数, 3) 的 int32 索引；重合坐标保留输入首次出现的行号。
+    同一网格的面绕序一致，但不承诺法线朝向、面顺序或固定对角线。
+    结果是单层开口曲面，没有体积，不会生成相反方向的第二层。
+    """
+    coords = np.asarray(points, dtype=np.float64, order="C")
+    if coords.ndim != 2 or coords.shape[1] != 3:
+        raise ValueError("Expected an Nx3 point array")
+    return _point_geometry.coplanar_hull3(coords)
+
+
 def tetrahedralize_points(points, *, weights=None):
     """返回原始点索引构成的正向四面体，仅用于无边界约束的点集。
 
