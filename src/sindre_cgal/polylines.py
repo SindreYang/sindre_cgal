@@ -85,7 +85,14 @@ def closest_points_on_polyline(query_points: PointsList, polyline: PointsList) -
     Returns
     -------
     ndarray
-        Closest points on the polyline (same shape as query_points).
+        Closest points with shape (M, min(D_query, D_polyline)). Mixed 2D/3D
+        input is supported by lifting 2D coordinates with z=0. A shaped
+        empty (0, D_polyline) polyline returns zeros for compatibility.
+
+    Raises
+    ------
+    ValueError
+        If either input is not a two-column or three-column array of finite real coordinates.
 
     Examples
     --------
@@ -96,9 +103,17 @@ def closest_points_on_polyline(query_points: PointsList, polyline: PointsList) -
     array([5., 0.])
 
     """
-    queries = np.asarray(query_points, dtype=np.float64)
-    poly = np.asarray(polyline, dtype=np.float64)
-    return _closest_points(queries, poly)
+    queries = np.asarray(query_points)
+    poly = np.asarray(polyline)
+    for name, values in (("query_points", queries), ("polyline", poly)):
+        if values.ndim != 2 or values.shape[1] not in (2, 3):
+            raise ValueError(f"{name} must have shape (N, 2) or (N, 3)")
+        if values.dtype.kind not in "biuf":
+            raise ValueError(f"{name} must contain real numeric coordinates")
+    return _closest_points(
+        np.asarray(queries, dtype=np.float64, order="C"),
+        np.asarray(poly, dtype=np.float64, order="C"),
+    )
 
 
 def simplify_planar_polylines(polylines, tolerance, *, closed=False):
