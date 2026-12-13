@@ -98,6 +98,23 @@
 
 首个实现候选优先保原子操作和原有入口，推荐：网格近退化选区修复（阈值及索引/拓扑合同）；AABB 有几何输出的最近射线；补洞公平化（保持补片索引、锁定边界）。折线最近点的防御性输入检查另由 [#8](https://github.com/SindreYang/sindre_cgal/pull/8) 推进，待双平台原生回归：核对 Python 与 C++ 是否一致拒绝无效宽度及非有限坐标，保留已有合法空值及混合二维/三维行为，分别回归。
 
+## Alpha Wrap 与等值面：补充核对
+
+证据：[CGAL Alpha_wrap_3](https://github.com/CGAL/cgal/tree/v6.2.1/Alpha_wrap_3)、[CGAL Isosurfacing_3](https://github.com/CGAL/cgal/tree/v6.2.1/Isosurfacing_3)、[Alpha Wrap 绑定](../src/alpha_wrap.cpp)、[等值面绑定](../src/grid_isosurface.cpp)、[点云包裹用例](../tests/test_alpha_wrap_points.py)、[等值面用例](../tests/test_grid_isosurface.py)。仍是部分核对，已有用例不替代本轮双平台运行。
+
+| 算法 ID | 模式 ID | 原生能力与约束 | 当前状态 |
+|---|---|---|---|
+| REC-AW3 | REC-AW3-01 / REC-AW3-02 | 直接调用 Alpha Wrap 的点云与索引三角 soup 输入，输出外壳做闭合和自交检查。未带额外语义的网格图输入可用索引 soup 表达，不重复包装；包裹是允许偏移和拓扑改变的重建 | 已实现待验 |
+| REC-ISO-MC | REC-ISO-01 | 原生 Marching Cubes；规则网格、标量等值、自动场插值 | 已实现待验 |
+| REC-ISO-TMC | REC-ISO-02 | 原生 Topologically Correct Marching Cubes；共享球体/平面测试不验证歧义单元拓扑，待补鞍点及隧道 | 已实现待验 |
+| REC-ISO-DC | REC-ISO-03 / REC-ISO-04 | 原生 Dual Contouring 四边形；三角输出是绑定将四边形沿对角线拆分，并非原生 DC 插入边与等值面交点的三角化 | 三角组合与原生四边形均已实现待验 |
+| REC-ISO-DOMAIN | REC-ISO-05 | 文档展示自适应八叉树，但明确可能裂隙及失去拓扑保证；不能当成稳定生产合同 | 候选模式，待明确纳入条件 |
+| REC-ISO-DOMAIN | REC-ISO-06A / REC-ISO-06B / REC-ISO-06C / REC-ISO-06D | 分开核对解析值、用户梯度、解析有限差分步长、交点方法选择。当前规则数组自动求梯度；默认 MC/TMC 线性插值、DC 二分，不是两种插值都缺失 | 可选模式候选，当前入口均未公开 |
+| REC-ISO-DC | REC-ISO-07 / REC-ISO-08 | 原生 DC 三角化、允许最优顶点出单元；现入口强制原生四边形及单元内放置，用户三角输出不等价 | 确认可见入口缺口，待全库等价核对 |
+| REC-ISO-DOMAIN | REC-ISO-09 | 上游有 TBB 并行模式；本库显式 Sequential_tag。仅执行策略，不重复计作算法；不加默认依赖 | 候选模式 |
+
+上游标成 `SKIP_IN_MANUAL` 的内部 MC 参数不计入稳定模式，概念或模板实例化不单独计数。建议专项验收：对薄壁及歧义单元测拓扑，对 DC 两种三角化通过输出顶点与面来源区分，不只查面是三角形。Alpha Wrap 需分别验证输入包含性、边界情况下的退化过滤和正的物理长度参数。
+
 ## 读表注意
 
 每条分组内的多个模式 ID 需拆开做发行前证据追踪，不因共享测试文件而合并验收。状态仍为候选的项先做全库等价检查；优先扩已有入口，再评估选项及依赖。曲面形变见[独立证据](cgal-algorithm-completeness-deformation.md)。
