@@ -50,6 +50,12 @@
 
 固定版本上游源码：[PMP_Remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Remeshing)、[PMP_Mesh_repair](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Mesh_repair)、[PMP_Boolean_operations](https://github.com/CGAL/cgal/tree/v6.2.1/PMP_Boolean_operations)、[Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)。这些是审计入口，不表示本次已核完上游全部模式。
 
+## 首批源码核对进展
+
+- [逐项原生证据和缺口](cgal-algorithm-completeness-first-pass.md)：修复、布尔、重网格、平滑、简化、距离/AABB、近邻、重建与体网格。区分现有绑定、组合语义、内部用法与真实缺口。
+- [曲面形变](cgal-algorithm-completeness-deformation.md)：三个 CGAL 原生策略已有绑定；SRE-ARAP 的旋转平滑权重未公开；测试存在但本轮未执行。
+- 以上包均仍属部分核对，保留完整算法与模式分母待定。已有的 11 个包级排除决定不得因纳入审核队列而自动解除；仅核对理由与再评估条件。
+
 ## 推进批次
 
 1. P0：网格修复、布尔、重网格、平滑、简化、距离/AABB、重建、体网格；同时审查已有原生接口的非法输入及数据丢失风险。
