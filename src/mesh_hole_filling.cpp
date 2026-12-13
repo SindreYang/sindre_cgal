@@ -163,10 +163,10 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
 Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
 {
     // 尾点可以复述起点，但不向算法或结果索引传入重复行。
-    if (vertices.cols()!=3 || vertices.rows()<3 || !vertices.allFinite())
+    if (vertices.cols()!=3 || !vertices.allFinite())
         throw std::invalid_argument("Expected an ordered finite (N,3) boundary");
     Eigen::Index count=vertices.rows();
-    if ((vertices.row(0).array()==vertices.row(count-1).array()).all())
+    if (count>=3 && (vertices.row(0).array()==vertices.row(count-1).array()).all())
         --count;
     if (count<3 || count>1024 || (allow_cubic && count>256))
         throw std::invalid_argument("Expected 3 to 1024 boundary vertices (at most 256 for cubic fallback)");
