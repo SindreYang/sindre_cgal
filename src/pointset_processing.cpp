@@ -5,12 +5,14 @@
 #include <CGAL/compute_average_spacing.h>
 #include <CGAL/edge_aware_upsample_point_set.h>
 #include <CGAL/hierarchy_simplify_point_set.h>
+#include <CGAL/poisson_eliminate.h>
 #include <CGAL/property_map.h>
 #include <CGAL/wlop_simplify_and_regularize_point_set.h>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <set>
 #include <stdexcept>
 #include <tuple>
@@ -69,6 +71,70 @@ bool safe_radius(double radius)
 {
     const double squared = radius * radius;
     return radius > 0 && std::isfinite(squared) && squared >= (std::numeric_limits<double>::min)() * 4;
+}
+
+// 返回原始行号；渐进模式保留原生前缀顺序。
+Eigen::VectorXi poisson_indices(Rows xyz, int target, int dimension, double radius, bool progressive)
+{
+    validate_points(xyz, 2);
+    if (target < 1 || target >= xyz.rows()) {
+        throw std::invalid_argument("target_count must be positive and smaller than the input count");
+    }
+    if (dimension != 2 && dimension != 3) {
+        throw std::invalid_argument("dimension must be 2 (surface) or 3 (volume)");
+    }
+    if (radius == 0.0) {
+        const Eigen::RowVector3d extents = xyz.colwise().maxCoeff() - xyz.colwise().minCoeff();
+        double box_volume = 1.0;
+        for (auto extent : extents) {
+            box_volume *= extent;
+        }
+        if (!std::isfinite(box_volume) || box_volume < (std::numeric_limits<double>::min)()) {
+            throw std::invalid_argument("Default radius needs a finite nonzero box volume; specify maximum_radius");
+        }
+        const double sample_volume = box_volume / static_cast<double>(target);
+        radius = dimension == 2 ? 2.0 * std::sqrt(sample_volume / (2.0 * std::sqrt(3.0)))
+            : 2.0 * std::pow(sample_volume / (4.0 * std::sqrt(2.0)), 1.0 / 3.0);
+    }
+    double last_radius = radius;
+    for (int count = target; progressive && count >= 3; count >>= 1) {
+        last_radius *= std::pow(2.0, 1.0 / 3.0);
+    }
+    if (!safe_radius(radius) || !safe_radius(last_radius)) {
+        throw std::invalid_argument("maximum_radius is outside the representable squared-distance range");
+    }
+
+    // 6.2.1 的输出是点而非输入记录；坐标互异后可无歧义恢复行号。
+    std::vector<Point> points, selected;
+    points.reserve(xyz.rows());
+    selected.reserve(target);
+    std::map<Point, int> original_rows;
+    for (Eigen::Index i = 0; i < xyz.rows(); ++i) {
+        const auto point = at(xyz, i);
+        if (!original_rows.emplace(point, static_cast<int>(i)).second) {
+            throw std::invalid_argument("Poisson elimination requires distinct input points");
+        }
+        points.push_back(point);
+    }
+    CGAL::poisson_eliminate(points, static_cast<std::size_t>(target), std::back_inserter(selected),
+        CGAL::parameters::dimension(static_cast<unsigned>(dimension))
+            .maximum_radius(radius).progressive(progressive));
+    if (selected.size() != static_cast<std::size_t>(target)) {
+        throw std::runtime_error("CGAL Poisson elimination did not return the requested count");
+    }
+    Eigen::VectorXi result(target);
+    for (int i = 0; i < target; ++i) {
+        const auto row = original_rows.find(selected[i]);
+        if (row == original_rows.end()) {
+            throw std::runtime_error("CGAL Poisson elimination returned a point outside the input");
+        }
+        result[i] = row->second;
+        original_rows.erase(row);
+    }
+    if (!progressive) {
+        std::sort(result.data(), result.data() + result.size());
+    }
+    return result;
 }
 
 // WLOP 在输入副本上优化新坐标，不把移动后的点冒充原始索引。
@@ -273,6 +339,8 @@ std::tuple<Matrix, Matrix> edge_upsample(Rows xyz, Rows normals, int target, dou
 NB_MODULE(_pointset_processing, m)
 {
     m.def("hierarchy_indices", &hierarchy_indices, "points"_a, "cluster_size"_a, "maximum_variation"_a);
+    m.def("poisson_indices", &poisson_indices, "points"_a, "target_count"_a, "dimension"_a,
+          "maximum_radius"_a, "progressive"_a);
     m.def("wlop", &wlop, "points"_a, "retain_percentage"_a, "neighbor_radius"_a, "iterations"_a,
           "require_uniform_sampling"_a);
     m.def("bilateral", &bilateral, "points"_a, "normals"_a, "neighbors"_a, "neighbor_radius"_a,

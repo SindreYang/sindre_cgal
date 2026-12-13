@@ -257,6 +257,31 @@ def get_pointset_hierarchy_indices(points, *, cluster_size=10, maximum_variation
     return _pointset_processing.hierarchy_indices(P, size, float(maximum_variation))
 
 
+def get_pointset_poisson_indices(
+    points, *, target_count, dimension=2, maximum_radius=None, progressive=False
+):
+    """通过 CGAL Poisson 消除选择定量原始点，返回 int32 原行号。
+
+    输入为有限、互异的 (N,3) 坐标；target_count 为正且小于 N。
+    dimension 表示采样域：2 表面、3 体域，均使用三维点。
+    maximum_radius 使用坐标单位；None 使用 CGAL 包围盒半径规则，
+    轴对齐平面等零体积或不能安全计算默认半径的输入须给出正半径。
+    普通模式按原行号排序；渐进模式保留原生选点顺序，便于取较稀疏的前缀。
+    不移动输入点，不保证任意输入的最小点间距。
+    """
+    from sindre_cgal import _pointset_processing
+
+    if not isinstance(progressive, (bool, np.bool_)):
+        raise TypeError("progressive must be a boolean")
+    target = _positive_int32(target_count, "target_count")
+    dim = _positive_int32(dimension, "dimension")
+    radius = 0.0 if maximum_radius is None else float(maximum_radius)
+    if maximum_radius is not None and not radius > 0.0:
+        raise ValueError("maximum_radius must be positive or None")
+    P = np.asarray(points, dtype=np.float64, order="C")
+    return _pointset_processing.poisson_indices(P, target, dim, radius, bool(progressive))
+
+
 def pointset_wlop_regularization(
     points, *, retain_percentage=20.0, neighbor_radius=None, iterations=35, require_uniform_sampling=False
 ):
