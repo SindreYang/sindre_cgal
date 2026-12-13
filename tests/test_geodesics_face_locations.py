@@ -3,6 +3,8 @@
 import numpy as np
 import pytest
 
+from sindre_cgal import _geodesics
+from sindre_cgal import _types_std
 from sindre_cgal.geodesics import ExactGeodesicSolver
 
 
@@ -111,3 +113,18 @@ def test_face_row_order_is_captured_at_solver_creation():
     )
     np.testing.assert_allclose(paths[0][[0, -1]], [[0.4, 0.25, 0.0], [0.2, 0.1, 0.0]], atol=1e-12)
     assert distances[0] == pytest.approx(0.25)
+
+
+def test_native_path_batches_preserve_registered_vector_representation():
+    vertices = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+    faces = np.array([[0, 1, 2]], dtype=np.int32)
+    solver = _geodesics.ExactGeodesicSolver(vertices, faces)
+    ids = _types_std.VectorInt([0])
+    targets = _types_std.VectorInt([1])
+    legacy_paths, legacy_distances, _ = solver.paths(ids, targets)
+    new_paths, new_distances, _ = solver.paths_from_face_locations(
+        [(0, [0, 1, 2], [1.0, 0.0, 0.0])], [(0, [0, 1, 2], [0.0, 1.0, 0.0])]
+    )
+    assert isinstance(legacy_paths, _types_std.VectorRowMatrixXd)
+    assert isinstance(new_paths, _types_std.VectorRowMatrixXd)
+    np.testing.assert_allclose(new_distances, legacy_distances, atol=1e-12)

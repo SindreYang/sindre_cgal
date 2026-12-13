@@ -5,9 +5,6 @@
 #include <CGAL/AABB_tree.h>
 #include <CGAL/Surface_mesh_shortest_path.h>
 
-#include <nanobind/stl/array.h>
-#include <nanobind/stl/vector.h>
-
 #include <array>
 #include <cmath>
 #include <iterator>
@@ -110,6 +107,29 @@ std::array<vertex_descriptor, 3> triangle_vertices(FaceIndex face, const compas:
 {
     const auto h = mesh.halfedge(face);
     return {mesh.source(h), mesh.target(h), mesh.target(mesh.next(h))};
+}
+
+// 只转换这个新入口的列表。不能引入 stl/vector.h：其他编译单元使用
+// _types_std 中注册的 VectorInt 和 VectorRowMatrixXd，混用会违反 ODR。
+FaceLocations read_face_locations(const nb::list& values)
+{
+    FaceLocations locations;
+    locations.reserve(values.size());
+    for (nb::handle item : values) {
+        const auto row = nb::cast<nb::tuple>(item);
+        if (row.size() != 3) {
+            throw std::invalid_argument("Expected face index, vertices, and barycentric weights");
+        }
+        const auto corners = nb::cast<nb::list>(row[1]);
+        const auto weights = nb::cast<nb::list>(row[2]);
+        if (corners.size() != 3 || weights.size() != 3) {
+            throw std::invalid_argument("Expected three face vertices and three barycentric weights");
+        }
+        locations.emplace_back(nb::cast<int>(row[0]),
+                               std::array<int, 3>{nb::cast<int>(corners[0]), nb::cast<int>(corners[1]), nb::cast<int>(corners[2])},
+                               FaceWeights{nb::cast<double>(weights[0]), nb::cast<double>(weights[1]), nb::cast<double>(weights[2])});
+    }
+    return locations;
 }
 
 class ExactContext
@@ -468,9 +488,9 @@ public:
         return ctx_.paths_from_points(sources, targets);
     }
 
-    ExactContext::PathBatch paths_from_face_locations(const FaceLocations& sources, const FaceLocations& targets)
+    ExactContext::PathBatch paths_from_face_locations(const nb::list& sources, const nb::list& targets)
     {
-        return ctx_.paths_from_face_locations(sources, targets);
+        return ctx_.paths_from_face_locations(read_face_locations(sources), read_face_locations(targets));
     }
 
     int num_vertices() const { return ctx_.num_vertices(); }
