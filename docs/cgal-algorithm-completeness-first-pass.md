@@ -247,7 +247,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| SS-EXTRUDE | SS-EXTRUDE-BOUNDED-UP / SS-EXTRUDE-INWARD-UNBOUNDED / SS-EXTRUDE-BOUNDED-DOWN | [固定版挤出实现](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_extrusion_2/include/CGAL/extrude_skeleton.h#L1000-L1048)支持正负最大高度。独立 CGAL 6.2.1 实跑同一 8×6 矩形，均匀权重 +1/−1/0 各输入正负高度，六组均返回闭合 8 顶点／12 面，Z 区间分别为 [0,1] 与 [−1,0]。已装 Python v1.0.1 同输入 `maximum_height=-1` 对向内为无界高度、对向外／竖直抛异常 | 向上限高与向内不设限已有；向下缺口。拟显式选项，不改变旧 `None` 或非正数约定 |
+| SS-EXTRUDE | SS-EXTRUDE-BOUNDED-UP / SS-EXTRUDE-INWARD-UNBOUNDED / SS-EXTRUDE-BOUNDED-DOWN | [固定版挤出实现](https://github.com/CGAL/cgal/blob/v6.2.1/Straight_skeleton_extrusion_2/include/CGAL/extrude_skeleton.h#L1000-L1048)支持正负最大高度。独立 CGAL 6.2.1 实跑同一 8×6 矩形，均匀权重 +1/−1/0 各输入正负高度，六组均返回闭合 8 顶点／12 面，Z 区间分别为 [0,1] 与 [−1,0]。已装 Python v1.0.1 同输入 `maximum_height=-1` 对向内为无界高度、对向外／竖直抛异常 | 向上限高与向内不设限已有；向下模式已提交 [Draft #23](https://github.com/SindreYang/sindre_cgal/pull/23) `623bb67`，用显式 `downward=True` 搭配有限正 `maximum_height`，不改变默认和旧 `None` 或非正数约定。隔离 Linux x64 CPython 3.12 实际编译链接并通过 24 项（14 新＋10 既有），验证三种斜率、水平底面、镜像、闭合朝向、孔环和旧调用。[双平台生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49174758519)待验 |
 
 ## 读表注意
 
