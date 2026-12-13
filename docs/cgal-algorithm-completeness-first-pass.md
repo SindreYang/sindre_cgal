@@ -207,6 +207,18 @@
 | PSP-SCALE | PSP-SCALE-GLOBAL-K / PSP-SCALE-GLOBAL-RANGE | [原生全局 k 尺度](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/estimate_scale.h#L516-L575)、[原生全局距离尺度](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/estimate_scale.h#L657-L724)以局部量的中位秩输出 | 局部接口已有，不能把平均间距当全局中位尺度；组合时仍需核验秩和归一化 |
 | PSP-JET | PSP-JET-FIT-NORMAL / PSP-JET-FIT-SMOOTH / PSP-JET-NEIGHBOR-RADIUS | [法线拟合阶次和搜索](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/jet_estimate_normals.h#L128-L151)、[平滑拟合及 Monge 阶次](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/jet_smooth_point_set.h#L129-L159) | 当前算法已绑定；阶次固定或沿用默认，未映射球形邻域，非整项缺失 |
 
+## 形状检测：RANSAC 与区域生长
+
+| 分组 | 模式 ID | CGAL 6.2.1 合同及证据 | sindre_cgal 状态 |
+| --- | --- | --- | --- |
+| SD-RANSAC | SD-RANSAC-PLANE / SD-RANSAC-SPHERE / SD-RANSAC-CYLINDER / SD-RANSAC-CONE / SD-RANSAC-TORUS | [五种原生解析形状](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Efficient_RANSAC)，均消费点与法线 | [C++ 实例化](../src/shape_ransac.cpp#L173)与[专项](../tests/test_shape_ransac.py#L62)已有；拟合平面和未分配点可从已有类型／标签取，不另计缺口 |
+| SD-RANSAC | SD-RANSAC-SPATIAL-CLUSTER / SD-RANSAC-PARAM-CLUSTER | [连通性能力与分支](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Efficient_RANSAC/Shape_base.h#L111-L158)可按三维树或形状参数域分组；原生 torus 不走参数域路径 | 现有 [SpatialShape](../src/shape_ransac.cpp#L53)强制 3D；参数域是独立可选缺口，需要网格内存上限，不默认替换 |
+| SD-RANSAC | SD-RANSAC-CANCEL / SD-RANSAC-PREPROCESS-REUSE / SD-RANSAC-CUSTOM-FACTORY | [进度取消、预处理复用、可注册形状](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Efficient_RANSAC/Efficient_RANSAC.h#L300-L475) | Python 静态入口无这三项；状态／自定义策略列低优先，而非给三张无功能包装 |
+| SD-RG | SD-RG-POINT-PLANE / SD-RG-POINT-KNN / SD-RG-POINT-SORT-FIT / SD-RG-POINT-RADIUS / SD-RG-POINT-INPUT-ORDER | [3D 点集平面策略](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Point_set.h#L27-L40)、[球形邻域](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Point_set/Sphere_neighbor_query.h#L117-L182)与不传种子排序的原生顺序 | [前三项已绑定](../src/shape_detection.cpp#L48)；球形邻域和原输入种子顺序无选择 |
+| SD-RG | SD-RG-POINT-LINE2 / SD-RG-POINT-CIRCLE2 / SD-RG-POINT-SPHERE3 / SD-RG-POINT-CYLINDER3 | [固定原生点集 Region 接口](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Point_set.h#L27-L40)的 2D 线／圆、3D 球／柱；不同于 RANSAC | 确认缺口，不扩成没有原生实例化的 3D 线 |
+| SD-RG | SD-RG-MESH-PLANE-LSQ / SD-RG-MESH-PLANE-SEED / SD-RG-MESH-SORT-AREA / SD-RG-MESH-REGION-BOUNDARIES | [网格一环邻域、最小二乘／种子固定平面、排序和边界](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Polygon_mesh.h#L27-L33)，[官方网格示例](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/examples/Shape_detection/region_growing_planes_on_polygon_mesh.cpp) | 网格 SDF 分割、既有平面正则化不是此算法；最小二乘一环平面分组优先独立实现 |
+| SD-RG | SD-RG-SEGMENT-LINE-LSQ / SD-RG-SEGMENT-LINE-SEED / SD-RG-SEGMENT-SORT-LENGTH | [原生 2D 线段输入策略](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/include/CGAL/Shape_detection/Region_growing/Segment_set.h#L27-L30)，[官方线段示例](https://github.com/CGAL/cgal/blob/v6.2.1/Shape_detection/examples/Shape_detection/region_growing_lines_on_segment_set.cpp) | 确认缺口，与无拓扑点集的 2D 线检测分开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
