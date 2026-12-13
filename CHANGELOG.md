@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `ExactGeodesicSolver` 支持按原始三角面行号和重心坐标查询精确曲面最短路径，不依赖三维点投影。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。

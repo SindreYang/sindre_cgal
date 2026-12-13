@@ -180,22 +180,6 @@ class HeatGeodesicSolver:
         result = self._solver.solve(sources)
         return result.flatten()
 
-    def get_shortest_paths_from_face_locations(
-        self, sources: Sequence[FaceLocation], targets: Sequence[FaceLocation]
-    ) -> tuple[list[NDArray], NDArray, NDArray]:
-        """查询指定曲面位置到最近源位置的路径，不进行 XYZ 投影。
-
-        每个位置是 (原始面行号, 三个重心坐标)，坐标顺序与输入三角面
-        的顶点顺序相同。坐标须有限且非负，和须在 1 的 1e-8 范围内。
-        网格不得包含退化三角面；距离用输入网格的长度单位表示。
-        返回 (路径列表, 距离, 源列表位置)。路径从目标指向源；
-        不可达目标对应空路径、无穷距离和 -1。
-        """
-        paths, distances, source_ids = self._solver.paths_from_face_locations(
-            _as_face_locations(sources, self._face_rows), _as_face_locations(targets, self._face_rows)
-        )
-        return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
-
     @property
     def num_vertices(self) -> int:
         """Number of vertices in the mesh."""
@@ -522,6 +506,22 @@ class ExactGeodesicSolver:
         """
         paths, distances, source_ids = self._solver.paths_from_points(
             _as_source_points(sources), _as_source_points(targets),
+        )
+        return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
+
+    def get_shortest_paths_from_face_locations(
+        self, sources: Sequence[FaceLocation], targets: Sequence[FaceLocation]
+    ) -> tuple[list[NDArray], NDArray, NDArray]:
+        """查询指定曲面位置到最近源位置的路径，不进行 XYZ 投影。
+
+        每个位置是 (原始面行号, 三个重心坐标)，坐标顺序与输入三角面
+        的顶点顺序相同。坐标须有限且非负，和须在 1 的 1e-8 范围内。
+        网格不得包含退化三角面；距离用输入网格的长度单位表示。
+        返回 (路径列表, 距离, 源列表位置)。路径从目标指向源；
+        不可达目标对应空路径、无穷距离和 -1。
+        """
+        paths, distances, source_ids = self._solver.paths_from_face_locations(
+            _as_face_locations(sources, self._face_rows), _as_face_locations(targets, self._face_rows)
         )
         return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
 
