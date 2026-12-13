@@ -101,8 +101,8 @@
 | Ridges_3 | P2 | 待审计 | — |
 | Jet_fitting_3 | P2 | 待审计 | — |
 | Point_set_3 | P1 | 待审计 | — |
-| Point_set_processing_3 | P1 | 待审计 | — |
-| Shape_detection | P2 | 待审计 | — |
+| Point_set_processing_3 | P1 | 部分核对 | [点集处理算法与选项](cgal-algorithm-completeness-first-pass.md#点集处理已实现模式与实际缺口)，未穷举 |
+| Shape_detection | P2 | 部分核对 | [形状检测各输入与策略](cgal-algorithm-completeness-first-pass.md#形状检测ransac-与区域生长)，未穷举 |
 | Shape_regularization | P2 | 待审计 | — |
 | Stream_lines_2 | P2 | 待审计 | — |
 | Classification | P2 | 待审计 | — |
