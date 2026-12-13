@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 初始状态：全面模式审计完成 0/123；已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
+- 当前：13 包已记录首批源码证据，均为部分核对；全面审计完成 0/123。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -72,26 +72,26 @@
 | Surface_mesher | P1 | 待审计 | — |
 | Skin_surface_3 | P2 | 待审计 | — |
 | SMDS_3 | P2 | 待审计 | — |
-| Mesh_3 | P1 | 待审计 | — |
+| Mesh_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Isosurfacing_3 | P2 | 待审计 | — |
-| Tetrahedral_remeshing | P0 | 待审计 | — |
+| Tetrahedral_remeshing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Periodic_3_mesh_3 | P1 | 待审计 | — |
 | Alpha_wrap_3 | P0 | 待审计 | — |
-| Poisson_surface_reconstruction_3 | P0 | 待审计 | — |
-| Scale_space_reconstruction_3 | P0 | 待审计 | — |
-| Advancing_front_surface_reconstruction | P0 | 待审计 | — |
+| Poisson_surface_reconstruction_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Scale_space_reconstruction_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Advancing_front_surface_reconstruction | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Polygonal_surface_reconstruction | P1 | 待审计 | — |
 | Kinetic_space_partition | P2 | 待审计 | — |
 | Kinetic_surface_reconstruction | P2 | 待审计 | — |
 | Optimal_transportation_reconstruction_2 | P2 | 待审计 | — |
-| Polygon_mesh_processing | P0 | 待审计 | — |
-| PMP_Boolean_operations | P0 | 待审计 | — |
-| PMP_Remeshing | P0 | 待审计 | 已有首批差距记录，完整审计未完成 |
-| PMP_Mesh_repair | P0 | 待审计 | — |
+| Polygon_mesh_processing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| PMP_Boolean_operations | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| PMP_Remeshing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| PMP_Mesh_repair | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Subdivision_method_3 | P1 | 待审计 | — |
 | Surface_mesh_segmentation | P1 | 待审计 | — |
-| Surface_mesh_simplification | P0 | 待审计 | — |
-| Surface_mesh_deformation | P0 | 待审计 | — |
+| Surface_mesh_simplification | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Surface_mesh_deformation | P0 | 部分核对 | [形变证据](cgal-algorithm-completeness-deformation.md)，未穷举 |
 | Surface_mesh_parameterization | P1 | 待审计 | — |
 | Surface_mesh_shortest_path | P1 | 待审计 | — |
 | Surface_mesh_skeletonization | P1 | 待审计 | — |
@@ -108,10 +108,10 @@
 | Classification | P2 | 待审计 | — |
 | Point_set_2 | P1 | 待审计 | — |
 | Interval_skip_list | P2 | 待审计 | — |
-| Spatial_searching | P1 | 待审计 | — |
+| Spatial_searching | P1 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | SearchStructures | P2 | 待审计 | — |
 | Box_intersection_d | P2 | 待审计 | — |
-| AABB_tree | P0 | 待审计 | — |
+| AABB_tree | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Orthtree | P1 | 待审计 | — |
 | Spatial_sorting | P1 | 待审计 | — |
 | Bounding_volumes | P1 | 待审计 | — |
