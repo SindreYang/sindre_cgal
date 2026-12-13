@@ -1122,7 +1122,7 @@
 
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/tetrahedral_remeshing.py)
 
-- `remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *, labels=None, iterations=1, remesh_boundaries=False)` 等向重网格化已有体网格，返回 (顶点, 四面体, 材料编号)。
+- `remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *, labels=None, iterations=1, remesh_boundaries=False, fixed_vertex_indices=None)` 等向重网格化已有体网格，返回 (顶点, 四面体, 材料编号)。固定点用输入顶点行号指定，保留坐标，不保留输出编号。
 
 <a id="sindre_cgal-transport_reconstruction"></a>
 

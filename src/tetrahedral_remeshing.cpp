@@ -221,6 +221,18 @@ struct Sharp_edge_map {
     }
 };
 
+struct Fixed_vertex_map {
+    using key_type=Tr::Vertex_handle;
+    using value_type=bool;
+    using reference=bool;
+    using category=boost::readable_property_map_tag;
+    const std::set<key_type>* vertices;
+
+    friend bool get(const Fixed_vertex_map& map,const key_type& key) {
+        return map.vertices->count(key)!=0;
+    }
+};
+
 std::set<Sharp_edge_map::key_type> sharp_edges(
       const std::vector<Point>& points,const std::vector<int>& materials,
       const Facets& faces,const std::vector<Tr::Vertex_handle>& handles)
@@ -262,7 +274,7 @@ std::set<Sharp_edge_map::key_type> sharp_edges(
 }
 
 std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::VectorXi& labels,
-        double target,int iterations,bool remesh_boundaries) {
+        double target,int iterations,bool remesh_boundaries,const Eigen::VectorXi& fixed_vertex_indices) {
     const auto limit=(std::numeric_limits<int>::max)();
     if (v.cols()!=3 || v.rows()<4 || v.rows()>limit || !v.allFinite() || t.cols()!=4
         || t.rows()<1 || t.rows()>limit || labels.size()!=t.rows() || (labels.array()<=0).any())
@@ -300,12 +312,22 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
     if (!CGAL::SMDS_3::build_triangulation_impl(
             mesh,p,cells,materials,std::map<Face,int>{},handles,false,false,false))
         throw std::invalid_argument("CGAL could not build a conforming tetrahedral mesh");
+    // 用输入行映射原生句柄，不能依赖重网格后输出的顶点编号。
+    std::set<Tr::Vertex_handle> fixed_vertices;
+    std::set<Point> fixed_positions;
+    for (Eigen::Index i=0;i<fixed_vertex_indices.size();++i) {
+        const int id=fixed_vertex_indices[i];
+        if (id<0 || id>=v.rows()) throw std::invalid_argument("Fixed tetrahedral vertex index out of range");
+        fixed_vertices.insert(handles[id+1]);
+        fixed_positions.emplace(v(id,0),v(id,1),v(id,2));
+    }
     // 原生重网格会更新折线集合，并将三条及以上折线交汇点视为固定角点。
     auto features=remesh_boundaries ? sharp_edges(p,materials,before,handles)
                                     : std::set<Sharp_edge_map::key_type>{};
     CGAL::tetrahedral_isotropic_remeshing(mesh,target,
         CGAL::parameters::number_of_iterations(iterations).remesh_boundaries(remesh_boundaries)
-                         .edge_is_constrained_map(Sharp_edge_map{&features}));
+                         .edge_is_constrained_map(Sharp_edge_map{&features})
+                         .vertex_is_constrained_map(Fixed_vertex_map{&fixed_vertices}));
 
     std::vector<Point> out_p;
     std::vector<Tet> out_cells;
@@ -323,12 +345,15 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
             if (inserted) {
                 const auto& q=vj->point();
                 out_p.emplace_back(q.x()+origin[0],q.y()+origin[1],q.z()+origin[2]);
+                if (!fixed_positions.empty()) fixed_positions.erase(out_p.back());
             }
             cell[j]=it->second;
         }
         out_cells.push_back(cell);
         out_material.push_back(ci->subdomain_index());
     }
+    if (!fixed_positions.empty())
+        throw std::runtime_error("CGAL did not preserve every fixed tetrahedral vertex");
     if (std::set<int>(out_material.begin(),out_material.end())!=std::set<int>(materials.begin(),materials.end()))
         throw std::runtime_error("CGAL changed the set of material labels");
     const auto after=validate(out_p,out_cells,true);
@@ -348,6 +373,6 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
 
 NB_MODULE(_tetrahedral_remeshing,m) {
     m.def("remesh",&remesh,"vertices"_a,"tetrahedra"_a,"labels"_a,
-          "target_edge_length"_a,"iterations"_a,"remesh_boundaries"_a,
+          "target_edge_length"_a,"iterations"_a,"remesh_boundaries"_a,"fixed_vertex_indices"_a,
           nb::call_guard<nb::gil_scoped_release>());
 }
