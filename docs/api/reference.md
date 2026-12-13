@@ -891,6 +891,7 @@
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_detection.py)
 
 - `detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10)` 以 CGAL 近邻区域增长找平面，返回 (labels, planes)。
+- `detect_mesh_planes((vertices, faces), *, max_distance, max_angle=25.0, min_region_size=1)` 依三角面共边关系生长平面。返回原面序标签（未分配为 `-1`）和归一化的 `(a,b,c,d)` 平面；不要求闭合，不修改输入，也不自动修复退化面。
 
 <a id="sindre_cgal-shape_ransac"></a>
 
