@@ -165,8 +165,8 @@ pmp_create_weighted_offset_polygons_2_outer(
  *        (outer boundary first, then each hole), each holding one value per edge.
  * @param use_angles If true, the speeds are interpreted as taper angles in degrees,
  *        otherwise as straight skeleton edge weights.
- * @param maximum_height Maximum extrusion height. Values <= 0 mean unbounded, in which
- *        case an inward slope is extruded up to the apex of the skeleton.
+ * @param maximum_height A positive height cap. Nonpositive values leave upward inward slopes uncapped.
+ * @param downward Extrude below z=0 using a finite positive height cap.
  * @return std::tuple<compas::RowMatrixXd, std::vector<std::vector<int>>> containing:
  *         - Matrix of mesh vertices (Vx3, float64)
  *         - Vector of faces, each a vector of vertex indices. Coplanar faces are merged
@@ -179,7 +179,8 @@ pmp_extrude_straight_skeleton(
     const std::vector<compas::RowMatrixXd>& hole_vertices,
     const std::vector<std::vector<double>>& speeds,
     bool use_angles,
-    double maximum_height
+    double maximum_height,
+    bool downward = false
 );
 
 void init_straight_skeleton_2(nb::module_& m);

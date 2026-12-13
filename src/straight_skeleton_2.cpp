@@ -1,5 +1,7 @@
 #include "straight_skeleton_2.h"
 
+#include <cmath>
+
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 typedef K::Point_2 Point;
 typedef CGAL::Polygon_2<K> Polygon_2;
@@ -309,8 +311,13 @@ pmp_extrude_straight_skeleton(
     const std::vector<compas::RowMatrixXd>& hole_vertices,
     const std::vector<std::vector<double>>& speeds,
     bool use_angles,
-    double maximum_height)
+    double maximum_height,
+    bool downward)
 {
+    if (downward && (!std::isfinite(maximum_height) || maximum_height <= 0.0)) {
+        throw std::invalid_argument("Downward extrusion requires a finite positive maximum_height.");
+    }
+    const double signed_height = downward ? -maximum_height : maximum_height;
     Polygon_with_holes polygon = data_to_polygon_with_holes(boundary_vertices, hole_vertices);
 
     // Convert the propagation speeds (weights or angles) to the kernel number type,
@@ -333,13 +340,13 @@ pmp_extrude_straight_skeleton(
     try {
         if (use_angles) {
             if (bounded) {
-                success = CGAL::extrude_skeleton(polygon, mesh, CGAL::parameters::angles(cgal_speeds).maximum_height(maximum_height));
+                success = CGAL::extrude_skeleton(polygon, mesh, CGAL::parameters::angles(cgal_speeds).maximum_height(signed_height));
             } else {
                 success = CGAL::extrude_skeleton(polygon, mesh, CGAL::parameters::angles(cgal_speeds));
             }
         } else {
             if (bounded) {
-                success = CGAL::extrude_skeleton(polygon, mesh, CGAL::parameters::weights(cgal_speeds).maximum_height(maximum_height));
+                success = CGAL::extrude_skeleton(polygon, mesh, CGAL::parameters::weights(cgal_speeds).maximum_height(signed_height));
             } else {
                 success = CGAL::extrude_skeleton(polygon, mesh, CGAL::parameters::weights(cgal_speeds));
             }
@@ -574,7 +581,9 @@ NB_MODULE(_straight_skeleton_2, m) {
         "use_angles : bool\n"
         "    If True, `speeds` are taper angles in degrees, otherwise straight skeleton weights\n"
         "maximum_height : float\n"
-        "    Maximum extrusion height. Values <= 0 mean unbounded (extrude to the apex)\n"
+        "    A positive height cap. Nonpositive values leave upward inward slopes uncapped.\n"
+        "downward : bool\n"
+        "    Extrude below z=0. Requires a finite positive maximum_height.\n"
         "\n"
         "Returns\n"
         "-------\n"
@@ -585,5 +594,6 @@ NB_MODULE(_straight_skeleton_2, m) {
         "hole_vertices"_a,
         "speeds"_a,
         "use_angles"_a,
-        "maximum_height"_a);
+        "maximum_height"_a,
+        "downward"_a = false);
 }
