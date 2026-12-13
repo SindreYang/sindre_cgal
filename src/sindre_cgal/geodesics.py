@@ -1,5 +1,6 @@
 """Geodesic distance computation using the heat method."""
 
+from operator import index
 from typing import List
 from typing import Literal
 from typing import Sequence
@@ -40,6 +41,29 @@ or as a :attr:`sindre_cgal.types.VerticesFaces` tuple of vertices and faces."""
 PointsLike = Union[NDArray, Sequence[Sequence[float]]]
 """Source points, as an (S, 3) array or a sequence of XYZ triples such as a list of
 :class:`compas.geometry.Point`."""
+
+
+FaceLocation = Tuple[int, Sequence[float]]
+"""原始面行号，以及按该行顶点顺序给出的三个重心权重。"""
+
+
+def _as_face_locations(locations: Sequence[FaceLocation]) -> list[tuple[int, list[float]]]:
+    """校验明确面位置，不截断浮点面号，也不允许整数溢出。"""
+    result = []
+    for face, weights in locations:
+        try:
+            if isinstance(face, (bool, np.bool_)):
+                raise TypeError
+            face = index(face)
+        except TypeError:
+            raise ValueError("Face location index must be an integer") from None
+        if not 0 <= face <= np.iinfo(np.int32).max:
+            raise ValueError("Face location index out of range")
+        weights = np.asarray(weights)
+        if weights.shape != (3,) or weights.dtype.kind not in "fiu":
+            raise ValueError("Face location requires three real barycentric weights")
+        result.append((face, weights.astype(np.float64).tolist()))
+    return result
 
 
 def _as_vertices_faces(mesh: MeshInput) -> Tuple[NDArray, NDArray]:
@@ -155,6 +179,22 @@ class HeatGeodesicSolver:
         """
         result = self._solver.solve(sources)
         return result.flatten()
+
+    def get_shortest_paths_from_face_locations(
+        self, sources: Sequence[FaceLocation], targets: Sequence[FaceLocation]
+    ) -> tuple[list[NDArray], NDArray, NDArray]:
+        """查询指定曲面位置到最近源位置的路径，不进行 XYZ 投影。
+
+        每个位置是 (原始面行号, 三个重心坐标)，坐标顺序与输入三角面
+        的顶点顺序相同。坐标须有限且非负，和须在 1 的 1e-8 范围内。
+        网格不得包含退化三角面；距离用输入网格的长度单位表示。
+        返回 (路径列表, 距离, 源列表位置)。路径从目标指向源；
+        不可达目标对应空路径、无穷距离和 -1。
+        """
+        paths, distances, source_ids = self._solver.paths_from_face_locations(
+            _as_face_locations(sources), _as_face_locations(targets)
+        )
+        return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
 
     @property
     def num_vertices(self) -> int:

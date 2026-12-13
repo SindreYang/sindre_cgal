@@ -283,6 +283,11 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Shape_regularization](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_regularization)：对已检测三维平面做关系规则化，并提供有序二维开放、闭合轮廓规则化，二者都不需要 OSQP。三维正交选项需显式对称轴；未接任意无序线段 QP。官方轮廓 81 点规则化为 66 点，复核无交叉；34 项专项。
 - 所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：90 项新增测试与 95 项相关回归通过；Windows/Linux 全量验收待执行。
 
+## 曲面显式面位置最短路径（已实现待双平台验收）
+
+- [Surface_mesh_shortest_path](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2675-L2728)：`ExactGeodesicSolver.get_shortest_paths_from_face_locations` 绑定 CGAL 6.2.1 原生面与重心坐标路径查询；保留原始面行号、重心权重顺序和最近源位置，不投影到其他面。已有顶点与投影路径不变；距离查询专用模式及单纯形序列不纳入本项。
+- 测试：不对称重心权重及循环换序、跨边解析距离、相同坐标的断开面、多源序号、边和顶点、非法/退化输入及空批次，见 `tests/test_geodesics_face_locations.py`。Windows/Linux x64 CPython 3.12 原生 wheel 回归待验收。CGAL 包为 GPL-3.0-or-later 或商业许可。
+
 ## 平面排列、单模可脱离、环谓词与原生内蕴热法（已实现待双平台验收）
 
 - [Arrangement_on_surface_2](https://github.com/CGAL/cgal/tree/v6.2.1/Arrangement_on_surface_2)：`SegmentArrangement2` 原生精确线段排列，保留交叉、重叠、反向重复的全部源行号，返回有限顶点、完整半边及面环/孔，查询可定位点、边、面。81×81 网格的 6,400 有界面定位全部吻合；8 项专项。
