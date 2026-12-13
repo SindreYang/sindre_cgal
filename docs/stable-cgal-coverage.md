@@ -367,3 +367,5 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 已发现的全量回归问题
 
 - [94 包候选的 Linux wheel 回归](https://github.com/SindreYang/sindre_cgal/actions/runs/48464999654/job/148874784080)完成构建及安装，1,576 通过、4 失败。四项共用的圆锥／平盘样例中，扇面和第一环的一侧沿共享边采用相同方向，原生 Surface_mesh 正确拒绝。复现旧样例的四项失败后仅纠正环面的绕向，不修改网格点、三角形集合、断言阈值或测地线实现；Linux 3.12 的 61 项精确／解析及内禀热法专项通过。新的完整构建与回归不能沿用旧提交的状态。
+
+- [PMP_Boolean_operations](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/refine_with_plane.h#L168-L217)：`mesh_clipping.refine_mesh_plane` 对无自交流形三角网格沿平面细化，保留两侧及共用交线，不裁空、不封口、不拆两侧。此接口不公开原生约束边或标记输出。

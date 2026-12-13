@@ -1,4 +1,4 @@
-"""三角网格的精确半空间裁剪。"""
+"""三角网格的精确平面裁剪与细化。"""
 import numpy as np
 
 
@@ -18,3 +18,20 @@ def clip_mesh_plane(mesh, plane, *, keep="negative", cap=False):
         raise ValueError("Expected four plane coefficients")
     v, f = _query_mesh_arrays(mesh)
     return _mesh_plane_clip.clip(v, f, coeff.reshape(1, 4), cap, keep == "positive")
+
+
+def refine_mesh_plane(mesh, plane):
+    """沿平面细化三角网格，返回 (vertices, faces)，保留平面两侧。
+
+    plane 为 [a, b, c, d]。在相交处插入共用顶点和边，不切开、不封口，
+    不修改输入。不保留孤立顶点；输出坐标为 float64、索引为 int32。
+    输入须为无自交的流形三角网格，可开放或闭合。
+    """
+    from sindre_cgal import _mesh_plane_clip
+    from sindre_cgal._mesh_query import _query_mesh_arrays
+
+    coeff = np.asarray(plane, dtype=np.float64)
+    if coeff.shape != (4,):
+        raise ValueError("Expected four plane coefficients")
+    v, f = _query_mesh_arrays(mesh)
+    return _mesh_plane_clip.refine(v, f, coeff.reshape(1, 4))

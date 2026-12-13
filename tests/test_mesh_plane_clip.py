@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from sindre_cgal.mesh_clipping import clip_mesh_plane
+from sindre_cgal.mesh_clipping import clip_mesh_plane, refine_mesh_plane
 
 V = np.array([[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],dtype=float)
 F = np.array([[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],
@@ -51,3 +51,45 @@ def test_rejects_global_self_intersection():
     p=np.array([[0,0,0],[3,0,0],[0,3,0],[1,1,-1],[1,1,1],[2,1,0]])
     with pytest.raises(ValueError,match="self-intersections"):
         clip_mesh_plane((p,[[0,1,2],[3,4,5]]),[0,0,1,0])
+
+
+def test_refine_closed_cube_retains_both_sides_and_volume():
+    v, f = refine_mesh_plane((V, F), [1, 0, 0, -.25])
+    assert v.dtype == np.float64 and f.dtype == np.int32
+    assert len(f) > len(F)
+    assert (v[:, 0] < .25).any() and (v[:, 0] > .25).any()
+    assert not ((v[f, 0].min(axis=1) < .25) & (v[f, 0].max(axis=1) > .25)).any()
+    assert set(edge_counts(f).values()) == {2}
+    assert np.linalg.det(v[f]).sum() / 6 == pytest.approx(1.0)
+    assert len(v) == len(np.unique(v, axis=0))
+
+
+def test_refine_open_square_keeps_one_connected_seam():
+    vertices = V[:4].copy()
+    faces = np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int32)
+    v, f = refine_mesh_plane((vertices, faces), [1, 0, 0, -.25])
+    counts = edge_counts(f)
+    seam_counts = [cnt for edge, cnt in counts.items() if (v[list(edge), 0] == .25).all()]
+    assert seam_counts == [2, 2]
+    areas = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])[:, 2] / 2
+    assert (areas > 0).all() and np.sum(areas) == pytest.approx(1.0)
+    np.testing.assert_array_equal(vertices, V[:4])
+    np.testing.assert_array_equal(faces, [[0, 1, 2], [0, 2, 3]])
+
+
+@pytest.mark.parametrize("plane", [[0, 0, 1, 0], [1, 0, 0, -2]])
+def test_refine_coplanar_or_miss_is_equivalent_to_input(plane):
+    faces = [[0, 1, 2], [0, 2, 3]]
+    v, f = refine_mesh_plane((V[:4], faces), plane)
+    np.testing.assert_array_equal(v, V[:4])
+    assert {tuple(sorted(face)) for face in f} == {tuple(face) for face in faces}
+
+
+def test_refine_rejects_self_intersection_and_silent_dropped_faces():
+    p = np.array([[0, 0, 0], [3, 0, 0], [0, 3, 0], [1, 1, -1], [1, 1, 1], [2, 1, 0]])
+    with pytest.raises(ValueError, match="self-intersections"):
+        refine_mesh_plane((p, [[0, 1, 2], [3, 4, 5]]), [0, 0, 1, 0])
+    with pytest.raises(ValueError, match="triangle insertion rejected"):
+        refine_mesh_plane((V[:4], [[0, 1, 2], [0, 1, 2]]), [1, 0, 0, -.25])
+    with pytest.raises(ValueError, match="nonzero normal"):
+        refine_mesh_plane((V[:4], [[0, 1, 2]]), [0, 0, 0, 1])
