@@ -367,3 +367,9 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 已发现的全量回归问题
 
 - [94 包候选的 Linux wheel 回归](https://github.com/SindreYang/sindre_cgal/actions/runs/48464999654/job/148874784080)完成构建及安装，1,576 通过、4 失败。四项共用的圆锥／平盘样例中，扇面和第一环的一侧沿共享边采用相同方向，原生 Surface_mesh 正确拒绝。复现旧样例的四项失败后仅纠正环面的绕向，不修改网格点、三角形集合、断言阈值或测地线实现；Linux 3.12 的 61 项精确／解析及内禀热法专项通过。新的完整构建与回归不能沿用旧提交的状态。
+
+## 三角网格平面区域生长（实现待验收）
+
+`shape_detection.detect_mesh_planes` 直接使用 CGAL 6.2.1 `One_ring_neighbor_query`、`Least_squares_plane_fit_region` 和拟合种子排序。保留输入面行号、不将仅共享顶点或同平面但断开的三角面合并。不修改点集 RANSAC 或点云区域生长。不重拟合的首面模型、任意多边形、面面积排序和区域边图不是此入口的一部分。
+
+测试包括官方 `cube-sd.off` 三角化后逐面组验证、开口和断开区域、非法面、不可用坐标尺度及空结果。Windows/Linux CPython 3.12 原生 wheel 待验。该模块继续适用 Shape_detection 的 GPL-3.0-or-later 或商业许可。
