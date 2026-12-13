@@ -367,3 +367,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 已发现的全量回归问题
 
 - [94 包候选的 Linux wheel 回归](https://github.com/SindreYang/sindre_cgal/actions/runs/48464999654/job/148874784080)完成构建及安装，1,576 通过、4 失败。四项共用的圆锥／平盘样例中，扇面和第一环的一侧沿共享边采用相同方向，原生 Surface_mesh 正确拒绝。复现旧样例的四项失败后仅纠正环面的绕向，不修改网格点、三角形集合、断言阈值或测地线实现；Linux 3.12 的 61 项精确／解析及内禀热法专项通过。新的完整构建与回归不能沿用旧提交的状态。
+
+### 封闭壳体体域判定（已实现，待跨平台验收）
+
+- CGAL 6.2.1 [PMP::does_bound_a_volume](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orientation.h#L1236-L1297) → `sindre_cgal.repair.has_volume_boundary`。直接判定嵌套壳方向，不将闭合、单壳朝外或符号体积当作等价结果。不修复输入；无界体域可以有效。体域标签和相交诊断不是本接口的输出。
+- `tests/test_mesh_volume.py` 覆盖正确及错误内腔绕序、多壳体、无界体域、三层壳、开口及空、孤立、非流形、退化、交叉和输入索引；Windows/Linux CPython 3.12 Wheel CI 待验收。
