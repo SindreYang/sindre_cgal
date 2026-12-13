@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `trimesh_remesh` 支持 CGAL 原生曲率自适应尺寸场，新增最小/最大目标边长与误差参数；保留均匀模式。加强输入拓扑和约束边前置条件校验，避免静默丢面或修改冻结边。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。
