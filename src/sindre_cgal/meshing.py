@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+from operator import index
+
 import numpy as np
 from compas.plugins import plugin
 
 from sindre_cgal import _meshing  # type: ignore
 from sindre_cgal import _types_std  # noqa: F401  # type: ignore
 
-from .types import VerticesFaces
 from ._mesh_query import _query_mesh_arrays
-from operator import index
+from .types import VerticesFaces
 from .types import VerticesFacesNumpy
 
 
