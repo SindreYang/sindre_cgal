@@ -590,7 +590,7 @@
 
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/meshing.py)
 
-- `trimesh_remesh(mesh: VerticesFaces, target_edge_length: float, number_of_iterations: int=10, do_project: bool=True, protect_boundary: bool=False, protect_sharp_edges_angle_deg: float=0.0, keep_points=None) -> VerticesFacesNumpy` Remeshing of a triangle mesh.
+- `trimesh_remesh(mesh: VerticesFaces, target_edge_length: float | None=None, number_of_iterations: int=10, do_project: bool=True, protect_boundary: bool=False, protect_sharp_edges_angle_deg: float=0.0, keep_points=None, *, adaptive=False, min_edge_length=None, max_edge_length=None, tolerance=None) -> VerticesFacesNumpy` 原生均匀/曲率自适应重网格；自适应模式不传 target_edge_length，提供三个尺寸场参数。冻结边过长时明确拒绝；尺寸场容差不是最终形态误差保证。
 - `trimesh_dual(mesh: VerticesFaces, length_factor: float=1.0, number_of_iterations: int=10, angle_radians: float=0.9, scale_factor: float=1.0, fixed_vertices: list[int]=[]) -> tuple[np.ndarray, list[list[int]]]` Create a dual mesh from a triangular mesh with variable-length faces.
 
 <a id="sindre_cgal-parameterization"></a>
