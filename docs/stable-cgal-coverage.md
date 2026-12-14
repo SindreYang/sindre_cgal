@@ -388,3 +388,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ### 三维共面点的单层凸包
 
 `sindre_cgal.point_geometry.coplanar_hull_indices(points)` 在三维坐标中用 CGAL 6.2.1 原生凸包产生单层开口三角面。输入必须精确共面且不共线，结果索引指向原始行，重复坐标留首行；不承诺法线绝对朝向、不封口。既有 `convex_hull_indices` 的三维闭合体积合同不变。CGAL Convex Hull 3 GPL-3.0-or-later 或商业许可已在本库凸包功能中使用。生产轮包待验。
+
+## 点集 Poisson 消除
+
+`reconstruction.get_pointset_poisson_indices` 调用 [CGAL 6.2.1 Poisson 消除](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L221-L279)，按固定数量选择已有坐标，不移动或重新生成点；区别于网格/分层降采样及 WLOP。普通模式按输入行序返回，渐进模式保留原生输出顺序。原生函数在 [6.2.1 返回坐标](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L452-L455)，通过检查输入互异及输出精确匹配来恢复原行号。零体积或不能安全计算默认半径的包围盒必须指定正半径，不自动切换算法。仅公开 2D 表面/3D 体域及半径；不绑定内部权重截断、平铺或自定义函数。[专项](../tests/test_reconstruction_pointset_poisson_elimination.py)覆盖子集、参数及显式半径平面分布；Linux CPython 3.12 原生扩展已通过 25 项专项，双平台轮包验收待执行。

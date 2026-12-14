@@ -63,8 +63,13 @@ compas::RowMatrixXd
 pointset_outlier_removal(
     Eigen::Ref<const compas::RowMatrixXd> points,
     int num_neighbors,
-    double radius)
+    double radius,
+    double max_remove_percent)
 {
+    if (!std::isfinite(max_remove_percent) || max_remove_percent < 0.0 || max_remove_percent > 100.0) {
+        throw std::invalid_argument("max_remove_percent must be finite and in [0, 100]");
+    }
+
     int p = points.rows();
     std::vector<compas::Point> points_vector;
 
@@ -78,7 +83,7 @@ pointset_outlier_removal(
     std::vector<compas::Point>::iterator to_remove = CGAL::remove_outliers<CGAL::Parallel_if_available_tag>(
         points_vector,
         num_neighbors,
-        CGAL::parameters::threshold_percent(100.).threshold_distance(radius * average_spacing));
+        CGAL::parameters::threshold_percent(max_remove_percent).threshold_distance(radius * average_spacing));
 
     points_vector.erase(to_remove, points_vector.end());
     std::vector<compas::Point>(points_vector).swap(points_vector);
@@ -283,7 +288,8 @@ NB_MODULE(_reconstruction, m) {
         "Remove outliers from a pointcloud",
         "points"_a,
         "num_neighbors"_a,
-        "radius"_a
+        "radius"_a,
+        "max_remove_percent"_a = 100.0
     );
 
     m.def(
