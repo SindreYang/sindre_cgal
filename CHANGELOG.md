@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增有序三维边界补片，无需原网格，输出原输入点索引，不增加顶点。
+
 - `segment_mesh(..., output_cluster_ids=True)` 可返回 CGAL 聚类标签，不再把同一聚类按连通区域拆分；默认分区方式不变。
 
 - 曲面分割请求的聚类数超过有效分数种类时，直接报错而不是进入不可完成的原生聚类初始化。

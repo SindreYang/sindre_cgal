@@ -575,6 +575,7 @@
 - 类 `HoleFillResult` 补孔后的网格及追加的面、顶点行号。
 - `get_mesh_boundary_loops(mesh)` 返回有向流形三角网格的边界环，每个环为原始 int32 顶点行号。
 - `fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0), prefer_planar=True, allow_cubic=False)` 以 CGAL 原生方法补一个完整边界环，返回新网格和补片行号。
+- `triangulate_hole_polyline(points, *, prefer_planar=True, allow_cubic=False)` 从单条有序三维边界生成只引用原输入点的 int32 补片面；无需原网格，不增加顶点。
 
 <a id="sindre_cgal-mesh_seams"></a>
 
