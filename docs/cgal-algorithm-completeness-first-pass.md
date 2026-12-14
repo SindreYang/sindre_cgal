@@ -319,9 +319,9 @@
 |---|---|---|---|
 | SMS-SDF | SMS-SDF-RAW / SMS-SDF-NORMALIZED / SMS-SDF-SAMPLING | 原始 SDF（无击中为 −1），后处理归一化值，公开采样射线数与锥角；四面体实跑覆盖有限原值和归一化范围，仍未覆盖未命中；另在原官例试过 13 条射线及 90° 锥角，实测改变原始值 | 已直接绑定，部分回归 |
 | SMS-POST | SMS-SDF-POSTPROCESS-EXTERNAL | 原生对调用者提供的原始面值处理 −1、平滑及归一化，现有 get_shape_diameter 内部后处理不等价于独立函数 | 未公开 |
-| SMS-SEG | SMS-SEGMENT-REUSE / SMS-SEGMENT-AUTOMATIC / SMS-SEGMENT-CLUSTER-IDS | 重用已归一化面值、默认先求SDF再切分，两者现有；独立 CGAL 6.2.1 C++ 对两个不相连合法三角、相同 SDF、k=1：连通切分返回2段 [0,1]；cluster ID 返回1簇 [0,0]，允许同簇跨部件。不承诺所有 ID 有面 | 前两者已公开，[Draft #30](https://github.com/SindreYang/sindre_cgal/pull/30) `fb381e8` 仅增加显式簇 ID，旧五参数和默认连通切分不变；精确隔离 Linux CPython 3.12 构建加载 `_mesh_segmentation`，10 项通过（4 新＋6 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194501961) Linux x64 CPython 3.12 安装后 2,040 项通过；Windows 待验 |
+| SMS-SEG | SMS-SEGMENT-REUSE / SMS-SEGMENT-AUTOMATIC / SMS-SEGMENT-CLUSTER-IDS | 重用已归一化面值、默认先求SDF再切分，两者现有；独立 CGAL 6.2.1 C++ 对两个不相连合法三角、相同 SDF、k=1：连通切分返回2段 [0,1]；cluster ID 返回1簇 [0,0]，允许同簇跨部件。不承诺所有 ID 有面 | 前两者已公开，[Draft #30](https://github.com/SindreYang/sindre_cgal/pull/30) `fb381e8` 仅增加显式簇 ID，旧五参数和默认连通切分不变；精确隔离 Linux CPython 3.12 构建加载 `_mesh_segmentation`，10 项通过（4 新＋6 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194501961) Windows / Linux x64 CPython 3.12 安装后各 2,040 项通过 |
 | SMS-TEMPLATE | SMS-SDF-SLOW | 原生编译期慢模式在上游手册中隐藏。记作审计观察，不把它计作公开算法缺口 | 非默认、低优先级 |
-| SMS-INPUT-RISK | — | 已装 v1.0.1 对常量 SDF 且 k=2 超时；独立固定版 C++ release 构建在常量 .5、k=2 两断开三角同样 4 秒超时。K-means++ 要求还有非零剩余距离质量；应另行验证输入防护，不改默认标签算法或把此缺陷混进新选择项 | 已复现；[堆叠 Draft #31](https://github.com/SindreYang/sindre_cgal/pull/31) `57b3a8f` 在送入 CGAL 前按原生对数变换后的不同分数数目快速拒绝，不改有效输入和簇数；尚未取得生产轮包证据 |
+| SMS-INPUT-RISK | — | 已装 v1.0.1 对常量 SDF 且 k=2 超时；独立固定版 C++ release 构建在常量 .5、k=2 两断开三角同样 4 秒超时。K-means++ 要求还有非零剩余距离质量；应另行验证输入防护，不改默认标签算法或把此缺陷混进新选择项 | 已复现；[堆叠 Draft #31](https://github.com/SindreYang/sindre_cgal/pull/31) `57b3a8f` 在送入 CGAL 前按原生对数变换后的不同分数数目快速拒绝，不改有效输入和簇数；精确 Linux CPython 3.12 隔离实编加载 13/13（3 新＋10 旧），含子进程超时保护用例；尚未取得生产轮包证据 |
 
 ## 二维正则布尔（Boolean_set_operations_2）
 
@@ -331,7 +331,7 @@
 |---|---|---|---|
 | BSO2-BOOL | BSO2-LINEAR-UNION / BSO2-LINEAR-INTERSECTION / BSO2-LINEAR-DIFFERENCE / BSO2-LINEAR-XOR | 直边有界区域并、交、差、异或，均已有直接原生操作 | 已公开，不重复实现 |
 | BSO2-REGIONS | BSO2-LINEAR-MULTICOMPONENT / BSO2-LINEAR-HOLES / BSO2-LINEAR-COMPLEMENT | 左右多分量与孔洞通过原生 join 形成操作数；当前输出拒绝无界，Nef 补集不等价 | 多分量、有洞已公开；本入口无正则补集 |
-| BSO2-RELATION | BSO2-POINT-RELATION / BSO2-SET-RELATION | 原生相对集合侧的点三态与集合集合的内部交叠/只接触/分离；Nef bool 包含或排列 locate 不等价，正面积相交能部分组合 | 点三态独立试做；固定 CGAL 6.2.1 C++ 对外环、孔、旁接矩形的七点验证为 [1,-1,0,1,0,0,-1]（共边合并后为内部）；空集全 −1，无界全集全 +1 仅为上游证据；集合三态未公开 |
+| BSO2-RELATION | BSO2-POINT-RELATION / BSO2-SET-RELATION | 原生相对集合侧的点三态与集合集合的内部交叠/只接触/分离；Nef bool 包含或排列 locate 不等价，正面积相交能部分组合 | [Draft #33](https://github.com/SindreYang/sindre_cgal/pull/33) `93c8d7a` 新增点三态，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200530500) 待验；固定 CGAL 6.2.1 C++ 对外环、孔、旁接矩形的七点验证为 [1,-1,0,1,0,0,-1]（共边合并后为内部）；空集全 −1，无界全集全 +1 仅为上游证据；集合三态未公开 |
 | BSO2-BATCH | BSO2-AGGREGATE-UNION / BSO2-AGGREGATE-INTERSECTION | 原生范围并/交不同于在包装层反复调用双参 | 范围策略未公开；普通组合可实现 |
 | BSO2-MORE | BSO2-DISJOINT-INSERT / BSO2-STATEFUL-SET / BSO2-CURVED-BOOLEAN | 无交插入、持久集合、曲边 traits 布尔；现有圆弧排列不对应面域布尔 | 未公开 |
 
@@ -344,7 +344,7 @@
 | INTP-NATURAL | INTP-NN-RAW / INTP-NN-HULL / INTP-NN-OUTSIDE | EPECK 二维 Delaunay 自然邻居，按查询返回 CSR、权重及原站点行；支持站点/凸包边，外部 CSR 空、插值 NaN、不外推 | 已直接使用原生邻域，权重输出为归一化 float64 |
 | INTP-WEIGHTED | INTP-RN-POWER | 加权站点 power 几何和隐藏站点，不等于无权自然邻居 | 未公开 |
 | INTP-SURFACE | INTP-SURF-NN / INTP-SURF-NEIGHBORS | 曲面采样的切平面 Voronoi 截面，既可求权重也可只求邻居 | 未公开 |
-| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），原生二次独立试做；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
+| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) 待验；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
 | INTP-GRAD | INTP-GRADIENT-NN / INTP-GRADIENT-RN | 无权及规则邻居的 Sibson 梯度拟合 | 未公开 |
 
 ## 简单多边形（Polygon）
@@ -354,7 +354,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | P2-PROPERTY | P2-SIMPLE / P2-CONVEX / P2-SIGNED-AREA / P2-ORIENTATION | get_polygon_properties 直接调用谓词；非简单环安全返回 false/false/None/None，不进入无效原生合同 | 已公开 |
-| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；定向侧独立实施中 |
+| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) 待验 |
 | P2-EXTREMES | P2-LEFT-VERTEX / P2-RIGHT-VERTEX / P2-TOP-VERTEX / P2-BOTTOM-VERTEX / P2-BBOX | 上游极点有稳定 tie 合同，不只返回坐标；普通 float64 边界盒可直接 NumPy min/max | 极点行索引未公开；盒不重复封装 |
 | P2-OTHER | P2-CYCLIC-EQUALITY / P2-PROJECTED-TRAITS | 循环旋转同序等价不等于任意几何区域等价；投影 traits 可把平面谓词应用到 3D 点并保留其源行 | 未公开；不承诺通用三维多边形 |
 
