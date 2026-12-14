@@ -93,3 +93,16 @@ def detach_nonmanifold_triangle_soup(vertices, faces):
     from sindre_cgal import _soup_cleanup  # type: ignore
 
     return _soup_cleanup.detach_nonmanifold_triangle_soup(*_validate(vertices, faces))
+
+
+def has_volume_boundary(vertices, faces):
+    """判断现有绕序是否围成有效的 CGAL 体域，不修改输入。
+
+    输入为 (N, 3) 坐标和 (M, 3) 整数面索引。要求非空、封闭、
+    无退化、自相交、孤立点或非流形的三角网格；否则抛出 ValueError。
+    对满足输入要求但壳体相对绕序无效的网格返回 False；整体朝内仍
+    可能围成无界体域，因此 True 不意味着有限实体。
+    """
+    from sindre_cgal import _mesh_volume  # type: ignore
+
+    return _mesh_volume.has_volume_boundary(*_validate(vertices, faces))
