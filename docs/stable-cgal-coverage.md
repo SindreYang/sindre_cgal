@@ -2,7 +2,7 @@
 
 目标：CGAL 官方成熟、通用、有实际价值的算法尽可能完整覆盖；不是机械绑定所有模板。以 [官方包清单](https://doc.cgal.org/latest/Manual/packages.html) 为准逐包建立可追踪台账。当前目标编译基线 CGAL 6.2.1（最新正式稳定版），源码下载固定官方 SHA256，独立版本缓存；不采用 6.3 Beta。基线与扩充项的验证分开记录；扩充分支仍待双平台全量回归。
 
-开发与验收统一遵循根目录 [AGENTS.md](../AGENTS.md)。
+开发与验收统一遵循根目录 [AGENTS.md](../AGENTS.md)。算法及参数模式的完整性审计统一参见 [算法完整性专项](cgal-algorithm-completeness.md) 和 [逐包工作队列](cgal-algorithm-completeness-queue.md)；历史包级入口率不代表算法完整性。
 
 状态：已有 = 上游存在接口、未重新验收；新增待验 = 已实现，但尚未完成对应的完整验收；待补 = 尚未完成。以下为首批功能族台账，不是完整包级审计。
 

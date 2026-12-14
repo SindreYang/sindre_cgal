@@ -4,6 +4,8 @@
 
 按「有至少一个可从 Python 调用的原生算法」的口径，本分支保守核实 **112/123（91.1%）**：基线 14 个、扩充组另外 98 个。保留同名包的去重，不把 C++ 内部依赖、计划条目或一个包里的多个功能重复计数。部分包可能尚有未计入的可用入口，包数量本身不等于函数覆盖、Python 行覆盖或双平台验收率。
 
+算法及功能模式覆盖率另外按 [算法完整性专项](cgal-algorithm-completeness.md) 统计；未完成分母审计前不报告全库算法百分比。
+
 基线 14 个：`Straight_skeleton_2`、`Triangulation_2`、`Mesh_2`、`Alpha_wrap_3`、`Poisson_surface_reconstruction_3`、`Polygon_mesh_processing`、`PMP_Boolean_operations`、`PMP_Remeshing`、`PMP_Mesh_repair`、`Subdivision_method_3`、`Surface_mesh_shortest_path`、`Surface_mesh_skeletonization`、`Point_set_processing_3`、`AABB_tree`。基线 CI 的 Windows/Linux 各 144 项只验证原基线，不代表扩充分支。
 
 | 扩充后另计的包 | 已有入口说明 |
