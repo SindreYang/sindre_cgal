@@ -392,3 +392,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 点集 Poisson 消除
 
 `reconstruction.get_pointset_poisson_indices` 调用 [CGAL 6.2.1 Poisson 消除](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L221-L279)，按固定数量选择已有坐标，不移动或重新生成点；区别于网格/分层降采样及 WLOP。普通模式按输入行序返回，渐进模式保留原生输出顺序。原生函数在 [6.2.1 返回坐标](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L452-L455)，通过检查输入互异及输出精确匹配来恢复原行号。零体积或不能安全计算默认半径的包围盒必须指定正半径，不自动切换算法。仅公开 2D 表面/3D 体域及半径；不绑定内部权重截断、平铺或自定义函数。[专项](../tests/test_reconstruction_pointset_poisson_elimination.py)覆盖子集、参数及显式半径平面分布；Linux CPython 3.12 原生扩展已通过 25 项专项，双平台轮包验收待执行。
+
+### 平面细化与共面裁剪
+
+- `mesh_clipping.refine_mesh_plane` 调用 [CGAL 平面细化](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/refine_with_plane.h#L168-L217)，对无自交流形三角网格保留两侧及共用交线，不裁空、不封口，不返回原生边标签。
+- `mesh_clipping.clip_mesh_plane(..., keep_coplanar=False)` 通过官方 [`use_compact_clipper`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L975-L988) 排除共面面片，默认保留，不能与 `cap=True` 同时关闭。测试重放上游共面三角形用例，并比较细化前后两种裁剪侧的保留面积。
