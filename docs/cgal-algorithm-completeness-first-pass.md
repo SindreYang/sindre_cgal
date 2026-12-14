@@ -387,7 +387,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开；[Draft #37](https://github.com/SindreYang/sindre_cgal/pull/37) `ceb44b7` 新增另外两种原生策略，默认、正则化及原 CCW 单环不变；GCC C++20 固定版语法已过，新增 14 项，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208094339) 两平台待验 |
+| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开；[Draft #37](https://github.com/SindreYang/sindre_cgal/pull/37) `ceb44b7` 新增另外两种原生策略，默认、正则化及原 CCW 单环不变；隔离 Linux CPython 3.12 精确编译加载 24/24（14 新＋10 旧），凹环、带孔及边界视点与默认策略对照，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208094339) 两平台待验 |
 | VIS-QUERY | VIS-INTERIOR / VIS-EDGE / VIS-VERTEX | 面内、边内部、普通顶点由合法境内半边确定查询侧，现有用例含外界及孔边界 | 已公开 |
 | VIS-CONTRACT | VIS-NEEDLES / VIS-SECTOR / VIS-REUSE | 非正则化结果可含低维分支；多重关连顶点需选入射半边扇区；可保留原生求解器多次查询，而本库每次重建 | 未公开；不能伪装为现有 CCW 单环返回 |
 
