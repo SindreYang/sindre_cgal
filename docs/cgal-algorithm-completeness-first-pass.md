@@ -782,6 +782,7 @@
 
 - [#50](https://github.com/SindreYang/sindre_cgal/pull/50)：落主线 `dffafb8`，包含原 #13 的有序边界点补洞。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49331355700)各 2,357 项，原 #13 已合并，实际主线树与已测树相同。此次不单独声明上游同输入对照。
 - [#53](https://github.com/SindreYang/sindre_cgal/pull/53)：落主线 `2d9f1df`，原 #17 已合并。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49345075421)各 2,375 项，含原生 Hausdorff 距离阈值的方向、尺度与无效输入回归。合入树等于已测树；没有新增独立 CGAL C++ 同输入对照。
+- [#52](https://github.com/SindreYang/sindre_cgal/pull/52)：落主线 `fca2d40`，原 #11 已合并。[Windows/Linux CPython 3.12 安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49356988215)各 2,390 项、[既有同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49356988152)各 84 项，合入树等于已测树。84 项不是本次新增体积查询的独立对照。
 
 ## 三维三角剖分拓扑数据结构
 
@@ -847,3 +848,43 @@
 | SPHT-EDIT | SPHT-INSERT / SPHT-REMOVE | 上游有状态插入及删除，原生批量插入可空间排序；包装内部插入不等于公开编辑 | 未公开 |
 | SPHT-DUAL | SPHT-DUAL-CHORD / SPHT-DUAL-ARC | 上游 Voronoi 对偶含三维弦段与球面圆弧，两种几何不可互代 | 未公开 |
 | SPHT-QUERY | SPHT-PRIMAL-ARC / SPHT-VALID | 原生原边圆弧及独立 is_valid；面数组推得弦端点和内部校验都不算这两项公开能力 | 未公开 |
+
+## 二维周期三角剖分（Periodic_2_triangulation_2）
+
+证据：[官方指南与类合同](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_2_triangulation_2)、[原生入口](../src/periodic_delaunay_2.cpp)、[归一化与序列化](../src/periodic_delaunay.h)、[Python](../src/sindre_cgal/point_geometry.py)、[测试](../tests/test_periodic_delaunay.py)。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| P2T-BUILD | P2T-BULK-DELAUNAY / P2T-DOMAIN-SQUARE | 原生批量插入；当前只支持平移的半开正方形，越界不自动环绕；测试含平移缩放及非法输入 | 已绑定 |
+| P2T-OUTPUT | P2T-TRI-UNIQUE / P2T-OFFSET-OUTPUT | 原生 UNIQUE 三角形及角点偏移，保留输入行号；调用者解包坐标是组合 | 已绑定 |
+| P2T-ITERATE | P2T-ITER-POINT / P2T-ITER-EDGE / P2T-ITER-STORED / P2T-ITER-UNIQUE-COVER / P2T-ITER-STORED-COVER | 上游点/边专用遍历及其他周期覆盖枚举方式；不按每种单纯形重复算覆盖模式 | 未公开 |
+| P2T-COVER | P2T-COVER-QUERY / P2T-COVER-CONVERT | 1/9 重覆盖可表示性和显式转换；构建器内部转换不算公开 | 未公开 |
+| P2T-EDIT | P2T-INSERT-LIVE / P2T-REMOVE / P2T-MOVE | 有状态增删移动；一次性批量构建不等价 | 未公开 |
+| P2T-QUERY | P2T-LOCATE / P2T-NEAREST / P2T-CIRCUMCIRCLE | 周期定位、最近顶点和有向圆谓词 | 未公开 |
+| P2T-CONFLICT | P2T-CONFLICTS / P2T-CONFLICT-BOUNDARY | Delaunay 冲突面及边界；联合入口不重计 | 未公开 |
+| P2T-DUAL | P2T-DUAL-VERTEX / P2T-DUAL-EDGE | 周期 Voronoi 点及线段，并非欧氏对偶 | 未公开 |
+| P2T-HIERARCHY | P2T-HIERARCHY | 上游分层动态加速和定位；非当前批量剖分 | 未公开 |
+
+## 三维约束 Delaunay（Constrained_triangulation_3）
+
+证据：[官方指南](https://github.com/CGAL/cgal/blob/v6.2.1/Constrained_triangulation_3/doc/Constrained_triangulation_3/Constrained_triangulation_3.txt)、[原生类](https://github.com/CGAL/cgal/blob/v6.2.1/Constrained_triangulation_3/include/CGAL/Conforming_constrained_Delaunay_triangulation_3.h)、[原生入口](../src/constrained_tetrahedralization.cpp)、[Python](../src/sindre_cgal/constrained_tetrahedralization.py)、[测试](../tests/test_constrained_tetrahedralization.py)。不是二维约束剖分或 Mesh_3 质量优化，Medit I/O 不计。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| CT3-INPUT | CT3-MESH / CT3-POLYGON-SOUP / CT3-PATCH-IDS / CT3-GENERAL-PLC | 现入口仅接受单个外向闭合、无自交三角壳；不暴露独立 soup、调用者共面片约束标签及更广的 PLC 输入 | 闭壳已绑定；其余未公开 |
+| CT3-CELLS | CT3-FINITE-CELLS / CT3-DOMAIN-LABEL | 返回正向有限四面体，含有限外部单元；壳体内外用包装层自无限单元越非约束邻接洪泛，不是上游域标签算法 | 单元原生；标签为包装 |
+| CT3-PROVENANCE | CT3-FACET-PROVENANCE / CT3-STEINER-PROVENANCE | 原生约束面及源面索引；包装另把新点标为 -1，已有凹形、Steiner 来源用例 | 面原生；点映射为包装 |
+| CT3-QUERY | CT3-HANDLE-QUERIES / CT3-KERNEL-CONTROL | 原生持久剖分、面约束成员/遍历/数量和校验，以及精确构造 traits 选择，不在现有数组接口公开 | 未公开 |
+
+## 三维周期三角剖分（Periodic_3_triangulation_3）
+
+证据：[官方指南/头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_triangulation_3)、[Delaunay](../src/periodic_delaunay_3.cpp)、[Regular](../src/periodic_regular_3.cpp)、[Python Delaunay](../src/sindre_cgal/point_geometry.py)、[Python Regular](../src/sindre_cgal/periodic_regular.py)、[Delaunay 测试](../tests/test_periodic_delaunay.py)、[Regular 测试](../tests/test_periodic_regular_3.py)。周期 Mesh_3 属独立包。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| P3T-BUILD | P3T-DELAUNAY / P3T-REGULAR / P3T-DOMAIN | 无权与带权均原生；现有周期域是半开立方体，带权入口限制 0≤w<周期边长²/64 | 已绑定 |
+| P3T-OUTPUT | P3T-UNIQUE-TET / P3T-HIDDEN | 原生 UNIQUE 四面体及偏移；包装提供代表行和可见掩码，不等于持久隐藏点接口 | 四面体原生；隐藏行映射为包装 |
+| P3T-ITERATE | P3T-ITER-STORED / P3T-ITER-STORED-DOMAIN / P3T-ITER-UNIQUE-DOMAIN / P3T-ITER-LOWER | 其他覆盖枚举与原生低维单纯形/邻接遍历；四面体切片仅可组合部分结果 | 未公开 |
+| P3T-STATE | P3T-COVER / P3T-EDIT / P3T-LOCATE | 1/27 重覆盖控制、持久编辑和带偏移/分类的定位；内部覆盖处理不算公开 | 未公开 |
+| P3T-QUERY | P3T-NEAREST / P3T-SIDE / P3T-VALID | 最近普通点/功率点、球/功率球谓词、原生有效性检查；当前仅内部检查有效性 | 未公开 |
+| P3T-DUAL | P3T-DUAL-POINT / P3T-DUAL-LOWER | 原生周期外接/功率中心和低维对偶线段、面、多面体 | 未公开 |
