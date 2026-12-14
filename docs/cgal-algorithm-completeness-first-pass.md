@@ -553,6 +553,32 @@
 | BV-DIMENSIONAL | BV-ELLIPSOID-APPROX-D / BV-SPHERE-POINTS-D / BV-ANNULUS-D | 任意维误差受控椭球近似、任意维点列最小球、环带 | 未公开 |
 | BV-SOS | BV-SOS-POINTS-3 / BV-SOS-SPHERES-FLOAT / BV-SOS-SPHERES-EXACT | 当前只实例化三维点列特化；中心加半径的球列浮点或代数精确输出是独立合同 | 仅点列特化公开 |
 
+## 空间排序
+
+证据：[CGAL 6.2.1 原生入口](https://github.com/CGAL/cgal/blob/v6.2.1/Spatial_sorting/include/CGAL/spatial_sort.h)、[原生](../src/spatial_sorting.cpp)、[回归](../tests/test_spatial_sorting.py)。二维、三维各有 Hilbert 与多尺度排序，均测试 median／middle 策略、输入不变和原行号排列；不等同官方同输入对照。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SSORT-CART | SSORT-01 / SSORT-02 / SSORT-03 / SSORT-04 | 二／三维 Hilbert 与二／三维多尺度排序 | 公开 |
+| SSORT-HIGH | SSORT-05 / SSORT-06 | 任意维 Hilbert 与多尺度排序；现入口拒绝 Nx4 | 未公开 |
+| SSORT-SPHERE | SSORT-07 / SSORT-08 | 球面 Hilbert 与球面多尺度排序；不等同三维笛卡尔排序 | 未公开 |
+| SSORT-TUNING | SSORT-09 / SSORT-10 / SSORT-11 | Hilbert 阈值、多尺度阈值、采样比例；包裹入口不传入这些选项 | 未公开 |
+| SSORT-PARALLEL | SSORT-12 | 原生并发标签，适用策略和 TBB 前提待细核 | 候选 |
+| SSORT-TRAITS | SSORT-13 | 通用排序、traits、属性映射扩展，不另算算法绑定 | 内部扩展 |
+
+## 曲面网格拓扑
+
+证据：[CGAL 6.2.1 曲面曲线](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_topology/doc/Surface_mesh_topology/CGAL/Curves_on_surface_topology.h)、[原生](../src/surface_cycle_topology.cpp)、[回归](../tests/test_surface_cycle_topology.py)。现接口限连通闭合流形三角网格；上游还支持二维组合图。已有球面和环面断言，本轮未新跑轮包。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SMT-CONTRACT | SMT-01 | 闭合边路径可收缩查询 | 公开 |
+| SMT-WIDTH | SMT-02 / SMT-03 | 全局／指定起点最短不可收缩环，以边数为度量 | 公开 |
+| SMT-WEIGHTED | SMT-04 / SMT-05 | 全局／有基点的加权不可收缩环，含欧氏或自定义权重 | 未公开 |
+| SMT-FACE | SMT-06 | 交替经过面和顶点的面宽，不等同边宽 | 未公开 |
+| SMT-HOMOTOPY | SMT-07 / SMT-08 / SMT-09 | 闭路径自由同伦、固定端点开路径同伦、是否同伦于简单环 | 未公开 |
+| SMT-PATH | SMT-10 | 原生可编辑曲面路径，当前仅在包装内部构造 | 未公开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。

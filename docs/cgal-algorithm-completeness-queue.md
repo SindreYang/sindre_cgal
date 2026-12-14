@@ -97,7 +97,7 @@
 | Surface_mesh_skeletonization | P1 | 待审计 | — |
 | Surface_mesh_approximation | P1 | 待审计 | — |
 | Heat_method_3 | P2 | 待审计 | — |
-| Surface_mesh_topology | P1 | 待审计 | — |
+| Surface_mesh_topology | P1 | 部分核对 | [曲面路径与同伦](cgal-algorithm-completeness-first-pass.md#曲面网格拓扑) |
 | Ridges_3 | P2 | 待审计 | — |
 | Jet_fitting_3 | P2 | 待审计 | — |
 | Point_set_3 | P1 | 待审计 | — |
@@ -113,7 +113,7 @@
 | Box_intersection_d | P2 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#d-维盒相交) |
 | AABB_tree | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Orthtree | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#空间正交树) |
-| Spatial_sorting | P1 | 待审计 | — |
+| Spatial_sorting | P1 | 部分核对 | [公开排序与模式](cgal-algorithm-completeness-first-pass.md#空间排序) |
 | Bounding_volumes | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#包围体) |
 | Inscribed_areas | P2 | 待审计 | — |
 | Polytope_distance_d | P2 | 待审计 | — |
