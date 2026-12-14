@@ -700,3 +700,5 @@
 | BC3 | BC3-EXTERIOR | 多面体笼域外求值 | 上游示例展示离散调和域外；Python 多面体笼域外返回 NaN，区别四面体 |
 | BC3 | BC3-REUSABLE | 可复用笼求值器 | 绑定在单次批量调用内复用，不公开持久对象；独立自由函数不重复计入 |
 | BC3 | BC3-TRAITS | 几何 traits／点属性映射 | C++ 类型扩展；数组入口固定 kernel，不作为独立算法 |
+
+- [#48](https://github.com/SindreYang/sindre_cgal/pull/48)：落主线 `669aa82`，包含 #30/#31 分割标签及有效分数防挂起。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49289858122)各 2,291 项，[CGAL 同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49289858329)各 84 项（新增三项分割对照）；已核实合入树与已测树相同。#31 原头已经是主线祖先，GitHub 原 PR 仍指向功能分支，不代表修复尚未合入。
