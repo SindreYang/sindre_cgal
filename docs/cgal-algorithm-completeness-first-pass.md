@@ -411,7 +411,7 @@
 |---|---|---|---|
 | PLS-DOMAIN | PLS-NETWORK / PLS-SINGLE / PLS-HOLED / PLS-SELECT | 共享 CDT 的多开闭折线、单条等价路径、多边形带孔分组、只简化共享 CDT 中指定约束 | 前两者已公开；混合输入不验证外环与孔关系，后两者未公开 |
 | PLS-PRIORITY | PLS-COST-DIST / PLS-COST-SCALED / PLS-COST-HYBRID | 原生平方距离与两种考虑邻近约束的缩放代价 | 仅平方距离已公开 |
-| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 容差停止已公开；[Draft #39](https://github.com/SindreYang/sindre_cgal/pull/39) `0142978` 新增全网顶点目标，与原容差任一先到即停止；隔离 Linux CPython 3.12 精确编译加载 19/19（8 新＋11 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214650581) Linux x64 CPython 3.12 安装后 2,044 项通过（8 新），Windows 待验；比例未公开 |
+| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 容差停止已公开；[Draft #39](https://github.com/SindreYang/sindre_cgal/pull/39) `0142978` 新增全网顶点目标，与原容差任一先到即停止；隔离 Linux CPython 3.12 精确编译加载 19/19（8 新＋11 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214650581) Linux/Windows x64 CPython 3.12 安装后各 2,044 项通过（8 新）；比例未公开 |
 | PLS-STATE | PLS-HISTORY | 原生保留被移除点供同一对象后续简化，当前封装每次重建 | 未公开 |
 
 ## 连续 Fréchet 距离
@@ -432,7 +432,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | SR2-ALGORITHM | SR2-STANDARD / SR2-ITERATED | 普通及迭代 snap rounding，默认迭代，保留每条输入线段的折线顺序 | 已公开 |
-| SR2-OUTPUT | SR2-INTEGER-GRID | 原生有符号像素索引，像素中心可按 (index + 0.5) × pitch 恢复 | [Draft #40](https://github.com/SindreYang/sindre_cgal/pull/40) `7270bcf` 新增 int64 显式选项，默认仍是物理坐标；隔离 Linux CPython 3.12 精确编译加载 17/17（2 新＋15 旧）；[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218272791) 待验 |
+| SR2-OUTPUT | SR2-INTEGER-GRID | 原生有符号像素索引，像素中心可按 (index + 0.5) × pitch 恢复 | [Draft #40](https://github.com/SindreYang/sindre_cgal/pull/40) `7270bcf` 新增 int64 显式选项，默认仍是物理坐标；隔离 Linux CPython 3.12 精确编译加载 17/17（2 新＋15 旧）；[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218272791) Linux x64 CPython 3.12 安装后 2,038 项通过（2 新），Windows 待验 |
 | SR2-PERF | SR2-KD-TREE-COUNT | 原生仅调空间索引加速结构数目，不能当作另一个几何算法 | 未公开，不为补数量增加选项 |
 
 ## 二维曲线扫描
@@ -461,9 +461,43 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | [Draft #41](https://github.com/SindreYang/sindre_cgal/pull/41) `c8e0c39` 仅增加默认原生凸包，CCW 顺序、稳定原始点索引及退化输入；隔离 Linux CPython 3.12 精确编译加载 28/28（7 新＋21 旧），[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218387011) 待验；其余显式策略未公开 |
+| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | [Draft #41](https://github.com/SindreYang/sindre_cgal/pull/41) `c8e0c39` 仅增加默认原生凸包，CCW 顺序、稳定原始点索引及退化输入；隔离 Linux CPython 3.12 精确编译加载 28/28（7 新＋21 旧），[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218387011) Linux x64 CPython 3.12 安装后 2,043 项通过（7 新），Windows 待验；其余显式策略未公开 |
 | CH2-ORDERED | CH2-MELKMAN / CH2-LOWER / CH2-UPPER / CH2-JARVIS-ARC / CH2-GRAHAM-SCAN | 有序简单折线、上下凸链、指定极点间包络弧、Graham–Andrew 有序扫描 | 未公开 |
 | CH2-CHECK | CH2-DIRECTIONAL / CH2-CCW-STRONG / CH2-CW-STRONG | N/S/E/W 作为一组方向极点语义；严格逆时针、顺时针强凸不同于普通凸性 | 未公开 |
+
+
+## 二维包络
+
+证据：[固定版 Envelope_2](https://github.com/CGAL/cgal/blob/v6.2.1/Envelope_2/doc/Envelope_2/Envelope_2.txt)、[原生](../src/segment_envelope.cpp)、[Python](../src/sindre_cgal/segment_envelope.py)、[回归](../tests/test_segment_envelope.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| ENV2-LINEAR | ENV2-SEG-LOW / ENV2-SEG-UP / ENV2-SOURCE-TIES | 原生线段上下包络含竖直事件，区间和顶点提供并列源索引；有交叉、重合、间隔测试 | 已公开 |
+| ENV2-CURVED | ENV2-XYMON-CURVED / ENV2-GENERAL-LOW / ENV2-GENERAL-UP | 非线段 x 单调曲线 traits，以及先拆成单调段后求一般曲线上下包络 | 未公开，不能由线段封装冒充 |
+| ENV2-DOMAIN | ENV2-DIAGRAM-FULL / ENV2-UNBOUNDED | 有限及无界空胞、直线或射线获胜片段。现有只输出非空有限区间，可组合重建有限空区间，但不等于完整图或无界输入 | 未公开，不重复包装有限空区间 |
+
+## 三维包络
+
+证据：[固定版 Envelope_3](https://github.com/CGAL/cgal/tree/v6.2.1/Envelope_3)、[原生](../src/triangle_envelope.cpp)、[Python](../src/sindre_cgal/triangle_envelope.py)、[回归](../tests/test_triangle_envelope.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| ENV3-TRIANGLES | ENV3-TRI-LOWER / ENV3-TRI-UPPER / ENV3-PROJECTED-DCEL / ENV3-CELL-QUERY | 三角片上下包络、投影邻接和孔/外部状态、单点查询返回维度及并列源；有随机对照、孔及仅顶点相触回归 | 已公开 |
+| ENV3-PROVENANCE | ENV3-VERTEX-SOURCES | 上游从各投影顶点取得源面，现有逐点查询可得，不支持一次导出全部顶点源索引 | [Draft #42](https://github.com/SindreYang/sindre_cgal/pull/42) `81ad83c` 新增按投影顶点固定顺序导出 CSR 源索引，不改原投影返回值，新增 2 项测试 |
+| ENV3-TRAITS | ENV3-VERTICAL-TRI / ENV3-SPHERE-LOWER / ENV3-SPHERE-UPPER / ENV3-PREDECOMPOSED | 垂直三角片、球面上下包络／圆锥曲线 traits 与预分解 XY 单调输入。当前拒绝垂直片，不能沿用现有高度查询；现有非垂直三角片天然单调不代表显式预分解 API | 未公开，先做类型与查询合同对照 |
+
+## 二维 Nef 集合
+
+证据：[固定版 Nef_2](https://github.com/CGAL/cgal/blob/v6.2.1/Nef_2/doc/Nef_2/CGAL/Nef_polyhedron_2.h)、[原生](../src/planar_nef.cpp)、[Python](../src/sindre_cgal/planar_nef.py)、[回归](../tests/test_planar_nef.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| N2-INPUT | N2-POLY-CLOSED / N2-POLY-OPEN / N2-HALF-CLOSED / N2-HALF-OPEN | 简单多边形、精确无界半平面，开闭边界可选 | 已公开 |
+| N2-BOOLEAN | N2-INTERSECTION / N2-UNION / N2-DIFFERENCE / N2-XOR / N2-COMPLEMENT | 保留接触点／边等低维结果、无界集合，非二维正则布尔 | 已公开 |
+| N2-TOPO | N2-INTERIOR / N2-CLOSURE / N2-BOUNDARY / N2-CONTAINS / N2-REGULARIZATION | 前四项原生可用；正则化等同 interior().closure()，无须另开重复封装 | 前四已公开，末项可组合 |
+| N2-BUILD | N2-EMPTY / N2-PLANE / N2-POINT / N2-SEGMENT / N2-MULTIPOLYGON / N2-MULTIPOLYLINE | 空集及全集可由组合产生却没有直接入口或精确状态谓词；点/线段可由布尔得到；多个轮廓上游区分 Polygon 与 Polylines 标签，不称并集或奇偶 | 直接公开合同待补，不把低维 Boolean 输出当直接构造 |
+| N2-STATE | N2-EMPTY-QUERY / N2-PLANE-QUERY / N2-EQUALITY / N2-INCLUSION | 精确空/全集谓词、集合相等、包含（含严格、非严格及方向）是独立公开接口 | 当前未公开，不用抽样点推断 |
+| N2-QUERY | N2-LOCATE / N2-RAY / N2-RAY-BOUNDARY / N2-EXPLORER | 拓扑位置、沿射线命中集合/边界与拓扑探索各是独立输出合同；contains 内部点定位不等价 | 未公开 |
 
 ## 读表注意
 
