@@ -461,7 +461,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | [Draft #41](https://github.com/SindreYang/sindre_cgal/pull/41) `c8e0c39` 仅增加默认原生凸包，CCW 顺序、稳定原始点索引及退化输入，新增 7 项；其余显式策略未公开 |
+| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | [Draft #41](https://github.com/SindreYang/sindre_cgal/pull/41) `c8e0c39` 仅增加默认原生凸包，CCW 顺序、稳定原始点索引及退化输入；隔离 Linux CPython 3.12 精确编译加载 28/28（7 新＋21 旧），[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218387011) 待验；其余显式策略未公开 |
 | CH2-ORDERED | CH2-MELKMAN / CH2-LOWER / CH2-UPPER / CH2-JARVIS-ARC / CH2-GRAHAM-SCAN | 有序简单折线、上下凸链、指定极点间包络弧、Graham–Andrew 有序扫描 | 未公开 |
 | CH2-CHECK | CH2-DIRECTIONAL / CH2-CCW-STRONG / CH2-CW-STRONG | N/S/E/W 作为一组方向极点语义；严格逆时针、顺时针强凸不同于普通凸性 | 未公开 |
 
