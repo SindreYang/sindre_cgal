@@ -232,3 +232,28 @@ def test_remesh_uniform_accepts_legacy_keep_points(square_with_hole, use_flat_po
 def test_remesh_uniform_rejects_nonfinite_flat_keep_points(square_with_hole):
     with pytest.raises(ValueError, match="keep_points must be finite"):
         trimesh_remesh(square_with_hole, 0.5, keep_points=[0.0, np.inf, 0.0])
+
+
+def test_remesh_uniform_zero_iterations_is_noop_for_valid_mesh(square_with_hole):
+    v, f = square_with_hole
+    nv, nf = trimesh_remesh((v, f), 3.1, 0, protect_boundary=True)
+    np.testing.assert_array_equal(nv, v)
+    np.testing.assert_array_equal(np.sort(nf, axis=1), np.sort(f, axis=1))
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, np.vstack([f, f[0]])), 3.1, 0)
+    with pytest.raises(ValueError, match="number_of_iterations"):
+        trimesh_remesh((v, f), adaptive=True, min_edge_length=0.2, max_edge_length=0.5,
+                       tolerance=0.01, number_of_iterations=0)
+
+
+def test_remesh_uniform_zero_target_relaxes_without_splitting():
+    v = np.array([[0., 0., 0.], [2., 0., 0.], [2., 2., 0.],
+                  [0., 2., 0.], [0.7, 0.8, 0.]])
+    f = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]])
+    nv, nf = trimesh_remesh((v, f), 0.0, 2, do_project=False)
+    assert len(nv) == len(v) and len(nf) == len(f)
+    assert np.linalg.norm(nv[4] - v[4]) > 1e-6
+    with pytest.raises(ValueError, match="Protected edge"):
+        trimesh_remesh((v, f), 0.0, 2, protect_boundary=True)
+    with pytest.raises(ValueError, match="target_edge_length"):
+        trimesh_remesh((v, f), -0.1, 2)

@@ -32,8 +32,8 @@ def trimesh_remesh(
 
     Args:
         mesh: 有向流形三角网格 (vertices, faces)，不修改输入。
-        target_edge_length: 均匀模式的正目标边长；自适应模式不使用。
-        number_of_iterations: 迭代次数，1～1000。
+        target_edge_length: 均匀模式目标边长；0 禁用拆边和塌边，仍可翻边、松弛和投影。自适应模式不使用。
+        number_of_iterations: 迭代次数，均匀模式 0～1000，自适应模式 1～1000。
         do_project: 将新顶点投影到原始曲面。
         protect_boundary: 冻结边界边，不拆分或折叠。
         protect_sharp_edges_angle_deg: 锐边二面角阈值（度），0 禁用。
@@ -63,8 +63,9 @@ def trimesh_remesh(
     if isinstance(number_of_iterations, (bool, np.bool_)):
         raise ValueError("number_of_iterations must be an integer")
     number_of_iterations = index(number_of_iterations)
-    if not 1 <= number_of_iterations <= 1000:
-        raise ValueError("number_of_iterations must be in [1,1000]")
+    min_iterations = 1 if adaptive else 0
+    if not min_iterations <= number_of_iterations <= 1000:
+        raise ValueError(f"number_of_iterations must be in [{min_iterations},1000]")
     if adaptive:
         if target_edge_length is not None or any(x is None for x in (min_edge_length, max_edge_length, tolerance)):
             raise ValueError("Adaptive mode requires min_edge_length, max_edge_length and tolerance only")
@@ -76,7 +77,7 @@ def trimesh_remesh(
         if target_edge_length is None or any(x is not None for x in (min_edge_length, max_edge_length, tolerance)):
             raise ValueError("Uniform mode requires target_edge_length only")
         target_edge_length = float(target_edge_length)
-        if not np.isfinite(target_edge_length) or target_edge_length <= 0:
+        if not np.isfinite(target_edge_length) or target_edge_length < 0:
             raise ValueError("Invalid target_edge_length")
         lo = hi = tol = 0.0
     angle = float(protect_sharp_edges_angle_deg)

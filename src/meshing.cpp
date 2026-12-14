@@ -63,7 +63,7 @@ pmp_trimesh_remesh(
         vertices_a.rows() == 0 || faces_a.rows() == 0 || !vertices_a.allFinite() ||
         faces_a.minCoeff() < 0 || faces_a.maxCoeff() >= vertices_a.rows() ||
         keep_points.cols() != 3 || !keep_points.allFinite() ||
-        number_of_iterations == 0 || number_of_iterations > 1000 ||
+        (adaptive && number_of_iterations == 0) || number_of_iterations > 1000 ||
         !std::isfinite(protect_sharp_edges_angle_deg) ||
         protect_sharp_edges_angle_deg < 0 || protect_sharp_edges_angle_deg > 180) {
         throw std::invalid_argument("Invalid remesh input");
@@ -71,7 +71,7 @@ pmp_trimesh_remesh(
     if (adaptive ? (!std::isfinite(min_edge_length) || !std::isfinite(max_edge_length) ||
                     !std::isfinite(tolerance) || min_edge_length <= 0 ||
                     max_edge_length < min_edge_length || tolerance <= 0)
-                 : (!std::isfinite(target_edge_length) || target_edge_length <= 0)) {
+                 : (!std::isfinite(target_edge_length) || target_edge_length < 0)) {
         throw std::invalid_argument("Invalid remesh sizing parameters");
     }
     compas::Mesh mesh_a = compas::mesh_from_vertices_and_faces(vertices_a, faces_a);
