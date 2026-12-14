@@ -262,6 +262,17 @@
 | CH3-HALFSPACE | CH3-HALFSPACE-INTERIOR / CH3-HALFSPACE-DUAL / CH3-HALFSPACE-EXPLICIT-DUAL | [内部点线性规划](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/include/CGAL/Convex_hull_3/dual/halfspace_intersection_interior_point_3.h#L164-L190)与[两条半空间交路径](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/doc/Convex_hull_3/Convex_hull_3.txt#L102-L115)为不同能力 | 缺口；QP 最近点投影不生成交域边界 |
 | CH3-INTERSECTION | CH3-INTERSECT-RANGE-GRAPH / CH3-INTERSECT-HIERARCHY | [原生凸集相交及可复用层级](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_3/include/CGAL/Convex_hull_3/do_intersect.h#L289-L321) | 缺口；区分一般网格边界相交、凸集距离与专用相交查询 |
 
+## 二维多边形修复
+
+证据：[CGAL 固定版本修复重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L45-L171)、[精确内核绑定](../src/planar_repair.cpp#L8-L17)、[Python 环修复](../src/sindre_cgal/planar_polygons.py#L29-L33)、[蝴蝶结及重复描边回归](../tests/test_planar_polygons.py#L38-L48)。已验证输入域的 Polygon_set_2 布尔与线段排列不替代原生修复。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| PR2-RING | PR2-RING-EVEN-ODD / PR2-RING-NON-ZERO | 单环按奇偶或非零绕数标面；已有自交蝴蝶结与同方向两次描边，重复平方奇偶为空、绕数结果面积为 1 | 两项已有直接原生入口；现有回归不是本轮独立对照 |
+| PR2-REGION | PR2-REGION-EVEN-ODD / PR2-REGION-NON-ZERO | [单个带洞区域重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L65-L100) | 当前环修复不接受带洞结构，未直接公开 |
+| PR2-MULTI | PR2-MULTI-EVEN-ODD / PR2-MULTI-NON-ZERO | [多区域及洞重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L102-L130)，奇偶以边界穿越翻转，不是面积阈值；固定版本的多区域非零绕数要求部件无自相交且绕向合法 | 先验奇偶带洞，多区域非零绕数未绑定 |
+| PR2-COVER | PR2-MULTI-UNION / PR2-MULTI-INTERSECTION | [覆盖标记及判定](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L133-L171)：个数 > 0 或等于部件总数；源码未提供容差面积阈值 | 暂不绑定，不能把未验证的自交部件交给覆盖规则 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
