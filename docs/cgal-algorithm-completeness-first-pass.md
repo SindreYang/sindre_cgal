@@ -354,7 +354,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | P2-PROPERTY | P2-SIMPLE / P2-CONVEX / P2-SIGNED-AREA / P2-ORIENTATION | get_polygon_properties 直接调用谓词；非简单环安全返回 false/false/None/None，不进入无效原生合同 | 已公开 |
-| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) Linux x64 CPython 3.12 安装后通过 2,041 项（含 5 项新增），Windows 待验；隔离 Linux CPython 3.12 精确编译并加载，26 项通过（5 新＋21 旧，含官方凹环示例重放） |
+| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) Linux/Windows x64 CPython 3.12 安装后各通过 2,041 项（含 5 项新增）；隔离 Linux CPython 3.12 精确编译并加载，26 项通过（5 新＋21 旧，含官方凹环示例重放） |
 | P2-EXTREMES | P2-LEFT-VERTEX / P2-RIGHT-VERTEX / P2-TOP-VERTEX / P2-BOTTOM-VERTEX / P2-BBOX | 上游极点有稳定 tie 合同，不只返回坐标；普通 float64 边界盒可直接 NumPy min/max | 极点行索引未公开；盒不重复封装 |
 | P2-OTHER | P2-CYCLIC-EQUALITY / P2-PROJECTED-TRAITS | 循环旋转同序等价不等于任意几何区域等价；投影 traits 可把平面谓词应用到 3D 点并保留其源行 | 未公开；不承诺通用三维多边形 |
 
@@ -366,7 +366,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | BC2-FORMULA | BC2-MVC / BC2-WACHSPRESS / BC2-DISCRETE-HARMONIC | 归一化的均值、Wachspress、离散调和；MVC 可用简单凹环，另两个要求严格凸，反绕向恢复原顶点列 | 已公开，现有回归 |
-| BC2-POLICY | BC2-PRECISE-EDGE / BC2-FAST-EDGE / BC2-PRECISE-UNCHECKED / BC2-FAST-UNCHECKED | 现入口固定 PRECISE_WITH_EDGE_CASES；线性快速策略在贴边点不与精确策略等价，无边界检查策略为不同前置条件 | 精确带边界已公开；[Draft #35](https://github.com/SindreYang/sindre_cgal/pull/35) `2fabc258` 增加原生 `policy='fast'`、默认不变，隔离 Linux 精确编译加载 18/18（7 新＋11 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49207982116) 两平台待验；无检查模式仍未公开 |
+| BC2-POLICY | BC2-PRECISE-EDGE / BC2-FAST-EDGE / BC2-PRECISE-UNCHECKED / BC2-FAST-UNCHECKED | 现入口固定 PRECISE_WITH_EDGE_CASES；线性快速策略在贴边点不与精确策略等价，无边界检查策略为不同前置条件 | 精确带边界已公开；[Draft #35](https://github.com/SindreYang/sindre_cgal/pull/35) `2fabc258` 增加原生 `policy='fast'`、默认不变，隔离 Linux 精确编译加载 18/18（7 新＋11 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49207982116) Linux x64 CPython 3.12 安装后 2,043 项通过（7 新），Windows 待验；无检查模式仍未公开 |
 | BC2-EVAL | BC2-RAW-WEIGHTS / BC2-EXTERIOR | 原生未归一化权重及部分公式的有符号外推各有独立合同；边界归一化有特殊语义，本库外点统一 NaN | 未公开，不改变 NaN 默认 |
 | BC2-STANDALONE | BC2-SEGMENT / BC2-TRIANGLE / BC2-BOUNDARY | 原生线段、三角形和专用边界入口；线段与三角形可有符号外推，不能由已有多边形批量接口宣称支持 | 未公开 |
 | BC2-HARMONIC | BC2-DELAUNAY-DOMAIN / BC2-HARMONIC-POINT / BC2-HARMONIC-INDEX / BC2-HARMONIC-ALL | 约束网格域及有限元调和坐标，分别查域内位置、节点、所有节点；不是 Discrete_harmonic | 未公开 |
@@ -379,7 +379,7 @@
 |---|---|---|---|
 | PAR-SOLVE | PAR-Y-MONO / PAR-CONVEX-HM / PAR-CONVEX-GREENE / PAR-CONVEX-OPT | y 单调、Hertel–Mehlhorn 近似凸、Greene 近似凸、最优凸分解；默认近似凸；现测两种输入绕向 | 全部已公开，不重复封装 |
 | PAR-CHECK | PAR-CHECK-GENERAL / PAR-CHECK-CONVEX / PAR-CHECK-Y-MONO | 上游验证调用者提供的分片；本库只用普通验证检查自己的算法输出 | 独立验证未公开 |
-| PAR-PREDICATE | PAR-IS-Y-MONO | 直接判断单环是否 y 单调，无须分区再推断 | [Draft #36](https://github.com/SindreYang/sindre_cgal/pull/36) `f8c260b` 新增，不改既有分区；固定 CGAL C++ EPECK 同输入凹口 0／1 与 Python 一致，隔离 Linux 精确编译加载 19/19（7 新＋12 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208063453) 两平台待验 |
+| PAR-PREDICATE | PAR-IS-Y-MONO | 直接判断单环是否 y 单调，无须分区再推断 | [Draft #36](https://github.com/SindreYang/sindre_cgal/pull/36) `f8c260b` 新增，不改既有分区；固定 CGAL C++ EPECK 同输入凹口 0／1 与 Python 一致，隔离 Linux 精确编译加载 19/19（7 新＋12 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208063453) Linux/Windows x64 CPython 3.12 安装后各 2,043 项通过（7 新） |
 
 ## 二维可见域
 
@@ -387,9 +387,42 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开；[Draft #37](https://github.com/SindreYang/sindre_cgal/pull/37) `ceb44b7` 新增另外两种原生策略，默认、正则化及原 CCW 单环不变；隔离 Linux CPython 3.12 精确编译加载 24/24（14 新＋10 旧），凹环、带孔及边界视点与默认策略对照，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208094339) 两平台待验 |
+| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开；[Draft #37](https://github.com/SindreYang/sindre_cgal/pull/37) `ceb44b7` 新增另外两种原生策略，默认、正则化及原 CCW 单环不变；隔离 Linux CPython 3.12 精确编译加载 24/24（14 新＋10 旧），凹环、带孔及边界视点与默认策略对照，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208094339) Linux x64 CPython 3.12 安装后 2,050 项通过（14 新），Windows 待验 |
 | VIS-QUERY | VIS-INTERIOR / VIS-EDGE / VIS-VERTEX | 面内、边内部、普通顶点由合法境内半边确定查询侧，现有用例含外界及孔边界 | 已公开 |
 | VIS-CONTRACT | VIS-NEEDLES / VIS-SECTOR / VIS-REUSE | 非正则化结果可含低维分支；多重关连顶点需选入射半边扇区；可保留原生求解器多次查询，而本库每次重建 | 未公开；不能伪装为现有 CCW 单环返回 |
+
+
+## 二维 Minkowski 和与圆角偏移
+
+证据：[固定版 Minkowski_sum_2](https://github.com/CGAL/cgal/tree/v6.2.1/Minkowski_sum_2)、[Minkowski 原生接口](../src/minkowski_2.cpp)、[圆角偏移原生接口](../src/rounded_offsets_2.cpp)、[加法回归](../tests/test_minkowski_sum.py)、[偏移回归](../tests/test_rounded_offsets_2.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| MS2-CONVOLUTION | MS2-REDUCED / MS2-FULL | 简化卷积是现有原生入口，测试含凹环及孔；完整卷积为无孔简单输入的独立策略 | 简化卷积已公开；[Draft #38](https://github.com/SindreYang/sindre_cgal/pull/38) `e0f95d9` 增加无孔完整卷积，默认不变，新增 5 项，运行验证待收 |
+| MS2-DECOMPOSITION | MS2-NOP / MS2-OPTIMAL / MS2-HM / MS2-GREENE / MS2-ANGLE-BISECTOR / MS2-VERTICAL / MS2-TRIANGULATION / MS2-HYBRID-DECOMP | 七种分解／无分解策略及两输入可用不同策略；无分解要求凸形，竖直及三角剖分可处理孔。不能用现有单独的分区谓词或分区结果宣称覆盖 | 未公开 |
+| MS2-APPROX | MS2-APPROX-OFFSET / MS2-APPROX-INSET | 误差有界的原生圆角外移和内缩；测试含圆弧、孔或内缩分裂。与直骨架不同 | 已公开 |
+| MS2-EXACT | MS2-EXACT-OFFSET / MS2-EXACT-INSET / MS2-DECOMP-OFFSET | 精确圆锥曲线特征的外移、内缩；可在外移中给出凸分解策略的独立重载 | 未公开，不能用浮点近似替代 |
+
+## 二维拓扑保留折线简化
+
+证据：[固定版 Polyline_simplification_2](https://github.com/CGAL/cgal/tree/v6.2.1/Polyline_simplification_2)、[原生接口](../src/planar_polyline_simplification.cpp)、[回归](../tests/test_planar_polyline_simplification.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| PLS-DOMAIN | PLS-NETWORK / PLS-SINGLE / PLS-HOLED / PLS-SELECT | 共享 CDT 的多开闭折线、单条等价路径、多边形带孔分组、只简化共享 CDT 中指定约束 | 前两者已公开；混合输入不验证外环与孔关系，后两者未公开 |
+| PLS-PRIORITY | PLS-COST-DIST / PLS-COST-SCALED / PLS-COST-HYBRID | 原生平方距离与两种考虑邻近约束的缩放代价 | 仅平方距离已公开 |
+| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 仅容差停止已公开 |
+| PLS-STATE | PLS-HISTORY | 原生保留被移除点供同一对象后续简化，当前封装每次重建 | 未公开 |
+
+## 连续 Fréchet 距离
+
+证据：[固定版 Frechet_distance](https://github.com/CGAL/cgal/tree/v6.2.1/Frechet_distance)、[原生接口](../src/frechet_distance.cpp)、[回归](../tests/test_frechet_distance.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| FRC-FIXED-DIM | FRC-DECIDE-2 / FRC-DECIDE-3 / FRC-INTERVAL-2 / FRC-INTERVAL-3 | 二／三维连续欧氏阈值判定与保证区间；覆盖平移、反向、曲线内点次序、重复点及单点 | 已公开 |
+| FRC-ANY-DIM | FRC-DECIDE-ND / FRC-INTERVAL-ND | 原生任意维 traits 路径，不以 2D／3D 入口算作同能力 | 未公开 |
+| FRC-QUERY | FRC-NEIGHBOR-SEQ / FRC-NEIGHBOR-PAR | 可复用原生邻居索引返回阈值内原曲线编号；并行策略需独立 TBB 构建评估 | 未公开 |
 
 ## 读表注意
 
