@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 折线最近点查询在读取坐标前拒绝无效列宽及非有限值，保留二维/三维混合及已成形空数组的原合同。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。
