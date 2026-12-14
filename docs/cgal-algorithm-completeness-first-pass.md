@@ -411,7 +411,7 @@
 |---|---|---|---|
 | PLS-DOMAIN | PLS-NETWORK / PLS-SINGLE / PLS-HOLED / PLS-SELECT | 共享 CDT 的多开闭折线、单条等价路径、多边形带孔分组、只简化共享 CDT 中指定约束 | 前两者已公开；混合输入不验证外环与孔关系，后两者未公开 |
 | PLS-PRIORITY | PLS-COST-DIST / PLS-COST-SCALED / PLS-COST-HYBRID | 原生平方距离与两种考虑邻近约束的缩放代价 | 仅平方距离已公开 |
-| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 容差停止已公开；[Draft #39](https://github.com/SindreYang/sindre_cgal/pull/39) `0142978` 新增全网顶点目标，与原容差任一先到即停止；8 项新增，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214650581) 待验；比例未公开 |
+| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 容差停止已公开；[Draft #39](https://github.com/SindreYang/sindre_cgal/pull/39) `0142978` 新增全网顶点目标，与原容差任一先到即停止；隔离 Linux CPython 3.12 精确编译加载 19/19（8 新＋11 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214650581) 待验；比例未公开 |
 | PLS-STATE | PLS-HISTORY | 原生保留被移除点供同一对象后续简化，当前封装每次重建 | 未公开 |
 
 ## 连续 Fréchet 距离
