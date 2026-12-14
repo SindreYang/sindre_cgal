@@ -66,3 +66,69 @@ def test_nonuniform_samples_reproduce_affine_channels():
     base = np.array([.25, 3., -.5])
     result = NaturalNeighborInterpolator2D(sites).interpolate(queries, sites @ coeffs + base)
     np.testing.assert_allclose(result, queries @ coeffs + base, atol=2e-14, rtol=0)
+
+
+def quadratic_samples(xy):
+    x, y = np.asarray(xy).T
+    return 3 + 2*x - y + 4*x*x + 3*x*y - 2*y*y
+
+
+def quadratic_gradients(xy):
+    x, y = np.asarray(xy).T
+    return np.column_stack([2 + 8*x + 3*y, -1 + 3*x - 4*y])
+
+
+def test_quadratic_reproduces_polynomial_on_nonuniform_sites_and_boundary():
+    sites = np.vstack([SITES, [[.35, .51], [.62, .73], [.12, .26]]])[::-1]
+    interp = NaturalNeighborInterpolator2D(sites)
+    queries = [[.23, .73], [.55, .35], [0, .25], [.35, .51], [1, 1], [1.1, .2]]
+    values = quadratic_samples(sites)
+    gradients = quadratic_gradients(sites)
+    out = interp.interpolate(queries, values, method="quadratic", gradients=gradients)
+    np.testing.assert_allclose(out[:-1], quadratic_samples(queries[:-1]), rtol=0, atol=2e-14)
+    assert np.isnan(out[-1])
+    assert not np.allclose(interp.interpolate(queries[:2], values), out[:2])
+
+
+def test_quadratic_empty_batch_and_default_multichannel_unchanged():
+    interp = NaturalNeighborInterpolator2D(SITES)
+    values = quadratic_samples(SITES)
+    gradients = quadratic_gradients(SITES)
+    kw = {"method": "quadratic", "gradients": gradients}
+    assert interp.interpolate(np.empty((0, 2)), values, **kw).shape == (0,)
+    assert np.isnan(interp.interpolate([[2, 2], [0, -1]], values, **kw)).all()
+    channels = np.column_stack([values, -values])
+    queries = [[.5, .5], [0, .25]]
+    np.testing.assert_array_equal(
+        interp.interpolate(queries, channels), interp.interpolate(queries, channels, method="linear")
+    )
+    with pytest.raises(ValueError, match="finite"):
+        interp.interpolate([[np.inf, .5]], values, **kw)
+
+
+@pytest.mark.parametrize("values,options,error", [
+    (np.ones((4, 2)), {"method": "quadratic", "gradients": np.zeros((4, 2))}, "scalar site"),
+    (np.ones(3), {"method": "quadratic", "gradients": np.zeros((4, 2))}, "scalar site"),
+    ([1, 2, 3, np.nan], {"method": "quadratic", "gradients": np.zeros((4, 2))}, "scalar site"),
+    (np.ones(4), {"method": "quadratic"}, "site gradients"),
+    (np.ones(4), {"method": "quadratic", "gradients": np.zeros((4, 3))}, "site gradients"),
+    (np.ones(4), {"method": "quadratic", "gradients": np.zeros((3, 2))}, "site gradients"),
+    (np.ones(4), {"method": "quadratic", "gradients": np.full((4, 2), np.inf)}, "site gradients"),
+    (np.ones(4), {"gradients": np.zeros((4, 2))}, "only supported"),
+    (np.ones(4), {"method": "unknown"}, "Expected method"),
+])
+def test_interpolate_rejects_incompatible_quadratic_inputs(values, options, error):
+    with pytest.raises(ValueError, match=error):
+        NaturalNeighborInterpolator2D(SITES).interpolate([[.5, .5]], values, **options)
+
+
+def test_quadratic_matches_independent_cgal_6_2_1_reference():
+    sites = np.array([[0., 0.], [4., 0.], [4., 3.], [0., 3.], [1., 1.], [3., 2.]])
+    x, y = sites.T
+    values = 1 + 2*x - 3*y + 3*x*x + 2*x*y + 4*y*y
+    gradients = np.column_stack([2 + 6*x + 2*y, -3 + 2*x + 8*y])
+    queries = [[1.25, .75], [2, 1.5], [2, 0], [1, 1], [6, 1]]
+    interp = NaturalNeighborInterpolator2D(sites)
+    result = interp.interpolate(queries, values, method="quadratic", gradients=gradients)
+    # 原生 CGAL 6.2.1 单独执行得到的精确二进制有效结果。
+    np.testing.assert_array_equal(result, [10.0625, 27.5, 17., 9., np.nan])

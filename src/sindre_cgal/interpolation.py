@@ -25,9 +25,28 @@ class NaturalNeighborInterpolator2D:
         Q = np.asarray(queries, dtype=np.float64, order="C")
         return self._native.get_weights(Q)
 
-    def interpolate(self, queries, values):
-        """插值 (N,) 标量或 (N,K) 多通道值，凸包外结果为 NaN。"""
+    def interpolate(self, queries, values, *, method="linear", gradients=None):
+        """自然邻域插值，凸包外结果为 NaN，不做外推。
+
+        默认 linear 支持 (N,) 标量或 (N,K) 多通道值。
+        quadratic 调用 CGAL 二次插值，仅支持 (N,) 标量及同序 (N,2)
+        梯度 [df/dx, df/dy]。给定准确梯度可复现二次多项式，但不保证 C1 连续。
+        """
+        if not isinstance(method, str) or method not in ("linear", "quadratic"):
+            raise ValueError("Expected method 'linear' or 'quadratic'")
         values = np.asarray(values, dtype=np.float64)
+        if method == "quadratic":
+            if values.shape != (self._site_count,) or not np.isfinite(values).all():
+                raise ValueError("Quadratic interpolation requires finite scalar site values of shape (N,)")
+            if gradients is None:
+                raise ValueError("Quadratic interpolation requires site gradients of shape (N,2)")
+            gradients = np.asarray(gradients, dtype=np.float64, order="C")
+            if gradients.shape != (self._site_count, 2) or not np.isfinite(gradients).all():
+                raise ValueError("Expected finite site gradients of shape (N,2)")
+            Q = np.asarray(queries, dtype=np.float64, order="C")
+            return self._native.quadratic(Q, values[:, None], gradients)
+        if gradients is not None:
+            raise ValueError("gradients are only supported for quadratic interpolation")
         if values.ndim not in (1, 2) or len(values) != self._site_count or not np.isfinite(values).all():
             raise ValueError("Expected finite site values of shape (N,) or (N,K)")
         offsets, idx, weights = self.get_weights(queries)
