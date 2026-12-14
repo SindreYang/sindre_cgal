@@ -35,12 +35,15 @@ def get_polygon_properties(ring):
     return PolygonProperties(simple, convex, area if simple else None, orientation if simple else None)
 
 
-def classify_points_in_polygon(ring, queries):
+def classify_points_in_polygon(ring, queries, *, classification="bounded"):
     """对简单无孔闭环批量分类；原查询行序返回内 +1、边界 0、外 -1。
 
-    边界包含边和顶点；结果不受环绕序影响。共享 Polygon_2 精确
-    谓词，不用浮点容差扩大边界。不支持非简单环，不隐式修补输入。
+    默认 ``bounded`` 不受绕序影响。选择 ``oriented`` 时，逆时针环的
+    内部为正，顺时针环的外部为正，另一侧为负。两种模式对边和顶点
+    均返回 0，不用浮点容差扩大边界；非简单环不隐式修补。
     """
     from ._polygon_queries import classify
 
-    return classify(_xy(ring), _xy(queries))
+    if classification not in ("bounded", "oriented"):
+        raise ValueError("classification must be bounded or oriented")
+    return classify(_xy(ring), _xy(queries), oriented=classification == "oriented")
