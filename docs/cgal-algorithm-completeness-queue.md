@@ -68,7 +68,7 @@
 | Apollonius_graph_2 | P2 | 待审计 | — |
 | Voronoi_diagram_2 | P2 | 待审计 | — |
 | Mesh_2 | P1 | 部分核对 | 二维细化／Gabriel／Lloyd；见首批证据 |
-| Alpha_wrap_2 | P2 | 待审计 | — |
+| Alpha_wrap_2 | P2 | 部分核对 | [输入、参数与带孔输出](cgal-algorithm-completeness-first-pass.md#二维-alpha-包裹) |
 | Surface_mesher | P1 | 待审计 | — |
 | Skin_surface_3 | P2 | 待审计 | — |
 | SMDS_3 | P2 | 待审计 | — |

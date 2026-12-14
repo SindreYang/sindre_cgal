@@ -662,3 +662,23 @@
 - [#46](https://github.com/SindreYang/sindre_cgal/pull/46)：落主线 `dc9fbd9`，包含 #12、#16、#18、#20、#25、#28。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49247904611)各 2,253 项，[官方同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49247905209)各 81 项，合入树与验收树相同。
 
 - [#47](https://github.com/SindreYang/sindre_cgal/pull/47)：落主线 `3176953`，包含 #22/#27。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49258861635)各 2,284 项，[官方同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49258861749)各 81 项，合入树与已测树相同。
+
+## 二维 Alpha 包裹
+
+依据 [CGAL 6.2.1 公开重载](https://github.com/CGAL/cgal/blob/v6.2.1/Alpha_wrap_2/include/CGAL/alpha_wrap_2.h)、[本仓原生调用](../src/alpha_wrap_2.cpp)、[Python 包装](../src/sindre_cgal/alpha_wrapping.py) 和[既有测试](../tests/test_alpha_wrap_2.py)。八种原生输入重载仅三种直接公开；本轮只核对源码，未新增同输入对照或安装包验收。
+
+| 分组 | 模式 ID | 固定版公开模式 | 绑定与证据 |
+| --- | --- | --- | --- |
+| AW2 | AW2-01 | 点集 `(N,2)` | 直接原生绑定 |
+| AW2 | AW2-02 | 线段汤 `(N,2,2)` | 直接原生绑定 |
+| AW2 | AW2-03 | 三角形汤 `(N,3,2)` | 直接原生绑定；上游使用线段汤 oracle，非实体填充接口 |
+| AW2 | AW2-04 | 点与索引面的多边形汤 | 未公开索引重载；手工展开环边不等于相同输入合同 |
+| AW2 | AW2-05 | `Polygon_2` 单外环 | 未公开重载；可将闭环展开为线段 |
+| AW2 | AW2-06 | `Polygon_with_holes_2` 外环与孔 | 未公开重载；逐环展开不代表默认保孔 |
+| AW2 | AW2-07 | `MultipolygonWithHoles` 多区域输入 | 未公开；支持多区域输出并不等于支持此输入 |
+| AW2 | AW2-08 | `MultiLineString` 开/闭折线集合 | 未公开重载；可展开相邻线段，不自动闭合开线 |
+| AW2 | AW2-09 | 显式 `alpha` / `offset` | 直接公开，均为正长度 |
+| AW2 | AW2-10 | 省略 `offset` | 上游默认 `alpha/30`；Python 要求显式传值，不计为新算法 |
+| AW2 | AW2-11 | `cavity_points` 空腔种子 | `seed_points` 原生传入；包装层会拒绝无法保孔的结果 |
+| AW2 | AW2-12 | `geom_traits` 自定义 | C++ 类型扩展；绑定固定 kernel，不另做数组接口 |
+| AW2 | AW2-13 | 带孔多边形集合输出 | 公开为 `[[外环, 孔, ...], ...]`，外环逆时针、孔顺时针，不重复首点 |
