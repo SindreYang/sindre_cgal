@@ -273,6 +273,19 @@
 | PR2-MULTI | PR2-MULTI-EVEN-ODD / PR2-MULTI-NON-ZERO | [多区域及洞重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L102-L130)，奇偶以边界穿越翻转，不是面积阈值；固定版本的多区域非零绕数要求部件无自相交且绕向合法 | 先验奇偶带洞，多区域非零绕数未绑定 |
 | PR2-COVER | PR2-MULTI-UNION / PR2-MULTI-INTERSECTION | [覆盖标记及判定](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L133-L171)：个数 > 0 或等于部件总数；源码未提供容差面积阈值 | 暂不绑定，不能把未验证的自交部件交给覆盖规则 |
 
+## 三维曲面细分
+
+证据：[固定原生 preset](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h)、[原生细分模板](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_hosts_3.h#L47-L270)、[项目 C++](../src/subdivision.cpp)、[Python 接口](../src/sindre_cgal/subdivision.py)及[测试](../tests/test_subdivision.py)。上游部分面积／体积旧测试用同一已细分网格算两次，不当作独立原始几何对照。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SUB3-PQQ | SUB3-PQQ-SMOOTH-POLYGON / SUB3-PQQ-MIXED-RINGS / SUB3-PQQ-LINEAR | [Catmull–Clark preset 与线性选项](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L94-L151)；现有原生平滑支持定长和混合多边形，零步复制；线性掩码保持旧点并插入角点平均及边中点，不承诺任意非平面或凹面的曲面不变 | 前两模式已公开；线性选项未公开，独立实现中 |
+| SUB3-PTQ | SUB3-PTQ-SMOOTH-TRI / SUB3-PTQ-LINEAR | [Loop preset 与线性选项](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L165-L225)要求三角输入；现有共享转换不够严格，不能盲扩 | 平滑已有；线性未公开 |
+| SUB3-DQQ | SUB3-DQQ-DOO-SABIN / SUB3-DQQ-OPEN-BOUNDARY | [原生 DQQ](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/internal/subdivision_hosts_impl_3.h#L272-L392)包含开口边界处理，[官方开口用例](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/test/Subdivision_method_3/test_Subdivision_method_3.cpp#L142-L155)；输出面长不固定 | 两项未公开，未来不能假设全三角或全四边 |
+| SUB3-SQRT3 | SUB3-SQRT3-TRI / SUB3-SQRT3-BORDER-PARITY | [原生 √3 preset](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L298-L345)有奇偶步边界行为，现状依赖同次多轮原生调用 | 三角入口已绑定；边界奇偶隐含，现有盒用例不覆盖，非独立无状态开关 |
+| SUB3-MASK | SUB3-PQQ-CUSTOM-MASK / SUB3-PTQ-CUSTOM-MASK / SUB3-DQQ-CUSTOM-MASK / SUB3-SQRT3-CUSTOM-MASK | [原生四种自定义掩码 host](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_hosts_3.h#L47-L270)与[官方自定 Loop 示例](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/examples/Subdivision_method_3/Customized_subdivision.cpp#L19-L114)，不同于固定线性掩码 | 未公开；不承诺 Python 回调可安全跨原生类型 |
+| SUB3-POINT-STORE | SUB3-EXTERNAL-POINT-MAP | [官方 √3 外部顶点映射用例](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/test/Subdivision_method_3/test_Subdivision_method_3.cpp#L188-L217)；当前 NumPy 输入复制到项目网格 | 未公开外部映射；与普通数组输入分开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
