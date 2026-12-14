@@ -586,3 +586,10 @@
 共享原生模块的 #34（定向侧）与 #41（默认二维凸包）直接三方合并会在新增函数与更改签名的邻行产生文本冲突；在独立 Linux 测试副本保留两边函数／导出后，确实构建并运行 33/33（21 旧＋5＋7）。未修改两草稿，不等同正式合并或双平台验收。
 
 每条分组内的多个模式 ID 需拆开做发行前证据追踪，不因共享测试文件而合并验收。状态仍为候选的项先做全库等价检查；优先扩已有入口，再评估选项及依赖。曲面形变见[独立证据](cgal-algorithm-completeness-deformation.md)。
+
+## 已合入的组合验收
+
+- [#44](https://github.com/SindreYang/sindre_cgal/pull/44)：落主线 `65ebaba`，包含 #9、#10、#23、#26、#29、#40、#42、#43。CPython 3.12 的 [Linux 安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49237379179/job/151475515672)与 [Windows 安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49237379179/job/151475515744)各 2,098 项通过。
+- [#45](https://github.com/SindreYang/sindre_cgal/pull/45)：落主线 `045976e3`，包含 #32、#33、#34、#35、#36、#37、#38、#39、#41。CPython 3.12 的 [Linux 安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49238747467/job/151479987930)与 [Windows 安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49238747467/job/151479987919)各 2,171 项通过。
+
+两次合入的 Git 树均与组合测试树相同。以上测试是轮包回归，不代表覆盖上游所有算法，也不改变审计模式计数。
