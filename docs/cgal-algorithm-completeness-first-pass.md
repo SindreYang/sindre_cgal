@@ -725,3 +725,5 @@
 | CSP2 | CSP2-DIRECTED / CSP2-EXACT-FAN | 有向构图、代数精确扇区 | 未公开。有向选择不能从无向边集合还原；当前 EPICK 的精确谓词不等于代数精确构造。 |
 | CSP2 | CSP2-BOUNDARIES-INEXACT / CSP2-BOUNDARIES-EXACT | 独立扇区边界计算：近似／精确 | 上游分别有计算策略，未公开为独立数组入口。 |
 | CSP2 | CSP2-PLOT-EXPORT | gnuplot 输出辅助 | 显示用途，按范围排除；不当成待接算法。 |
+
+- [#49](https://github.com/SindreYang/sindre_cgal/pull/49)：落主线 `c68baeb`，包含 #21/#24 点云 Poisson 采样与离群点移除。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49303877861)各 2,333 项；已核实合入树与已测树相同。#24 原头已经是主线祖先，原 PR 仍指向功能分支。
