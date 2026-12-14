@@ -38,12 +38,14 @@ def split_segments_at_intersections(segments, *, keep_overlaps=False):
     return _segment_sweep.split(_pairs(segments), keep_overlaps).reshape(-1, 2, 2)
 
 
-def snap_round_segments(segments, pixel_size, *, iterated=True):
+def snap_round_segments(segments, pixel_size, *, iterated=True, integer_grid=False):
     """将每条线段变为穿过像素中心的折线，列表顺序与输入线段一致。
 
     默认迭代像素舍入，iterated=False 使用普通像素舍入。像素边长使用
-    原坐标单位。完全落入同一像素的线段返回单点而不是丢弃。
+    原坐标单位。integer_grid=True 返回 int64 像素格索引 (i, j)，
+    对应物理坐标 ((i + 0.5) * pixel_size, (j + 0.5) * pixel_size)。完全落入同一像素的线段返回单点而不是丢弃。
     """
     from sindre_cgal import _snap_rounding
 
-    return _snap_rounding.snap(_pairs(segments), pixel_size, iterated)
+    paths = _snap_rounding.snap(_pairs(segments), pixel_size, iterated, integer_grid)
+    return [path.astype(np.int64) for path in paths] if integer_grid else paths
