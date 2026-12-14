@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：72 包已有逐项证据：69 包部分核对，3/123 完成范围核对，51 包待审计；台账记录 981 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
+- 当前：75 包已有逐项证据：72 包部分核对，3/123 完成范围核对，48 包待审计；台账记录 1024 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -53,20 +53,20 @@
 | TDS_2 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#二维三角剖分拓扑数据结构) |
 | Triangulation_on_sphere_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Periodic_2_triangulation_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
-| Hyperbolic_triangulation_2 | P1 | 待审计 | — |
+| Hyperbolic_triangulation_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Triangulation_on_hyperbolic_surface_2 | P1 | 待审计 | — |
 | Periodic_4_hyperbolic_triangulation_2 | P1 | 待审计 | — |
 | Triangulation_3 | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维几何三角剖分) |
 | TDS_3 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维三角剖分拓扑数据结构) |
 | Constrained_triangulation_3 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Periodic_3_triangulation_3 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
-| Triangulation | P1 | 待审计 | — |
+| Triangulation | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Alpha_shapes_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Alpha_shapes_3 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Segment_Delaunay_graph_2 | P2 | 待审计 | — |
 | Segment_Delaunay_graph_Linf_2 | P2 | 待审计 | — |
 | Apollonius_graph_2 | P2 | 待审计 | — |
-| Voronoi_diagram_2 | P2 | 待审计 | — |
+| Voronoi_diagram_2 | P2 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Mesh_2 | P1 | 部分核对 | 二维细化／Gabriel／Lloyd；见首批证据 |
 | Alpha_wrap_2 | P2 | 部分核对 | [输入、参数与带孔输出](cgal-algorithm-completeness-first-pass.md#二维-alpha-包裹) |
 | Surface_mesher | P1 | 待审计 | — |

@@ -888,3 +888,41 @@
 | P3T-STATE | P3T-COVER / P3T-EDIT / P3T-LOCATE | 1/27 重覆盖控制、持久编辑和带偏移/分类的定位；内部覆盖处理不算公开 | 未公开 |
 | P3T-QUERY | P3T-NEAREST / P3T-SIDE / P3T-VALID | 最近普通点/功率点、球/功率球谓词、原生有效性检查；当前仅内部检查有效性 | 未公开 |
 | P3T-DUAL | P3T-DUAL-POINT / P3T-DUAL-LOWER | 原生周期外接/功率中心和低维对偶线段、面、多面体 | 未公开 |
+
+## 任意维三角剖分（Triangulation）
+
+证据：[官方指南与类合同](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation/doc/Triangulation)、[原生入口](../src/delaunay_nd.cpp)、[Python](../src/sindre_cgal/high_dimensional_geometry.py)、[测试](../tests/test_delaunay_nd.py)。仅源码核对。不重计普通 2D/3D 或远点剖分；远点算法内部用普通 Triangulation 建提升包络，不代表泛型普通剖分入口。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| TD-BUILD | TD-DELAUNAY-BUILD / TD-PLAIN-BUILD | 现用上游现代动态维数 Delaunay，一次性接收 4–8D 满秩数组；普通泛型 Triangulation 不直接公开 | Delaunay 已绑定；普通构建未公开 |
+| TD-OUTPUT | TD-DELAUNAY-CELLS / TD-DELAUNAY-ADJ / TD-DELAUNAY-HULL / TD-DELAUNAY-REP | 输出定向有限单元、对顶点对齐邻接、定向边界、重复行代表；数组序列化不是额外原生算法 | 已支持；现有测试含邻接互反与空外接球 |
+| TD-DIMENSION | TD-AFFINE-LOW-RANK / TD-RANGE-INFINITE | 上游支持当前维数小于环境维数及无限单元遍历；现入口拒低秩且邻接 -1 不等于遍历无限实体 | 未公开 |
+| TD-LOCATE | TD-LOCATE / TD-LOCATE-CLASS | 包含单元查询与顶点/面/胞体或凸包和仿射包外分类；提示重载不重复算 | 未公开 |
+| TD-MUTATE | TD-INSERT-LIVE / TD-INSERT-SIMPLEX / TD-INSERT-OUTSIDE / TD-INSERT-CAVITY / TD-DELAUNAY-REMOVE | 上游有状态插入、指定单纯形/凸包外/空腔插入及删除；内部构建不等价 | 未公开 |
+| TD-REGULAR | TD-REGULAR-BUILD / TD-REGULAR-INSERT / TD-REGULAR-STAR | 任意维带权功率剖分、动态插入和有条件星域插入；2D/3D 带权入口不计 | 未公开 |
+| TD-CHECK | TD-VALID | 独立原生结构有效性检查；普通满秩和空单元守卫不等价 | 未公开 |
+
+## 双曲平面 Delaunay（Hyperbolic_triangulation_2）
+
+证据：[官方类合同](https://github.com/CGAL/cgal/blob/v6.2.1/Hyperbolic_triangulation_2/doc/Hyperbolic_triangulation_2/CGAL/Hyperbolic_Delaunay_triangulation_2.h)、[原生](../src/hyperbolic_triangulation.cpp)、[Python](../src/sindre_cgal/hyperbolic_triangulation.py)、[测试](../tests/test_hyperbolic_triangulation.py)。不是周期 Bolza 剖分或双曲曲面群。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| HYP2-BUILD | HYP2-BUILD / HYP2-TRAITS | 原生精确圆核，输入是 Poincaré 开单位圆盘内有限二维点，重复选首行；无单位圆边界理想点或替代代数 traits 选项 | 构建已绑定；其他 traits 未公开 |
+| HYP2-OUTPUT | HYP2-FACES / HYP2-EDGES | 原生分类后返回面及测地边端点，边可没有关联面；端点索引不是实际几何弧 | 已绑定；原测含边界、退化及等距变换 |
+| HYP2-GEOMETRY | HYP2-GEODESIC / HYP2-LOCATE / HYP2-EDIT | 上游双曲线段/三角形构造、分类定位和动态增删；数组批量剖分不等价 | 未公开 |
+| HYP2-DUAL | HYP2-VORONOI-VERTEX / HYP2-VORONOI-EDGE | 双曲 Voronoi 面中心及边几何，不等于欧氏对偶 | 未公开 |
+| HYP2-CHECK | HYP2-VALID | 原生持久剖分有效性查询区别于输入校验 | 未公开 |
+
+## 二维 Voronoi 适配器（Voronoi_diagram_2）
+
+证据：[官方指南](https://github.com/CGAL/cgal/blob/v6.2.1/Voronoi_diagram_2/doc/Voronoi_diagram_2/Voronoi_diagram_2.txt)、[官方头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Voronoi_diagram_2/include/CGAL/Voronoi_diagram_2.h)、[原生](../src/voronoi_2.cpp)、[Python](../src/sindre_cgal/voronoi_2.py)、[测试](../tests/test_voronoi_2.py)。仅源码核对；不以对偶图邻接代替 Voronoi 适配接口。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| VDA-SITES | VDA-POINT / VDA-REGULAR / VDA-APOLLONIUS / VDA-SEGMENT | 上游点站点、功率站点、加性带权及混合点线段适配；当前直接构造原生欧氏点 VoronoiDiagram2 | 点站点已绑定；其余未公开 |
+| VDA-POLICY | VDA-POLICY-CACHED / VDA-POLICY-UNCACHED / VDA-POLICY-IDENTITY | 当前固定原生缓存去退化策略，去除共圆零长边；无非缓存或保留退化选项 | 仅缓存策略已绑定 |
+| VDA-GEOMETRY | VDA-BOUNDED / VDA-UNBOUNDED / VDA-INCIDENCE | 返回带原站点索引的有限点/线段、射线、共线全直线及入射站点；不是完整半边结构 | 已绑定；原测含共圆、共线和有界单元 |
+| VDA-NAV | VDA-HALFEDGE / VDA-LOCATE | 原生点站点定位返回2/1/0维和等距站点，空输入 -1 为包装；未公开半边/面环游 | 定位已绑定；半边未公开 |
+| VDA-EDIT | VDA-MUTATION / VDA-ADAPT-EXISTING | 支持适当 traits/policy 时的动态编辑与现有对偶剖分适配；重复只读查询不等价 | 未公开 |
