@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增有序三维边界补片，无需原网格，输出原输入点索引，不增加顶点。
+
 - 尺度空间曲面重建增加原生二次 Jet 平滑选项；保留默认加权 PCA 和原始顶点行索引。
 - 新增二维多轮廓奇偶修复，支持带孔和相交分量；保留现有单环规则。
 
