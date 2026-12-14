@@ -121,7 +121,7 @@
 | Optimal_bounding_box | P1 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#三维定向包围盒) |
 | Interpolation | P1 | 部分核对 | 散点自然邻居／梯度插值；见首批证据 |
 | Barycentric_coordinates_2 | P2 | 部分核对 | [坐标公式、策略与求值](cgal-algorithm-completeness-first-pass.md#二维广义重心坐标) |
-| Barycentric_coordinates_3 | P2 | 待审计 | — |
+| Barycentric_coordinates_3 | P2 | 部分核对 | [策略、边界与求值](cgal-algorithm-completeness-first-pass.md#三维重心坐标) |
 | STL_Extension | P2 | 待审计 | — |
 | BGL | P2 | 待审计 | — |
 | Solver_interface | P2 | 待审计 | — |

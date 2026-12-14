@@ -682,3 +682,21 @@
 | AW2 | AW2-11 | `cavity_points` 空腔种子 | `seed_points` 原生传入；包装层会拒绝无法保孔的结果 |
 | AW2 | AW2-12 | `geom_traits` 自定义 | C++ 类型扩展；绑定固定 kernel，不另做数组接口 |
 | AW2 | AW2-13 | 带孔多边形集合输出 | 公开为 `[[外环, 孔, ...], ...]`，外环逆时针、孔顺时针，不重复首点 |
+
+## 三维重心坐标
+
+对照 [CGAL 6.2.1 文档与公开头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Barycentric_coordinates_3)、[本库 C++](../src/barycentric_coordinates_3.cpp)和 [Python 包装](../src/sindre_cgal/barycentric_coordinates_3.py)。本轮只核对源码，不新增对照或轮包验收。
+
+| 分组 | 模式 ID | 固定版公开模式 | 绑定与证据 |
+| --- | --- | --- | --- |
+| BC3 | BC3-TETRA | 四面体重心 | 已有原生入口，域内、边界与带符号域外坐标；输出 float64 |
+| BC3 | BC3-WACH-FAST | Wachspress 基础策略 | 已有原生入口，限凸三角面笼 |
+| BC3 | BC3-DH-FAST | 离散调和基础策略 | 已有原生入口，限凸三角面笼 |
+| BC3 | BC3-MV-FAST | 均值基础策略 | 已有原生入口，含非凸笼；延伸平面奇异输入受限 |
+| BC3 | BC3-WACH-EDGE | Wachspress 边界策略 | 原生 FAST_WITH_EDGE_CASES 的近共面投影未公开 |
+| BC3 | BC3-DH-EDGE | 离散调和边界策略 | 同上；包装层精确命中面分类不等于近共面策略 |
+| BC3 | BC3-MV-EDGE | 均值边界策略 | 同上；固定版无独立三维 PRECISE 策略 |
+| BC3 | BC3-BOUNDARY | 独立边界查询 | 上游独立入口返回分类并写权重；包装内部边界路径不是同一 API |
+| BC3 | BC3-EXTERIOR | 多面体笼域外求值 | 上游示例展示离散调和域外；Python 多面体笼域外返回 NaN，区别四面体 |
+| BC3 | BC3-REUSABLE | 可复用笼求值器 | 绑定在单次批量调用内复用，不公开持久对象；独立自由函数不重复计入 |
+| BC3 | BC3-TRAITS | 几何 traits／点属性映射 | C++ 类型扩展；数组入口固定 kernel，不作为独立算法 |
