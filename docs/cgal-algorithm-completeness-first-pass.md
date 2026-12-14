@@ -806,3 +806,44 @@
 | TRI3 | TRI3-DEL-DUAL-CELL / TRI3-DEL-DUAL-FACET / TRI3-DEL-PARALLEL | 对偶胞元中心、对偶面几何、并行编辑 | 未暴露；对偶面不是单独查询中心。 |
 | TRI3 | TRI3-REG-BUILD / TRI3-REG-HIDDEN / TRI3-REG-UPDATE / TRI3-REG-NEAREST / TRI3-REG-POWERSIDE / TRI3-REG-CONFLICT | 非周期带权剖分、隐藏点、增删、幂最近点与侧判定、冲突区 | 未发现专用公开接口；不同于周期带权剖分。 |
 | TRI3 | TRI3-REG-DUAL-CELL / TRI3-REG-DUAL-FACET / TRI3-REG-PARALLEL | 带权对偶胞元／面输出及并行编辑 | 未公开；重载及结构类型不重复计。 |
+
+## 二维 Alpha 形状（Alpha_shapes_2）
+
+证据：[官方类合同](https://github.com/CGAL/cgal/blob/v6.2.1/Alpha_shapes_2/doc/Alpha_shapes_2/CGAL/Alpha_shape_2.h)、[官方指南](https://github.com/CGAL/cgal/blob/v6.2.1/Alpha_shapes_2/doc/Alpha_shapes_2/Alpha_shapes_2.txt)、[Python](../src/sindre_cgal/alpha_shape.py)、[原生查询](../src/alpha_shape_2_common.h)、[Delaunay](../src/alpha_shape_2.cpp)、[带权 Regular](../src/weighted_alpha_shape_2.cpp)、[无权测试](../tests/test_alpha_shape_2.py)、[带权测试](../tests/test_weighted_alpha_shape_2.py)。仅源码核对；不等价于 Alpha Wrap，也不宣称新轮包或上游对照。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| AS2-BUILD | AS2-BUILD-DELAUNAY / AS2-BUILD-REGULAR | Nx2 有限唯一点构建二维 Delaunay 或带权 Regular，结果保留原输入行号 | 已绑定；原测含带权极限及隐藏行 |
+| AS2-BUILD | AS2-BUILD-TRIANGULATION / AS2-REBUILD | 上游接受已有剖分或用 make_alpha_shape 替换整个族；本库内部构建不算独立公开入口。非增量插删 | 未公开 |
+| AS2-MODE | AS2-MODE-GENERAL / AS2-MODE-REGULARIZED / AS2-SET-ALPHA | 同一剖分可重复给定非负 alpha 查询；GENERAL 保留奇异边和孤立可见点，正规化去除它们 | 已绑定；原测含 alpha=0 和切换模式 |
+| AS2-OUTPUT | AS2-OUTPUT-COMPLEX / AS2-VISIBLE-HIDDEN | 面、普通/奇异无向边、孤立可见点；隐藏带权行可单独获取，不能与孤立点混淆 | 已绑定；隐藏行由可见索引补集确定 |
+| AS2-SPECTRUM | AS2-SPECTRUM / AS2-SPECTRUM-SEARCH | 临界谱转 float64、修正带权移位后过滤负值；未直接公开 CGAL 精确 find/lower/upper 查找 | 谱已绑定；原生查找缺口 |
+| AS2-CLASSIFY | AS2-CLASSIFY-POINT / AS2-CLASSIFY-FACE / AS2-CLASSIFY-EDGE / AS2-CLASSIFY-VERTEX | 上游四类状态谓词独立使用；构造输出时内部分类不代表 Python 公开四类标签 | 未公开 |
+| AS2-ANALYSIS | AS2-SOLID-COMPONENTS / AS2-OPTIMAL-ALPHA | 实体连通分量计数，以及满足正规化包含和分量目标的临界 alpha；非普通图连通或枚举结果的别名 | 未公开 |
+| AS2-PERIODIC | AS2-PERIODIC | 上游指南支持周期剖分；本库普通欧氏坐标不具周期语义 | 未公开 |
+
+## 三维 Alpha 形状（Alpha_shapes_3）
+
+证据：[官方指南和类合同](https://github.com/CGAL/cgal/tree/v6.2.1/Alpha_shapes_3/doc/Alpha_shapes_3)、[无权原生](../src/alpha_shape_3.cpp)、[带权原生](../src/weighted_alpha_shape_3.cpp)、[查询](../src/alpha_shape_3_common.h)、[Python](../src/sindre_cgal/alpha_shape.py)、[无权测试](../tests/test_alpha_shape_3.py)、[带权测试](../tests/test_weighted_alpha_shape_3.py)。仅源码与已有测试核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| AS3-FAMILY | AS3-FAMILY-UNWEIGHTED / AS3-FAMILY-WEIGHTED | Delaunay 或 Regular 原生形状族；带权 alpha 是有符号功率阈值，隐藏输入行号保留 | 已绑定 |
+| AS3-MODE | AS3-GENERAL / AS3-REGULARIZED | 一般模式可返回奇异面/边/点；正规化输出用 GENERAL 的分类过滤，不等于切换原生对象模式 | 已支持输出语义 |
+| AS3-SPECTRUM | AS3-SPECTRUM / AS3-EXACT-ALPHA | 有序原生临界值迭代器转 float64；EPIK 默认模板不提供精确事件比较选项 | 谱已绑定；精确比较未公开 |
+| AS3-CLASSIFY | AS3-ENTITY-CLASSIFY / AS3-POINT-CLASSIFY | 原生内部四类单纯形分类被用于输出内部四面体和边界，但用户不能任意查询完整分类；无独立点分类 | 未公开 |
+| AS3-ANALYZE | AS3-COMPONENT-COUNT / AS3-OPTIMAL-ALPHA | 原生实体分量数及最优 alpha；多个分量测试不等于分量查询功能 | 未公开 |
+| AS3-FIXED | AS3-FIXED-UNWEIGHTED / AS3-FIXED-WEIGHTED / AS3-FIXED-DYNAMIC | 上游 Fixed_alpha_shape_3 是只用谓词的固定 alpha 正规化及点位编辑；一次 get_shape 仍用族，不是独立 Fixed 类 | 未公开 |
+
+## 球面 Delaunay 剖分（Triangulation_on_sphere_2）
+
+证据：[官方指南及头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_on_sphere_2)、[原生](../src/spherical_triangulation.cpp)、[Python](../src/sindre_cgal/point_geometry.py)、[测试](../tests/test_spherical_triangulation.py)。不把球面与平面 Voronoi 或三维 Delaunay 混同；序列化和显示不是新增算法目标。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SPHT-BUILD | SPHT-PROJECT / SPHT-DIRECT | 已有径向投影构建，可设中心/半径并返回投影点与原面行号；上游直接球面 traits 是不同输入合同 | 投影已绑定；直接 traits 未公开 |
+| SPHT-FACES | SPHT-SOLID / SPHT-GHOST | 实面、半球 ghost 面分别输出；原测试含偏移缩放八面体、半球帽和 Euler 检查 | 已绑定 |
+| SPHT-TOPOLOGY | SPHT-TOPOLOGY / SPHT-LOCATE | 原生边类型、邻接与维数查询、定位分类及局部索引；当前低维输入拒绝，面数组组合不是有状态拓扑 | 未公开 |
+| SPHT-EDIT | SPHT-INSERT / SPHT-REMOVE | 上游有状态插入及删除，原生批量插入可空间排序；包装内部插入不等于公开编辑 | 未公开 |
+| SPHT-DUAL | SPHT-DUAL-CHORD / SPHT-DUAL-ARC | 上游 Voronoi 对偶含三维弦段与球面圆弧，两种几何不可互代 | 未公开 |
+| SPHT-QUERY | SPHT-PRIMAL-ARC / SPHT-VALID | 原生原边圆弧及独立 is_valid；面数组推得弦端点和内部校验都不算这两项公开能力 | 未公开 |
