@@ -1,6 +1,11 @@
 // CGAL Polygon_2 的精确二维闭环诊断及有界侧分类。
 #include "planar_polygons.h"
+#include <CGAL/convex_hull_2.h>
+#include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <map>
+#include <vector>
 #include <limits>
 #include <stdexcept>
 #include <tuple>
@@ -24,6 +29,28 @@ auto properties(const Matrix& ring_rows)
     return std::make_tuple(true,ring.is_convex(),area,winding);
 }
 
+Eigen::Matrix<Eigen::Index,Eigen::Dynamic,1> hull_indices(const Matrix& rows)
+{
+    if (rows.cols()!=2 || !rows.allFinite())
+        throw std::invalid_argument("Expected finite (N,2) coordinate rows");
+    using Point=Kernel::Point_2;
+    const auto less=Kernel().less_xy_2_object();
+    std::map<Point,Eigen::Index,Kernel::Less_xy_2> first_index(less);
+    for (Eigen::Index i=0;i<rows.rows();++i)
+        first_index.try_emplace(Point(rows(i,0),rows(i,1)),i);
+    std::vector<Point> points,hull;
+    points.reserve(first_index.size());
+    for (const auto& row : first_index)
+        points.push_back(row.first);
+    CGAL::convex_hull_2(points.begin(),points.end(),std::back_inserter(hull));
+    if (!hull.empty())
+        std::rotate(hull.begin(),std::min_element(hull.begin(),hull.end(),less),hull.end());
+    Eigen::Matrix<Eigen::Index,Eigen::Dynamic,1> output(hull.size());
+    for (std::size_t i=0;i<hull.size();++i)
+        output(i)=first_index.at(hull[i]);
+    return output;
+}
+
 Eigen::VectorXi classify(const Matrix& ring_rows,const Matrix& query)
 {
     if (query.cols()!=2 || !query.allFinite())
@@ -41,6 +68,7 @@ Eigen::VectorXi classify(const Matrix& ring_rows,const Matrix& query)
 }
 NB_MODULE(_polygon_queries,m)
 {
+    m.def("hull_indices",&hull_indices,nb::call_guard<nb::gil_scoped_release>());
     m.def("properties",&properties,nb::call_guard<nb::gil_scoped_release>());
     m.def("classify",&classify,nb::call_guard<nb::gil_scoped_release>());
 }

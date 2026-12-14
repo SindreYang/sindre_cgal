@@ -6,6 +6,7 @@ import pytest
 from sindre_cgal.polygon_queries import (
     PolygonProperties,
     classify_points_in_polygon,
+    get_convex_hull_indices_2,
     get_polygon_properties,
 )
 
@@ -80,3 +81,23 @@ def test_unrepresentable_area_is_not_silently_zero_or_inf(scale):
         get_polygon_properties(SQUARE*scale)
     # 侧分类使用精确谓词，不受面积不能转成普通 float64 的影响。
     np.testing.assert_array_equal(classify_points_in_polygon(SQUARE*scale,[[scale,scale]]),[1])
+
+
+def test_hull_source_ids_and_ccw_order():
+    points = [[1, 1], [2, 0], [0, 0], [2, 3], [1, 0], [0, 3], [0, 0]]
+    np.testing.assert_array_equal(get_convex_hull_indices_2(points), [2, 1, 3, 5])
+
+
+@pytest.mark.parametrize("points, expected", [
+    (np.empty((0, 2)), []),
+    ([[1, 2], [1, 2]], [0]),
+    ([[2, 4], [0, 0], [1, 2], [0, 0]], [1, 0]),
+])
+def test_hull_degenerate(points, expected):
+    np.testing.assert_array_equal(get_convex_hull_indices_2(points), expected)
+
+
+@pytest.mark.parametrize("points", [[[1, 2, 3]], [[0, np.nan]], [[0, 1j]]])
+def test_hull_rejects_invalid_points(points):
+    with pytest.raises(ValueError):
+        get_convex_hull_indices_2(points)

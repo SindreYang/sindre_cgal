@@ -44,3 +44,15 @@ def classify_points_in_polygon(ring, queries):
     from ._polygon_queries import classify
 
     return classify(_xy(ring), _xy(queries))
+
+
+def get_convex_hull_indices_2(points):
+    """返回二维点集凸包的原始行号，从字典序最小点逆时针排列。
+
+    输入为有限实数 (N,2)，转 float64 后由 CGAL 精确判定。重复点
+    取第一次出现的行号；不重复首点，不保留边上的非极点。空输入
+    返回空数组，同点集返回一项，共线集只返回两端行号。
+    """
+    from ._polygon_queries import hull_indices
+
+    return hull_indices(_xy(points))
