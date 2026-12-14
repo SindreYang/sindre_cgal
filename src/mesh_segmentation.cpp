@@ -5,6 +5,7 @@
 #include <cmath>
 #include <numbers>
 #include <stdexcept>
+#include <unordered_set>
 
 namespace {
 using namespace mesh_query;
@@ -49,6 +50,20 @@ segment(VRef v, FRef f, VRef scores, int clusters, double smoothing, bool output
     }
     if (!std::isfinite(smoothing) || smoothing < 0.0 || smoothing > 1.0) {
         throw std::invalid_argument("smoothing must be between 0 and 1");
+    }
+    if (clusters > 1) {
+        // CGAL 6.2.1 seeds K-means++ after log-normalizing the scores.
+        // Distinct raw scores can round to the same value in that transform.
+        constexpr double alpha = 5.0;
+        const double log_scale = std::log(alpha + 1.0);
+        const auto requested_clusters = static_cast<std::size_t>(clusters);
+        std::unordered_set<double> effective_scores;
+        for (Eigen::Index i = 0; i < scores.rows() && effective_scores.size() < requested_clusters; ++i) {
+            effective_scores.insert(std::log(scores(i, 0) * alpha + 1.0) / log_scale);
+        }
+        if (effective_scores.size() < requested_clusters) {
+            throw std::invalid_argument("clusters cannot exceed the number of distinct effective scores");
+        }
     }
     auto mesh = make_query_mesh(v, f);
     auto values = mesh.add_property_map<Mesh::Face_index, double>("f:sdf", 0.0).first;

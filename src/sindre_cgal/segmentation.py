@@ -25,6 +25,7 @@ def segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26, output_clu
     默认返回连通分区，数量不一定等于 clusters；同一聚类的各连通区域分别编号。
     output_cluster_ids=True 时返回 CGAL 的聚类标签和请求的聚类数量，
     不按连通性拆分。同一标签可跨多个连通区域，也可能有未使用的标签。
+    clusters 超出 CGAL 对数归一化后可区分的分数数量时，抛出 ValueError。
     """
     vertices, faces = _query_mesh_arrays(mesh)
     if clusters is None:

@@ -1,3 +1,7 @@
+import subprocess
+import sys
+import textwrap
+
 import numpy as np
 import pytest
 
@@ -72,3 +76,46 @@ def test_native_segment_retains_five_argument_entry_point():
     explicit_labels, explicit_count = _mesh_segmentation.segment(vertices, faces, scores, 2, .26, False)
     np.testing.assert_array_equal(labels, explicit_labels)
     assert count == explicit_count
+
+
+def test_insufficient_effective_scores_fail_without_hanging():
+    # Run in a separate interpreter to keep regression failures time-bounded.
+    program = """
+        import numpy as np
+        from sindre_cgal import _mesh_segmentation
+        from sindre_cgal._mesh_query import _query_mesh_arrays
+        from sindre_cgal.segmentation import segment_mesh
+
+        vertices, faces = _query_mesh_arrays(([[0,0,0],[2,0,0],[0,2,0],[0,0,2]], [[0,2,1],[0,1,3],[0,3,2],[1,2,3]]))
+        tiny = np.nextafter(0., 1.)
+        cases = [([0.] * 4, 2), ([.5] * 4, 2), ([0., 0., 1., 1.], 3),
+                 ([0., tiny, 0., tiny], 2)]
+        for scores, clusters in cases:
+            for output_cluster_ids in (False, True):
+                calls = (
+                    lambda: segment_mesh((vertices, faces), scores=scores, clusters=clusters,
+                                         output_cluster_ids=output_cluster_ids),
+                    lambda: _mesh_segmentation.segment(vertices, faces, np.array(scores)[:, None],
+                                                        clusters, .26, output_cluster_ids),
+                )
+                for call in calls:
+                    try:
+                        call()
+                    except ValueError as exc:
+                        if "distinct effective scores" not in str(exc):
+                            raise
+                    else:
+                        raise AssertionError((scores, clusters, output_cluster_ids))
+    """
+    result = subprocess.run(
+        [sys.executable, "-c", textwrap.dedent(program)],
+        check=False, text=True, capture_output=True, timeout=15,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("clusters,scores", [(1, [.5] * 4), (2, [0., 0., 1., 1.])])
+def test_exactly_enough_distinct_effective_scores_are_accepted(clusters, scores):
+    labels, count = segment_mesh((V, F), scores=scores, clusters=clusters, output_cluster_ids=True)
+    assert count == clusters
+    assert labels.shape == (4,) and np.all((labels >= 0) & (labels < count))
