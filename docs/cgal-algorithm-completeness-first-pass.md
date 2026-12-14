@@ -344,7 +344,7 @@
 | INTP-NATURAL | INTP-NN-RAW / INTP-NN-HULL / INTP-NN-OUTSIDE | EPECK 二维 Delaunay 自然邻居，按查询返回 CSR、权重及原站点行；支持站点/凸包边，外部 CSR 空、插值 NaN、不外推 | 已直接使用原生邻域，权重输出为归一化 float64 |
 | INTP-WEIGHTED | INTP-RN-POWER | 加权站点 power 几何和隐藏站点，不等于无权自然邻居 | 未公开 |
 | INTP-SURFACE | INTP-SURF-NN / INTP-SURF-NEIGHBORS | 曲面采样的切平面 Voronoi 截面，既可求权重也可只求邻居 | 未公开 |
-| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) Linux x64 CPython 3.12 安装后通过 2,048 项（含 12 项新增），Windows 待验；隔离 Linux CPython 3.12 精确编译并加载，22 项通过（12 新＋10 旧）；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
+| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) Linux/Windows x64 CPython 3.12 安装后各通过 2,048 项（含 12 项新增）；隔离 Linux CPython 3.12 精确编译并加载，22 项通过（12 新＋10 旧）；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
 | INTP-GRAD | INTP-GRADIENT-NN / INTP-GRADIENT-RN | 无权及规则邻居的 Sibson 梯度拟合 | 未公开 |
 
 ## 简单多边形（Polygon）
@@ -366,7 +366,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | BC2-FORMULA | BC2-MVC / BC2-WACHSPRESS / BC2-DISCRETE-HARMONIC | 归一化的均值、Wachspress、离散调和；MVC 可用简单凹环，另两个要求严格凸，反绕向恢复原顶点列 | 已公开，现有回归 |
-| BC2-POLICY | BC2-PRECISE-EDGE / BC2-FAST-EDGE / BC2-PRECISE-UNCHECKED / BC2-FAST-UNCHECKED | 现入口固定 PRECISE_WITH_EDGE_CASES；线性快速策略在贴边点不与精确策略等价，无边界检查策略为不同前置条件 | 精确带边界公开，其他未公开 |
+| BC2-POLICY | BC2-PRECISE-EDGE / BC2-FAST-EDGE / BC2-PRECISE-UNCHECKED / BC2-FAST-UNCHECKED | 现入口固定 PRECISE_WITH_EDGE_CASES；线性快速策略在贴边点不与精确策略等价，无边界检查策略为不同前置条件 | 精确带边界已公开；[Draft #35](https://github.com/SindreYang/sindre_cgal/pull/35) `2fabc258` 增加原生 `policy='fast'`、默认不变，隔离 Linux 精确编译加载 18/18（7 新＋11 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49207982116) 两平台待验；无检查模式仍未公开 |
 | BC2-EVAL | BC2-RAW-WEIGHTS / BC2-EXTERIOR | 原生未归一化权重及部分公式的有符号外推各有独立合同；边界归一化有特殊语义，本库外点统一 NaN | 未公开，不改变 NaN 默认 |
 | BC2-STANDALONE | BC2-SEGMENT / BC2-TRIANGLE / BC2-BOUNDARY | 原生线段、三角形和专用边界入口；线段与三角形可有符号外推，不能由已有多边形批量接口宣称支持 | 未公开 |
 | BC2-HARMONIC | BC2-DELAUNAY-DOMAIN / BC2-HARMONIC-POINT / BC2-HARMONIC-INDEX / BC2-HARMONIC-ALL | 约束网格域及有限元调和坐标，分别查域内位置、节点、所有节点；不是 Discrete_harmonic | 未公开 |
@@ -379,7 +379,7 @@
 |---|---|---|---|
 | PAR-SOLVE | PAR-Y-MONO / PAR-CONVEX-HM / PAR-CONVEX-GREENE / PAR-CONVEX-OPT | y 单调、Hertel–Mehlhorn 近似凸、Greene 近似凸、最优凸分解；默认近似凸；现测两种输入绕向 | 全部已公开，不重复封装 |
 | PAR-CHECK | PAR-CHECK-GENERAL / PAR-CHECK-CONVEX / PAR-CHECK-Y-MONO | 上游验证调用者提供的分片；本库只用普通验证检查自己的算法输出 | 独立验证未公开 |
-| PAR-PREDICATE | PAR-IS-Y-MONO | 直接判断单环是否 y 单调，无须分区再推断 | 未公开 |
+| PAR-PREDICATE | PAR-IS-Y-MONO | 直接判断单环是否 y 单调，无须分区再推断 | [Draft #36](https://github.com/SindreYang/sindre_cgal/pull/36) `f8c260b` 新增，不改既有分区；固定 CGAL C++ EPECK 同输入凹口 0／1 与 Python 一致，隔离 Linux 精确编译加载 19/19（7 新＋12 旧）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208063453) 两平台待验 |
 
 ## 二维可见域
 
@@ -387,7 +387,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开，另外两项未公开 |
+| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开；[Draft #37](https://github.com/SindreYang/sindre_cgal/pull/37) `ceb44b7` 新增另外两种原生策略，默认、正则化及原 CCW 单环不变；GCC C++20 固定版语法已过，新增 14 项，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49208094339) 两平台待验 |
 | VIS-QUERY | VIS-INTERIOR / VIS-EDGE / VIS-VERTEX | 面内、边内部、普通顶点由合法境内半边确定查询侧，现有用例含外界及孔边界 | 已公开 |
 | VIS-CONTRACT | VIS-NEEDLES / VIS-SECTOR / VIS-REUSE | 非正则化结果可含低维分支；多重关连顶点需选入射半边扇区；可保留原生求解器多次查询，而本库每次重建 | 未公开；不能伪装为现有 CCW 单环返回 |
 
