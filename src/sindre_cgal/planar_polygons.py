@@ -56,6 +56,17 @@ def minkowski_sum(left, right):
     return _arrays(_minkowski_2.sum(_regions([left])[0], _regions([right])[0]))
 
 
+def is_y_monotone_polygon(ring):
+    """判断简单无孔二维环是否对 y 轴单调，返回布尔值。
+
+    顺逆时针均可，允许重复首尾和相邻重复点。使用 CGAL 精确谓词，
+    不添加容差或改变输入。非简单、退化或含非有限坐标的环抛 ValueError。
+    """
+    from sindre_cgal import _polygon_partition
+
+    return _polygon_partition.is_y_monotone(_ring(ring))
+
+
 def partition_polygon(ring, *, method="convex"):
     """把无孔简单环分成凸片或 y 单调片，返回各片的原始顶点行号。
 
