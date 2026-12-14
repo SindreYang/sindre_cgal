@@ -727,3 +727,29 @@
 | CSP2 | CSP2-PLOT-EXPORT | gnuplot 输出辅助 | 显示用途，按范围排除；不当成待接算法。 |
 
 - [#49](https://github.com/SindreYang/sindre_cgal/pull/49)：落主线 `c68baeb`，包含 #21/#24 点云 Poisson 采样与离群点移除。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49303877861)各 2,333 项；已核实合入树与已测树相同。#24 原头已经是主线祖先，原 PR 仍指向功能分支。
+
+## 随机几何与规则点生成
+
+[CGAL 6.2.1 官方文档及头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Generator)；[原生](../src/simplex_sampling.cpp)及[用例](../tests/test_simplex_sampling.py)。本次只核对源码，不声明新生产轮包或 C++ 同输入验证。
+
+| 分组 | 模式 ID | 固定版公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| GEN | GEN-TRI2 / GEN-TRI3 / GEN-TET3 | 二维三角形／三维三角形／四面体均匀取样 | 单单元参考形采样原生直接使用 CGAL，之后按重心坐标映射。 |
+| GEN | GEN-TRI-RANGE2 / GEN-TRI-RANGE3 / GEN-MESH2-IN / GEN-MESH3-SURF / GEN-TET-MESH-IN | 三角形范围、二维网格域、三维表面及四面体网格体积 | 现有索引数组接口按面积或体积做加权分派，并返回原单元编号；不宣称原生迭代器或网格域谓词同合同。 |
+| GEN | GEN-TET-MESH-BOUNDARY / GEN-TRI-SOUP3 / GEN-GRAPH-EDGE3 / GEN-SEGMENT2 / GEN-SEGMENT3 | 体网格边界、三角形汤、图边、二维／三维线段随机取样 | 未单独公开；可手工将部分输入转换给现有取样，不计同输入原生能力。 |
+| GEN | GEN-DISC2 / GEN-CIRCLE2 / GEN-SQUARE2-IN / GEN-SQUARE2-BOUNDARY / GEN-CUBE3 / GEN-BALL3 / GEN-SPHERE3 / GEN-CUBED / GEN-BALLD / GEN-SPHERED | 二维、三维与任意维基本体／边界随机取样 | 未暴露；内部和表面分列，不能混用。 |
+| GEN | GEN-SEGMENT2-REGULAR / GEN-GRID2 / GEN-GRID3 / GEN-GRIDD | 线段规则取样、二维／三维／任意维规则格 | 未公开对应几何模式；迭代与批量同模式，不重复。 |
+| GEN | GEN-CONVEX-SET2 / GEN-SIMPLE-POLYGON2 / GEN-DISC-HULL2 / GEN-PERTURB2 / GEN-RANDOM-SELECTION / GEN-COLLINEAR2 | 凸点集、简单多边形、圆盘点集凸包、扰动、随机选择、共线点生成 | 均无专门公开；已有凸包算法不等于随机构造。 |
+| GEN | GEN-COMBINATION / GEN-RNG-STATE | 组合枚举、随机状态 | 组合枚举属支撑工具；已有每次显式固定 seed，未暴露持久生成器状态。随机矩形头文件暂只留候选、不纳入稳定模式计数。 |
+
+## 基础线性几何谓词与距离
+
+[CGAL 6.2.1 官方文档及头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Kernel_23)；[原生](../src/geometry_primitives.cpp)／[包装](../src/sindre_cgal/geometry_primitives.py)／[用例](../tests/test_geometry_primitives.py)。本次只核对源码，不声明新生产轮包或 C++ 同输入验证。
+
+| 分组 | 模式 ID | 固定版公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| K23 | K23-ORIENT-2 / K23-ORIENT-3 | 二维三点／三维四点定向 | 已有 EPECK 批量原生入口；精确符号针对传入的有限 float64 坐标。 |
+| K23 | K23-BOUNDED-CIRCLE / K23-BOUNDED-SPHERE | 外接圆／球的有界侧 | 已有原生入口，符号与顶点绕向无关，退化定义单元被拒绝。 |
+| K23 | K23-ORIENTED-CIRCLE / K23-ORIENTED-SPHERE | 外接圆／球的定向侧 | 上游独立原生谓词，批量入口未暴露。 |
+| K23 | K23-LINEAR-INTERSECT-TEST / K23-LINEAR-INTERSECT-CONSTRUCT | 线性基本体相交判定／构造 | 未发现通用接口；不把网格布尔及圆／球专用接口当作替代；具体类型对仍待复核。 |
+| K23 | K23-SQDIST-2 / K23-SQDIST-3 | 二维／三维基本体最小平方距离 | 未发现通用入口；网格和点集专门距离不等同，具体类型对仍待复核。 |

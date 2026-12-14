@@ -16,7 +16,7 @@
 | Algebraic_kernel_d | P1 | 待审计 | — |
 | Matrix_search | P2 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#矩阵搜索) |
 | QP_solver | P2 | 待审计 | — |
-| Kernel_23 | P1 | 待审计 | — |
+| Kernel_23 | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#基础线性几何谓词与距离) |
 | Kernel_d | P1 | 待审计 | — |
 | Circular_kernel_2 | P1 | 待审计 | — |
 | Circular_kernel_3 | P1 | 待审计 | — |
@@ -129,7 +129,7 @@
 | Weights | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#局部几何权重) |
 | Cone_spanners_2 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#二维锥图) |
 | Circulator | P2 | 待审计 | — |
-| Generator | P2 | 待审计 | — |
+| Generator | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#随机几何与规则点生成) |
 | Miscellany | P2 | 待审计 | — |
 | Stream_support | P2 | 待审计 | — |
 | GraphicsView | — | 排除 | 已确认不做显示 |
