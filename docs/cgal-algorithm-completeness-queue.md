@@ -41,7 +41,7 @@
 | Combinatorial_map | P2 | 待审计 | — |
 | Generalized_map | P2 | 待审计 | — |
 | Linear_cell_complex | P2 | 待审计 | — |
-| Nef_3 | P2 | 待审计 | — |
+| Nef_3 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维-nef 集合) |
 | Convex_decomposition_3 | P2 | 待审计 | — |
 | Minkowski_sum_3 | P2 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#三维-minkowski-和) |
 | Arrangement_on_surface_2 | P2 | 部分核对 | [二维排列首批证据](cgal-algorithm-completeness-first-pass.md#二维排列首批源码证据)，未穷举 |
@@ -50,7 +50,7 @@
 | Envelope_2 | P2 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#二维包络) |
 | Envelope_3 | P2 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#三维包络) |
 | Triangulation_2 | P1 | 部分核对 | [二维三角剖分首批证据](cgal-algorithm-completeness-first-pass.md#二维三角剖分)，未穷举 |
-| TDS_2 | P2 | 待审计 | — |
+| TDS_2 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#二维三角剖分拓扑数据结构) |
 | Triangulation_on_sphere_2 | P1 | 待审计 | — |
 | Periodic_2_triangulation_2 | P1 | 待审计 | — |
 | Hyperbolic_triangulation_2 | P1 | 待审计 | — |

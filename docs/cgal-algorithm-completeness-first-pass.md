@@ -755,3 +755,27 @@
 | K23 | K23-SQDIST-2 / K23-SQDIST-3 | 二维／三维基本体最小平方距离 | 未发现通用入口；网格和点集专门距离不等同，具体类型对仍待复核。 |
 
 - [#51](https://github.com/SindreYang/sindre_cgal/pull/51)：落主线 `8a4e88c`，合入 #14/#15 的平面细化与共面裁剪。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49318592098)各 2,345 项，[同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49318592044)各 84 项。安装包覆盖新增联合面积回归；84 项不是单独的新增裁剪 C++ 对照。合入树等于已测树。
+
+## 二维三角剖分拓扑数据结构
+
+依据 [CGAL 6.2.1 官方文档和头文件](https://github.com/CGAL/cgal/tree/v6.2.1/TDS_2)。[现有三角剖分包装](../src/sindre_cgal/triangulation.py)／[用例](../tests/test_triangulation.py)。现有数组接口创建或计算三角剖分，不是可编辑的持久拓扑或 C++ 句柄。 本轮仅源码核对，未新增安装包或独立 C++ 对照证据。
+
+| 分组 | 模式 ID | 上游公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| TDS2 | TDS2-DIM-COUNT / TDS2-RANGE / TDS2-MEMBERSHIP / TDS2-INCIDENCE / TDS2-MIRROR / TDS2-VALID | 维数与计数、实体范围、成员关系、邻接及度数、镜像索引、组合有效性 | 无直接 TDS 查询接口；其他网格邻接不自动算等价。 |
+| TDS2 | TDS2-FLIP / TDS2-INSERT-LOCAL / TDS2-DIM-EDIT / TDS2-REMOVE-DEG3 / TDS2-HOLE | 翻边、面／边插入、低维状态变化、删除三度顶点、冲突空腔更新 | 无可编辑的 TDS 接口；原生包含一维等低维特殊状态。 |
+| TDS2 | TDS2-ALLOCATE / TDS2-COPY / TDS2-SPLIT-JOIN / TDS2-DEG2 | 原始分配回收、带转换复制、拆分或收缩、二度顶点插入及逆操作 | 未直接暴露。低级分配不承诺维持有效拓扑；类型适配不是独立算法。 |
+
+## 三维 Nef 集合
+
+依据 [CGAL 6.2.1 官方文档和头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_3)。[原生](../src/spatial_nef.cpp)／[包装](../src/sindre_cgal/spatial_nef.py)／[用例](../tests/test_spatial_nef.py)。 本轮仅源码核对，未新增安装包或独立 C++ 对照证据。
+
+| 分组 | 模式 ID | 上游公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| N3 | N3-EMPTY / N3-COMPLETE / N3-HALFSPACE-OPEN / N3-HALFSPACE-CLOSED | 空集、全集、开／闭半空间 | 原生公开；扩展核包装将平面方向转换为公开 API 的正侧约定。 |
+| N3 | N3-INTERSECT / N3-UNION / N3-DIFFERENCE / N3-SYM-DIFF / N3-COMPLEMENT / N3-INTERIOR / N3-CLOSURE / N3-BOUNDARY / N3-REGULARIZE | 交、并、差、对称差、补、内部、闭包、边界、正规化 | 均已有原生入口；普通布尔不隐式正规化。 |
+| N3 | N3-LOCATION / N3-MEMBERSHIP | 定位与包含 | 原生定位到 SNC 单元；包装公开维度及标记，包含查询使用该标记，不是底层句柄接口。 |
+| N3 | N3-FROM-MESH / N3-FROM-POLYGON / N3-FROM-POLYLINES / N3-FROM-POINTS / N3-FROM-SEGMENT | 网格、多边形、折线、点集、线段构造 | 固定版有原生构造，未直接公开。网格类型适配或单点重载不重复。 |
+| N3 | N3-IS-SIMPLE / N3-IS-VALID / N3-IS-EMPTY / N3-IS-SPACE / N3-EQUALITY / N3-SUBSET / N3-PROPER-SUBSET | 简单性、有效性、空集／全集判定、相等与包含关系 | 未直接公开；构造与谓词不混，运算符别名或反向别名不新增。 |
+| N3 | N3-CLIP-PLANE / N3-CLIP-OPEN / N3-CLIP-CLOSED | 单独平面裁剪及开／闭边界 | 固定版专门重载要求标准核及有界输入，当前扩展核包装未接；以半空间布尔组合不计为此重载。 |
+| N3 | N3-AFFINE / N3-TO-MESH | 仿射变换、转换为多面体网格 | 未直接公开；原生多面体输出要求 simple Nef。句柄、访问器和内部球面图另待范围核对。 |
