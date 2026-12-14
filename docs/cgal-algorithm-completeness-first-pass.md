@@ -753,3 +753,5 @@
 | K23 | K23-ORIENTED-CIRCLE / K23-ORIENTED-SPHERE | 外接圆／球的定向侧 | 上游独立原生谓词，批量入口未暴露。 |
 | K23 | K23-LINEAR-INTERSECT-TEST / K23-LINEAR-INTERSECT-CONSTRUCT | 线性基本体相交判定／构造 | 未发现通用接口；不把网格布尔及圆／球专用接口当作替代；具体类型对仍待复核。 |
 | K23 | K23-SQDIST-2 / K23-SQDIST-3 | 二维／三维基本体最小平方距离 | 未发现通用入口；网格和点集专门距离不等同，具体类型对仍待复核。 |
+
+- [#51](https://github.com/SindreYang/sindre_cgal/pull/51)：落主线 `8a4e88c`，合入 #14/#15 的平面细化与共面裁剪。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49318592098)各 2,345 项，[同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49318592044)各 84 项。安装包覆盖新增联合面积回归；84 项不是单独的新增裁剪 C++ 对照。合入树等于已测树。
