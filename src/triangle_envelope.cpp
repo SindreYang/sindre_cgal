@@ -142,6 +142,19 @@ public:
         return std::make_tuple(std::move(z),std::move(dim),std::move(offsets),std::move(ids));
     }
 
+    auto get_projected_vertex_sources() const
+    {
+        if (diagram_.number_of_vertices()>(std::numeric_limits<int>::max)())
+            throw std::overflow_error("Envelope diagram exceeds int32 support");
+        std::map<Point,std::vector<int>,PointLess> ordered;
+        for (auto v=diagram_.vertices_begin();v!=diagram_.vertices_end();++v)
+            ordered.emplace(v->point(),labels(*v));
+        std::vector<std::vector<int>> source;
+        source.reserve(ordered.size());
+        for (auto& [point,ids]:ordered) source.push_back(std::move(ids));
+        return csr(source);
+    }
+
     auto projected_geometry() const
     {
         constexpr int cap=(std::numeric_limits<int>::max)();
@@ -200,5 +213,6 @@ NB_MODULE(_triangle_envelope,m)
     nb::class_<TriangleEnvelope3>(m,"TriangleEnvelope3")
       .def(nb::init<Rows,IndexRows,bool>(),"vertices"_a,"faces"_a,"upper"_a)
       .def("evaluate",&TriangleEnvelope3::evaluate,"xy"_a)
-      .def("get_projected_geometry",&TriangleEnvelope3::projected_geometry);
+      .def("get_projected_geometry",&TriangleEnvelope3::projected_geometry)
+      .def("get_projected_vertex_sources",&TriangleEnvelope3::get_projected_vertex_sources);
 }
