@@ -126,8 +126,8 @@
 | BGL | P2 | 待审计 | — |
 | Solver_interface | P2 | 待审计 | — |
 | Property_map | P2 | 待审计 | — |
-| Weights | P1 | 待审计 | — |
-| Cone_spanners_2 | P2 | 待审计 | — |
+| Weights | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#局部几何权重) |
+| Cone_spanners_2 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#二维锥图) |
 | Circulator | P2 | 待审计 | — |
 | Generator | P2 | 待审计 | — |
 | Miscellany | P2 | 待审计 | — |

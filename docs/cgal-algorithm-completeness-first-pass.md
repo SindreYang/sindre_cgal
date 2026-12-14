@@ -702,3 +702,26 @@
 | BC3 | BC3-TRAITS | 几何 traits／点属性映射 | C++ 类型扩展；数组入口固定 kernel，不作为独立算法 |
 
 - [#48](https://github.com/SindreYang/sindre_cgal/pull/48)：落主线 `669aa82`，包含 #30/#31 分割标签及有效分数防挂起。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49289858122)各 2,291 项，[CGAL 同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49289858329)各 84 项（新增三项分割对照）；已核实合入树与已测树相同。#31 原头已经是主线祖先，GitHub 原 PR 仍指向功能分支，不代表修复尚未合入。
+
+## 局部几何权重
+
+[CGAL 6.2.1 官方文档及头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Weights)；[原生](../src/local_geometry_weights.cpp)／[包装](../src/sindre_cgal/geometry_weights.py)／[用例](../tests/test_geometry_weights.py)。本轮为源码核对，未运行新轮包或官方同输入对照。
+
+| 分组 | 模式 ID | 固定版公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| WGT | WGT-COTANGENT / WGT-AUTHALIC / WGT-DISCRETE-HARMONIC / WGT-MEAN-VALUE / WGT-TANGENT / WGT-WACHSPRESS | 局部余切、保面积、离散调和、均值、正切、Wachspress | 二维／三维四点模板原生公开，拒绝退化邻面；返回未归一化局部标量，余切值不是已组装的拉普拉斯。 |
+| WGT | WGT-TRIANGULAR / WGT-BARYCENTRIC-AREA / WGT-MIXED-VORONOI / WGT-UNIFORM-REGION | 三角形面积、重心区域、混合 Voronoi 区域、常量权重 | 已有二维／三维原生入口；首项是整片面积，中间两项是中间顶点贡献，常量为 1。 |
+| WGT | WGT-VORONOI / WGT-INVERSE-DISTANCE / WGT-SHEPARD / WGT-THREE-POINT-FAMILY | 普通 Voronoi 区域、逆距离、Shepard 幂、二维三点参数族 | 未公开。普通与混合 Voronoi 分别计算；统一模板重载不另计。 |
+| WGT | WGT-UNIFORM-LOCAL / WGT-HALF-COTANGENT / WGT-HALF-TANGENT | 局部常量、半余切、半正切 | 未直接公开；常量可直接构造，两个半权重是有文档的标量助手，不等于新网格算法。 |
+
+## 二维锥图
+
+[CGAL 6.2.1 官方文档及头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Cone_spanners_2)；[原生](../src/cone_graphs.cpp)／[包装](../src/sindre_cgal/spanners.py)／[用例](../tests/test_planar_optimization_and_spanners.py)。本轮为源码核对，未运行新轮包或官方同输入对照。
+
+| 分组 | 模式 ID | 固定版公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| CSP2 | CSP2-THETA-ALL / CSP2-THETA-EVEN / CSP2-THETA-ODD / CSP2-YAO-ALL / CSP2-YAO-EVEN / CSP2-YAO-ODD | Theta／Yao 的全、偶、奇扇区 | 六种原生无向构图模式已公开。Theta 依据投影选边，Yao 按欧氏距离；二者返回的边长均为欧氏距离。 |
+| CSP2 | CSP2-INITIAL-RAY | 初始扇区方向 | 已有可选首条边界，后续等角；不接受任意边界集合。 |
+| CSP2 | CSP2-DIRECTED / CSP2-EXACT-FAN | 有向构图、代数精确扇区 | 未公开。有向选择不能从无向边集合还原；当前 EPICK 的精确谓词不等于代数精确构造。 |
+| CSP2 | CSP2-BOUNDARIES-INEXACT / CSP2-BOUNDARIES-EXACT | 独立扇区边界计算：近似／精确 | 上游分别有计算策略，未公开为独立数组入口。 |
+| CSP2 | CSP2-PLOT-EXPORT | gnuplot 输出辅助 | 显示用途，按范围排除；不当成待接算法。 |
