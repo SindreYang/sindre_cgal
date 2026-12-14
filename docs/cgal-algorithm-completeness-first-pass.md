@@ -331,7 +331,7 @@
 |---|---|---|---|
 | BSO2-BOOL | BSO2-LINEAR-UNION / BSO2-LINEAR-INTERSECTION / BSO2-LINEAR-DIFFERENCE / BSO2-LINEAR-XOR | 直边有界区域并、交、差、异或，均已有直接原生操作 | 已公开，不重复实现 |
 | BSO2-REGIONS | BSO2-LINEAR-MULTICOMPONENT / BSO2-LINEAR-HOLES / BSO2-LINEAR-COMPLEMENT | 左右多分量与孔洞通过原生 join 形成操作数；当前输出拒绝无界，Nef 补集不等价 | 多分量、有洞已公开；本入口无正则补集 |
-| BSO2-RELATION | BSO2-POINT-RELATION / BSO2-SET-RELATION | 原生相对集合侧的点三态与集合集合的内部交叠/只接触/分离；Nef bool 包含或排列 locate 不等价，正面积相交能部分组合 | [Draft #33](https://github.com/SindreYang/sindre_cgal/pull/33) `93c8d7a` 新增点三态，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200530500) 待验；固定 CGAL 6.2.1 C++ 对外环、孔、旁接矩形的七点验证为 [1,-1,0,1,0,0,-1]（共边合并后为内部）；空集全 −1，无界全集全 +1 仅为上游证据；集合三态未公开 |
+| BSO2-RELATION | BSO2-POINT-RELATION / BSO2-SET-RELATION | 原生相对集合侧的点三态与集合集合的内部交叠/只接触/分离；Nef bool 包含或排列 locate 不等价，正面积相交能部分组合 | [Draft #33](https://github.com/SindreYang/sindre_cgal/pull/33) `93c8d7a` 新增点三态，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200530500) 待验；隔离 Linux CPython 3.12 精确编译并加载，16 项通过（8 新＋8 旧）；固定 CGAL 6.2.1 C++ 对外环、孔、旁接矩形的七点验证为 [1,-1,0,1,0,0,-1]（共边合并后为内部）；空集全 −1，无界全集全 +1 仅为上游证据；集合三态未公开 |
 | BSO2-BATCH | BSO2-AGGREGATE-UNION / BSO2-AGGREGATE-INTERSECTION | 原生范围并/交不同于在包装层反复调用双参 | 范围策略未公开；普通组合可实现 |
 | BSO2-MORE | BSO2-DISJOINT-INSERT / BSO2-STATEFUL-SET / BSO2-CURVED-BOOLEAN | 无交插入、持久集合、曲边 traits 布尔；现有圆弧排列不对应面域布尔 | 未公开 |
 
