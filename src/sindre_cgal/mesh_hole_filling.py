@@ -59,3 +59,31 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
     result = fill(vertices, faces, np.asarray(loop, dtype=np.int32, order="C"),
                   bool(refine), float(density), bool(prefer_planar), bool(allow_cubic))
     return HoleFillResult(*result)
+
+
+def triangulate_hole_polyline(points, *, prefer_planar=True, allow_cubic=False):
+    """从一条有序三维闭合边界生成三角补片，返回原点行号（int32）。
+
+    points 为实数 (N,3) 坐标，顺序给出闭合环，末尾可重复首点一次。
+    返回 (N-2,3) 面索引（N 不含重复端点），不增加点、不修改输入；
+    补片沿边的面绕序与输入环方向一致。没有承载网格，不能检测补片
+    与环外几何的碰撞，也不支持多环、细化或按相邻面引导。
+
+    最多 1024 个不同边界点；相交、重叠、重复或全共线边界抛 ValueError。
+    默认先尝试近似平面的 2D CDT，失败再尝试原生 3D Delaunay。
+    allow_cubic=True 允许原生立方复杂度回退，此时最多 256 个边界点。
+    即使输入环合法，算法找不到有效无自交盘状补片也会抛 RuntimeError，
+    不返回空结果或部分面。
+    """
+    from ._mesh_hole_filling import triangulate_polyline
+
+    if not all(isinstance(value, (bool, np.bool_)) for value in (prefer_planar, allow_cubic)):
+        raise TypeError("prefer_planar and allow_cubic must be booleans")
+    vertices = np.asarray(points)
+    if vertices.ndim != 2 or vertices.shape[1] != 3 or vertices.dtype.kind not in "iuf":
+        raise ValueError("Expected an ordered finite real (N,3) boundary")
+    return triangulate_polyline(
+        np.asarray(vertices, dtype=np.float64, order="C"),
+        bool(prefer_planar),
+        bool(allow_cubic),
+    )

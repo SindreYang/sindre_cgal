@@ -5,6 +5,9 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <numeric>
+#include <CGAL/Intersections_3/Segment_3_Segment_3.h>
+#include <CGAL/utility.h>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -157,6 +160,89 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
     for (Eigen::Index i=0;i<patch_v.size();++i) patch_v(i)=original_v+static_cast<int>(i);
     return std::make_tuple(std::move(out_v),std::move(out_f),std::move(patch_f),std::move(patch_v));
 }
+Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
+{
+    // 尾点可以复述起点，但不向算法或结果索引传入重复行。
+    if (vertices.cols()!=3 || !vertices.allFinite())
+        throw std::invalid_argument("Expected an ordered finite (N,3) boundary");
+    Eigen::Index count=vertices.rows();
+    if (count>=3 && (vertices.row(0).array()==vertices.row(count-1).array()).all())
+        --count;
+    if (count<3 || count>1024 || (allow_cubic && count>256))
+        throw std::invalid_argument("Expected 3 to 1024 boundary vertices (at most 256 for cubic fallback)");
+    const auto n=static_cast<int>(count);
+    const auto original=vertices.topRows(n);
+    std::vector<Point> points;
+    points.reserve(n);
+    std::set<Point> unique;
+    for (int i=0;i<n;++i) {
+        const Point p(original(i,0),original(i,1),original(i,2));
+        if (!unique.insert(p).second)
+            throw std::invalid_argument("Boundary points must be distinct except for a closing endpoint");
+        points.push_back(p);
+    }
+    if (std::all_of(points.begin()+2,points.end(),[&](const Point& p){
+            return CGAL::collinear(points[0],points[1],p); }))
+        throw std::invalid_argument("Boundary points must not be collinear");
+
+    using Segment=compas::Kernel::Segment_3;
+    for (int i=0;i<n;++i) {
+        const int j=(i+1)%n,k=(i+2)%n;
+        const Segment edge(points[i],points[j]), next(points[j],points[k]);
+        if (edge.has_on(points[k]) || next.has_on(points[i]))
+            throw std::invalid_argument("Adjacent boundary segments overlap");
+        for (int a=i+2;a<n;++a) {
+            if (i==0 && a==n-1)
+                continue;
+            if (CGAL::do_intersect(edge,Segment(points[a],points[(a+1)%n])))
+                throw std::invalid_argument("Boundary segments must not self-intersect");
+        }
+    }
+
+    // 共享已有补孔的归一化策略；复检原坐标，返回索引不改原坐标。
+    const Vec lo=original.colwise().minCoeff(),hi=original.colwise().maxCoeff(),
+              span=hi-lo,center=lo+span/2;
+    const double scale=span.maxCoeff();
+    if (!span.allFinite() || !(scale>0.))
+        throw std::invalid_argument("Boundary coordinates cannot be represented at a common scale");
+    unique.clear();
+    for (int i=0;i<n;++i) {
+        const Vec p=(original.row(i).transpose()-center)/scale;
+        const Point q(p.x(),p.y(),p.z());
+        if (!unique.insert(q).second)
+            throw std::invalid_argument("Boundary points collapse at a common scale");
+        points[i]=q;
+    }
+    // CGAL 的索引构造器要求三元组接受三个 int。
+    using Triangle=CGAL::Triple<int,int,int>;
+    std::vector<Triangle> patch;
+    patch.reserve(n-2);
+    PMP::triangulate_hole_polyline(points,std::back_inserter(patch),
+        CGAL::parameters::use_2d_constrained_delaunay_triangulation(prefer_planar)
+        .use_delaunay_triangulation(true).do_not_use_cubic_algorithm(!allow_cubic));
+    if (patch.size()!=static_cast<std::size_t>(n-2))
+        throw std::runtime_error("CGAL found no complete disk triangulation for the ordered boundary");
+
+    Faces out(n-2,3);
+    for (int i=0;i<n-2;++i)
+        out.row(i)<<patch[i].first,patch[i].second,patch[i].third;
+    try {
+        const auto mesh=checked_input(original,out,true);
+        const auto actual=loops(mesh);
+        Loop forward(n);
+        std::iota(forward.begin(),forward.end(),0);
+        Loop reverse=forward;
+        std::reverse(reverse.begin()+1,reverse.end());
+        if (actual.size()!=1 || (actual[0].first!=forward && actual[0].first!=reverse))
+            throw std::runtime_error("CGAL patch does not preserve the ordered boundary");
+        // 边界半边与面绕序相反；输出面的沿边方向遵循输入环。
+        if (actual[0].first==forward)
+            out.col(1).swap(out.col(2));
+    } catch (const std::invalid_argument& e) {
+        throw std::runtime_error(std::string("CGAL polyline fill returned an invalid patch: ")+e.what());
+    }
+    return out;
+}
 }
 }
 
@@ -164,4 +250,5 @@ NB_MODULE(_mesh_hole_filling,m)
 {
     m.def("loops",&hole_filling::list_loops,nb::call_guard<nb::gil_scoped_release>());
     m.def("fill",&hole_filling::fill,nb::call_guard<nb::gil_scoped_release>());
+    m.def("triangulate_polyline",&hole_filling::triangulate_polyline,nb::call_guard<nb::gil_scoped_release>());
 }
