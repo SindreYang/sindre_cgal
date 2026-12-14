@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：43 包已记录首批源码证据，均为部分核对；全面审计完成 0/123。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
+- 当前：46 包已有逐项证据：43 包部分核对，3/123 完成范围核对（不是实现或验收完成），77 包待审计。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -14,7 +14,7 @@
 | Modular_arithmetic | P2 | 待审计 | — |
 | Polynomial | P2 | 待审计 | — |
 | Algebraic_kernel_d | P1 | 待审计 | — |
-| Matrix_search | P2 | 待审计 | — |
+| Matrix_search | P2 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#矩阵搜索) |
 | QP_solver | P2 | 待审计 | — |
 | Kernel_23 | P1 | 待审计 | — |
 | Kernel_d | P1 | 待审计 | — |
@@ -110,7 +110,7 @@
 | Interval_skip_list | P2 | 待审计 | — |
 | Spatial_searching | P1 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | SearchStructures | P2 | 待审计 | — |
-| Box_intersection_d | P2 | 待审计 | — |
+| Box_intersection_d | P2 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#d-维盒相交) |
 | AABB_tree | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Orthtree | P1 | 待审计 | — |
 | Spatial_sorting | P1 | 待审计 | — |
@@ -118,7 +118,7 @@
 | Inscribed_areas | P2 | 待审计 | — |
 | Polytope_distance_d | P2 | 待审计 | — |
 | Principal_component_analysis | P2 | 待审计 | — |
-| Optimal_bounding_box | P1 | 待审计 | — |
+| Optimal_bounding_box | P1 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#三维定向包围盒) |
 | Interpolation | P1 | 部分核对 | 散点自然邻居／梯度插值；见首批证据 |
 | Barycentric_coordinates_2 | P2 | 部分核对 | [坐标公式、策略与求值](cgal-algorithm-completeness-first-pass.md#二维广义重心坐标) |
 | Barycentric_coordinates_3 | P2 | 待审计 | — |
