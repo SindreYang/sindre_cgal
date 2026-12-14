@@ -358,6 +358,39 @@
 | P2-EXTREMES | P2-LEFT-VERTEX / P2-RIGHT-VERTEX / P2-TOP-VERTEX / P2-BOTTOM-VERTEX / P2-BBOX | 上游极点有稳定 tie 合同，不只返回坐标；普通 float64 边界盒可直接 NumPy min/max | 极点行索引未公开；盒不重复封装 |
 | P2-OTHER | P2-CYCLIC-EQUALITY / P2-PROJECTED-TRAITS | 循环旋转同序等价不等于任意几何区域等价；投影 traits 可把平面谓词应用到 3D 点并保留其源行 | 未公开；不承诺通用三维多边形 |
 
+
+## 二维广义重心坐标
+
+证据：[固定版原生头](https://github.com/CGAL/cgal/tree/v6.2.1/Barycentric_coordinates_2/include/CGAL/Barycentric_coordinates_2)、[原生入口](../src/polygon_barycentric_2.cpp)、[Python](../src/sindre_cgal/interpolation.py)、[回归](../tests/test_polygon_barycentric_2.py)。此节不是 Delaunay 自然邻域权重。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| BC2-FORMULA | BC2-MVC / BC2-WACHSPRESS / BC2-DISCRETE-HARMONIC | 归一化的均值、Wachspress、离散调和；MVC 可用简单凹环，另两个要求严格凸，反绕向恢复原顶点列 | 已公开，现有回归 |
+| BC2-POLICY | BC2-PRECISE-EDGE / BC2-FAST-EDGE / BC2-PRECISE-UNCHECKED / BC2-FAST-UNCHECKED | 现入口固定 PRECISE_WITH_EDGE_CASES；线性快速策略在贴边点不与精确策略等价，无边界检查策略为不同前置条件 | 精确带边界公开，其他未公开 |
+| BC2-EVAL | BC2-RAW-WEIGHTS / BC2-EXTERIOR | 原生未归一化权重及部分公式的有符号外推各有独立合同；边界归一化有特殊语义，本库外点统一 NaN | 未公开，不改变 NaN 默认 |
+| BC2-STANDALONE | BC2-SEGMENT / BC2-TRIANGLE / BC2-BOUNDARY | 原生线段、三角形和专用边界入口；线段与三角形可有符号外推，不能由已有多边形批量接口宣称支持 | 未公开 |
+| BC2-HARMONIC | BC2-DELAUNAY-DOMAIN / BC2-HARMONIC-POINT / BC2-HARMONIC-INDEX / BC2-HARMONIC-ALL | 约束网格域及有限元调和坐标，分别查域内位置、节点、所有节点；不是 Discrete_harmonic | 未公开 |
+
+## 二维多边形分区
+
+证据：[固定版 Partition_2](https://github.com/CGAL/cgal/tree/v6.2.1/Partition_2)、[原生入口](../src/polygon_partition.cpp)、[Python](../src/sindre_cgal/planar_polygons.py)、[回归](../tests/test_polygon_partition.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| PAR-SOLVE | PAR-Y-MONO / PAR-CONVEX-HM / PAR-CONVEX-GREENE / PAR-CONVEX-OPT | y 单调、Hertel–Mehlhorn 近似凸、Greene 近似凸、最优凸分解；默认近似凸；现测两种输入绕向 | 全部已公开，不重复封装 |
+| PAR-CHECK | PAR-CHECK-GENERAL / PAR-CHECK-CONVEX / PAR-CHECK-Y-MONO | 上游验证调用者提供的分片；本库只用普通验证检查自己的算法输出 | 独立验证未公开 |
+| PAR-PREDICATE | PAR-IS-Y-MONO | 直接判断单环是否 y 单调，无须分区再推断 | 未公开 |
+
+## 二维可见域
+
+证据：[固定版 Visibility_2](https://github.com/CGAL/cgal/tree/v6.2.1/Visibility_2)、[原生入口](../src/planar_visibility.cpp)、[Python](../src/sindre_cgal/planar_polygons.py)、[回归](../tests/test_planar_visibility.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| VIS-STRATEGY | VIS-TRIANGULAR / VIS-ROTATIONAL / VIS-SIMPLE | 三角展开、旋转扫描均支持带孔域；Joe–Simpson 仅简单无孔域；现建 CDT 后三角展开 | 三角展开已公开，另外两项未公开 |
+| VIS-QUERY | VIS-INTERIOR / VIS-EDGE / VIS-VERTEX | 面内、边内部、普通顶点由合法境内半边确定查询侧，现有用例含外界及孔边界 | 已公开 |
+| VIS-CONTRACT | VIS-NEEDLES / VIS-SECTOR / VIS-REUSE | 非正则化结果可含低维分支；多重关连顶点需选入射半边扇区；可保留原生求解器多次查询，而本库每次重建 | 未公开；不能伪装为现有 CCW 单环返回 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
