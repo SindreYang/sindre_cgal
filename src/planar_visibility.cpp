@@ -4,6 +4,8 @@
 #include <CGAL/Arr_segment_traits_2.h>
 #include <CGAL/Arrangement_2.h>
 #include <CGAL/Triangular_expansion_visibility_2.h>
+#include <CGAL/Rotational_sweep_visibility_2.h>
+#include <CGAL/Simple_polygon_visibility_2.h>
 #include <variant>
 
 namespace {
@@ -25,11 +27,14 @@ bool faces_region(Edge h, const std::vector<Segment>& boundary)
     return false;
 }
 
-Matrix visibility(const RegionRows& rows, const Matrix& query)
+Matrix visibility(const RegionRows& rows, const Matrix& query, int method)
 {
     if (query.rows() != 1 || query.cols() != 2 || !query.allFinite())
         throw std::invalid_argument("Expected a finite plane query point");
     const auto region = read_region(rows);
+    if (method < 0 || method > 2) throw std::invalid_argument("Unknown visibility method");
+    if (method == 2 && region.holes_begin() != region.holes_end())
+        throw std::invalid_argument("simple_polygon visibility requires a region without holes");
     const Point p(query(0,0),query(0,1));
     if (region.outer_boundary().has_on_unbounded_side(p))
         throw std::invalid_argument("Query is outside the polygon");
@@ -46,25 +51,35 @@ Matrix visibility(const RegionRows& rows, const Matrix& query)
     Arrangement env, output;
     CGAL::insert(env,boundary.begin(),boundary.end());
     const auto location = CGAL::Arr_naive_point_location<Arrangement>(env).locate(p);
-    CGAL::Triangular_expansion_visibility_2<Arrangement,CGAL::Tag_true> algorithm(env);
-    Arrangement::Face_handle visible;
-    if (const auto* face = std::get_if<Face>(&location)) {
-        if ((*face)->is_unbounded()) throw std::invalid_argument("Query is outside the polygon face");
-        visible = algorithm.compute_visibility(p,*face,output);
+    Face face;
+    Edge side;
+    if (const auto* interior = std::get_if<Face>(&location)) {
+        if ((*interior)->is_unbounded()) throw std::invalid_argument("Query is outside the polygon face");
+        face = *interior;
     } else if (const auto* edge = std::get_if<Edge>(&location)) {
-        const auto side = faces_region(*edge,boundary) ? *edge : (*edge)->twin();
+        side = faces_region(*edge,boundary) ? *edge : (*edge)->twin();
         if (!faces_region(side,boundary)) throw std::runtime_error("Cannot locate polygon side of edge");
-        visible = algorithm.compute_visibility(p,side,output);
     } else {
-        Edge side;
         for (auto edge = env.halfedges_begin(); edge != env.halfedges_end(); ++edge) {
             if (edge->target()->point() != p || !faces_region(edge,boundary)) continue;
             if (side != Edge{}) throw std::invalid_argument("Boundary vertex has multiple incident interior sectors");
             side = edge;
         }
         if (side == Edge{}) throw std::runtime_error("Cannot locate polygon side of vertex");
-        visible = algorithm.compute_visibility(p,side,output);
     }
+
+    // 三种策略共用域、查询定位和输出契约，只切换原生可见域算法。
+    const auto compute = [&](const auto& algorithm) {
+        if (side != Edge{}) return algorithm.compute_visibility(p,side,output);
+        return algorithm.compute_visibility(p,face,output);
+    };
+    Arrangement::Face_handle visible;
+    if (method == 1)
+        visible = compute(CGAL::Rotational_sweep_visibility_2<Arrangement,CGAL::Tag_true>(env));
+    else if (method == 2)
+        visible = compute(CGAL::Simple_polygon_visibility_2<Arrangement,CGAL::Tag_true>(env));
+    else
+        visible = compute(CGAL::Triangular_expansion_visibility_2<Arrangement,CGAL::Tag_true>(env));
 
     if (visible == Arrangement::Face_handle{} || visible->is_unbounded() ||
         visible->number_of_outer_ccbs() != 1 || visible->number_of_inner_ccbs() != 0)
@@ -85,5 +100,5 @@ Matrix visibility(const RegionRows& rows, const Matrix& query)
 
 NB_MODULE(_planar_visibility,m)
 {
-    m.def("visibility",&visibility,"polygon"_a,"query"_a,nb::call_guard<nb::gil_scoped_release>());
+    m.def("visibility",&visibility,"polygon"_a,"query"_a,"method"_a=0,nb::call_guard<nb::gil_scoped_release>());
 }

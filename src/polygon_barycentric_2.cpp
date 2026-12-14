@@ -24,9 +24,9 @@ using Input = Eigen::Ref<const Matrix>;
 
 // 各种原生方法共享输入域判断、方向映射与结果校验。
 template<class Coordinates>
-Matrix evaluate(const Ring& ring, Input queries, bool reversed)
+Matrix evaluate(const Ring& ring, Input queries, bool reversed, BC::Computation_policy_2 policy)
 {
-    Coordinates compute(ring, BC::Computation_policy_2::PRECISE_WITH_EDGE_CASES);
+    Coordinates compute(ring, policy);
     const Eigen::Index n = static_cast<Eigen::Index>(ring.size());
     Matrix out(queries.rows(), n);
     std::vector<double> row;
@@ -52,8 +52,11 @@ Matrix evaluate(const Ring& ring, Input queries, bool reversed)
     return out;
 }
 
-Matrix polygon_weights(Input polygon, Input queries, const std::string& method)
+Matrix polygon_weights(Input polygon, Input queries, const std::string& method, const std::string& policy_name)
 {
+    const auto policy = policy_name == "precise" ? BC::Computation_policy_2::PRECISE_WITH_EDGE_CASES
+        : policy_name == "fast" ? BC::Computation_policy_2::FAST_WITH_EDGE_CASES
+        : throw std::invalid_argument("Unknown polygon coordinate policy; expected precise or fast");
     const bool mean_value = method == "mean_value";
     const bool wachspress = method == "wachspress";
     if (!mean_value && !wachspress && method != "discrete_harmonic") {
@@ -92,17 +95,17 @@ Matrix polygon_weights(Input polygon, Input queries, const std::string& method)
     }
 
     if (mean_value) {
-        return evaluate<BC::Mean_value_coordinates_2<Ring, Kernel>>(ring, queries, reversed);
+        return evaluate<BC::Mean_value_coordinates_2<Ring, Kernel>>(ring, queries, reversed, policy);
     }
     if (wachspress) {
-        return evaluate<BC::Wachspress_coordinates_2<Ring, Kernel>>(ring, queries, reversed);
+        return evaluate<BC::Wachspress_coordinates_2<Ring, Kernel>>(ring, queries, reversed, policy);
     }
-    return evaluate<BC::Discrete_harmonic_coordinates_2<Ring, Kernel>>(ring, queries, reversed);
+    return evaluate<BC::Discrete_harmonic_coordinates_2<Ring, Kernel>>(ring, queries, reversed, policy);
 }
 } // namespace
 
 NB_MODULE(_polygon_barycentric_2, m)
 {
     using namespace nanobind::literals;
-    m.def("weights", &polygon_weights, "polygon"_a, "queries"_a, "method"_a);
+    m.def("weights", &polygon_weights, "polygon"_a, "queries"_a, "method"_a, "policy"_a = "precise");
 }

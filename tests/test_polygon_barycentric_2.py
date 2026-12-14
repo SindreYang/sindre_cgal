@@ -62,3 +62,28 @@ def test_mean_value_with_collinear_boundary_vertex():
     np.testing.assert_allclose(w @ ring, q, atol=1e-12)
     np.testing.assert_allclose(w[0], [.8, .2, 0., 0., 0.], atol=1e-12)
     np.testing.assert_array_equal(w[1], [0., 1., 0., 0., 0.])
+
+
+@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_checked_fast_policy_preserves_contract(method, reverse):
+    ring = np.array([[0., 0.], [4., 0.], [5., 1.], [4., 3.], [0., 2.]])
+    if reverse:
+        ring = ring[::-1]
+    q = np.array([[1., 1.], [2., 1.5], [2., 0.], [4., 0.], [6., 2.]])
+    fast = get_polygon_barycentric_coordinates(ring, q, method=method, policy="fast")
+    precise = get_polygon_barycentric_coordinates(ring, q, method=method, policy="precise")
+    default = get_polygon_barycentric_coordinates(ring, q, method=method)
+    np.testing.assert_array_equal(default, precise)
+    np.testing.assert_allclose(fast[:4], precise[:4], atol=1e-12)
+    np.testing.assert_allclose(fast[:4] @ ring, q[:4], atol=1e-12)
+    assert np.isnan(fast[-1]).all()
+
+
+def test_checked_fast_concave_and_policy_validation():
+    q = [[.3, .5], [1.5, .7], [1., 1.5]]
+    a = get_polygon_barycentric_coordinates(CONCAVE, q, policy="fast")
+    np.testing.assert_allclose(a[:2] @ CONCAVE, q[:2], atol=1e-12)
+    assert np.isnan(a[2]).all()
+    with pytest.raises(ValueError, match="Unknown polygon coordinate policy"):
+        get_polygon_barycentric_coordinates(CONCAVE, q, policy="unchecked")

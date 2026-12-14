@@ -6,6 +6,7 @@
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Polyline_simplification_2/Squared_distance_cost.h>
 #include <CGAL/Polyline_simplification_2/Vertex_base_2.h>
+#include <CGAL/Polyline_simplification_2/Stop_below_count_threshold.h>
 #include <CGAL/Polyline_simplification_2/simplify.h>
 #include <algorithm>
 #include <cmath>
@@ -46,8 +47,11 @@ void verify_rounded_network(const std::vector<Point>& points, Ints offsets, Ints
     }
 }
 
-std::tuple<Matrix, Eigen::VectorXi> simplify(Rows points, Ints offsets, Ints closed, double tolerance)
+std::tuple<Matrix, Eigen::VectorXi> simplify(Rows points, Ints offsets, Ints closed, double tolerance, int target_vertex_count)
 {
+    if (target_vertex_count < 0) {
+        throw std::invalid_argument("Expected a positive target_vertex_count or zero to disable");
+    }
     if (!std::isfinite(tolerance) || tolerance < 0.) {
         throw std::invalid_argument("Planar simplification tolerance must be finite and nonnegative");
     }
@@ -89,7 +93,8 @@ std::tuple<Matrix, Eigen::VectorXi> simplify(Rows points, Ints offsets, Ints clo
     }
 
     // 成本是点到替代线段的平方距离；比较在原生精确算术内完成。
-    if (network.dimension() == 1) {
+    const bool has_auxiliary_vertex = network.dimension() == 1;
+    if (has_auxiliary_vertex) {
         // 给共线网络补一个不属于任何约束的精确点，只用于二维邻域计算。
         auto v = network.finite_vertices_begin();
         const Point p = v->point(), q = (++v)->point();
@@ -97,7 +102,10 @@ std::tuple<Matrix, Eigen::VectorXi> simplify(Rows points, Ints offsets, Ints clo
     }
     if (network.dimension() == 2) {
         const Kernel::FT limit = CGAL::square(Kernel::FT(tolerance));
-        const auto stop = [&limit](const auto&, auto, const auto& cost, std::size_t, std::size_t) { return cost > limit; };
+        const PS::Stop_below_count_threshold stop_count(static_cast<std::size_t>(target_vertex_count) + has_auxiliary_vertex);
+        const auto stop = [&](const auto& graph, auto vertex, const auto& cost, std::size_t initial, std::size_t current) {
+            return cost > limit || (target_vertex_count > 0 && stop_count(graph, vertex, cost, initial, current));
+        };
         PS::simplify(network, PS::Squared_distance_cost(), stop);
     }
     std::vector<Point> rounded;
@@ -145,5 +153,5 @@ std::tuple<Matrix, Eigen::VectorXi> simplify(Rows points, Ints offsets, Ints clo
 NB_MODULE(_planar_polyline_simplification, m)
 {
     using namespace nanobind::literals;
-    m.def("simplify", &simplify, "points"_a, "offsets"_a, "closed"_a, "tolerance"_a);
+    m.def("simplify", &simplify, "points"_a, "offsets"_a, "closed"_a, "tolerance"_a, "target_vertex_count"_a = 0);
 }

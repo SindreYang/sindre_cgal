@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from sindre_cgal.planar_polygons import partition_polygon, polygon_boolean
+from sindre_cgal.planar_polygons import is_y_monotone_polygon, partition_polygon, polygon_boolean
 
 CONCAVE = np.array([[0, 0], [4, 0], [4, 1], [2, 1], [2, 3], [4, 3],
                     [4, 4], [0, 4], [0, 3], [1, 3], [1, 1], [0, 1]])
@@ -46,3 +46,31 @@ def test_optimal_single_piece_for_convex():
 def test_invalid_ring(ring):
     with pytest.raises(ValueError):
         partition_polygon(ring)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_y_monotonicity_distinguishes_concavity_from_multiple_intervals(reverse):
+    # 矩形顶部的凹口使水平截线分成两段；侧面凹口仍只有一段。
+    notch_top = np.array([[0, 0], [4, 0], [4, 4], [3, 4], [3, 1],
+                          [1, 1], [1, 4], [0, 4]])
+    notch_side = np.array([[0, 0], [4, 0], [4, 1], [1, 2], [4, 3], [4, 4], [0, 4]])
+    for ring, expected in [(notch_top, False), (notch_side, True)]:
+        if reverse:
+            ring = ring[::-1]
+        ring = np.vstack([ring[:1], ring, ring[:1]])
+        original = ring.copy()
+        assert is_y_monotone_polygon(ring) is expected
+        np.testing.assert_array_equal(ring, original)
+
+
+def test_partition_pieces_are_y_monotone():
+    assert all(is_y_monotone_polygon(CONCAVE[ids])
+               for ids in partition_polygon(CONCAVE, method="y_monotone"))
+
+
+@pytest.mark.parametrize("ring", [[], [[0, 0], [1, 1], [2, 2]],
+                                  [[0, 0], [2, 2], [0, 2], [2, 0]],
+                                  [[0, 0], [1, 0], [1, float("inf")]]])
+def test_y_monotonicity_rejects_invalid_rings(ring):
+    with pytest.raises(ValueError):
+        is_y_monotone_polygon(ring)

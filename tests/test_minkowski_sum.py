@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from sindre_cgal.planar_polygons import minkowski_sum
+from sindre_cgal.planar_polygons import minkowski_sum, polygon_boolean
 
 
 def rectangle(x0, y0, x1, y1):
@@ -44,3 +44,33 @@ def test_concave_result_is_not_convexified():
 def test_rejects_invalid_region(left):
     with pytest.raises(ValueError):
         minkowski_sum(left, [rectangle(0, 0, 1, 1)])
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_full_convolution_matches_reduced_for_concave_operands(reverse):
+    a = [[0, 0], [4, 0], [4, 1], [1, 1], [1, 4], [0, 4]]
+    b = [[0, 0], [2, 0], [2, 3], [1, 3], [1, 1], [0, 1]]
+    if reverse:
+        a, b = a[::-1], b[::-1]
+    full = minkowski_sum([a], [b], method="full_convolution")
+    reduced = minkowski_sum([a], [b], method="reduced_convolution")
+    assert len(full) == 1
+    assert polygon_boolean(full, reduced, operation="xor") == []
+
+
+@pytest.mark.parametrize("swap", [False, True])
+def test_full_convolution_rejects_holes_but_preserves_default(swap):
+    outer = rectangle(0, 0, 10, 10)
+    hole = rectangle(2, 2, 8, 8)
+    a, b = [outer, hole], [rectangle(0, 0, 1, 1)]
+    if swap:
+        a, b = b, a
+    assert len(minkowski_sum(a, b)[0]) == 2
+    with pytest.raises(ValueError, match="without holes"):
+        minkowski_sum(a, b, method="full_convolution")
+
+
+def test_minkowski_sum_rejects_unknown_method():
+    a = [rectangle(0, 0, 1, 1)]
+    with pytest.raises(ValueError, match="Unknown Minkowski sum method"):
+        minkowski_sum(a, a, method="bad")

@@ -184,7 +184,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 平面分区、线段扫描、像素舍入与视域（已实现待双平台验收）
 
-- [Partition_2](https://github.com/CGAL/cgal/tree/v6.2.1/Partition_2)：`planar_polygons.partition_polygon` 提供 y 单调分区、两种近似凸分区及最少凸片分区。复核分区有效性，不引入新顶点，按原始行号返回逆时针片；区别于三角剖分。
+- [Partition_2](https://github.com/CGAL/cgal/tree/v6.2.1/Partition_2)：`planar_polygons.partition_polygon` 提供 y 单调分区、两种近似凸分区及最少凸片分区。复核分区有效性，不引入新顶点，按原始行号返回逆时针片；区别于三角剖分。`planar_polygons.is_y_monotone_polygon` 单独绑定 CGAL 6.2.1 `is_y_monotone_2`（GPL-3.0-or-later 或商业许可，与现有 Partition_2 模块相同），待 Windows/Linux CPython 3.12 wheel 验收；用例覆盖凹环单调与非单调、异常环、两种绕序及分区片回归。
 - [Surface_sweep_2](https://github.com/CGAL/cgal/tree/v6.2.1/Surface_sweep_2)：`planar_segments` 提供任意相交快速判定、事件点及相交切分。允许指定共享端点是否算相交、是否保留重叠子段重数。对 6.2.1 快速 visitor 漏掉的纯共端点事件用精确端点表补判。浮点输出不容许不同事件合并。
 - [Snap_rounding_2](https://github.com/CGAL/cgal/tree/v6.2.1/Snap_rounding_2)：`planar_segments.snap_round_segments` 绑定普通与迭代像素舍入；每条原线段对应一条像素中心折线，即使落在单个像素也保留单点。输入仍为线段端点，不是逐点 round。200 条格线交叉实测 10,000 交点、20,200 切分线段、舍入保留 200 条源折线。
 - [Visibility_2](https://github.com/CGAL/cgal/tree/v6.2.1/Visibility_2)：`planar_polygons.get_visibility_polygon` 使用三角展开，支持带孔凹多边形、内点及边界查询。输出正则闭域的逆时针外环，不返回零宽视线。共用精确面域校验；歧义边界点显式拒绝。安排结构是算法内部支撑，未新增通用排列 Python 接口。
