@@ -926,3 +926,39 @@
 | VDA-GEOMETRY | VDA-BOUNDED / VDA-UNBOUNDED / VDA-INCIDENCE | 返回带原站点索引的有限点/线段、射线、共线全直线及入射站点；不是完整半边结构 | 已绑定；原测含共圆、共线和有界单元 |
 | VDA-NAV | VDA-HALFEDGE / VDA-LOCATE | 原生点站点定位返回2/1/0维和等距站点，空输入 -1 为包装；未公开半边/面环游 | 定位已绑定；半边未公开 |
 | VDA-EDIT | VDA-MUTATION / VDA-ADAPT-EXISTING | 支持适当 traits/policy 时的动态编辑与现有对偶剖分适配；重复只读查询不等价 | 未公开 |
+
+## 欧氏线段 Delaunay 图（Segment_Delaunay_graph_2）
+
+证据：[官方指南与类合同](https://github.com/CGAL/cgal/tree/v6.2.1/Segment_Delaunay_graph_2)、[原生](../src/segment_delaunay.cpp)、[站点适配](../src/planar_segment_sites.h)、[Python](../src/sindre_cgal/segment_delaunay.py)、[测试](../tests/test_segment_delaunay.py)。不重计 L∞ 与 Voronoi 适配；仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SDG2-BUILD | SDG2-BUILD-POINT / SDG2-BUILD-SEGMENT / SDG2-BUILD-MIXED | 普通欧氏图由原生逐站插入；数组支持纯点、纯线段或混合，不等于上游专项范围排序入口 | 已绑定 |
+| SDG2-OUTPUT | SDG2-OUTPUT-SITES / SDG2-SOURCE-MAP / SDG2-FINITE-EDGES | 有限站点及边按站点行输出；稳定顺序、重复及共享端点 CSR 是包装序列化，不是原生遍历接口 | 已绑定；映射是包装 |
+| SDG2-QUERY | SDG2-NEAREST | 原生最近站点批量查询，空图 -1，内部起点提示不公开；不保证所有并列站点 | 已绑定 |
+| SDG2-INTERSECT | SDG2-INTERSECTION-SPLIT | 上游可自动拆内交与重叠；现入口只允许共享端点和完整重复，内部相交需预拆 | 未公开 |
+| SDG2-UPDATE | SDG2-INSERT-LIVE / SDG2-RANGE-SORTED / SDG2-HIERARCHY | 持久增量插入、原生排序/索引批量、加速层次；现构建器不暴露 | 未公开 |
+| SDG2-TOPOLOGY | SDG2-INCIDENCE / SDG2-INFINITE / SDG2-VALID | 原生环游、有限/无限对象及独立校验；有限边数组/输入守卫不等价 | 未公开 |
+
+## 切比雪夫线段 Delaunay（Segment_Delaunay_graph_Linf_2）
+
+证据：[官方指南](https://github.com/CGAL/cgal/blob/v6.2.1/Segment_Delaunay_graph_Linf_2/doc/Segment_Delaunay_graph_Linf_2/Segment_Delaunay_graph_Linf_2.txt)、[原生](../src/segment_delaunay_linf.cpp)、[Python](../src/sindre_cgal/segment_delaunay.py)、[测试](../tests/test_segment_delaunay_linf.py)。本节只计 L∞ 特有模式，不重复共用的来源、邻接和查询输出。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| LINF-GRAPH | LINF-METRIC | metric='linf' 直接构造原生切比雪夫图，并非给欧氏图重排序；原有测试含混合站点与有理数距离比较 | 已绑定 |
+| LINF-TRAITS | LINF-INTERSECTING / LINF-FILTER | 上游有相交站点和不同过滤策略；本库固定过滤且不许内部相交，共端点可用 | 固定过滤；其他模式未公开 |
+| LINF-HIERARCHY | LINF-HIERARCHY | 上游专用多级结构加速定位，现为平面图一次构建 | 未公开 |
+| LINF-DUAL | LINF-VORONOI | 原生 L∞ 图/层次的 Voronoi 适配与对偶几何，站点邻接不是对偶输出 | 未公开 |
+
+## 加性权重 Apollonius 图（Apollonius_graph_2）
+
+证据：[官方指南与原生头](https://github.com/CGAL/cgal/tree/v6.2.1/Apollonius_graph_2)、[原生](../src/apollonius_graph.cpp)、[Python](../src/sindre_cgal/apollonius.py)、[测试](../tests/test_apollonius.py)。加性权重不是平方功率距离；本节不重计通用 Voronoi 半边适配。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| APO-GRAPH | APO-BUILD / APO-NEAREST | 原生有符号加性权重构建，最近站点仅返回一个代表，重复选首行，空 -1；已有随机加性距离对照 | 已绑定 |
+| APO-VISIBILITY | APO-VISIBLE / APO-HIDDEN / APO-HIDDEN-PARENT / APO-HIDDEN-POLICY | 可见原始行；隐藏行是可见补集（含重复），非原生隐藏迭代器。隐藏归属关系/保留策略不可选 | 可见原生；隐藏为包装；归属/策略未公开 |
+| APO-TOPOLOGY | APO-EDGES / APO-TOPOLOGY | 返回原行映射的有限邻接（退化时可含剖分边），不是测量对偶边或原生面环游 | 邻接已绑定；环游未公开 |
+| APO-MUTABLE | APO-EDIT / APO-HIERARCHY | 在线增删可触发隐藏站点恢复；层级加速独立于普通最近提示 | 未公开 |
+| APO-DUAL | APO-DUAL-FACE / APO-DUAL-BISECTOR | 原生加权对偶面构造与边/射线几何，不是当前位置索引或半边适配 | 未公开 |
