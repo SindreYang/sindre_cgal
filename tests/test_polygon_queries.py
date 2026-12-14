@@ -80,3 +80,38 @@ def test_unrepresentable_area_is_not_silently_zero_or_inf(scale):
         get_polygon_properties(SQUARE*scale)
     # 侧分类使用精确谓词，不受面积不能转成普通 float64 的影响。
     np.testing.assert_array_equal(classify_points_in_polygon(SQUARE*scale,[[scale,scale]]),[1])
+
+
+@pytest.mark.parametrize("clockwise", [False, True])
+def test_oriented_side_native_polygon_example(clockwise):
+    # CGAL 6.2.1 Polygon/examples/Polygon/polygon_algorithms.cpp 的原坐标。
+    ring = np.array([[0, 0], [5.1, 0], [1, 1], [.5, 6]])
+    query = [[.5, .5], [1.5, 2.5], [2.5, 0], [0, 0]]
+    loop = ring[::-1] if clockwise else ring
+    bounded = classify_points_in_polygon(loop, query)
+    np.testing.assert_array_equal(bounded, [1, -1, 0, 0])
+    np.testing.assert_array_equal(classify_points_in_polygon(loop, query, classification="bounded"), bounded)
+    oriented = classify_points_in_polygon(loop, query, classification="oriented")
+    np.testing.assert_array_equal(oriented, (-1 if clockwise else 1) * bounded)
+    assert oriented.dtype == np.int32
+
+
+def test_oriented_side_exact_boundary_at_large_translation():
+    ring = SQUARE + float(2**52)
+    query = [[2**52 + 1, 2**52 + 2], [2**52 + 1, 2**52 + 3], [2**52 + 1, 2**52 + 4]]
+    np.testing.assert_array_equal(
+        classify_points_in_polygon(ring[::-1], query, classification="oriented"), [-1, 0, 1]
+    )
+
+
+def test_oriented_side_rejects_nonsimple_ring_and_invalid_mode():
+    with pytest.raises(ValueError, match="simple"):
+        classify_points_in_polygon([[0, 0], [2, 2], [2, 0], [0, 2]], [[1, 1]], classification="oriented")
+    with pytest.raises(ValueError, match="classification"):
+        classify_points_in_polygon(SQUARE, [[1, 1]], classification="winding")
+
+
+def test_old_native_classify_arity_keeps_bounded_side():
+    from sindre_cgal._polygon_queries import classify
+
+    np.testing.assert_array_equal(classify(SQUARE[::-1].copy(), np.array([[1.0, 1.0]])), [1])
