@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from sindre_cgal.segmentation import get_shape_diameter, segment_mesh
-
+from sindre_cgal.segmentation import get_shape_diameter
+from sindre_cgal.segmentation import segment_mesh
 
 _VERTICES = np.array([[0., 0., 0.], [2., 0., 0.], [0., 3., 0.], [0., 0., 4.]])
 _FACES = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
