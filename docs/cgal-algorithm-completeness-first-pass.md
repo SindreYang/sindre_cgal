@@ -483,7 +483,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | ENV3-TRIANGLES | ENV3-TRI-LOWER / ENV3-TRI-UPPER / ENV3-PROJECTED-DCEL / ENV3-CELL-QUERY | 三角片上下包络、投影邻接和孔/外部状态、单点查询返回维度及并列源；有随机对照、孔及仅顶点相触回归 | 已公开 |
-| ENV3-PROVENANCE | ENV3-VERTEX-SOURCES | 上游从各投影顶点取得源面，现有逐点查询可得，不支持一次导出全部顶点源索引 | [Draft #42](https://github.com/SindreYang/sindre_cgal/pull/42) `81ad83c` 新增按投影顶点固定顺序导出 CSR 源索引，不改原投影返回值，新增 2 项测试 |
+| ENV3-PROVENANCE | ENV3-VERTEX-SOURCES | 上游从各投影顶点取得源面，现有逐点查询可得，不支持一次导出全部顶点源索引 | [Draft #42](https://github.com/SindreYang/sindre_cgal/pull/42) `81ad83c` 新增按投影顶点固定顺序导出 CSR 源索引，不改原投影返回值，新增 2 项测试，[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49222629631) 待验 |
 | ENV3-TRAITS | ENV3-VERTICAL-TRI / ENV3-SPHERE-LOWER / ENV3-SPHERE-UPPER / ENV3-PREDECOMPOSED | 垂直三角片、球面上下包络／圆锥曲线 traits 与预分解 XY 单调输入。当前拒绝垂直片，不能沿用现有高度查询；现有非垂直三角片天然单调不代表显式预分解 API | 未公开，先做类型与查询合同对照 |
 
 ## 二维 Nef 集合
@@ -496,7 +496,7 @@
 | N2-BOOLEAN | N2-INTERSECTION / N2-UNION / N2-DIFFERENCE / N2-XOR / N2-COMPLEMENT | 保留接触点／边等低维结果、无界集合，非二维正则布尔 | 已公开 |
 | N2-TOPO | N2-INTERIOR / N2-CLOSURE / N2-BOUNDARY / N2-CONTAINS / N2-REGULARIZATION | 前四项原生可用；正则化等同 interior().closure()，无须另开重复封装 | 前四已公开，末项可组合 |
 | N2-BUILD | N2-EMPTY / N2-PLANE / N2-POINT / N2-SEGMENT / N2-MULTIPOLYGON / N2-MULTIPOLYLINE | 空集及全集可由组合产生却没有直接入口或精确状态谓词；点/线段可由布尔得到；多个轮廓上游区分 Polygon 与 Polylines 标签，不称并集或奇偶 | 直接公开合同待补，不把低维 Boolean 输出当直接构造 |
-| N2-STATE | N2-EMPTY-QUERY / N2-PLANE-QUERY / N2-EQUALITY / N2-INCLUSION | 精确空/全集谓词、集合相等、包含（含严格、非严格及方向）是独立公开接口 | 当前未公开，不用抽样点推断 |
+| N2-STATE | N2-EMPTY-QUERY / N2-PLANE-QUERY / N2-EQUALITY / N2-INCLUSION | 精确空/全集谓词、集合相等、包含（含严格、非严格及方向）是独立公开接口 | [Draft #43](https://github.com/SindreYang/sindre_cgal/pull/43) `82c6868` 新增精确空集／全集谓词，孤立点及边与开闭半平面测试，不用抽样点推断；集合相等和包含仍未公开，[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49222680601) 待验 |
 | N2-QUERY | N2-LOCATE / N2-RAY / N2-RAY-BOUNDARY / N2-EXPLORER | 拓扑位置、沿射线命中集合/边界与拓扑探索各是独立输出合同；contains 内部点定位不等价 | 未公开 |
 
 ## 读表注意
