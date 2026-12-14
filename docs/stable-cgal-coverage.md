@@ -388,3 +388,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ### 三维共面点的单层凸包
 
 `sindre_cgal.point_geometry.coplanar_hull_indices(points)` 在三维坐标中用 CGAL 6.2.1 原生凸包产生单层开口三角面。输入必须精确共面且不共线，结果索引指向原始行，重复坐标留首行；不承诺法线绝对朝向、不封口。既有 `convex_hull_indices` 的三维闭合体积合同不变。CGAL Convex Hull 3 GPL-3.0-or-later 或商业许可已在本库凸包功能中使用。生产轮包待验。
+
+### 平面细化与共面裁剪
+
+- `mesh_clipping.refine_mesh_plane` 调用 [CGAL 平面细化](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/refine_with_plane.h#L168-L217)，对无自交流形三角网格保留两侧及共用交线，不裁空、不封口，不返回原生边标签。
+- `mesh_clipping.clip_mesh_plane(..., keep_coplanar=False)` 通过官方 [`use_compact_clipper`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L975-L988) 排除共面面片，默认保留，不能与 `cap=True` 同时关闭。测试重放上游共面三角形用例，并比较细化前后两种裁剪侧的保留面积。

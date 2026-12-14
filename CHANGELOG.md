@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增沿平面细化网格，保留两侧及共用交线，不切开、不封口。
+- 平面表面裁剪支持 `keep_coplanar=False` 排除共面部分；默认与实体封口行为不变。
+
 - 尺度空间曲面重建增加原生二次 Jet 平滑选项；保留默认加权 PCA 和原始顶点行索引。
 - 新增二维多轮廓奇偶修复，支持带孔和相交分量；保留现有单环规则。
 
