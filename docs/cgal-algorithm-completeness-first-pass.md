@@ -270,7 +270,7 @@
 |---|---|---|---|
 | PR2-RING | PR2-RING-EVEN-ODD / PR2-RING-NON-ZERO | 单环按奇偶或非零绕数标面；已有自交蝴蝶结与同方向两次描边，重复平方奇偶为空、绕数结果面积为 1 | 两项已有直接原生入口；现有回归不是本轮独立对照 |
 | PR2-REGION | PR2-REGION-EVEN-ODD / PR2-REGION-NON-ZERO | [单个带洞区域重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L65-L100) | 当前环修复不接受带洞结构，未直接公开 |
-| PR2-MULTI | PR2-MULTI-EVEN-ODD / PR2-MULTI-NON-ZERO | [多区域及洞重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L102-L130)，奇偶以边界穿越翻转，不是面积阈值；固定版本的多区域非零绕数要求部件无自相交且绕向合法 | [Draft #27](https://github.com/SindreYang/sindre_cgal/pull/27) `90a38b4` 仅增加多轮廓奇偶，保留旧单环和非零入口。独立固定 CGAL 6.2.1 C++ 7/7（重叠、重复、共边、分离、洞、自交和重复描边）；16 项 Python 专测包括官方交叉多边形 WKT 的坐标重放与期望四区域。[双平台生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49187248271)进行中，多区域非零绕数仍未绑定 |
+| PR2-MULTI | PR2-MULTI-EVEN-ODD / PR2-MULTI-NON-ZERO | [多区域及洞重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L102-L130)，奇偶以边界穿越翻转，不是面积阈值；固定版本的多区域非零绕数要求部件无自相交且绕向合法 | [Draft #27](https://github.com/SindreYang/sindre_cgal/pull/27) `90a38b4` 仅增加多轮廓奇偶，保留旧单环和非零入口。独立固定 CGAL 6.2.1 C++ 7/7（重叠、重复、共边、分离、洞、自交和重复描边）；16 项 Python 专测包括官方交叉多边形 WKT 的坐标重放与期望四区域。精确源隔离 Linux CPython 3.12 加载新 `_planar_polygons`，24 项通过（16 新＋8 旧）。[双平台生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49187248271)进行中，多区域非零绕数仍未绑定 |
 | PR2-COVER | PR2-MULTI-UNION / PR2-MULTI-INTERSECTION | [覆盖标记及判定](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L133-L171)：个数 > 0 或等于部件总数；源码未提供容差面积阈值 | 暂不绑定，不能把未验证的自交部件交给覆盖规则 |
 
 ## 三维曲面细分
