@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 二维 Nef 集合增加精确的空集与全平面判断，保留低维部分及开边界语义。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。
