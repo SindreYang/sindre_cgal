@@ -9,7 +9,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | REM-ISOTROPIC | REM-01 | `trimesh_remesh` 直接调用原生固定边长，全网格；现有边界/锐边约束不是任意指定边 | 已实现待验 |
-| REM-ISOTROPIC | REM-02 | 原生曲率自适应尺寸场由 [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 独立实现；不再开重复实现 | #6 Linux 2,397（含13项重网格），Windows 待验 |
+| REM-ISOTROPIC | REM-02 | 原生曲率自适应尺寸场由 [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 独立实现；不再开重复实现 | [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 已合并至 `0ff0fec`；[Windows](https://github.com/SindreYang/sindre_cgal/actions/runs/49401560831/job/152052792347)／[manylinux](https://github.com/SindreYang/sindre_cgal/actions/runs/49401560831/job/152052792163) CPython 3.12 安装轮包各 2,397 项通过（含 13 项重网格）；无新增同输入 C++ oracle |
 | REM-ISOTROPIC | REM-03 / REM-04 | 任意面选区、显式受限边索引，原入口及 #6 不公开。应分别验选区边界与约束线保持 | 缺口候选；现入口确认未公开 |
 | REM-ISOTROPIC | REM-08 / REM-09 | 约束边完全冻结/可重采样及不同约束操作；调用者提供面 patch 标签并随拓扑输出。现入口固定保护策略，仅返回 V/F | 缺口候选；现入口确认未公开 |
 | REM-SPLIT-LONG | REM-07 | 指定边预拆分及目标尺寸；主 API 的重网格迭代内分边不等价 | 候选缺口 |
@@ -994,3 +994,43 @@
 | NS2-BOOLEAN | NS2-UNION / NS2-DIFFERENCE / NS2-XOR / NS2-COMPLEMENT | 其他原生集合布尔运算没有继承求交入口 | 未公开 |
 | NS2-TOPOLOGY | NS2-INTERIOR / NS2-BOUNDARY / NS2-CLOSURE / NS2-REGULARIZATION | 原生拓扑操作与独立 Nef 结果；有序输出环不等于边界集合 | 未公开 |
 | NS2-QUERY | NS2-RELATION / NS2-LOCATE / NS2-SPHEREMAP | 原生相等/包含、标记对象定位及一般球面拓扑遍历 | 未公开 |
+
+## 可编辑索引曲面网格（Surface_mesh）
+
+[CGAL 6.2.1 头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh/include/CGAL/Surface_mesh/Surface_mesh.h)与[使用指南](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh/doc/Surface_mesh/Surface_mesh.txt)。仅源码核对。数组边界的静态拓扑输出不等价于可编辑的原生对象。容器存储选项、IO、展示及通用 PMP 不计入此节。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SMESH-BUILD | SMESH-BUILD | 按不透明索引逐点加点和逐面添加多边形；失败面返回无效面描述符 | 无持久构造 |
+| SMESH-RANGE | SMESH-RANGE | 迭代在用的顶点、边、半边及面，不含逻辑删除的项 | 无持久查询 |
+| SMESH-INCIDENCE | SMESH-INCIDENCE | 半边方向、关联顶点／面及绕点或绕面的有序环；[静态连接输出](../src/sindre_cgal/polygon_mesh_connectivity.py)不是持久句柄访问 | 静态输出部分相关 |
+| SMESH-BORDER | SMESH-BORDER | 可查边、半边和顶点的边界状态；顶点查询可检查所有入射半边 | 无持久查询 |
+| SMESH-POINT-EDIT | SMESH-POINT-EDIT | 基于现有顶点索引读取或修改坐标，不重建拓扑 | 未独立公开 |
+| SMESH-REMOVE | SMESH-REMOVE | 逻辑删除描述符，不自行修复连接，不等同 PMP 修复 | 未独立公开 |
+| SMESH-COMPACT | SMESH-COMPACT | 回收已删除元素并重排索引；已有索引可能失效 | 未独立公开 |
+| SMESH-PROPERTY | SMESH-PROPERTY | 按实体种类关联带类型属性；可查询／移除属性图 | 未独立公开 |
+| SMESH-JOIN | SMESH-JOIN | 拼接两个互不连接的网格并复制兼容属性，不焊接，不是相邻面的合并 | 未独立公开 |
+| SMESH-VALID | SMESH-VALID | 检查描述符和连接的一致性，不检查几何自交或体域 | 无持久查询 |
+
+## 半边与多面体共有 Euler 操作（HalfedgeDS、Polyhedron）
+
+[固定版半边装饰器](https://github.com/CGAL/cgal/blob/v6.2.1/HalfedgeDS/doc/HalfedgeDS/CGAL/HalfedgeDS_decorator.h)、[固定版 Polyhedron_3](https://github.com/CGAL/cgal/blob/v6.2.1/Polyhedron/include/CGAL/Polyhedron_3.h)。两包共用的拓扑行为只登记一次；不计内部存储模板、迭代辅助、IO 或显示。绑定和测试源码已比对，未针对本次清点重跑。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| HDS-FACE-JOIN | HDS-FACE-JOIN | 沿一条指定共享半边合并相邻面；[HalfedgeDS 绑定](../src/halfedge_face_join.cpp)与[测试](../tests/test_halfedge_face_join.py)限输入为一对共面邻接多边形 | 限定模式已公开 |
+| HDS-FACE-SPLIT | HDS-FACE-SPLIT | 两个非相邻既有顶点之间插入对角线；[Polyhedron 绑定](../src/polyhedral_facet_split.cpp)和[测试](../tests/test_polyhedral_facet_split.py)限选中的共面严格凸面，返回面来源 | 限定模式已公开 |
+| HDS-VERTEX-SPLIT-JOIN | HDS-VERTEX-SPLIT-JOIN | 局部顶点扇拆分及逆向合并 | 未独立公开 |
+| HDS-LOOP-SPLIT-JOIN | HDS-LOOP-SPLIT-JOIN | 指定三边闭环切缝／对合，不是按几何平面裁剪 | 未独立公开 |
+| HDS-CENTER-EDIT | HDS-CENTER-EDIT | 面的中心顶点插入与逆操作，基于连接而非几何中心策略 | 未独立公开 |
+
+### Polyhedron 补充行为
+
+[固定版指南](https://github.com/CGAL/cgal/blob/v6.2.1/Polyhedron/doc/Polyhedron/Polyhedron.txt)。`Polyhedron_incremental_builder_3` 目前仅为[内部数组转换](../src/compas.h)，不计公开构造。全局方向反转与既有网格方向能力重叠，不额外计数。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| POLY3-SPLIT-EDGE | POLY3-SPLIT-EDGE | 选择一条现有边插入一个顶点，区别于按长度批量细分 | 未独立公开 |
+| POLY3-BORDER-HOLE | POLY3-BORDER-HOLE | 把指定面变成边界开口或以单面填回拓扑环；不做三角化、细分或公平化 | 未独立公开 |
+| POLY3-BORDER-GROW | POLY3-BORDER-GROW | 沿开口半边连接新面，可同时增加一个顶点，与闭合整个环的填面不同 | 未独立公开 |
+| POLY3-ERASE-SCOPED | POLY3-ERASE-SCOPED | 删除指定面或从选择的半边删除相连分量，维护 Euler 连接；不是按几何阈值筛选 | 未独立公开 |

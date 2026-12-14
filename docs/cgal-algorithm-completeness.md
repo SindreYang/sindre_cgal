@@ -11,7 +11,7 @@
 | 维度 | 分子 / 分母 | 当前状态 |
 |---|---|---|
 | 包入口覆盖 | 至少一个公开原生入口的包 / 123 个范围内包 | 历史 112/123，91.1% |
-| 算法清单审计进度 | 完成算法与模式清点的包 / 123 | 3/123 核对完成；78 部分核对、42 待核 |
+| 算法清单审计进度 | 完成算法与模式清点的包 / 123 | 3/123 核对完成；81 部分核对、39 待核 |
 | 算法实现覆盖 | 有完整核心合同的唯一原生算法 / 已审计纳入算法 | 分母尚未建立，不报百分比 |
 | 功能模式实现覆盖 | 有真实原生实现的纳入模式 / 已审计纳入模式 | 分母尚未建立，不报百分比 |
 | 双平台验收覆盖 | 所需平台测试均通过的纳入模式 / 已审计纳入模式 | 待建立证据 |
@@ -38,7 +38,7 @@
 | ID | 包 / 官方能力 | 现有接口或证据 | 当前结论 | 处理 |
 |---|---|---|---|---|
 | REM-01 | PMP_Remeshing / isotropic_remeshing 固定边长 | [meshing.py](../src/sindre_cgal/meshing.py)、[meshing.cpp](../src/meshing.cpp) | 已绑定，验收需关联最新证据 | 复用 |
-| REM-02 | PMP_Remeshing / Adaptive_sizing_field | 同上，main 仅固定尺寸 | 确认缺口；[#6](https://github.com/SindreYang/sindre_cgal/pull/6) 已独立提交，待验 | 跟踪 #6 |
+| REM-02 | PMP_Remeshing / Adaptive_sizing_field | 同一接口已支持曲率自适应尺寸场 | [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 已合并至 `0ff0fec`；[Windows](https://github.com/SindreYang/sindre_cgal/actions/runs/49401560831/job/152052792347)／[manylinux](https://github.com/SindreYang/sindre_cgal/actions/runs/49401560831/job/152052792163) CPython 3.12 安装轮包各 2,397 项通过（含 13 项重网格）；无新增同输入 C++ oracle | 复用 |
 | REM-03 | PMP_Remeshing / face range 局部选区 | trimesh_remesh 无 face_indices，原生调用全体 faces | 此入口确认缺少选区模式；全库独立等价入口待核查 | P0，优先扩原入口 |
 | REM-04 | PMP_Remeshing / edge constraint map | trimesh_remesh 支持边界、锐边角、keep_points；无任意边索引 | 此入口确认缺任意受限边；全库等价入口待核查 | P0，显式索引及接缝约束 |
 | REM-05 | PMP_Remeshing / angle_and_area_smoothing | [mesh_angle_smoothing.py](../src/sindre_cgal/mesh_angle_smoothing.py) 明确仅角度，面积需要 Ceres | 该入口确认缺面积模式；依赖及全库等价入口待核查 | P0，评估依赖，不无故增加默认重依赖 |

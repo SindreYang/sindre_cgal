@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：81 包已有逐项证据：78 包部分核对，3/123 完成范围核对，42 包待审计；台账记录 1091 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
+- 当前：84 包已有逐项证据：81 包部分核对，3/123 完成范围核对，39 包待审计；台账记录 1110 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -35,9 +35,9 @@
 | Frechet_distance | P2 | 部分核对 | [连续距离](cgal-algorithm-completeness-first-pass.md#连续-fréchet-距离) |
 | Visibility_2 | P2 | 部分核对 | [求解器与查询模式](cgal-algorithm-completeness-first-pass.md#二维可见域) |
 | Set_movable_separability_2 | P2 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
-| Polyhedron | P2 | 待审计 | — |
-| HalfedgeDS | P2 | 待审计 | — |
-| Surface_mesh | P1 | 待审计 | — |
+| Polyhedron | P2 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md#polyhedron-补充行为)，4项专有，另引用共有项 |
+| HalfedgeDS | P2 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md#半边与多面体共有-euler-操作halfedgedspolyhedron)，共有5项仅计一次 |
+| Surface_mesh | P1 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md#可编辑索引曲面网格surfacemesh)，10项；静态接口不等于持久网格 |
 | Combinatorial_map | P2 | 待审计 | — |
 | Generalized_map | P2 | 待审计 | — |
 | Linear_cell_complex | P2 | 待审计 | — |
