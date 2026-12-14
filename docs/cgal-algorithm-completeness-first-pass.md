@@ -779,3 +779,5 @@
 | N3 | N3-IS-SIMPLE / N3-IS-VALID / N3-IS-EMPTY / N3-IS-SPACE / N3-EQUALITY / N3-SUBSET / N3-PROPER-SUBSET | 简单性、有效性、空集／全集判定、相等与包含关系 | 未直接公开；构造与谓词不混，运算符别名或反向别名不新增。 |
 | N3 | N3-CLIP-PLANE / N3-CLIP-OPEN / N3-CLIP-CLOSED | 单独平面裁剪及开／闭边界 | 固定版专门重载要求标准核及有界输入，当前扩展核包装未接；以半空间布尔组合不计为此重载。 |
 | N3 | N3-AFFINE / N3-TO-MESH | 仿射变换、转换为多面体网格 | 未直接公开；原生多面体输出要求 simple Nef。句柄、访问器和内部球面图另待范围核对。 |
+
+- [#50](https://github.com/SindreYang/sindre_cgal/pull/50)：落主线 `dffafb8`，包含原 #13 的有序边界点补洞。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49331355700)各 2,357 项，原 #13 已合并，实际主线树与已测树相同。此次不单独声明上游同输入对照。
