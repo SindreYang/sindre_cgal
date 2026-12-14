@@ -483,7 +483,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | ENV3-TRIANGLES | ENV3-TRI-LOWER / ENV3-TRI-UPPER / ENV3-PROJECTED-DCEL / ENV3-CELL-QUERY | 三角片上下包络、投影邻接和孔/外部状态、单点查询返回维度及并列源；有随机对照、孔及仅顶点相触回归 | 已公开 |
-| ENV3-PROVENANCE | ENV3-VERTEX-SOURCES | 上游从各投影顶点取得源面，现有逐点查询可得，不支持一次导出全部顶点源索引 | [Draft #42](https://github.com/SindreYang/sindre_cgal/pull/42) `81ad83c` 新增按投影顶点固定顺序导出 CSR 源索引，不改原投影返回值，新增 2 项测试，[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49222629631) 待验 |
+| ENV3-PROVENANCE | ENV3-VERTEX-SOURCES | 上游从各投影顶点取得源面，现有逐点查询可得，不支持一次导出全部顶点源索引 | [Draft #42](https://github.com/SindreYang/sindre_cgal/pull/42) `81ad83c` 新增按投影顶点固定顺序导出 CSR 源索引，不改原投影返回值；隔离 Linux CPython 3.12 精确编译加载 16/16（2 新＋14 旧），[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49222629631) 待验 |
 | ENV3-TRAITS | ENV3-VERTICAL-TRI / ENV3-SPHERE-LOWER / ENV3-SPHERE-UPPER / ENV3-PREDECOMPOSED | 垂直三角片、球面上下包络／圆锥曲线 traits 与预分解 XY 单调输入。当前拒绝垂直片，不能沿用现有高度查询；现有非垂直三角片天然单调不代表显式预分解 API | 未公开，先做类型与查询合同对照 |
 
 ## 二维 Nef 集合
@@ -496,11 +496,13 @@
 | N2-BOOLEAN | N2-INTERSECTION / N2-UNION / N2-DIFFERENCE / N2-XOR / N2-COMPLEMENT | 保留接触点／边等低维结果、无界集合，非二维正则布尔 | 已公开 |
 | N2-TOPO | N2-INTERIOR / N2-CLOSURE / N2-BOUNDARY / N2-CONTAINS / N2-REGULARIZATION | 前四项原生可用；正则化等同 interior().closure()，无须另开重复封装 | 前四已公开，末项可组合 |
 | N2-BUILD | N2-EMPTY / N2-PLANE / N2-POINT / N2-SEGMENT / N2-MULTIPOLYGON / N2-MULTIPOLYLINE | 空集及全集可由组合产生却没有直接入口或精确状态谓词；点/线段可由布尔得到；多个轮廓上游区分 Polygon 与 Polylines 标签，不称并集或奇偶 | 直接公开合同待补，不把低维 Boolean 输出当直接构造 |
-| N2-STATE | N2-EMPTY-QUERY / N2-PLANE-QUERY / N2-EQUALITY / N2-INCLUSION | 精确空/全集谓词、集合相等、包含（含严格、非严格及方向）是独立公开接口 | [Draft #43](https://github.com/SindreYang/sindre_cgal/pull/43) `82c6868` 新增精确空集／全集谓词，孤立点及边与开闭半平面测试，不用抽样点推断；集合相等和包含仍未公开，[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49222680601) 待验 |
+| N2-STATE | N2-EMPTY-QUERY / N2-PLANE-QUERY / N2-EQUALITY / N2-INCLUSION | 精确空/全集谓词、集合相等、包含（含严格、非严格及方向）是独立公开接口 | [Draft #43](https://github.com/SindreYang/sindre_cgal/pull/43) `82c6868` 新增精确空集／全集谓词，隔离 Linux CPython 3.12 精确编译加载 14/14（4 新＋10 旧），涵盖孤立点及边、开闭半平面，不用抽样点推断；集合相等和包含仍未公开，[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49222680601) 待验 |
 | N2-QUERY | N2-LOCATE / N2-RAY / N2-RAY-BOUNDARY / N2-EXPLORER | 拓扑位置、沿射线命中集合/边界与拓扑探索各是独立输出合同；contains 内部点定位不等价 | 未公开 |
 
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
+
+共享原生模块的 #34（定向侧）与 #41（默认二维凸包）直接三方合并会在新增函数与更改签名的邻行产生文本冲突；在独立 Linux 测试副本保留两边函数／导出后，确实构建并运行 33/33（21 旧＋5＋7）。未修改两草稿，不等同正式合并或双平台验收。
 
 每条分组内的多个模式 ID 需拆开做发行前证据追踪，不因共享测试文件而合并验收。状态仍为候选的项先做全库等价检查；优先扩已有入口，再评估选项及依赖。曲面形变见[独立证据](cgal-algorithm-completeness-deformation.md)。
