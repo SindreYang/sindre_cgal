@@ -5,6 +5,7 @@
 #include <CGAL/AABB_tree.h>
 #include <CGAL/Surface_mesh_shortest_path.h>
 
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <limits>
@@ -96,6 +97,41 @@ compas::Mesh checked_path_mesh(Eigen::Ref<compas::RowMatrixXd> v, Eigen::Ref<com
     return mesh;
 }
 
+// 权重按原始三角面行的顶点顺序给出。
+using FaceWeights = std::array<double, 3>;
+using FaceLocations = std::vector<std::tuple<int, std::array<int, 3>, FaceWeights>>;
+using FaceIndex = compas::Mesh::Face_index;
+
+// CGAL 用原生半边定义重心坐标顺序，而非调用方的面行顺序。
+std::array<vertex_descriptor, 3> triangle_vertices(FaceIndex face, const compas::Mesh& mesh)
+{
+    const auto h = mesh.halfedge(face);
+    return {mesh.source(h), mesh.target(h), mesh.target(mesh.next(h))};
+}
+
+// 只转换这个新入口的列表。不能引入 stl/vector.h：其他编译单元使用
+// _types_std 中注册的 VectorInt 和 VectorRowMatrixXd，混用会违反 ODR。
+FaceLocations read_face_locations(const nb::list& values)
+{
+    FaceLocations locations;
+    locations.reserve(values.size());
+    for (nb::handle item : values) {
+        const auto row = nb::cast<nb::tuple>(item);
+        if (row.size() != 3) {
+            throw std::invalid_argument("Expected face index, vertices, and barycentric weights");
+        }
+        const auto corners = nb::cast<nb::list>(row[1]);
+        const auto weights = nb::cast<nb::list>(row[2]);
+        if (corners.size() != 3 || weights.size() != 3) {
+            throw std::invalid_argument("Expected three face vertices and three barycentric weights");
+        }
+        locations.emplace_back(nb::cast<int>(row[0]),
+                               std::array<int, 3>{nb::cast<int>(corners[0]), nb::cast<int>(corners[1]), nb::cast<int>(corners[2])},
+                               FaceWeights{nb::cast<double>(weights[0]), nb::cast<double>(weights[1]), nb::cast<double>(weights[2])});
+    }
+    return locations;
+}
+
 class ExactContext
 {
 public:
@@ -161,7 +197,69 @@ public:
         });
     }
 
+    PathBatch paths_from_face_locations(const FaceLocations& sources, const FaceLocations& targets)
+    {
+        if (sources.empty() || sources.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)())) {
+            throw std::invalid_argument("Expected one or more source locations within 32-bit index range");
+        }
+
+        // 波前可穿过任意面，不能只验证源与目标的三角面。
+        for (FaceIndex face : mesh_.faces()) {
+            const auto corners = triangle_vertices(face, mesh_);
+            if (CGAL::collinear(mesh_.point(corners[0]), mesh_.point(corners[1]), mesh_.point(corners[2]))) {
+                throw std::invalid_argument("Face locations require a surface without degenerate triangles");
+            }
+        }
+
+        std::vector<ShortestPath::Face_location> source_locations, target_locations;
+        source_locations.reserve(sources.size());
+        target_locations.reserve(targets.size());
+        for (const auto& [id, corners, weights] : sources) source_locations.push_back(face_location(id, corners, weights));
+        for (const auto& [id, corners, weights] : targets) target_locations.push_back(face_location(id, corners, weights));
+
+        reset_sources();
+        for (std::size_t i = 0; i < source_locations.size(); ++i) {
+            record(shortest_path_.add_source_point(source_locations[i]), static_cast<int>(i));
+        }
+        return collect_paths(target_locations.size(), [&](std::size_t i, auto output) {
+            const auto& [face, weights] = target_locations[i];
+            return shortest_path_.shortest_path_points_to_source_points(face, weights, output);
+        });
+    }
+
 private:
+    ShortestPath::Face_location face_location(int id, const std::array<int, 3>& input_corners, const FaceWeights& weights) const
+    {
+        if (id < 0 || static_cast<std::size_t>(id) >= mesh_.number_of_faces()) {
+            throw std::invalid_argument("Face location index out of range");
+        }
+        double sum = 0.0;
+        for (const double weight : weights) {
+            if (!std::isfinite(weight) || weight < 0.0) {
+                throw std::invalid_argument("Face location weights must be finite and non-negative");
+            }
+            sum += weight;
+        }
+        // 只纠正权重和的舍入误差，不把有效正权重吸附为零。
+        if (std::abs(sum - 1.0) > 1e-8) {
+            throw std::invalid_argument("Face location weights must sum to one");
+        }
+        const FaceIndex face(id);
+        const auto corners = triangle_vertices(face, mesh_);
+        FaceWeights mapped{};
+        for (std::size_t c = 0; c < 3; ++c) {
+            std::size_t input_corner = 0;
+            while (input_corner < 3 && static_cast<int>(corners[c].idx()) != input_corners[input_corner]) {
+                ++input_corner;
+            }
+            if (input_corner == 3) {
+                throw std::invalid_argument("Face location vertices do not match the original face row");
+            }
+            mapped[c] = weights[input_corner] / sum;
+        }
+        return {face, mapped};
+    }
+
     void set_vertex_sources(const std::vector<int>& sources)
     {
         if (sources.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)())) {
@@ -390,6 +488,11 @@ public:
         return ctx_.paths_from_points(sources, targets);
     }
 
+    ExactContext::PathBatch paths_from_face_locations(const nb::list& sources, const nb::list& targets)
+    {
+        return ctx_.paths_from_face_locations(read_face_locations(sources), read_face_locations(targets));
+    }
+
     int num_vertices() const { return ctx_.num_vertices(); }
 
 private:
@@ -418,5 +521,6 @@ void bind_exact_geodesics(nb::module_& m)
         .def("solve_from_points", &ExactGeodesicSolver::solve_from_points, "points"_a)
         .def("paths", &ExactGeodesicSolver::paths, "sources"_a, "targets"_a)
         .def("paths_from_points", &ExactGeodesicSolver::paths_from_points, "sources"_a, "targets"_a)
+        .def("paths_from_face_locations", &ExactGeodesicSolver::paths_from_face_locations, "sources"_a, "targets"_a)
         .def_prop_ro("num_vertices", &ExactGeodesicSolver::num_vertices);
 }

@@ -892,6 +892,7 @@
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/shape_detection.py)
 
 - `detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10)` 以 CGAL 近邻区域增长找平面，返回 (labels, planes)。
+- `detect_mesh_planes((vertices, faces), *, max_distance, max_angle=25.0, min_region_size=1)` 依三角面共边关系生长平面。返回原面序标签（未分配为 `-1`）和归一化的 `(a,b,c,d)` 平面；不要求闭合，不修改输入，也不自动修复退化面。
 
 <a id="sindre_cgal-shape_ransac"></a>
 
@@ -930,7 +931,7 @@
 
 [源码与参数说明](https://github.com/SindreYang/sindre_cgal/blob/releases/pypi-v1.0.1/src/sindre_cgal/simplification.py)
 
-- `simplify_mesh(mesh, edge_ratio, *, preserve_boundary=True, feature_edges=None)` 按目标边数比例减面，返回新的 (vertices, faces)。
+- `simplify_mesh(mesh, edge_ratio=None, *, target_face_count=None, preserve_boundary=True, feature_edges=None)` 按保留边数比例或正整数目标面数减面（两者选一），返回新的 (vertices, faces)。目标面数是 `<=` 的停止条件，不同于 CGAL 原生谓词的严格 `<`；单次折叠可能低于目标，约束也可能使目标不可达。
 
 <a id="sindre_cgal-skeletonization"></a>
 

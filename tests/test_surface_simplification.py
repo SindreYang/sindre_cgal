@@ -70,3 +70,49 @@ def test_simplify_rejects_empty_mesh_and_isolated_vertex():
         simplify_mesh((np.empty((0, 3)), []), 0.5)
     with pytest.raises(ValueError, match="[Ii]solated|valid triangle mesh"):
         simplify_mesh((np.vstack((V, [[10, 10, 10]])), F), 0.5)
+
+
+def test_simplify_face_budget_uses_live_face_count_and_preserves_features():
+    V, F = _grid()
+    feature = [(23, 24)]
+    v, f = simplify_mesh((V, F), target_face_count=np.int64(50), feature_edges=feature)
+    before, bc = _edge_counts(F)
+    after, ac = _edge_counts(f)
+    # With all border edges protected, legal interior collapses remove two faces.
+    assert len(f) == 50
+    assert _geometry_edges(V, before[bc == 1]) == _geometry_edges(v, after[ac == 1])
+    assert _geometry_edges(V, feature) <= _geometry_edges(v, after)
+
+
+def test_simplify_odd_face_budget_may_stop_one_face_below():
+    V, F = _grid()
+    _, f = simplify_mesh((V, F), target_face_count=51)
+    assert len(f) == 50
+
+
+@pytest.mark.parametrize("extra", [0, 100])
+def test_simplify_face_budget_at_or_above_initial_count_is_noop(extra):
+    V, F = _grid(3)
+    v, f = simplify_mesh((V, F), target_face_count=len(F) + extra)
+    np.testing.assert_array_equal(v, V)
+    np.testing.assert_array_equal(np.sort(f, axis=1), np.sort(F, axis=1))
+
+
+def test_simplify_face_budget_is_best_effort_with_protected_edges():
+    V, F = _grid(3)
+    edges, _ = _edge_counts(F)
+    v, f = simplify_mesh((V, F), target_face_count=1, feature_edges=edges)
+    np.testing.assert_array_equal(v, V)
+    np.testing.assert_array_equal(np.sort(f, axis=1), np.sort(F, axis=1))
+
+
+@pytest.mark.parametrize("count", [0, -1, True, np.bool_(True), 1.0, "6", 2**31])
+def test_simplify_rejects_invalid_face_budget(count):
+    with pytest.raises(ValueError, match="target_face_count"):
+        simplify_mesh(_grid(), target_face_count=count)
+
+
+@pytest.mark.parametrize("kw", [{}, {"edge_ratio": .5, "target_face_count": 30}])
+def test_simplify_requires_exactly_one_budget(kw):
+    with pytest.raises(ValueError, match="exactly one"):
+        simplify_mesh(_grid(), **kw)

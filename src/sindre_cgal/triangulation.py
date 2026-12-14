@@ -53,10 +53,10 @@ def _constraint_arrays(boundary, points, holes, curves):
     return boundary, points, holes_vector, curves_vector
 
 
-def _constrained_triangulation(boundary, points, holes, curves, conforming):
+def _constrained_triangulation(boundary, points, holes, curves, conforming, *, gabriel=False):
     boundary, points, holes_vector, curves_vector = _constraint_arrays(boundary, points, holes, curves)
     return _triangulation.constrained_delaunay_triangulation(
-        boundary, points, holes_vector, curves_vector, conforming
+        boundary, points, holes_vector, curves_vector, conforming, is_gabriel=gabriel
     )
 
 
@@ -75,9 +75,18 @@ def constrained_delaunay_triangulation(
 
 
 @plugin(category="triangulation", requires=["sindre_cgal"])
-def conforming_delaunay_triangulation(boundary, points=None, holes=None, curves=None) -> VerticesFacesNumpy:
-    """保留同样的边界、孔环与普通约束，允许插点以满足 Delaunay 条件。"""
-    return _constrained_triangulation(boundary, points, holes, curves, True)
+def conforming_delaunay_triangulation(
+    boundary, points=None, holes=None, curves=None, *, criterion: str = "delaunay"
+) -> VerticesFacesNumpy:
+    """保留外边界、孔环与普通线约束，必要时拆分约束边。
+
+    criterion 默认为 "delaunay"，保留以往结果。传入 "gabriel" 时，
+    采用 CGAL 原生 Gabriel 细分：每段约束边的开直径圆内没有其他顶点，
+    因此相同输入可能得到更多顶点。两种模式都读取 XY，输出顶点的 Z 为零。
+    """
+    if not isinstance(criterion, str) or criterion not in ("delaunay", "gabriel"):
+        raise ValueError("criterion must be 'delaunay' or 'gabriel'")
+    return _constrained_triangulation(boundary, points, holes, curves, True, gabriel=criterion == "gabriel")
 
 
 def refined_delaunay_mesh(

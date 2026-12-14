@@ -36,7 +36,8 @@ pmp_delaunay_triangulation(
  * @param internal_vertices Additional internal vertices.
  * @param holes A list of holes in the triangulation.
  * @param curves A list of internal polyline constraints.
- * @param is_conforming Whether the mesh is conforming.
+ * @param is_conforming Whether to make the triangulation conforming Delaunay.
+ * @param is_gabriel Whether to use the stronger Gabriel criterion.
  * @return std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
  */
 std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
@@ -45,7 +46,8 @@ pmp_constrained_delaunay_triangulation(
     Eigen::Ref<const compas::RowMatrixXd> internal_vertices,
     const std::vector<compas::RowMatrixXd> & holes,
     const std::vector<compas::RowMatrixXd> & curves,
-    bool is_conforming = false
+    bool is_conforming = false,
+    bool is_gabriel = false
     );
 
 /**
