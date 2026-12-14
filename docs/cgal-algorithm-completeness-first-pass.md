@@ -398,7 +398,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| MS2-CONVOLUTION | MS2-REDUCED / MS2-FULL | 简化卷积是现有原生入口，测试含凹环及孔；完整卷积为无孔简单输入的独立策略 | 简化卷积已公开；[Draft #38](https://github.com/SindreYang/sindre_cgal/pull/38) `e0f95d9` 增加无孔完整卷积，默认不变，新增 5 项，运行验证待收 |
+| MS2-CONVOLUTION | MS2-REDUCED / MS2-FULL | 简化卷积是现有原生入口，测试含凹环及孔；完整卷积为无孔简单输入的独立策略 | 简化卷积已公开；[Draft #38](https://github.com/SindreYang/sindre_cgal/pull/38) `e0f95d9` 增加无孔完整卷积，默认不变，新增 5 项，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214621540) 待验 |
 | MS2-DECOMPOSITION | MS2-NOP / MS2-OPTIMAL / MS2-HM / MS2-GREENE / MS2-ANGLE-BISECTOR / MS2-VERTICAL / MS2-TRIANGULATION / MS2-HYBRID-DECOMP | 七种分解／无分解策略及两输入可用不同策略；无分解要求凸形，竖直及三角剖分可处理孔。不能用现有单独的分区谓词或分区结果宣称覆盖 | 未公开 |
 | MS2-APPROX | MS2-APPROX-OFFSET / MS2-APPROX-INSET | 误差有界的原生圆角外移和内缩；测试含圆弧、孔或内缩分裂。与直骨架不同 | 已公开 |
 | MS2-EXACT | MS2-EXACT-OFFSET / MS2-EXACT-INSET / MS2-DECOMP-OFFSET | 精确圆锥曲线特征的外移、内缩；可在外移中给出凸分解策略的独立重载 | 未公开，不能用浮点近似替代 |
@@ -411,7 +411,7 @@
 |---|---|---|---|
 | PLS-DOMAIN | PLS-NETWORK / PLS-SINGLE / PLS-HOLED / PLS-SELECT | 共享 CDT 的多开闭折线、单条等价路径、多边形带孔分组、只简化共享 CDT 中指定约束 | 前两者已公开；混合输入不验证外环与孔关系，后两者未公开 |
 | PLS-PRIORITY | PLS-COST-DIST / PLS-COST-SCALED / PLS-COST-HYBRID | 原生平方距离与两种考虑邻近约束的缩放代价 | 仅平方距离已公开 |
-| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 仅容差停止已公开 |
+| PLS-STOP | PLS-STOP-DIST / PLS-STOP-COUNT / PLS-STOP-RATIO | 严格超过物理容差平方时停止；另外两种计共享三角网顶点而不是单条输出顶点数 | 容差停止已公开；[Draft #39](https://github.com/SindreYang/sindre_cgal/pull/39) `0142978` 新增全网顶点目标，与原容差任一先到即停止；8 项新增，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214650581) 待验；比例未公开 |
 | PLS-STATE | PLS-HISTORY | 原生保留被移除点供同一对象后续简化，当前封装每次重建 | 未公开 |
 
 ## 连续 Fréchet 距离
@@ -421,8 +421,8 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | FRC-FIXED-DIM | FRC-DECIDE-2 / FRC-DECIDE-3 / FRC-INTERVAL-2 / FRC-INTERVAL-3 | 二／三维连续欧氏阈值判定与保证区间；覆盖平移、反向、曲线内点次序、重复点及单点 | 已公开 |
-| FRC-ANY-DIM | FRC-DECIDE-ND / FRC-INTERVAL-ND | 原生任意维 traits 路径，不以 2D／3D 入口算作同能力 | 未公开 |
-| FRC-QUERY | FRC-NEIGHBOR-SEQ / FRC-NEIGHBOR-PAR | 可复用原生邻居索引返回阈值内原曲线编号；并行策略需独立 TBB 构建评估 | 未公开 |
+| FRC-ANY-DIM | FRC-DECIDE-ND / FRC-INTERVAL-ND | 原生 traits_d 需要编译期固定维数，不是运行时任意维；不以现有 2D／3D 入口充数 | 未公开 |
+| FRC-QUERY | FRC-NEIGHBOR-SEQ / FRC-NEIGHBOR-PAR | 可复用原生邻居索引返回不超过阈值的原曲线编号；上游严格距离判定的反向剔除会保留阈值等号，验证时单列；并行策略需独立 TBB 构建评估 | 未公开 |
 
 ## 读表注意
 
