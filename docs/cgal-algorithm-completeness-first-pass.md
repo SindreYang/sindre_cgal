@@ -432,7 +432,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | SR2-ALGORITHM | SR2-STANDARD / SR2-ITERATED | 普通及迭代 snap rounding，默认迭代，保留每条输入线段的折线顺序 | 已公开 |
-| SR2-OUTPUT | SR2-INTEGER-GRID | 原生有符号像素索引，像素中心可按 (index + 0.5) × pitch 恢复 | [Draft #40](https://github.com/SindreYang/sindre_cgal/pull/40) `7270bcf` 新增 int64 显式选项，默认仍是物理坐标；[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218272791) 待验 |
+| SR2-OUTPUT | SR2-INTEGER-GRID | 原生有符号像素索引，像素中心可按 (index + 0.5) × pitch 恢复 | [Draft #40](https://github.com/SindreYang/sindre_cgal/pull/40) `7270bcf` 新增 int64 显式选项，默认仍是物理坐标；隔离 Linux CPython 3.12 精确编译加载 17/17（2 新＋15 旧）；[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218272791) 待验 |
 | SR2-PERF | SR2-KD-TREE-COUNT | 原生仅调空间索引加速结构数目，不能当作另一个几何算法 | 未公开，不为补数量增加选项 |
 
 ## 二维曲线扫描
@@ -461,7 +461,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | 未公开 |
+| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | [Draft #41](https://github.com/SindreYang/sindre_cgal/pull/41) `c8e0c39` 仅增加默认原生凸包，CCW 顺序、稳定原始点索引及退化输入，新增 7 项；其余显式策略未公开 |
 | CH2-ORDERED | CH2-MELKMAN / CH2-LOWER / CH2-UPPER / CH2-JARVIS-ARC / CH2-GRAHAM-SCAN | 有序简单折线、上下凸链、指定极点间包络弧、Graham–Andrew 有序扫描 | 未公开 |
 | CH2-CHECK | CH2-DIRECTIONAL / CH2-CCW-STRONG / CH2-CW-STRONG | N/S/E/W 作为一组方向极点语义；严格逆时针、顺时针强凸不同于普通凸性 | 未公开 |
 
