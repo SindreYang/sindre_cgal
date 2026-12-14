@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 新增按目标数量从点云选取原始行号的 Poisson 消除，支持保留渐进顺序。
 - 点云去噪支持设置 CGAL 最大剔除百分比（整点取整），原距离阈值与默认行为不变。
 
+- `segment_mesh(..., output_cluster_ids=True)` 可返回 CGAL 聚类标签，不再把同一聚类按连通区域拆分；默认分区方式不变。
+
+- 曲面分割请求的聚类数超过有效分数种类时，直接报错而不是进入不可完成的原生聚类初始化。
+
 - 尺度空间曲面重建增加原生二次 Jet 平滑选项；保留默认加权 PCA 和原始顶点行索引。
 - 新增二维多轮廓奇偶修复，支持带孔和相交分量；保留现有单环规则。
 

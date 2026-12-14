@@ -30,7 +30,7 @@ else()
     target_compile_options(parity_headers INTERFACE -frounding-math -g0)
 endif()
 
-foreach(algorithm IN ITEMS boolean repair clipping volume mesh3)
+foreach(algorithm IN ITEMS boolean repair clipping volume mesh3 segmentation)
     add_executable(${algorithm}_oracle "cpp/${algorithm}_oracle.cpp")
     target_link_libraries(${algorithm}_oracle PRIVATE parity_headers)
     # 保留 CGAL 的浮点语义；仅大型 snap-rounding 参考程序需要轻量优化。
