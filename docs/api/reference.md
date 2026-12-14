@@ -1002,6 +1002,7 @@
   - `__init__(self, vertices, faces)`
   - `classify(self, points)` 按输入点顺序返回标签：1 内部、0 边界、-1 外部。
 - `get_mesh_hausdorff_distance(mesh_a, mesh_b, *, error_bound, symmetric=True)` 在指定绝对误差界内估计三角面之间的 Hausdorff 距离。
+- `is_mesh_hausdorff_distance_larger(mesh_a, mesh_b, *, distance_bound, error_bound, symmetric=True)` 原生判定是否超过距离阈值，可提前返回。两个界限均使用坐标单位；靠近阈值时结果受误差界影响。
 
 <a id="sindre_cgal-spatial_nef"></a>
 
