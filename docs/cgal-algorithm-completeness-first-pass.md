@@ -398,7 +398,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| MS2-CONVOLUTION | MS2-REDUCED / MS2-FULL | 简化卷积是现有原生入口，测试含凹环及孔；完整卷积为无孔简单输入的独立策略 | 简化卷积已公开；[Draft #38](https://github.com/SindreYang/sindre_cgal/pull/38) `e0f95d9` 增加无孔完整卷积，默认不变，新增 5 项，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214621540) 待验 |
+| MS2-CONVOLUTION | MS2-REDUCED / MS2-FULL | 简化卷积是现有原生入口，测试含凹环及孔；完整卷积为无孔简单输入的独立策略 | 简化卷积已公开；[Draft #38](https://github.com/SindreYang/sindre_cgal/pull/38) `e0f95d9` 增加无孔完整卷积，默认不变；隔离 Linux CPython 3.12 精确编译加载 11/11（5 新＋6 旧，顺逆凹环结果做 XOR 区域比较）；[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49214621540) 待验 |
 | MS2-DECOMPOSITION | MS2-NOP / MS2-OPTIMAL / MS2-HM / MS2-GREENE / MS2-ANGLE-BISECTOR / MS2-VERTICAL / MS2-TRIANGULATION / MS2-HYBRID-DECOMP | 七种分解／无分解策略及两输入可用不同策略；无分解要求凸形，竖直及三角剖分可处理孔。不能用现有单独的分区谓词或分区结果宣称覆盖 | 未公开 |
 | MS2-APPROX | MS2-APPROX-OFFSET / MS2-APPROX-INSET | 误差有界的原生圆角外移和内缩；测试含圆弧、孔或内缩分裂。与直骨架不同 | 已公开 |
 | MS2-EXACT | MS2-EXACT-OFFSET / MS2-EXACT-INSET / MS2-DECOMP-OFFSET | 精确圆锥曲线特征的外移、内缩；可在外移中给出凸分解策略的独立重载 | 未公开，不能用浮点近似替代 |
