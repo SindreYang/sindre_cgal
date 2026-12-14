@@ -107,7 +107,7 @@
 | Stream_lines_2 | P2 | 待审计 | — |
 | Classification | P2 | 待审计 | — |
 | Point_set_2 | P1 | 待审计 | — |
-| Interval_skip_list | P2 | 待审计 | — |
+| Interval_skip_list | P2 | 部分核对 | [区间跳表](cgal-algorithm-completeness-first-pass.md#区间跳表) |
 | Spatial_searching | P1 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | SearchStructures | P2 | 待审计 | — |
 | Box_intersection_d | P2 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#d-维盒相交) |
@@ -117,7 +117,7 @@
 | Bounding_volumes | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#包围体) |
 | Inscribed_areas | P2 | 待审计 | — |
 | Polytope_distance_d | P2 | 待审计 | — |
-| Principal_component_analysis | P2 | 待审计 | — |
+| Principal_component_analysis | P2 | 部分核对 | [主成分几何拟合](cgal-algorithm-completeness-first-pass.md#主成分几何拟合) |
 | Optimal_bounding_box | P1 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#三维定向包围盒) |
 | Interpolation | P1 | 部分核对 | 散点自然邻居／梯度插值；见首批证据 |
 | Barycentric_coordinates_2 | P2 | 部分核对 | [坐标公式、策略与求值](cgal-algorithm-completeness-first-pass.md#二维广义重心坐标) |

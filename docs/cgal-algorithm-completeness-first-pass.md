@@ -579,6 +579,27 @@
 | SMT-HOMOTOPY | SMT-07 / SMT-08 / SMT-09 | 闭路径自由同伦、固定端点开路径同伦、是否同伦于简单环 | 未公开 |
 | SMT-PATH | SMT-10 | 原生可编辑曲面路径，当前仅在包装内部构造 | 未公开 |
 
+## 区间跳表
+
+证据：[CGAL 6.2.1 原生接口](https://github.com/CGAL/cgal/blob/v6.2.1/Interval_skip_list/doc/Interval_skip_list/CGAL/Interval_skip_list.h)、[包装](../src/sindre_cgal/interval_index.py)、[回归](../tests/test_interval_index.py)。已有边界、重复、随机查询和动态更新测试；未新跑同输入 C++ 对照。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| ISL-UPDATE | ISL-01 / ISL-02 / ISL-03 | 空集／批量构建、插入、删除。批量插入为原生单元素循环；删除按稳定 ID 而非直接传区间值 | 公开 |
+| ISL-QUERY | ISL-04 / ISL-05 | 枚举包含查询点的全部区间已绑定；独立布尔查询未绑定，不能把枚举当作同复杂度实现 | 仅枚举公开 |
+| ISL-ADMIN | ISL-06 / ISL-07 / ISL-08 | 清空、全表迭代、流输出；流输出不属于算法范围 | 未公开 |
+
+## 主成分几何拟合
+
+证据：[CGAL 6.2.1 拟合与重心接口](https://github.com/CGAL/cgal/tree/v6.2.1/Principal_component_analysis/doc/Principal_component_analysis/CGAL)、[原生](../src/geometry_primitives.cpp)、[回归](../tests/test_geometry_primitives.py)。点拟合返回中心、单位方向／法向及拟合质量；方向符号无保证，本轮未新跑轮包。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| PCA-FIT-2 | PCA-FIT-2-POINT / PCA-FIT-2-MEASURE | 二维点集直线拟合、按线段／三角形／矩形／圆的测度拟合 | 未公开 |
+| PCA-FIT-3 | PCA-FIT-3-LINE-POINT / PCA-FIT-3-PLANE-POINT / PCA-FIT-3-LINE-MEASURE / PCA-FIT-3-PLANE-MEASURE | 三维点集直线／平面拟合绑定 Dimension_tag<0>；线段、三角形、体积与球的测度模式不等同采样拟合 | 仅点集公开 |
+| PCA-CENTROID | PCA-CENTROID-2 / PCA-CENTROID-3 | 独立范围质心和测度标签，不等同拟合时返回中心 | 未公开 |
+| PCA-BARYCENTER | PCA-BARYCENTER-2 / PCA-BARYCENTER-3 | 具有非零总权重的点列质心，不等同广义重心坐标或定长几何对象运算 | 未公开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
