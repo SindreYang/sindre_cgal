@@ -41,15 +41,17 @@ class NaturalNeighborInterpolator2D:
         return output
 
 
-def get_polygon_barycentric_coordinates(polygon, queries, *, method="mean_value"):
+def get_polygon_barycentric_coordinates(polygon, queries, *, method="mean_value", policy="precise"):
     """返回 (Q,N) 广义重心权重，一列对应一个原多边形顶点。
 
     polygon 为 (N,2) 简单顶点环，不重复首点；顺逆时针均可。
     mean_value 支持凹多边形，wachspress 和 discrete_harmonic 要求严格凸。
     边界点可计算，域外查询整行 NaN；不做外推。权重为 float64。
+    默认 precise 使用 CGAL 的高精度二次复杂度分支；fast 使用线性复杂度
+    分支，靠近边界时可能降低数值精度。两者都处理精确的边界点和顶点。
     """
     from ._polygon_barycentric_2 import weights
 
     P = np.asarray(polygon, dtype=np.float64, order="C")
     Q = np.asarray(queries, dtype=np.float64, order="C")
-    return weights(P, Q, method)
+    return weights(P, Q, method, policy)
