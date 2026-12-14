@@ -6,7 +6,7 @@
 |---|---|---|
 | [Polygon](https://doc.cgal.org/latest/Polygon/index.html) | 已有 `polygon_queries` 的有向面积、简单性、凸性、绕序及精确点侧。 | 不重复容器与文件 IO；非简单环不给面积/点侧。 |
 | [Polygon_repair](https://doc.cgal.org/latest/Polygon_repair/index.html) | 现有三角汤修复是 3D；CDT 接受边界但不是自交环面域修复。 | 无效环/多环按奇偶或非零绕数生成有效多面域；选择归作同一修复入口的规则选项。 |
-| [Boolean_set_operations_2](https://doc.cgal.org/latest/Boolean_set_operations_2/index.html) | 已有 3D 三角网格 corefinement；无二维面域正则布尔。 | 二维带孔/多面域的并交差、异或、补及相交语义；仅点、边相触不输出零面积面域。曲边支持另在共用曲线输入层归档。 |
+| [Boolean_set_operations_2](https://doc.cgal.org/latest/Boolean_set_operations_2/index.html) | 已有独立二维直边正则布尔，支持带孔、多分量的并、交、差、异或；与 3D corefinement 以及 Nef 合同独立。 | 仅点或边相触不输出零面积面域；无界补集、原生集合三态关系和曲边布尔尚未公开。详见首批证据。 |
 | [Nef_2](https://doc.cgal.org/latest/Nef_2/index.html) | 已有 `PlanarNefSet`，以环或半平面组合出保留孤立点、边、开闭边界与无界分量的平面集合。 | 只作精确集合语义及成员查询，不重复有界正则多边形布尔输出。 |
 | [Nef_S2](https://doc.cgal.org/latest/Nef_S2/index.html) | 6.2.1 原生球面集合原型可编译；孤立点参与叠置会丢失选择标记，独立方向真值核对仍有差异。 | 暂不暴露或计入，待原生低维叠置语义可靠；不以平面 Nef 或球面 Delaunay 替代。 |
 | [Partition_2](https://doc.cgal.org/latest/Partition_2/index.html) | 已有 CDT 产生三角形，没有分解成较大凸片或 y 单调片。 | 合并为索引化分区入口，区分凸分解（最优/近似）与单调分解；验收面积守恒、内部不重叠、无新增点。 |
