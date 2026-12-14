@@ -9,7 +9,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | REM-ISOTROPIC | REM-01 | `trimesh_remesh` 直接调用原生固定边长，全网格；现有边界/锐边约束不是任意指定边 | 已实现待验 |
-| REM-ISOTROPIC | REM-02 | 原生曲率自适应尺寸场由 [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 独立实现；不再开重复实现 | #6 待验 |
+| REM-ISOTROPIC | REM-02 | 原生曲率自适应尺寸场由 [#6](https://github.com/SindreYang/sindre_cgal/pull/6) 独立实现；不再开重复实现 | #6 Linux 2,397（含13项重网格），Windows 待验 |
 | REM-ISOTROPIC | REM-03 / REM-04 | 任意面选区、显式受限边索引，原入口及 #6 不公开。应分别验选区边界与约束线保持 | 缺口候选；现入口确认未公开 |
 | REM-ISOTROPIC | REM-08 / REM-09 | 约束边完全冻结/可重采样及不同约束操作；调用者提供面 patch 标签并随拓扑输出。现入口固定保护策略，仅返回 V/F | 缺口候选；现入口确认未公开 |
 | REM-SPLIT-LONG | REM-07 | 指定边预拆分及目标尺寸；主 API 的重网格迭代内分边不等价 | 候选缺口 |
@@ -962,3 +962,35 @@
 | APO-TOPOLOGY | APO-EDGES / APO-TOPOLOGY | 返回原行映射的有限邻接（退化时可含剖分边），不是测量对偶边或原生面环游 | 邻接已绑定；环游未公开 |
 | APO-MUTABLE | APO-EDIT / APO-HIERARCHY | 在线增删可触发隐藏站点恢复；层级加速独立于普通最近提示 | 未公开 |
 | APO-DUAL | APO-DUAL-FACE / APO-DUAL-BISECTOR | 原生加权对偶面构造与边/射线几何，不是当前位置索引或半边适配 | 未公开 |
+
+## 三维凸分解（Convex_decomposition_3）
+
+证据：[固定版官方指南](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_decomposition_3/doc/Convex_decomposition_3/Convex_decomposition_3.txt)、[原生](../src/convex_decomposition_3.cpp)、[检查](../src/convex_decomposition_checks.cpp)、[Python](../src/sindre_cgal/convex_decomposition.py)、[测试](../tests/test_convex_decomposition_3.py)。仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| CD3-EXACT | CD3-EXACT-NEF / CD3-EXACT-SHELL | 原生有界精确 Nef 凸分解；现入口从单个外向、闭合、不自交三角壳私下构造 Nef，不暴露带选择标记的原对象就地处理 | 壳入口已绑定，原 Nef 对象模式未公开 |
+| CD3-EXTRACT | CD3-EXACT-EXTRACT / CD3-EXACT-SHELL-NEF | 原生选中体壳遍历转数组，附凸性和体积检查；直接返回保留标记的 Nef 壳对象不公开 | 数组输出已支持 |
+| CD3-APPROX | CD3-ACD-COVER / CD3-ACD-VOXEL-CLOSED / CD3-ACD-VOXEL-OPEN | H-VACD 是可以含外部多余体积的近似覆盖，不是精确分区；闭壳填充与非闭壳射线分类为不同输入能力 | 未公开 |
+| CD3-APPROX | CD3-ACD-MAX-PARTS / CD3-ACD-MAX-DEPTH / CD3-ACD-REFIT / CD3-ACD-VOXELS / CD3-ACD-ERROR / CD3-ACD-SPLIT-CONCAVITY / CD3-ACD-SPLIT-MID | 有上限的合并结果、层级深度、边界重拟合、体素预算、体积差与凹点/中点分割；均为同一近似算法的设置 | 未公开 |
+
+## 二维平移脱模判定（Set_movable_separability_2）
+
+证据：[CGAL 6.2.1 指南与算法](https://github.com/CGAL/cgal/tree/v6.2.1/Set_movable_separability_2)。简单闭合多边形，相邻三点不共线；建议精确谓词及构造。允许接触边界滑出。现主线无对应该包的独立原生接口或专项测试；普通变换不是脱模判定。仅源码审计。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SMS2-OPENING | SMS2-TOP-EDGES / SMS2-EDGE-DIRECTIONS | 枚举开口边及各自闭合的可拔出方向区间；也可只查询指定开口边 | 未公开 |
+| SMS2-DIRECTION | SMS2-DIRECTION-ANY / SMS2-DIRECTION-EDGE | 判断给定方向能否经任意开口脱模，或只针对指定边判断；不含旋转或一般运动规划 | 未公开 |
+
+## 球面 Nef 集合（Nef_S2）
+
+证据：[固定版上游](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_S2)、[原生](../src/convex_spherical_intersection.cpp)、[Python](../src/sindre_cgal/convex_spherical_intersection.py)、[现有精确分数射影用例](../tests/test_convex_spherical_intersection.py)。不重复球面剖分或 Nef_3；本次仅核对源码。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| NS2-CONSTRUCT | NS2-CLOSED-CONVEX / NS2-HEMISPHERE-CLOSED / NS2-HEMISPHERE-OPEN / NS2-ARRANGEMENT / NS2-EMPTY-FULL | 本库为求交内部构造 z>0 半球内闭凸最短大圆弧环，并非持久 Nef；上游可构造开闭半球、一般排列、空集或全集 | 闭凸输入存在，其余未公开 |
+| NS2-INTERSECT | NS2-INTERSECTION / NS2-LOWER-DIM | 精确全维求交输出归一整数方向及近似单位向量；完全分离为空，边/点接触明确拒绝，不能当作空集 | 全维已绑定；低维未公开 |
+| NS2-BOOLEAN | NS2-UNION / NS2-DIFFERENCE / NS2-XOR / NS2-COMPLEMENT | 其他原生集合布尔运算没有继承求交入口 | 未公开 |
+| NS2-TOPOLOGY | NS2-INTERIOR / NS2-BOUNDARY / NS2-CLOSURE / NS2-REGULARIZATION | 原生拓扑操作与独立 Nef 结果；有序输出环不等于边界集合 | 未公开 |
+| NS2-QUERY | NS2-RELATION / NS2-LOCATE / NS2-SPHEREMAP | 原生相等/包含、标记对象定位及一般球面拓扑遍历 | 未公开 |
