@@ -292,7 +292,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| M2-CONFORMER | M2-CONF-DEL / M2-CONF-GAB / M2-CONF-STEP | v1.0.1 已安装轮包的 conforming Delaunay 只有旧入口；独立固定版 C++ 同一 4×4 方形与内点 (2,0.1)，Delaunay 5 点/4 有限面、Gabriel 判定为假；Gabriel 6 点/5 面、两项判定都为真 | Delaunay 已公开；[Draft #28](https://github.com/SindreYang/sindre_cgal/pull/28) `6ef6326` 新增 keyword-only Gabriel，默认仍为 Delaunay；精确代码隔离 Linux CPython 3.12 构建并加载 `_triangulation`，14 项通过（5 新＋9 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194533322) Linux x64 CPython 3.12 安装后 2,041 项通过；Windows 待验；分步有状态原生入口未公开 |
+| M2-CONFORMER | M2-CONF-DEL / M2-CONF-GAB / M2-CONF-STEP | v1.0.1 已安装轮包的 conforming Delaunay 只有旧入口；独立固定版 C++ 同一 4×4 方形与内点 (2,0.1)，Delaunay 5 点/4 有限面、Gabriel 判定为假；Gabriel 6 点/5 面、两项判定都为真 | Delaunay 已公开；[Draft #28](https://github.com/SindreYang/sindre_cgal/pull/28) `6ef6326` 新增 keyword-only Gabriel，默认仍为 Delaunay；精确代码隔离 Linux CPython 3.12 构建并加载 `_triangulation`，14 项通过（5 新＋9 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194533322) Linux/Windows x64 CPython 3.12 安装后各 2,041 项通过（含 5 项新增）；分步有状态原生入口未公开 |
 | M2-REFINE | M2-REF-SHAPE / M2-REF-SIZE / M2-REF-COMBINED | 现有 refined_delaunay_mesh 已传入最小角及边长（原生形状阈值为 sin²）；回归覆盖两者，不再重复绑定 | 已公开，现有回归非直接 C++ 同输入 |
 | M2-DOMAINS | M2-REF-DOMAIN / M2-REF-STEP / M2-REF-CUSTOM-CRITERIA | 已标记多环域经 domain_is_initialized 传入细化，未公开显式纳入/排除种子、Delaunay_mesher_2 逐步接口或空间可变/自定义准则 | 域部分公开，另两项未公开 |
 | M2-LLOYD | M2-OPT-LLOYD | 默认关闭；启用后固定最多 100 轮，内部合成域外种子并重新标记；无独立优化器及状态、时限、收敛、冻结控制 | 部分公开 |
@@ -306,7 +306,7 @@
 | UV-FIXED | UV-FIX-01 / UV-FIX-02 / UV-FIX-03 / UV-FIX-04 / UV-FIX-05 | MVC、Tutte、authalic、conformal 和共享默认弧长圆边界 | 已直接调用原生 |
 | UV-BORDERS | UV-FIX-06 / UV-FIX-07 / UV-FIX-08 / UV-FIX-09 / UV-FIX-10 | 均匀圆、弧长方、均匀方、指定四个有序边界角点、迭代 authalic | 未公开 |
 | UV-FREE | UV-FREE-01 / UV-FREE-02 / UV-FREE-03 | LSCM 自动双点定标、ARAP 原生默认和显式指定双点 | 前两项公开；用户指定双点未公开 |
-| UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ；精确隔离 Linux CPython 3.12 构建加载 `_surface_uv`，24 项通过（13 新＋11 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) Linux x64 CPython 3.12 安装后 2,049 项通过；Windows 待验，另两项未公开 |
+| UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ；精确隔离 Linux CPython 3.12 构建加载 `_surface_uv`，24 项通过（13 新＋11 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) Linux/Windows x64 CPython 3.12 安装后各 2,049 项通过（含 13 项新增），另两项未公开 |
 | UV-SEAMS | UV-SEAM-01 / UV-SEAM-02 | 现有 cut_mesh_seams 实体化并提供行号映射，可接普通圆盘参数化；不等价于原生虚拟 Seam_mesh 同次返回逐角 UV | 组合已存在：安装轮包四面体切缝 4→5 行、环面 30→42 行后接 MVC，输出正定向 UV，映射保留原面行；直接虚拟接缝未公开 |
 | UV-ORBIFOLD | UV-ORBI-01 / UV-ORBI-02 | 球面 orbifold 四种锥点配置（此处按一个模式族计），连接锥点的最短路径接缝 | 未公开 |
 | UV-CHECKS | UV-DIAG-01 / UV-DIAG-02 | 局部反转/退化诊断与 ARAP 简单边界拒绝；独立的原生失真诊断非同一用途 | 前者现有包装；后者未公开 |
@@ -331,7 +331,7 @@
 |---|---|---|---|
 | BSO2-BOOL | BSO2-LINEAR-UNION / BSO2-LINEAR-INTERSECTION / BSO2-LINEAR-DIFFERENCE / BSO2-LINEAR-XOR | 直边有界区域并、交、差、异或，均已有直接原生操作 | 已公开，不重复实现 |
 | BSO2-REGIONS | BSO2-LINEAR-MULTICOMPONENT / BSO2-LINEAR-HOLES / BSO2-LINEAR-COMPLEMENT | 左右多分量与孔洞通过原生 join 形成操作数；当前输出拒绝无界，Nef 补集不等价 | 多分量、有洞已公开；本入口无正则补集 |
-| BSO2-RELATION | BSO2-POINT-RELATION / BSO2-SET-RELATION | 原生相对集合侧的点三态与集合集合的内部交叠/只接触/分离；Nef bool 包含或排列 locate 不等价，正面积相交能部分组合 | [Draft #33](https://github.com/SindreYang/sindre_cgal/pull/33) `93c8d7a` 新增点三态，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200530500) 待验；隔离 Linux CPython 3.12 精确编译并加载，16 项通过（8 新＋8 旧）；固定 CGAL 6.2.1 C++ 对外环、孔、旁接矩形的七点验证为 [1,-1,0,1,0,0,-1]（共边合并后为内部）；空集全 −1，无界全集全 +1 仅为上游证据；集合三态未公开 |
+| BSO2-RELATION | BSO2-POINT-RELATION / BSO2-SET-RELATION | 原生相对集合侧的点三态与集合集合的内部交叠/只接触/分离；Nef bool 包含或排列 locate 不等价，正面积相交能部分组合 | [Draft #33](https://github.com/SindreYang/sindre_cgal/pull/33) `93c8d7a` 新增点三态，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200530500) Linux/Windows x64 CPython 3.12 安装后各 2,044 项通过（含 8 项新增）；隔离 Linux CPython 3.12 精确编译并加载，16 项通过（8 新＋8 旧）；固定 CGAL 6.2.1 C++ 对外环、孔、旁接矩形的七点验证为 [1,-1,0,1,0,0,-1]（共边合并后为内部）；空集全 −1，无界全集全 +1 仅为上游证据；集合三态未公开 |
 | BSO2-BATCH | BSO2-AGGREGATE-UNION / BSO2-AGGREGATE-INTERSECTION | 原生范围并/交不同于在包装层反复调用双参 | 范围策略未公开；普通组合可实现 |
 | BSO2-MORE | BSO2-DISJOINT-INSERT / BSO2-STATEFUL-SET / BSO2-CURVED-BOOLEAN | 无交插入、持久集合、曲边 traits 布尔；现有圆弧排列不对应面域布尔 | 未公开 |
 
@@ -344,7 +344,7 @@
 | INTP-NATURAL | INTP-NN-RAW / INTP-NN-HULL / INTP-NN-OUTSIDE | EPECK 二维 Delaunay 自然邻居，按查询返回 CSR、权重及原站点行；支持站点/凸包边，外部 CSR 空、插值 NaN、不外推 | 已直接使用原生邻域，权重输出为归一化 float64 |
 | INTP-WEIGHTED | INTP-RN-POWER | 加权站点 power 几何和隐藏站点，不等于无权自然邻居 | 未公开 |
 | INTP-SURFACE | INTP-SURF-NN / INTP-SURF-NEIGHBORS | 曲面采样的切平面 Voronoi 截面，既可求权重也可只求邻居 | 未公开 |
-| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) 待验；隔离 Linux CPython 3.12 精确编译并加载，22 项通过（12 新＋10 旧）；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
+| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) Linux x64 CPython 3.12 安装后通过 2,048 项（含 12 项新增），Windows 待验；隔离 Linux CPython 3.12 精确编译并加载，22 项通过（12 新＋10 旧）；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
 | INTP-GRAD | INTP-GRADIENT-NN / INTP-GRADIENT-RN | 无权及规则邻居的 Sibson 梯度拟合 | 未公开 |
 
 ## 简单多边形（Polygon）
@@ -354,7 +354,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | P2-PROPERTY | P2-SIMPLE / P2-CONVEX / P2-SIGNED-AREA / P2-ORIENTATION | get_polygon_properties 直接调用谓词；非简单环安全返回 false/false/None/None，不进入无效原生合同 | 已公开 |
-| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) 待验；隔离 Linux CPython 3.12 精确编译并加载，26 项通过（5 新＋21 旧，含官方凹环示例重放） |
+| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) Linux x64 CPython 3.12 安装后通过 2,041 项（含 5 项新增），Windows 待验；隔离 Linux CPython 3.12 精确编译并加载，26 项通过（5 新＋21 旧，含官方凹环示例重放） |
 | P2-EXTREMES | P2-LEFT-VERTEX / P2-RIGHT-VERTEX / P2-TOP-VERTEX / P2-BOTTOM-VERTEX / P2-BBOX | 上游极点有稳定 tie 合同，不只返回坐标；普通 float64 边界盒可直接 NumPy min/max | 极点行索引未公开；盒不重复封装 |
 | P2-OTHER | P2-CYCLIC-EQUALITY / P2-PROJECTED-TRAITS | 循环旋转同序等价不等于任意几何区域等价；投影 traits 可把平面谓词应用到 3D 点并保留其源行 | 未公开；不承诺通用三维多边形 |
 
