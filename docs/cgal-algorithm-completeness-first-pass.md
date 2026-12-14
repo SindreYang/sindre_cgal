@@ -781,6 +781,7 @@
 | N3 | N3-AFFINE / N3-TO-MESH | 仿射变换、转换为多面体网格 | 未直接公开；原生多面体输出要求 simple Nef。句柄、访问器和内部球面图另待范围核对。 |
 
 - [#50](https://github.com/SindreYang/sindre_cgal/pull/50)：落主线 `dffafb8`，包含原 #13 的有序边界点补洞。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49331355700)各 2,357 项，原 #13 已合并，实际主线树与已测树相同。此次不单独声明上游同输入对照。
+- [#53](https://github.com/SindreYang/sindre_cgal/pull/53)：落主线 `2d9f1df`，原 #17 已合并。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49345075421)各 2,375 项，含原生 Hausdorff 距离阈值的方向、尺度与无效输入回归。合入树等于已测树；没有新增独立 CGAL C++ 同输入对照。
 
 ## 三维三角剖分拓扑数据结构
 
