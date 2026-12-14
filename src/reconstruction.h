@@ -39,7 +39,8 @@ poisson_surface_reconstruction(
  *
  * @param points Matrix of point positions as Nx3 matrix in row-major order (float64)
  * @param num_neighbors The number of nearest neighbors to consider
- * @param radius The radius of the sphere to consider as a multiplication factor of the average spacing
+ * @param radius RMS neighbor-distance threshold as a multiple of the average spacing
+ * @param max_remove_percent CGAL percentage limit in [0, 100] before point-count rounding
  * @return compas::RowMatrixXd
  *         - Filtered points as Mx3 matrix (float64), where M <= N
  */
@@ -47,7 +48,8 @@ compas::RowMatrixXd
 pointset_outlier_removal(
     Eigen::Ref<const compas::RowMatrixXd> points,
     int num_neighbors,
-    double radius);
+    double radius,
+    double max_remove_percent);
 
 /**
  * @brief Reduce number of points using hierarchy simplification.

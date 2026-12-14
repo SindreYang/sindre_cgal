@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增按目标数量从点云选取原始行号的 Poisson 消除，支持保留渐进顺序。
+- 点云去噪支持设置 CGAL 最大剔除百分比（整点取整），原距离阈值与默认行为不变。
+
 - `segment_mesh(..., output_cluster_ids=True)` 可返回 CGAL 聚类标签，不再把同一聚类按连通区域拆分；默认分区方式不变。
 
 - 曲面分割请求的聚类数超过有效分数种类时，直接报错而不是进入不可完成的原生聚类初始化。
