@@ -392,3 +392,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 点集 Poisson 消除
 
 `reconstruction.get_pointset_poisson_indices` 调用 [CGAL 6.2.1 Poisson 消除](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L221-L279)，按固定数量选择已有坐标，不移动或重新生成点；区别于网格/分层降采样及 WLOP。普通模式按输入行序返回，渐进模式保留原生输出顺序。原生函数在 [6.2.1 返回坐标](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L452-L455)，通过检查输入互异及输出精确匹配来恢复原行号。零体积或不能安全计算默认半径的包围盒必须指定正半径，不自动切换算法。仅公开 2D 表面/3D 体域及半径；不绑定内部权重截断、平铺或自定义函数。[专项](../tests/test_reconstruction_pointset_poisson_elimination.py)覆盖子集、参数及显式半径平面分布；Linux CPython 3.12 原生扩展已通过 25 项专项，双平台轮包验收待执行。
+
+### 封闭壳体体域判定
+
+- `repair.has_volume_boundary` 原生判断现有闭合壳体是否围成 CGAL 体域，不改变绕序或输入；合法绕序不兼容返回 `False`，无界体域仍可有效。
+- 覆盖嵌套、多壳、倒向壳、交叉、退化、孤立点和非法索引；当前组合提交以独立轮包回归为准。
