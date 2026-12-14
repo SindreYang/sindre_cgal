@@ -306,7 +306,7 @@
 | UV-FIXED | UV-FIX-01 / UV-FIX-02 / UV-FIX-03 / UV-FIX-04 / UV-FIX-05 | MVC、Tutte、authalic、conformal 和共享默认弧长圆边界 | 已直接调用原生 |
 | UV-BORDERS | UV-FIX-06 / UV-FIX-07 / UV-FIX-08 / UV-FIX-09 / UV-FIX-10 | 均匀圆、弧长方、均匀方、指定四个有序边界角点、迭代 authalic | 未公开 |
 | UV-FREE | UV-FREE-01 / UV-FREE-02 / UV-FREE-03 | LSCM 自动双点定标、ARAP 原生默认和显式指定双点 | 前两项公开；用户指定双点未公开 |
-| UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) 待验，另两项未公开 |
+| UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ；精确隔离 Linux CPython 3.12 构建加载 `_surface_uv`，24 项通过（13 新＋11 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) 待验，另两项未公开 |
 | UV-SEAMS | UV-SEAM-01 / UV-SEAM-02 | 现有 cut_mesh_seams 实体化并提供行号映射，可接普通圆盘参数化；不等价于原生虚拟 Seam_mesh 同次返回逐角 UV | 组合已存在：安装轮包四面体切缝 4→5 行、环面 30→42 行后接 MVC，输出正定向 UV，映射保留原面行；直接虚拟接缝未公开 |
 | UV-ORBIFOLD | UV-ORBI-01 / UV-ORBI-02 | 球面 orbifold 四种锥点配置（此处按一个模式族计），连接锥点的最短路径接缝 | 未公开 |
 | UV-CHECKS | UV-DIAG-01 / UV-DIAG-02 | 局部反转/退化诊断与 ARAP 简单边界拒绝；独立的原生失真诊断非同一用途 | 前者现有包装；后者未公开 |
@@ -319,7 +319,7 @@
 |---|---|---|---|
 | SMS-SDF | SMS-SDF-RAW / SMS-SDF-NORMALIZED / SMS-SDF-SAMPLING | 原始 SDF（无击中为 −1），后处理归一化值，公开采样射线数与锥角；四面体实跑覆盖有限原值和归一化范围，仍未覆盖未命中；另在原官例试过 13 条射线及 90° 锥角，实测改变原始值 | 已直接绑定，部分回归 |
 | SMS-POST | SMS-SDF-POSTPROCESS-EXTERNAL | 原生对调用者提供的原始面值处理 −1、平滑及归一化，现有 get_shape_diameter 内部后处理不等价于独立函数 | 未公开 |
-| SMS-SEG | SMS-SEGMENT-REUSE / SMS-SEGMENT-AUTOMATIC / SMS-SEGMENT-CLUSTER-IDS | 重用已归一化面值、默认先求SDF再切分，两者现有；独立 CGAL 6.2.1 C++ 对两个不相连合法三角、相同 SDF、k=1：连通切分返回2段 [0,1]；cluster ID 返回1簇 [0,0]，允许同簇跨部件。不承诺所有 ID 有面 | 前两者已公开，[Draft #30](https://github.com/SindreYang/sindre_cgal/pull/30) `fb381e8` 仅增加显式簇 ID，旧五参数和默认连通切分不变，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194501961) 待验 |
+| SMS-SEG | SMS-SEGMENT-REUSE / SMS-SEGMENT-AUTOMATIC / SMS-SEGMENT-CLUSTER-IDS | 重用已归一化面值、默认先求SDF再切分，两者现有；独立 CGAL 6.2.1 C++ 对两个不相连合法三角、相同 SDF、k=1：连通切分返回2段 [0,1]；cluster ID 返回1簇 [0,0]，允许同簇跨部件。不承诺所有 ID 有面 | 前两者已公开，[Draft #30](https://github.com/SindreYang/sindre_cgal/pull/30) `fb381e8` 仅增加显式簇 ID，旧五参数和默认连通切分不变；精确隔离 Linux CPython 3.12 构建加载 `_mesh_segmentation`，10 项通过（4 新＋6 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194501961) 待验 |
 | SMS-TEMPLATE | SMS-SDF-SLOW | 原生编译期慢模式在上游手册中隐藏。记作审计观察，不把它计作公开算法缺口 | 非默认、低优先级 |
 | SMS-INPUT-RISK | — | 已装 v1.0.1 对常量 SDF 且 k=2 超时；独立固定版 C++ release 构建在常量 .5、k=2 两断开三角同样 4 秒超时。K-means++ 要求还有非零剩余距离质量；应另行验证输入防护，不改默认标签算法或把此缺陷混进新选择项 | 已复现，未修复 |
 
