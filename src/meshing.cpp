@@ -6,6 +6,11 @@
 #include <CGAL/boost/graph/helpers.h>
 #include <CGAL/Polygon_mesh_processing/compute_normal.h>
 #include <CGAL/Polygon_mesh_processing/detect_features.h>
+#include <CGAL/Polygon_mesh_processing/Adaptive_sizing_field.h>
+#include <CGAL/Polygon_mesh_processing/manifoldness.h>
+#include <cmath>
+#include <stdexcept>
+#include <iterator>
  
 #include <iostream>
 #include <fstream>
@@ -47,11 +52,51 @@ pmp_trimesh_remesh(
     bool do_project,
     bool protect_boundary,
     double protect_sharp_edges_angle_deg,
-    const compas::RowMatrixXd& keep_points)
+    const compas::RowMatrixXd& keep_points,
+    bool adaptive,
+    double min_edge_length,
+    double max_edge_length,
+    double tolerance)
 {
-    // Convert input matrices to CGAL mesh and keep a copy for projection
-    compas::Mesh original_mesh = compas::mesh_from_vertices_and_faces(vertices_a, faces_a);
+    // 在原生转换前校验数组，避免越界和 Surface_mesh 静默丢面。
+    if (vertices_a.cols() != 3 || faces_a.cols() != 3 ||
+        vertices_a.rows() == 0 || faces_a.rows() == 0 || !vertices_a.allFinite() ||
+        faces_a.minCoeff() < 0 || faces_a.maxCoeff() >= vertices_a.rows() ||
+        keep_points.cols() != 3 || !keep_points.allFinite() ||
+        (adaptive && number_of_iterations == 0) || number_of_iterations > 1000 ||
+        !std::isfinite(protect_sharp_edges_angle_deg) ||
+        protect_sharp_edges_angle_deg < 0 || protect_sharp_edges_angle_deg > 180) {
+        throw std::invalid_argument("Invalid remesh input");
+    }
+    if (adaptive ? (!std::isfinite(min_edge_length) || !std::isfinite(max_edge_length) ||
+                    !std::isfinite(tolerance) || min_edge_length <= 0 ||
+                    max_edge_length < min_edge_length || tolerance <= 0)
+                 : (!std::isfinite(target_edge_length) || target_edge_length < 0)) {
+        throw std::invalid_argument("Invalid remesh sizing parameters");
+    }
     compas::Mesh mesh_a = compas::mesh_from_vertices_and_faces(vertices_a, faces_a);
+    if (mesh_a.number_of_faces() != static_cast<std::size_t>(faces_a.rows()) ||
+        !CGAL::is_valid_polygon_mesh(mesh_a) || !CGAL::is_triangle_mesh(mesh_a)) {
+        throw std::invalid_argument("Input must be an oriented manifold triangle mesh without dropped faces");
+    }
+    for (auto v : vertices(mesh_a)) {
+        if (mesh_a.is_isolated(v)) {
+            throw std::invalid_argument("Isolated vertex in remesh input");
+        }
+    }
+    std::vector<compas::Mesh::Halfedge_index> non_manifold;
+    CGAL::Polygon_mesh_processing::non_manifold_vertices(mesh_a, std::back_inserter(non_manifold));
+    if (!non_manifold.empty()) {
+        throw std::invalid_argument("Non-manifold vertex in remesh input");
+    }
+    for (auto f : faces(mesh_a)) {
+        auto h = halfedge(f, mesh_a);
+        if (CGAL::collinear(mesh_a.point(source(h, mesh_a)),
+                            mesh_a.point(target(h, mesh_a)),
+                            mesh_a.point(target(next(h, mesh_a), mesh_a)))) {
+            throw std::invalid_argument("Degenerate triangle in remesh input");
+        }
+    }
 
     // Build an edge-is-constrained property map. Edges marked True are
     // not split / collapsed / flipped during isotropic_remeshing — this
@@ -60,23 +105,15 @@ pmp_trimesh_remesh(
         boost::graph_traits<compas::Mesh>::edge_descriptor, bool>(
         "e:is_constrained", false).first;
 
-    // Constrain all boundary edges when requested. CGAL's
-    // isotropic_remeshing otherwise re-samples boundary edges per
-    // target_edge_length, which rounds visible corners.
-    if (protect_boundary) {
-        for (auto e : edges(mesh_a)) {
-            auto h = halfedge(e, mesh_a);
-            if (is_border(h, mesh_a) || is_border(opposite(h, mesh_a), mesh_a)) {
-                put(ecm, e, true);
-            }
-        }
-    }
-
-    // Detect sharp interior edges (dihedral > threshold) and constrain
-    // them too. 0.0 disables (default).
+    // 先标记锐边，再合并开放边界约束。
     if (protect_sharp_edges_angle_deg > 0.0) {
         CGAL::Polygon_mesh_processing::detect_sharp_edges(
             mesh_a, protect_sharp_edges_angle_deg, ecm);
+    }
+    if (protect_boundary) {
+        for (auto e : edges(mesh_a)) {
+            if (is_border(e, mesh_a)) put(ecm, e, true);
+        }
     }
 
     // Build a vertex-is-constrained property map from user-supplied points.
@@ -102,31 +139,46 @@ pmp_trimesh_remesh(
         }
     }
 
-    // Perform isotropic remeshing. The vertex-is-constrained map is only
-    // attached when points were supplied — otherwise CGAL's default corner
-    // handling (derived from the constrained edges) must be left untouched.
+    // CGAL 要求受保护边不能超过局部尺寸场的上限；不偷偷拆分用户冻结的边。
     const bool protect = protect_boundary || protect_sharp_edges_angle_deg > 0.0;
-    if (has_kept_vertices) {
-        CGAL::Polygon_mesh_processing::isotropic_remeshing(
-            faces(mesh_a),
-            target_edge_length,
-            mesh_a,
-            CGAL::Polygon_mesh_processing::parameters::number_of_iterations(number_of_iterations)
-                           .do_project(do_project)
-                           .edge_is_constrained_map(ecm)
-                           .vertex_is_constrained_map(vcm)
-                           .protect_constraints(protect));
+    namespace PMP = CGAL::Polygon_mesh_processing;
+    auto params = CGAL::parameters::number_of_iterations(number_of_iterations)
+                       .do_project(do_project)
+                       .edge_is_constrained_map(ecm)
+                       .protect_constraints(protect);
+    auto run = [&](auto& sizing) {
+        if (has_kept_vertices) {
+            PMP::isotropic_remeshing(faces(mesh_a), sizing, mesh_a,
+                                     params.vertex_is_constrained_map(vcm));
+        } else {
+            PMP::isotropic_remeshing(faces(mesh_a), sizing, mesh_a, params);
+        }
+    };
+    if (adaptive) {
+        PMP::Adaptive_sizing_field<compas::Mesh> sizing(
+            tolerance, std::make_pair(min_edge_length, max_edge_length),
+            faces(mesh_a), mesh_a);
+        if (protect) {
+            for (auto e : edges(mesh_a)) {
+                if (!get(ecm, e) && !is_border(e, mesh_a)) continue;
+                auto h = halfedge(e, mesh_a);
+                if (sizing.is_too_long(source(h, mesh_a), target(h, mesh_a), mesh_a)) {
+                    throw std::invalid_argument("Protected edge exceeds adaptive sizing; increase sizing or pre-split explicitly");
+                }
+            }
+        }
+        run(sizing);
     } else {
-        CGAL::Polygon_mesh_processing::isotropic_remeshing(
-            faces(mesh_a),
-            target_edge_length,
-            mesh_a,
-            CGAL::Polygon_mesh_processing::parameters::number_of_iterations(number_of_iterations)
-                           .do_project(do_project)
-                           .edge_is_constrained_map(ecm)
-                           .protect_constraints(protect));
+        if (protect) {
+            for (auto e : edges(mesh_a)) {
+                if ((get(ecm, e) || is_border(e, mesh_a)) &&
+                    PMP::edge_length(e, mesh_a) > (4.0 / 3.0) * target_edge_length) {
+                    throw std::invalid_argument("Protected edge exceeds target sizing; increase target_edge_length or pre-split explicitly");
+                }
+            }
+        }
+        run(target_edge_length);
     }
-
 
     // Clean up the mesh
     mesh_a.collect_garbage();
@@ -961,7 +1013,11 @@ NB_MODULE(_meshing, m) {
         "do_project"_a = true,
         "protect_boundary"_a = false,
         "protect_sharp_edges_angle_deg"_a = 0.0,
-        "keep_points"_a = compas::RowMatrixXd(0, 3)
+        "keep_points"_a = compas::RowMatrixXd(0, 3),
+        "adaptive"_a = false,
+        "min_edge_length"_a = 0.0,
+        "max_edge_length"_a = 0.0,
+        "tolerance"_a = 0.0
     );
     
     m.def(

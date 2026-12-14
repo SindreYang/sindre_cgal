@@ -71,7 +71,11 @@ pmp_trimesh_remesh(
     bool do_project = true,
     bool protect_boundary = false,
     double protect_sharp_edges_angle_deg = 0.0,
-    const compas::RowMatrixXd& keep_points = compas::RowMatrixXd(0, 3));
+    const compas::RowMatrixXd& keep_points = compas::RowMatrixXd(0, 3),
+    bool adaptive = false,
+    double min_edge_length = 0.0,
+    double max_edge_length = 0.0,
+    double tolerance = 0.0);
 
 
 /**
