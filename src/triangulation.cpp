@@ -221,7 +221,9 @@ NB_MODULE(_triangulation, m) {
         "internal_vertices"_a,
         "holes"_a,
         "curves"_a,
-        "is_conforming"_a = false);
+        "is_conforming"_a = false,
+        nb::kw_only(),
+        "is_gabriel"_a = false);
 
     m.def(
         "refined_delaunay_mesh",
