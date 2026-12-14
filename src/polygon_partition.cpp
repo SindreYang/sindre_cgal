@@ -1,6 +1,7 @@
 // 用原生单调/凸分区切分简单多边形，仅返回原始顶点行号。
 #include "planar_polygons.h"
 #include <CGAL/Partition_traits_2.h>
+#include <CGAL/is_y_monotone_2.h>
 #include <CGAL/partition_2.h>
 #include <CGAL/partition_is_valid_2.h>
 #include <nanobind/stl/vector.h>
@@ -13,6 +14,16 @@ using namespace planar;
 using Traits = CGAL::Partition_traits_2<Kernel>;
 using P = Kernel::Point_2;
 using Poly = Traits::Polygon_2;
+
+// 读取现有闭环约定，再用 CGAL 精确谓词判断纵向单调性。
+bool is_y_monotone(const Matrix& rows)
+{
+    auto ring = read_ring(rows);
+    if (!ring.is_simple() || ring.orientation() == CGAL::COLLINEAR)
+        throw std::invalid_argument("Expected a simple ring with nonzero area");
+    if (ring.is_clockwise_oriented()) ring.reverse_orientation();
+    return CGAL::is_y_monotone_2(ring.vertices_begin(), ring.vertices_end(), Traits{});
+}
 
 std::vector<Eigen::VectorXi> partition(const Matrix& rows, int method)
 {
@@ -50,5 +61,6 @@ std::vector<Eigen::VectorXi> partition(const Matrix& rows, int method)
 
 NB_MODULE(_polygon_partition, m)
 {
+    m.def("is_y_monotone", &is_y_monotone, "ring"_a, nb::call_guard<nb::gil_scoped_release>());
     m.def("partition", &partition, "ring"_a, "method"_a, nb::call_guard<nb::gil_scoped_release>());
 }

@@ -681,6 +681,7 @@
 - `repair_polygon(ring, *, rule='even_odd')` 修复自交二维轮廓，返回 [[外环, 孔, ...], ...]，不重复首点。
 - `polygon_boolean(left, right, *, operation)` 计算两个多面域的并、交、差或异或。
 - `minkowski_sum(left, right)` 计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]。
+- `is_y_monotone_polygon(ring)` 判断简单无孔二维环是否 y 单调，不生成分区。
 - `partition_polygon(ring, *, method='convex')` 把无孔简单环分成凸片或 y 单调片，返回各片的原始顶点行号。
 - `get_visibility_polygon(polygon, query)` 返回查询点在带孔面域中的正则可见域，输出逆时针 Nx2 外环。
 

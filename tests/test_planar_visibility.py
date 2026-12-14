@@ -45,3 +45,38 @@ def test_hole_boundary_view_is_facing_region(query):
 def test_rejects_invalid_queries_or_region(polygon,query):
     with pytest.raises(ValueError):
         get_visibility_polygon(polygon,query)
+
+
+# 凹边遮挡和边界视点不能仅由凸环验收。
+CONCAVE = [[0,0],[8,0],[8,2],[2,2],[2,8],[0,8]]
+
+
+@pytest.mark.parametrize("method", ["rotational_sweep", "simple_polygon"])
+@pytest.mark.parametrize("query", [[1,4],[0,4],[2,2]])
+def test_native_strategy_matches_default_on_concave_region(method, query):
+    expected = get_visibility_polygon([CONCAVE],query)
+    actual = get_visibility_polygon([CONCAVE],query,method=method)
+    assert area(actual) > 0
+    assert polygon_boolean([[actual]],[[expected]],operation="xor") == []
+
+
+@pytest.mark.parametrize("query", [[2,5],[4,5],[4,4],[0,5],[0,2]])
+def test_rotational_sweep_matches_default_on_holed_region(query):
+    expected = get_visibility_polygon([OUTER,HOLE],query)
+    actual = get_visibility_polygon([OUTER,HOLE],query,method="rotational_sweep")
+    assert area(actual) > 0
+    assert polygon_boolean([[actual]],[[expected]],operation="xor") == []
+
+
+def test_visibility_strategy_rejects_holes_for_simple_and_unknown():
+    with pytest.raises(ValueError, match="without holes"):
+        get_visibility_polygon([OUTER,HOLE],[2,5],method="simple_polygon")
+    with pytest.raises(ValueError, match="Unknown visibility method"):
+        get_visibility_polygon([OUTER],[2,5],method="unknown")
+
+
+@pytest.mark.parametrize("method", ["rotational_sweep", "simple_polygon"])
+def test_visibility_strategy_convex_boundary_vertex(method):
+    actual = get_visibility_polygon([OUTER],[0,0],method=method)
+    assert set(map(tuple,actual)) == set(map(tuple,OUTER))
+    assert area(actual) == 100

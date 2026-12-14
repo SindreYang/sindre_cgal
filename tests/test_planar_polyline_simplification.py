@@ -61,3 +61,32 @@ def test_invalid_input(lines, kwargs, message):
 def test_straight_collinear_line_simplifies_at_zero_tolerance():
     result = simplify_planar_polylines([[[0, 0], [1, 0], [2, 0]]], 0)
     np.testing.assert_array_equal(result[0], [[0, 0], [2, 0]])
+
+
+def test_planar_target_count_excludes_collinear_auxiliary_vertex():
+    line = [[x, 0] for x in range(6)]
+    [result] = simplify_planar_polylines([line], 0, target_vertex_count=4)
+    assert len(result) == 4
+    np.testing.assert_array_equal(result[[0, -1]], [line[0], line[-1]])
+
+
+def test_planar_target_count_shared_junction_and_topology_limit():
+    horizontal = [[-2, 0], [-1, 0], [1, 0], [2, 0]]
+    vertical = [[0, -2], [0, -1], [0, 1], [0, 2]]
+    lines = simplify_planar_polylines([horizontal, vertical], 0, target_vertex_count=6)
+    assert len(np.unique(np.concatenate(lines), axis=0)) == 6
+    assert sum(map(len, lines)) == 7
+    blocked = simplify_planar_polylines([horizontal, vertical], 0, target_vertex_count=1)
+    assert len(np.unique(np.concatenate(blocked), axis=0)) == 5
+
+
+def test_planar_target_count_respects_distance_limit():
+    line = [[0, 0], [1, 1], [2, 0]]
+    [result] = simplify_planar_polylines([line], 0, target_vertex_count=2)
+    np.testing.assert_array_equal(result, line)
+
+
+@pytest.mark.parametrize("target", [0, -1, 1.0, True, 2**31])
+def test_invalid_planar_target_count(target):
+    with pytest.raises(ValueError, match="target_vertex_count"):
+        simplify_planar_polylines([], 0, target_vertex_count=target)

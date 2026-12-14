@@ -5,6 +5,8 @@
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Triangulation_vertex_base_with_info_2.h>
 #include <CGAL/function_objects.h>
+#include <CGAL/Interpolation_traits_2.h>
+#include <CGAL/interpolation_functions.h>
 #include <CGAL/natural_neighbor_coordinates_2.h>
 #include <algorithm>
 #include <cmath>
@@ -96,6 +98,50 @@ public:
         Eigen::VectorXd out_values = Eigen::Map<Eigen::VectorXd>(values.data(), values.size());
         return {std::move(offsets), std::move(out_indices), std::move(out_values)};
     }
+    // CGAL 用未舍入的自然邻域面积权重和站点梯度计算二次插值。
+    Eigen::VectorXd quadratic(Points queries, Points values, Points gradients) const
+    {
+        check_coordinates(queries);
+        const auto n = static_cast<Eigen::Index>(dt_.number_of_vertices());
+        if (values.rows() != n || values.cols() != 1 || !values.allFinite() ||
+            gradients.rows() != n || gradients.cols() != 2 || !gradients.allFinite()) {
+            throw std::invalid_argument("Expected finite scalar values and Nx2 gradients matching the sites");
+        }
+
+        const auto value = [&](const Triangulation::Vertex_handle& v) {
+            return std::make_pair(Kernel::FT(values(v->info(), 0)), true);
+        };
+        const auto gradient = [&](const Triangulation::Vertex_handle& v) {
+            return std::make_pair(Kernel::Vector_2(gradients(v->info(), 0), gradients(v->info(), 1)), true);
+        };
+        const CGAL::Interpolation_traits_2<Kernel> traits;
+        Eigen::VectorXd result = Eigen::VectorXd::Constant(
+            queries.rows(), std::numeric_limits<double>::quiet_NaN());
+        std::vector<RawWeight> raw;
+        for (Eigen::Index i = 0; i < queries.rows(); ++i) {
+            raw.clear();
+            const Kernel::Point_2 p(queries(i, 0), queries(i, 1));
+            const auto answer = CGAL::natural_neighbor_coordinates_2(
+                dt_, p, std::back_inserter(raw), CGAL::Identity<RawWeight>());
+            if (!answer.third) {
+                continue;
+            }
+            if (raw.empty() || answer.second <= 0) {
+                throw std::runtime_error("Invalid natural neighbor normalization");
+            }
+            const auto fitted = CGAL::quadratic_interpolation(
+                raw.begin(), raw.end(), answer.second, p, value, gradient, traits);
+            if (!fitted.second) {
+                throw std::runtime_error("Natural neighbor quadratic interpolation failed");
+            }
+            result[i] = CGAL::to_double(fitted.first);
+            if (!std::isfinite(result[i])) {
+                throw std::overflow_error("Natural neighbor quadratic result exceeds float64 range");
+            }
+        }
+        return result;
+    }
+
 };
 } // namespace
 
@@ -105,5 +151,6 @@ NB_MODULE(_interpolation_2, m)
     using namespace nb::literals;
     nb::class_<NaturalNeighbor2>(m, "NaturalNeighbor2")
         .def(nb::init<Points>(), "sites"_a)
-        .def("get_weights", &NaturalNeighbor2::weights, "queries"_a);
+        .def("get_weights", &NaturalNeighbor2::weights, "queries"_a)
+        .def("quadratic", &NaturalNeighbor2::quadratic, "queries"_a, "values"_a, "gradients"_a);
 }

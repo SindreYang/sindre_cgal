@@ -45,15 +45,32 @@ def polygon_boolean(left, right, *, operation):
     return _arrays(_planar_polygons.boolean(_regions(left), _regions(right), operation))
 
 
-def minkowski_sum(left, right):
+def minkowski_sum(left, right, *, method="reduced_convolution"):
     """计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]。
 
     允许凹环及孔，绕序由内部统一。输出沿用布尔的 [[外环, 孔, ...]]；
+    默认使用约简卷积；method='full_convolution' 仅接受无孔输入，输出仍可能有孔。
     内部精确构造，最终坐标转换为 float64。不等同于直骨架偏移。
     """
     from sindre_cgal import _minkowski_2
 
-    return _arrays(_minkowski_2.sum(_regions([left])[0], _regions([right])[0]))
+    if method not in ("reduced_convolution", "full_convolution"):
+        raise ValueError("Unknown Minkowski sum method")
+    lhs, rhs = _regions([left])[0], _regions([right])[0]
+    if method == "reduced_convolution":
+        return _arrays(_minkowski_2.sum(lhs, rhs))
+    return _arrays(_minkowski_2.sum(lhs, rhs, True))
+
+
+def is_y_monotone_polygon(ring):
+    """判断简单无孔二维环是否对 y 轴单调，返回布尔值。
+
+    顺逆时针均可，允许重复首尾和相邻重复点。使用 CGAL 精确谓词，
+    不添加容差或改变输入。非简单、退化或含非有限坐标的环抛 ValueError。
+    """
+    from sindre_cgal import _polygon_partition
+
+    return _polygon_partition.is_y_monotone(_ring(ring))
 
 
 def partition_polygon(ring, *, method="convex"):
@@ -71,15 +88,34 @@ def partition_polygon(ring, *, method="convex"):
     return _polygon_partition.partition(_ring(ring), methods[method])
 
 
-def get_visibility_polygon(polygon, query):
+def get_visibility_polygon(polygon, query, *, method="triangular_expansion"):
     """返回查询点在带孔面域中的正则可见域，输出逆时针 Nx2 外环。
 
     polygon 为 [外环, 孔, ...]；允许查询在普通边或顶点上，并选择域内侧。
     域外、孔内部及存在多个域内扇区的歧义顶点会抛异常。不返回零宽射线。
+    method 可用 triangular_expansion（默认）、rotational_sweep（支持带孔）
+    或 simple_polygon（仅限无孔）。选择算法不改变输出格式。
     """
     from sindre_cgal import _planar_visibility
 
+    methods = {"triangular_expansion": 0, "rotational_sweep": 1, "simple_polygon": 2}
+    if not isinstance(method, str) or method not in methods:
+        raise ValueError("Unknown visibility method")
     point = np.asarray(query, dtype=np.float64)
     if point.shape != (2,):
         raise ValueError("Expected a plane query point")
-    return _planar_visibility.visibility(_regions([polygon])[0], point.reshape(1,2))
+    return _planar_visibility.visibility(_regions([polygon])[0], point.reshape(1,2), methods[method])
+
+
+def polygon_point_relation(polygons, points):
+    """批量查询点相对于有限二维面域并集的位置。
+
+    polygons 与 polygon_boolean 操作数格式相同：[[外环, 孔, ...], ...]。
+    points 为有限 Nx2 坐标；支持形状为 (0, 2) 的空数组。
+    返回与输入点同序的一维整数数组：内部 1，边界（包括孔边界）0，外部 -1。
+    使用精确几何，不设置边界容差；被并集消除的共享边属于内部。
+    """
+    rows = np.asarray(points, dtype=np.float64, order="C")
+    if rows.ndim != 2 or rows.shape[1] != 2 or not np.isfinite(rows).all():
+        raise ValueError("Expected finite Nx2 query points")
+    return _planar_polygons.point_relation(_regions(polygons), rows)
