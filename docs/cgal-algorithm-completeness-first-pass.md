@@ -424,6 +424,47 @@
 | FRC-ANY-DIM | FRC-DECIDE-ND / FRC-INTERVAL-ND | 原生 traits_d 需要编译期固定维数，不是运行时任意维；不以现有 2D／3D 入口充数 | 未公开 |
 | FRC-QUERY | FRC-NEIGHBOR-SEQ / FRC-NEIGHBOR-PAR | 可复用原生邻居索引返回不超过阈值的原曲线编号；上游严格距离判定的反向剔除会保留阈值等号，验证时单列；并行策略需独立 TBB 构建评估 | 未公开 |
 
+
+## 二维像素网格舍入
+
+证据：[固定版 Snap_rounding_2](https://github.com/CGAL/cgal/tree/v6.2.1/Snap_rounding_2)、[原生](../src/snap_rounding.cpp)、[Python](../src/sindre_cgal/planar_segments.py)、[回归](../tests/test_planar_segments.py)。不同于三维曲面自交修复。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SR2-ALGORITHM | SR2-STANDARD / SR2-ITERATED | 普通及迭代 snap rounding，默认迭代，保留每条输入线段的折线顺序 | 已公开 |
+| SR2-OUTPUT | SR2-INTEGER-GRID | 原生有符号像素索引，像素中心可按 (index + 0.5) × pitch 恢复 | [Draft #40](https://github.com/SindreYang/sindre_cgal/pull/40) `7270bcf` 新增 int64 显式选项，默认仍是物理坐标；[双平台](https://github.com/SindreYang/sindre_cgal/actions/runs/49218272791) 待验 |
+| SR2-PERF | SR2-KD-TREE-COUNT | 原生仅调空间索引加速结构数目，不能当作另一个几何算法 | 未公开，不为补数量增加选项 |
+
+## 二维曲线扫描
+
+证据：[固定版 Surface_sweep_2](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_sweep_2/include/CGAL/Surface_sweep_2_algorithms.h)、[原生](../src/segment_sweep.cpp)、[Python](../src/sindre_cgal/planar_segments.py)、[回归](../tests/test_planar_segments.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SW2-SEGMENTS-TEST | SW2-INTERSECT-INTERIOR / SW2-INTERSECT-SHARED | 线段内部交叉原生谓词；计入共享端点是包装层对同一合同的模式 | 已公开 |
+| SW2-SEGMENTS-PARTS | SW2-EVENTS / SW2-EVENTS-ENDPOINTS / SW2-SPLIT-UNIQUE / SW2-SPLIT-MULTIPLICITY | 交点是否含输入端点、切分段是否保留重叠重数；有穿越、T 接、重叠用例 | 已公开 |
+| SW2-CURVES | SW2-CURVE-PREDICATE / SW2-CURVE-EVENTS / SW2-CURVE-SPLIT | 圆弧等曲线 traits 的直接扫掠；现有圆排列导出的是 DCEL 且会折叠重叠；成对求交也不等价 | 未公开；需确定曲线输出合同，无重复绑定 |
+
+## 三维 Minkowski 和
+
+证据：[固定版 Minkowski_sum_3](https://github.com/CGAL/cgal/tree/v6.2.1/Minkowski_sum_3)、[原生](../src/minkowski_sum_3.cpp)、[Python](../src/sindre_cgal/solid_minkowski.py)、[回归](../tests/test_solid_minkowski.py)。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| MS3-CLOSED | MS3-CLOSED-CONVEX / MS3-CLOSED-NONCONVEX | 闭合单壳有界实体；测试含体积、边界、凹槽保留和两操作数顺序 | 已公开 |
+| MS3-MARKS | MS3-OPEN-SOLID / MS3-POINT-FEATURE / MS3-EDGE-FEATURE / MS3-FACET-FEATURE / MS3-SURFACE-FEATURE | 有界且标记可控的 Nef 实体或低维输入，面限制凸且无孔。同平面标记要求一致；现有 SpatialNefSet 采用扩展核，而上游对扩展核会警告并返回输入，不能简单接入 | 未公开，不承诺无界运算 |
+| MS3-OUTPUT | MS3-MULTISHELL | 原生 Nef 可表达空腔或多壳，现有转换拒绝非单壳；扫掠路径示例只组合线段与实体，不另计 | 未公开 |
+
+## 二维凸包
+
+证据：[固定版 Convex_hull_2](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_2/doc/Convex_hull_2/Convex_hull_2.txt)、[仓库现有审计](cgal-triangulation-hull-simplification-audit.md)。Delaunay 边界不等于同合同，普通凸性允许共线，不算强凸谓词。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| CH2-EXTREMES | CH2-AUTO / CH2-BYKAT / CH2-AKL / CH2-GRAHAM / CH2-JARVIS / CH2-EDDY | 极点环结果同类，选择迭代器依赖的原生默认或显式算法是不同模式，不是六个不同输出 | 未公开 |
+| CH2-ORDERED | CH2-MELKMAN / CH2-LOWER / CH2-UPPER / CH2-JARVIS-ARC / CH2-GRAHAM-SCAN | 有序简单折线、上下凸链、指定极点间包络弧、Graham–Andrew 有序扫描 | 未公开 |
+| CH2-CHECK | CH2-DIRECTIONAL / CH2-CCW-STRONG / CH2-CW-STRONG | N/S/E/W 作为一组方向极点语义；严格逆时针、顺时针强凸不同于普通凸性 | 未公开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
