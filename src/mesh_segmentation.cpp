@@ -38,7 +38,7 @@ compas::RowMatrixXd shape_diameter(VRef v, FRef f, int rays, double cone_angle, 
 }
 
 std::tuple<compas::RowMatrixXi, std::size_t>
-segment(VRef v, FRef f, VRef scores, int clusters, double smoothing)
+segment(VRef v, FRef f, VRef scores, int clusters, double smoothing, bool output_cluster_ids)
 {
     if (f.rows() == 0 || clusters < 1 || clusters > f.rows()) {
         throw std::invalid_argument("clusters must be between 1 and the number of faces");
@@ -55,7 +55,7 @@ segment(VRef v, FRef f, VRef scores, int clusters, double smoothing)
     auto labels = mesh.add_property_map<Mesh::Face_index, std::size_t>("f:segments", 0).first;
     for (auto face : mesh.faces()) values[face] = scores(face.idx(), 0);
     const auto n = CGAL::segmentation_from_sdf_values(mesh, values, labels,
-        static_cast<std::size_t>(clusters), smoothing);
+        static_cast<std::size_t>(clusters), smoothing, output_cluster_ids);
     compas::RowMatrixXi result(f.rows(), 1);
     for (auto face : mesh.faces()) {
         if (labels[face] >= n) throw std::runtime_error("Invalid segment index from CGAL");
@@ -69,5 +69,6 @@ NB_MODULE(_mesh_segmentation, m)
 {
     m.def("shape_diameter", &shape_diameter, "vertices"_a, "faces"_a, "rays"_a,
           "cone_angle"_a, "normalized"_a);
-    m.def("segment", &segment, "vertices"_a, "faces"_a, "scores"_a, "clusters"_a, "smoothing"_a);
+    m.def("segment", &segment, "vertices"_a, "faces"_a, "scores"_a, "clusters"_a, "smoothing"_a,
+          "output_cluster_ids"_a = false);
 }

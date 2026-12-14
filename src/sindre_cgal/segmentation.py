@@ -18,11 +18,13 @@ def get_shape_diameter(mesh, *, rays=25, cone_angle=120.0, normalized=True):
     ).reshape(-1)
 
 
-def segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26):
+def segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26, output_cluster_ids=False):
     """按形状直径切分曲面，返回逐面分区标签及实际分区数量。
 
     可复用提前计算的 [0, 1] 逐面分数，省去重新发射射线。
-    clusters 是聚类参数，不是最终连通分区数量。
+    默认返回连通分区，数量不一定等于 clusters；同一聚类的各连通区域分别编号。
+    output_cluster_ids=True 时返回 CGAL 的聚类标签和请求的聚类数量，
+    不按连通性拆分。同一标签可跨多个连通区域，也可能有未使用的标签。
     """
     vertices, faces = _query_mesh_arrays(mesh)
     if clusters is None:
@@ -33,6 +35,6 @@ def segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26):
     if values.ndim != 1 or len(values) != len(faces):
         raise ValueError("Expected one normalized score per face")
     labels, count = _mesh_segmentation.segment(
-        vertices, faces, values[:, None], operator.index(clusters), float(smoothing),
+        vertices, faces, values[:, None], operator.index(clusters), float(smoothing), output_cluster_ids,
     )
     return labels.reshape(-1), count

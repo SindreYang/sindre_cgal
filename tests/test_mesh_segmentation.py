@@ -31,3 +31,44 @@ def test_sdf_rejects_open_mesh():
 def test_segmentation_rejects_bad_scores(scores):
     with pytest.raises(ValueError, match="score"):
         segment_mesh((V, F), scores=scores, clusters=2)
+
+
+def test_native_cluster_ids_keep_disconnected_faces_together():
+    vertices = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [3, 0, 0], [4, 0, 0], [3, 1, 0]]
+    faces = [[3, 4, 5], [0, 1, 2]]
+    kwargs = {"scores": [.5, .5], "clusters": 1}
+    labels, count = segment_mesh((vertices, faces), **kwargs)
+    explicit_labels, explicit_count = segment_mesh((vertices, faces), output_cluster_ids=False, **kwargs)
+    np.testing.assert_array_equal(explicit_labels, labels)
+    assert count == explicit_count == 2
+    assert set(labels) == {0, 1}
+
+    labels, count = segment_mesh((vertices, faces), output_cluster_ids=True, **kwargs)
+    np.testing.assert_array_equal(labels, [0, 0])
+    assert count == 1
+
+
+def test_cluster_count_does_not_require_all_ids_to_be_used():
+    labels, count = segment_mesh((V, F), scores=[0., 0., 1., 1.], clusters=2, output_cluster_ids=True)
+    assert labels.shape == (4,)
+    assert count == 2
+    assert len(np.unique(labels)) == 1  # CGAL graph cut assigns one label on this fixture.
+    assert np.all((labels >= 0) & (labels < count))
+
+
+def test_cluster_ids_can_use_automatic_shape_diameter():
+    labels, count = segment_mesh((V, F), clusters=1, output_cluster_ids=True)
+    np.testing.assert_array_equal(labels, np.zeros(4, dtype=labels.dtype))
+    assert count == 1
+
+
+def test_native_segment_retains_five_argument_entry_point():
+    from sindre_cgal import _mesh_segmentation
+    from sindre_cgal._mesh_query import _query_mesh_arrays
+
+    vertices, faces = _query_mesh_arrays((V, F))
+    scores = np.array([[0.], [.2], [.7], [1.]])
+    labels, count = _mesh_segmentation.segment(vertices, faces, scores, 2, .26)
+    explicit_labels, explicit_count = _mesh_segmentation.segment(vertices, faces, scores, 2, .26, False)
+    np.testing.assert_array_equal(labels, explicit_labels)
+    assert count == explicit_count
