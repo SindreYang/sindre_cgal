@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增有序三维边界补片，无需原网格，输出原输入点索引，不增加顶点。
+
 - 新增按目标数量从点云选取原始行号的 Poisson 消除，支持保留渐进顺序。
 - 点云去噪支持设置 CGAL 最大剔除百分比（整点取整），原距离阈值与默认行为不变。
 
