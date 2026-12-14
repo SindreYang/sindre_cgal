@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增封闭三角网格的原生体域绕序判定，不修复或修改输入。
+
 - 新增原生 Hausdorff 阈值判定，支持单向与双向，保留原距离估计 API。
 
 - 新增有序三维边界补片，无需原网格，输出原输入点索引，不增加顶点。
