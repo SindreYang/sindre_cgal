@@ -20,11 +20,11 @@ def sample_mesh():
         [0, 1, 1],
     ]
     faces = [
-        [0, 1, 2, 3],
+        [3, 2, 1, 0],
         [4, 5, 6, 7],  # top, bottom
         [0, 1, 5, 4],
         [2, 3, 7, 6],  # front, back
-        [0, 3, 7, 4],
+        [3, 0, 4, 7],
         [1, 2, 6, 5],  # left, right
     ]
     mesh = Mesh.from_vertices_and_faces(vertices, faces)
@@ -103,7 +103,7 @@ def test_remesh_protect_boundary_keeps_corners(square_with_hole):
     V, F = square_with_hole
     V_new, F_new = trimesh_remesh(
         (V, F),
-        target_edge_length=0.5,
+        target_edge_length=3.1,
         number_of_iterations=5,
         protect_boundary=True,
     )
@@ -121,7 +121,7 @@ def test_remesh_protect_boundary_keeps_boundary_vertex_count(square_with_hole):
     V, F = square_with_hole
     V_new, F_new = trimesh_remesh(
         (V, F),
-        target_edge_length=0.5,
+        target_edge_length=3.1,
         number_of_iterations=5,
         protect_boundary=True,
     )
@@ -174,3 +174,61 @@ def test_dual(sample_mesh):
     # Verify dual mesh is valid
     dual_mesh = Mesh.from_vertices_and_faces(V_dual, F_dual)
     assert dual_mesh.is_valid()
+
+
+def test_remesh_adaptive_and_invalid_input(square_with_hole):
+    """原生自适应尺寸场、输入不变及非法拓扑回归。"""
+    v, f = square_with_hole
+    original_v, original_f = v.copy(), f.copy()
+    nv, nf = trimesh_remesh(
+        (v, f), adaptive=True, min_edge_length=0.2, max_edge_length=0.7,
+        tolerance=0.02, number_of_iterations=2,
+    )
+    assert np.isfinite(nv).all() and len(nf) > 0
+    assert nf.min() >= 0 and nf.max() < len(nv)
+    np.testing.assert_array_equal(v, original_v)
+    np.testing.assert_array_equal(f, original_f)
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, f), adaptive=True, min_edge_length=1.0,
+                       max_edge_length=0.1, tolerance=0.02)
+    with pytest.raises(ValueError, match="Protected edge"):
+        trimesh_remesh((v, f), adaptive=True, min_edge_length=0.2,
+                       max_edge_length=0.7, tolerance=0.02, protect_boundary=True)
+    with pytest.raises(ValueError, match="Protected edge"):
+        trimesh_remesh((v, f), 0.5, protect_boundary=True)
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, np.vstack([f, f[0]])), 0.5)
+    with pytest.raises(ValueError):
+        trimesh_remesh((v, f.astype(float)), 0.5)
+
+
+def test_remesh_adaptive_protected_boundary(square_with_hole):
+    """目标尺寸允许时保留两个开放边界。"""
+    v, f = square_with_hole
+    nv, nf = trimesh_remesh(
+        (v, f), adaptive=True, min_edge_length=3.1, max_edge_length=3.5,
+        tolerance=0.02, number_of_iterations=2, protect_boundary=True,
+    )
+    edges, counts = np.unique(
+        np.sort(nf[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1),
+        axis=0, return_counts=True,
+    )
+    assert len(edges[counts == 1]) == 8
+    assert _corner_set(v) <= _corner_set(nv)
+
+@pytest.mark.parametrize("use_flat_points", [False, True])
+def test_remesh_uniform_accepts_legacy_keep_points(square_with_hole, use_flat_points):
+    """均匀模式保留空列表和扁平 XYZ 旧输入。"""
+    v, f = square_with_hole
+    points = v[[0, 4]] if use_flat_points else np.empty((0, 3))
+    legacy_points = points.ravel().tolist()
+    legacy_v, legacy_f = trimesh_remesh((v, f), 0.5, 2, keep_points=legacy_points)
+    shaped_v, shaped_f = trimesh_remesh((v, f), 0.5, 2, keep_points=points)
+    np.testing.assert_array_equal(legacy_f, shaped_f)
+    np.testing.assert_allclose(legacy_v, shaped_v)
+    assert _corner_set(points) <= _corner_set(legacy_v)
+
+
+def test_remesh_uniform_rejects_nonfinite_flat_keep_points(square_with_hole):
+    with pytest.raises(ValueError, match="keep_points must be finite"):
+        trimesh_remesh(square_with_hole, 0.5, keep_points=[0.0, np.inf, 0.0])
