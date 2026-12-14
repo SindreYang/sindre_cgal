@@ -33,6 +33,15 @@ def repair_polygon(ring, *, rule="even_odd"):
     return _arrays(_planar_polygons.repair(_ring(ring), rule == "non_zero"))
 
 
+def repair_polygon_regions(polygons):
+    """按奇偶规则修复多个二维轮廓，返回 [[外环, 孔, ...], ...]。
+
+    输入为 [[外环, 孔, ...], ...]，各环是有限 Nx2 坐标，可自交或互相交叉。
+    奇数覆盖保留，偶数覆盖抵消；输入环绕序不影响结果，也不做外孔归属校正。
+    内部使用精确构造，返回不重复首点的 float64 环。
+    """
+    return _arrays(_planar_polygons.repair_regions_even_odd(_regions(polygons)))
+
 def polygon_boolean(left, right, *, operation):
     """计算两个多面域的并、交、差或异或。
 

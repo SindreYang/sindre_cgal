@@ -10,9 +10,15 @@
 #include <iterator>
 #include <limits>
 #include <numbers>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <tuple>
+
+namespace compas {
+void smooth_scale_space_jet(std::vector<Point>::iterator first, std::vector<Point>::iterator last,
+                            unsigned int neighbors);
+}
 
 namespace {
 
@@ -58,7 +64,7 @@ bool spans_volume(Iterator first, Iterator last)
 // 一次返回平滑坐标及可同时索引两套坐标的面，不修改输入数组。
 auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, double radius,
                  double max_edge_length, double ratio, double beta,
-                 bool use_alpha_shape, double alpha_radius, bool force_manifold)
+                 bool use_alpha_shape, double alpha_radius, bool force_manifold, int jet_neighbors)
 {
     const auto limit = (std::numeric_limits<int>::max)();
     if (xyz.cols() != 3 || xyz.rows() < 4 || xyz.rows() > limit) {
@@ -81,6 +87,15 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         (!use_alpha_shape && (alpha_radius != 0 || force_manifold))) {
         throw std::invalid_argument("Mesher options do not match the selected mesher");
     }
+    // 0 保留原生旧入口默认，-1 用至多 12 个近邻；二次拟合至少取六个。
+    const bool use_jet = jet_neighbors != 0;
+    const auto neighbors = jet_neighbors == -1 ? std::min<Eigen::Index>(12, xyz.rows() - 1) : jet_neighbors;
+    if (use_jet && (neighbors < 6 || neighbors >= xyz.rows() || radius != 0)) {
+        throw std::invalid_argument("Jet smoothing requires 6 <= jet_neighbors < point count and no smoothing_radius");
+    }
+    if (use_jet && use_alpha_shape && alpha_radius == 0) {
+        throw std::invalid_argument("Jet smoothing with alpha-shape meshing requires explicit alpha_radius");
+    }
     std::vector<Point> original;
     original.reserve(xyz.rows());
     for (Eigen::Index i = 0; i < xyz.rows(); ++i) {
@@ -93,11 +108,22 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         throw std::invalid_argument("Alpha-shape meshing needs non-coplanar input points");
     }
     CGAL::Scale_space_surface_reconstruction_3<Kernel> reconstruction(original.begin(), original.end());
-    Weighted_PCA_smoother<Kernel> smoother = radius == 0
-        ? Weighted_PCA_smoother<Kernel>(static_cast<unsigned>(std::min<Eigen::Index>(12, xyz.rows() - 1)), 300)
-        : Weighted_PCA_smoother<Kernel>(radius * radius);
+    std::optional<Weighted_PCA_smoother<Kernel>> smoother;
+    if (!use_jet) {
+        if (radius == 0) {
+            smoother.emplace(static_cast<unsigned>(std::min<Eigen::Index>(12, xyz.rows() - 1)), 300);
+        } else {
+            smoother.emplace(radius * radius);
+        }
+    }
     for (int step = 0; step < iterations; ++step) {
-        reconstruction.increase_scale(1, smoother);
+        if (use_jet) {
+            reconstruction.increase_scale(1, [neighbors](auto first, auto last) {
+                compas::smooth_scale_space_jet(first, last, static_cast<unsigned>(neighbors));
+            });
+        } else {
+            reconstruction.increase_scale(1, *smoother);
+        }
         const auto first = reconstruction.points_begin();
         const auto last = reconstruction.points_end();
         if (std::distance(first, last) != xyz.rows() || !valid_points(first, last)) {
@@ -109,7 +135,7 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         if (!spans_volume(begin, reconstruction.points_end())) {
             throw std::runtime_error("Alpha-shape meshing needs non-coplanar smoothed points");
         }
-        const double squared_radius = alpha_radius == 0 ? smoother.squared_radius() : alpha_radius * alpha_radius;
+        const double squared_radius = alpha_radius == 0 ? smoother->squared_radius() : alpha_radius * alpha_radius;
         if (!std::isfinite(squared_radius) || squared_radius <= 0) {
             throw std::runtime_error("Could not determine a positive finite squared alpha radius");
         }
@@ -161,5 +187,5 @@ NB_MODULE(_scale_space, m)
 {
     m.def("reconstruct", &reconstruct, "points"_a, "iterations"_a, "smoothing_radius"_a,
           "max_edge_length"_a, "radius_ratio_bound"_a, "beta"_a,
-          "use_alpha_shape"_a, "alpha_radius"_a, "force_manifold"_a);
+          "use_alpha_shape"_a, "alpha_radius"_a, "force_manifold"_a, "jet_neighbors"_a = 0);
 }
