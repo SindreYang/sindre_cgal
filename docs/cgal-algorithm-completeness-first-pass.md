@@ -344,7 +344,7 @@
 | INTP-NATURAL | INTP-NN-RAW / INTP-NN-HULL / INTP-NN-OUTSIDE | EPECK 二维 Delaunay 自然邻居，按查询返回 CSR、权重及原站点行；支持站点/凸包边，外部 CSR 空、插值 NaN、不外推 | 已直接使用原生邻域，权重输出为归一化 float64 |
 | INTP-WEIGHTED | INTP-RN-POWER | 加权站点 power 几何和隐藏站点，不等于无权自然邻居 | 未公开 |
 | INTP-SURFACE | INTP-SURF-NN / INTP-SURF-NEIGHBORS | 曲面采样的切平面 Voronoi 截面，既可求权重也可只求邻居 | 未公开 |
-| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) 待验；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
+| INTP-VALUES | INTP-LINEAR / INTP-QUADRATIC / INTP-SIBSON / INTP-SIBSON-SQUARE / INTP-FARIN | 线性当前使用 NumPy 加权，可标量/多通道；二维二次、Sibson C1（普通与平方距离）、Farin C1 均需梯度，不把二次精度称作 C1 | 线性已有（组合），[Draft #32](https://github.com/SindreYang/sindre_cgal/pull/32) `5cfb6d6` 新增原生二次（标量、显式梯度），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200520718) 待验；隔离 Linux CPython 3.12 精确编译并加载，22 项通过（12 新＋10 旧）；固定版 CGAL 精确算术 4 个合法点（两内部、边、站点）与输入二次多项式严格一致，外点无权重。例如 (1.25,.75) 线性约14.907945、二次10.0625，后者与解析值一致；C1 尚未公开 |
 | INTP-GRAD | INTP-GRADIENT-NN / INTP-GRADIENT-RN | 无权及规则邻居的 Sibson 梯度拟合 | 未公开 |
 
 ## 简单多边形（Polygon）
@@ -354,7 +354,7 @@
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
 | P2-PROPERTY | P2-SIMPLE / P2-CONVEX / P2-SIGNED-AREA / P2-ORIENTATION | get_polygon_properties 直接调用谓词；非简单环安全返回 false/false/None/None，不进入无效原生合同 | 已公开 |
-| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) 待验 |
+| P2-SIDE | P2-BOUNDED-SIDE / P2-ORIENTED-SIDE | 独立 CGAL 6.2.1 C++ 凹多边形五点测试，默认有界侧在顺逆绕向均为 [1,-1,0,0,-1]，定向侧逆绕向反号，边与点仍为0。与有孔多区域集合的成员关系独立 | 有界侧已公开；[Draft #34](https://github.com/SindreYang/sindre_cgal/pull/34) `6c960f4` 显式定向侧，[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49200539180) 待验；隔离 Linux CPython 3.12 精确编译并加载，26 项通过（5 新＋21 旧，含官方凹环示例重放） |
 | P2-EXTREMES | P2-LEFT-VERTEX / P2-RIGHT-VERTEX / P2-TOP-VERTEX / P2-BOTTOM-VERTEX / P2-BBOX | 上游极点有稳定 tie 合同，不只返回坐标；普通 float64 边界盒可直接 NumPy min/max | 极点行索引未公开；盒不重复封装 |
 | P2-OTHER | P2-CYCLIC-EQUALITY / P2-PROJECTED-TRAITS | 循环旋转同序等价不等于任意几何区域等价；投影 traits 可把平面谓词应用到 3D 点并保留其源行 | 未公开；不承诺通用三维多边形 |
 
