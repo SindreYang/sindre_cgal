@@ -71,15 +71,20 @@ def partition_polygon(ring, *, method="convex"):
     return _polygon_partition.partition(_ring(ring), methods[method])
 
 
-def get_visibility_polygon(polygon, query):
+def get_visibility_polygon(polygon, query, *, method="triangular_expansion"):
     """返回查询点在带孔面域中的正则可见域，输出逆时针 Nx2 外环。
 
     polygon 为 [外环, 孔, ...]；允许查询在普通边或顶点上，并选择域内侧。
     域外、孔内部及存在多个域内扇区的歧义顶点会抛异常。不返回零宽射线。
+    method 可用 triangular_expansion（默认）、rotational_sweep（支持带孔）
+    或 simple_polygon（仅限无孔）。选择算法不改变输出格式。
     """
     from sindre_cgal import _planar_visibility
 
+    methods = {"triangular_expansion": 0, "rotational_sweep": 1, "simple_polygon": 2}
+    if not isinstance(method, str) or method not in methods:
+        raise ValueError("Unknown visibility method")
     point = np.asarray(query, dtype=np.float64)
     if point.shape != (2,):
         raise ValueError("Expected a plane query point")
-    return _planar_visibility.visibility(_regions([polygon])[0], point.reshape(1,2))
+    return _planar_visibility.visibility(_regions([polygon])[0], point.reshape(1,2), methods[method])
