@@ -397,3 +397,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 - `mesh_clipping.refine_mesh_plane` 调用 [CGAL 平面细化](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/refine_with_plane.h#L168-L217)，对无自交流形三角网格保留两侧及共用交线，不裁空、不封口，不返回原生边标签。
 - `mesh_clipping.clip_mesh_plane(..., keep_coplanar=False)` 通过官方 [`use_compact_clipper`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Boolean_operations/include/CGAL/Polygon_mesh_processing/clip.h#L975-L988) 排除共面面片，默认保留，不能与 `cap=True` 同时关闭。测试重放上游共面三角形用例，并比较细化前后两种裁剪侧的保留面积。
+
+### 封闭壳体体域判定
+
+- `repair.has_volume_boundary` 原生判断现有闭合壳体是否围成 CGAL 体域，不改变绕序或输入；合法绕序不兼容返回 `False`，无界体域仍可有效。
+- 覆盖嵌套、多壳、倒向壳、交叉、退化、孤立点和非法索引；当前组合提交以独立轮包回归为准。

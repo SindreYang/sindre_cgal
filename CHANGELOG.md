@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增封闭三角网格的原生体域绕序判定，不修复或修改输入。
+
 - 新增沿平面细化网格，保留两侧及共用交线，不切开、不封口。
 - 平面表面裁剪支持 `keep_coplanar=False` 排除共面部分；默认与实体封口行为不变。
 

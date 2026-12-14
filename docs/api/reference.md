@@ -833,6 +833,7 @@
 - `alpha_wrap_points(points, *, alpha, offset)` 包裹非空 (N, 3) 点集，返回无自相交的水密三角网格。
 - `clean_triangle_soup(vertices, faces, *, require_same_orientation=True)` 合并坐标完全一致的顶点，移除退化面、重复面及孤立点。
 - `orient_triangle_soup(vertices, faces)` 返回绕序一致的面索引，不改顶点或输入数组。
+- `has_volume_boundary(vertices, faces)` 按 CGAL 判断现有绕序是否围成有界或无界体域，不修改网格。输入必须为非空、封闭、无退化、自相交、孤立点或非流形的三角网格，否则抛出 `ValueError`；合法输入的壳体绕序不兼容则返回 `False`。
 
 <a id="sindre_cgal-rounded_offsets_2"></a>
 
