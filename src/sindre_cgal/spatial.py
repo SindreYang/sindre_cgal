@@ -35,6 +35,18 @@ class TriangleAABBTree:
         """返回逐线段的相交面号列表，包含接触，不返回交点或内部判定。"""
         return self._tree.intersected_faces(_query_points(start), _query_points(end))
 
+    def get_first_ray_intersections(self, origins, through):
+        """按输入顺序返回正向无限射线的最近交点。
+
+        origins 与 through 均为有限 (N, 3) 数组。through 是射线经过
+        的第二个点，不是方向向量或裁剪终点；两点不得重合。
+
+        未命中返回 None；命中返回 (原面号, 坐标)。孤立交点的坐标为
+        (1, 3)，共面重合线段为 (2, 3)，端点按离起点由近到远排列。
+        起点接触算命中；并列最近面不保证选择哪一面。
+        """
+        return self._tree.first_ray_intersections(_query_points(origins), _query_points(through))
+
 
 class PointKDTree:
     """索引三维离散样本，支持多次查询，重复坐标保留各自的原点号。"""

@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 折线最近点查询在读取坐标前拒绝无效列宽及非有限值，保留二维/三维混合及已成形空数组的原合同。
 
+- 曲面形变的 SRE-ARAP 模式可调原生旋转平滑权重，默认结果不变。
+- 三角面 AABB 树支持正向无限射线最近交点查询，保留原始面号及共面重合线段。
+- 直骨架挤出新增 `downward=True`，可在保持内收、外扩或垂直坡度的同时向地面以下挤出；默认向上行为不变。
+- Catmull–Clark 新增 `preserve_geometry=True`，使用 CGAL 原生线性细分，不平滑原顶点，默认行为不变。
+- 曲面展平的 ARAP 模式可用 `arap_lambda` 调整保角与保形的权衡，省略时沿用原默认值。
+- Add optional integer pixel indices to 2D snap rounding; physical centers remain the default.
+- 三角形包络增加批量查询投影顶点的源三角面索引，原投影结果字段不变。
+- 二维 Nef 集合增加精确的空集与全平面判断，保留低维部分及开边界语义。
+
 ## [1.0.1]
 
 - 布尔运算无法生成流形结果时抛出异常，不再与合法空网格混淆；新增官方原始夹具的 C++/Python 结果对照。

@@ -9,7 +9,7 @@ namespace {
 using namespace mesh_query;
 
 template<CGAL::Deformation_algorithm_tag Method>
-void solve(Mesh& mesh, FRef roi, FRef controls, VRef targets, unsigned iterations, double tolerance)
+void solve(Mesh& mesh, FRef roi, FRef controls, VRef targets, unsigned iterations, double tolerance, double alpha)
 {
     CGAL::Surface_mesh_deformation<Mesh, CGAL::Default, CGAL::Default, Method> solver(mesh);
     for (Eigen::Index i = 0; i < roi.rows(); ++i) {
@@ -25,11 +25,15 @@ void solve(Mesh& mesh, FRef roi, FRef controls, VRef targets, unsigned iteration
         solver.set_target_position(Mesh::Vertex_index(controls(i,0)),
                                    compas::Point(targets(i,0), targets(i,1), targets(i,2)));
     }
+    // 仅 SRE-ARAP 有旋转平滑能量项，其他策略维持原生行为。
+    if constexpr (Method == CGAL::SRE_ARAP) {
+        solver.set_sre_arap_alpha(alpha);
+    }
     solver.deform(iterations, tolerance);
 }
 
 compas::RowMatrixXd deform(VRef vertices, FRef faces, FRef roi, FRef controls, VRef targets,
-                          unsigned iterations, double tolerance, const std::string& method)
+                          unsigned iterations, double tolerance, const std::string& method, double alpha)
 {
     if (roi.cols() != 1 || controls.cols() != 1 || controls.rows() == 0 ||
         targets.cols() != 3 || targets.rows() != controls.rows() || !targets.allFinite()) {
@@ -37,6 +41,9 @@ compas::RowMatrixXd deform(VRef vertices, FRef faces, FRef roi, FRef controls, V
     }
     if (iterations == 0 || !std::isfinite(tolerance) || tolerance < 0) {
         throw std::invalid_argument("Expected positive iterations and finite non-negative tolerance");
+    }
+    if (!std::isfinite(alpha) || alpha < 0 || (method != "sre_arap" && alpha != 0.02)) {
+        throw std::invalid_argument("Expected finite non-negative SRE-ARAP alpha only for sre_arap");
     }
     auto mesh = make_query_mesh(vertices, faces);
     if (mesh.number_of_faces() == 0) throw std::invalid_argument("Deformation requires a nonempty mesh");
@@ -58,11 +65,11 @@ compas::RowMatrixXd deform(VRef vertices, FRef faces, FRef roi, FRef controls, V
     }
 
     if (method == "arap") {
-        solve<CGAL::ORIGINAL_ARAP>(mesh, roi, controls, targets, iterations, tolerance);
+        solve<CGAL::ORIGINAL_ARAP>(mesh, roi, controls, targets, iterations, tolerance, alpha);
     } else if (method == "spokes_and_rims") {
-        solve<CGAL::SPOKES_AND_RIMS>(mesh, roi, controls, targets, iterations, tolerance);
+        solve<CGAL::SPOKES_AND_RIMS>(mesh, roi, controls, targets, iterations, tolerance, alpha);
     } else if (method == "sre_arap") {
-        solve<CGAL::SRE_ARAP>(mesh, roi, controls, targets, iterations, tolerance);
+        solve<CGAL::SRE_ARAP>(mesh, roi, controls, targets, iterations, tolerance, alpha);
     } else {
         throw std::invalid_argument("Unsupported deformation method");
     }
@@ -90,5 +97,5 @@ compas::RowMatrixXd deform(VRef vertices, FRef faces, FRef roi, FRef controls, V
 NB_MODULE(_surface_deformation, m)
 {
     m.def("deform", &deform, "vertices"_a, "faces"_a, "roi"_a, "controls"_a,
-          "targets"_a, "iterations"_a, "tolerance"_a, "method"_a);
+          "targets"_a, "iterations"_a, "tolerance"_a, "method"_a, "sre_arap_alpha"_a = 0.02);
 }

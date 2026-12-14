@@ -117,3 +117,24 @@ def test_point_only_contact_uses_both_original_face_ids():
     np.testing.assert_allclose(z, [3,3,3,np.nan])
     np.testing.assert_array_equal(dims, [0,2,2,-1])
     assert owners == [[0,1],[0],[1],[]]
+
+
+def test_projected_vertex_sources_preserve_input_rows_and_projection_order():
+    v = [[0,0,3],[2,0,3],[0,2,3],[0,0,3],[-2,0,3],[0,-2,3]]
+    env = TriangleEnvelope3(v, [[0,1,2],[3,4,5],[2,1,0]])
+    projection = env.get_projected_geometry()
+    assert len(projection) == 6
+    offsets, ids = env.get_projected_vertex_sources()
+    assert offsets.dtype == ids.dtype == np.int32
+    rows = {tuple(p): ids[a:b].tolist()
+            for p,a,b in zip(projection.vertices,offsets[:-1],offsets[1:])}
+    assert rows == {
+        (-2,0): [1], (0,-2): [1], (0,0): [0,1,2], (0,2): [0,2], (2,0): [0,2],
+    }
+
+
+def test_empty_projected_vertex_sources():
+    env = TriangleEnvelope3(np.empty((0,3)), np.empty((0,3),dtype=np.int32))
+    offsets, ids = env.get_projected_vertex_sources()
+    np.testing.assert_array_equal(offsets, [0])
+    assert ids.shape == (0,)

@@ -67,3 +67,32 @@ def test_invalid_halfplanes_and_queries():
         x.contains([[np.nan,0]])
     with pytest.raises(TypeError):
         x&1
+
+
+def test_extreme_set_predicates_on_polygon_and_boolean_results():
+    region = rect(0, 1, 0, 1)
+    empty = region - region
+    plane = ~empty
+    assert empty.is_empty() is True
+    assert empty.is_plane() is False
+    assert plane.is_plane() is True
+    assert plane.is_empty() is False
+    assert region.is_empty() is False
+    assert region.is_plane() is False
+
+
+@pytest.mark.parametrize("other", [(1, 2, 0, 1), (1, 2, 1, 2)])
+def test_extreme_set_predicates_keep_low_dimensional_parts(other):
+    feature = rect(0, 1, 0, 1) & rect(*other)
+    assert feature.is_empty() is False
+    assert feature.is_plane() is False
+    assert (~feature).is_plane() is False
+    assert feature.interior().is_empty() is True
+
+
+def test_extreme_set_predicates_respect_unbounded_open_boundaries():
+    right = PlanarNefSet.from_halfplane([1, 0, 0], closed=False)
+    left = PlanarNefSet.from_halfplane([-1, 0, 0])
+    assert (right & left).is_empty() is True
+    assert (right | left).is_plane() is True
+    assert (right | left.interior()).is_plane() is False

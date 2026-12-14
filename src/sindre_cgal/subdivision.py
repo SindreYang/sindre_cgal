@@ -11,7 +11,7 @@ from .types import VerticesFacesNumpy
 
 
 def mesh_subdivide_catmull_clark(
-    mesh: tuple[Sequence, Sequence[Sequence[int]] | np.ndarray], k=1,
+    mesh: tuple[Sequence, Sequence[Sequence[int]] | np.ndarray], k=1, *, preserve_geometry: bool = False,
 ) -> tuple[np.ndarray, np.ndarray | list[list[int]]]:
     """Subdivide a mesh with the Catmull Clark scheme.
 
@@ -24,6 +24,11 @@ def mesh_subdivide_catmull_clark(
         The mesh to remesh.
     k
         The number of subdivision steps.
+    preserve_geometry
+        Use CGAL's linear mask rather than smoothing. It keeps existing
+        vertices and inserts edge midpoints and arithmetic face centers.
+        This subdivides planar convex faces without changing their surface;
+        concave or nonplanar faces have no such geometry guarantee.
 
     Returns
     -------
@@ -42,6 +47,8 @@ def mesh_subdivide_catmull_clark(
 
     """
     V, F = mesh
+    if not isinstance(preserve_geometry, (bool, np.bool_)):
+        raise TypeError("preserve_geometry must be a boolean")
     V = np.asarray(V, dtype=np.float64, order="C")
     k = operator.index(k)
     if k < 0 or k > np.iinfo(np.uint32).max:
@@ -64,7 +71,7 @@ def mesh_subdivide_catmull_clark(
     native_faces = _types_std.VectorVectorInt()
     for ring in rings:
         native_faces.append(_types_std.VectorInt(ring))
-    return _subdivision.subd_catmullclark(V, native_faces, k)
+    return _subdivision.subd_catmullclark(V, native_faces, k, bool(preserve_geometry))
 
 
 def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:

@@ -91,3 +91,36 @@ def test_arap_rejects_numerically_unrepresentable_edge_or_area():
     for factor in (1e-170, 1e-90, 1e90, 1e170):
         with pytest.raises(ValueError, match="ARAP requires representable"):
             parameterize_disk((v*factor, f), method="arap")
+
+
+@pytest.mark.parametrize(
+    "arap_lambda, squared_edges",
+    [(0, [0.156136044783, 0.296337073740, 0.365956339185, 0.215940008690]),
+     (1, [0.853949023732, 1.63980506619, 1.97463771775, 1.18719524817]),
+     (1000, [0.862412648432, 1.65729602693, 2.00040602704, 1.20334474178])],
+)
+def test_arap_lambda_matches_fixed_cgal_6_2_1_oracle(arap_lambda, squared_edges):
+    """同一非平面夹具比对独立 C++ 默认求解器，排除 UV 整体镜像的影响。"""
+    v = [(0., 0., 0.), (2., 0., 0.), (2., 1., 0.), (0., 1., 0.), (.8, .32, .38)]
+    uv = parameterize_disk((v, F), method="arap", arap_lambda=arap_lambda)
+    assert uv.shape == (5, 2)
+    _assert_positive_uv(uv, F)
+    np.testing.assert_allclose(np.sum((uv[:4] - uv[4])**2, axis=1), squared_edges, rtol=2e-5, atol=1e-8)
+
+
+def test_arap_lambda_default_same_as_explicit_native_default():
+    default = parameterize_disk((V, F), method="arap")
+    explicit = parameterize_disk((V, F), method="arap", arap_lambda=1000.)
+    np.testing.assert_allclose(default, explicit, rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize("value", [-1., np.nan, np.inf, -np.inf])
+def test_arap_lambda_rejects_invalid_value(value):
+    with pytest.raises(ValueError, match="arap_lambda"):
+        parameterize_disk((V, F), method="arap", arap_lambda=value)
+
+
+@pytest.mark.parametrize("method", ["mean_value", "tutte", "authalic", "conformal", "lscm"])
+def test_arap_lambda_rejects_explicit_option_for_other_methods(method):
+    with pytest.raises(ValueError, match="only available"):
+        parameterize_disk((V, F), method=method, arap_lambda=1000.)

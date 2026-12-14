@@ -60,6 +60,8 @@ public:
         if(op==3) return PlanarNef(data_.boundary());
         throw std::invalid_argument("Unknown planar set transformation");
     }
+    bool is_empty() const { return data_.is_empty(); }
+    bool is_plane() const { return data_.is_plane(); }
     Eigen::VectorXi contains(Rows rows) const
     {
         if (rows.cols()!=2 || !rows.allFinite())
@@ -81,5 +83,7 @@ NB_MODULE(_planar_nef,m)
         .def_static("halfplane",&PlanarNef::halfplane)
         .def("operation",&PlanarNef::operation)
         .def("transform",&PlanarNef::transform)
+        .def("is_empty",&PlanarNef::is_empty)
+        .def("is_plane",&PlanarNef::is_plane)
         .def("contains",&PlanarNef::contains);
 }

@@ -10,6 +10,7 @@
 #include <CGAL/Surface_mesh_parameterization/LSCM_parameterizer_3.h>
 #include <CGAL/Surface_mesh_parameterization/Mean_value_coordinates_parameterizer_3.h>
 #include <CGAL/Surface_mesh_parameterization/parameterize.h>
+#include <cmath>
 #include <iterator>
 #include <limits>
 
@@ -19,8 +20,14 @@ using Point2 = compas::Kernel::Point_2;
 namespace PMP = CGAL::Polygon_mesh_processing;
 namespace SMP = CGAL::Surface_mesh_parameterization;
 
-compas::RowMatrixXd parameterize(VRef vertices, FRef faces, const std::string& method)
+compas::RowMatrixXd parameterize(VRef vertices, FRef faces, const std::string& method, double arap_lambda)
 {
+    if (method == "arap" && (!std::isfinite(arap_lambda) || arap_lambda < 0.)) {
+        throw std::invalid_argument("arap_lambda must be finite and non-negative");
+    }
+    if (method != "arap" && arap_lambda != 1000.) {
+        throw std::invalid_argument("arap_lambda is only available for the arap method");
+    }
     auto mesh = make_query_mesh(vertices, faces);
     if (mesh.number_of_faces() == 0) throw std::invalid_argument("Expected a nonempty triangulated disk");
     for (auto v : mesh.vertices()) {
@@ -49,7 +56,7 @@ compas::RowMatrixXd parameterize(VRef vertices, FRef faces, const std::string& m
     } else if (method == "lscm") {
         status = SMP::parameterize(mesh, SMP::LSCM_parameterizer_3<Mesh>{}, border, uv);
     } else if (method == "arap") {
-        status = surface_uv::arap(mesh,border,uv);
+        status = surface_uv::arap(mesh,border,uv,arap_lambda);
     } else {
         throw std::invalid_argument("Unsupported parameterization method");
     }
@@ -88,5 +95,5 @@ compas::RowMatrixXd parameterize(VRef vertices, FRef faces, const std::string& m
 
 NB_MODULE(_surface_uv, m)
 {
-    m.def("parameterize", &parameterize, "vertices"_a, "faces"_a, "method"_a);
+    m.def("parameterize", &parameterize, "vertices"_a, "faces"_a, "method"_a, "arap_lambda"_a = 1000.);
 }

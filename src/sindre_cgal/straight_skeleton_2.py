@@ -360,12 +360,12 @@ def _triangulated(mesh: Mesh) -> Mesh:
     return Mesh.from_vertices_and_faces(vertices, triangles)
 
 
-def extrude(points, holes=None, weights=None, angles=None, maximum_height=None) -> Tuple[Mesh, List[Line]]:
+def extrude(points, holes=None, weights=None, angles=None, maximum_height=None, *, downward=False) -> Tuple[Mesh, List[Line]]:
     """Extrude a 2D polygon into a closed 3D roof mesh using the straight skeleton.
 
     This turns a building footprint into roof-like geometry. Each contour edge sweeps
-    inwards (and upwards) at a speed controlled by either straight skeleton weights or
-    taper angles. A uniform weight of ``1`` (or an angle of ``45`` degrees) produces a
+    inward or outward according to either straight skeleton weights or taper angles.
+    Extrusion is upward unless ``downward`` is enabled. A uniform weight of ``1`` (or an angle of ``45`` degrees) produces a
     standard 45 degree hip roof.
 
     The result is ready to display: the returned mesh is triangulated so it renders
@@ -391,9 +391,13 @@ def extrude(points, holes=None, weights=None, angles=None, maximum_height=None) 
         Taper angles in degrees, following the same shape rules as ``weights``. An angle
         of ``45`` corresponds to a weight of ``1``. Mutually exclusive with ``weights``.
     maximum_height : float, optional
-        The maximum extrusion height. If not provided, an inward slope is extruded up to
-        the apex of the skeleton. A maximum height is required for outward or vertical
-        slopes (weights that are negative, or angles of 90 degrees or more).
+        A positive maximum extrusion height. When extruding upward, omitting it (or
+        giving a nonpositive value) leaves an inward slope uncapped. A positive height
+        is required for outward or vertical slopes.
+    downward : bool, optional
+        Extrude below the ground plane instead of above it, without changing the
+        inward, outward, or vertical slope. Requires a finite positive
+        ``maximum_height``.
 
     Returns
     -------
@@ -404,7 +408,8 @@ def extrude(points, holes=None, weights=None, angles=None, maximum_height=None) 
     Raises
     ------
     ValueError
-        If both ``weights`` and ``angles`` are provided.
+        If both ``weights`` and ``angles`` are provided, or if downward extrusion
+        does not have a finite positive ``maximum_height``.
         If the normal of the polygon is not directed vertically upwards like [0, 0, 1].
         If the normal of a hole is not directed vertically downwards like [0, 0, -1].
     RuntimeError
@@ -412,6 +417,10 @@ def extrude(points, holes=None, weights=None, angles=None, maximum_height=None) 
     """
     if weights is not None and angles is not None:
         raise ValueError("Provide either `weights` or `angles`, not both.")
+
+    max_height = float(maximum_height) if maximum_height is not None else -1.0
+    if downward and (not math.isfinite(max_height) or max_height <= 0.0):
+        raise ValueError("Downward extrusion requires a finite positive maximum_height.")
 
     # The outer boundary must be counter-clockwise (normal pointing up).
     points = list(points)
@@ -450,8 +459,6 @@ def extrude(points, holes=None, weights=None, angles=None, maximum_height=None) 
         use_angles = False
         speeds = [[1.0] * n for n in sizes]
 
-    max_height = float(maximum_height) if maximum_height is not None else -1.0
-
-    vertices, faces = _straight_skeleton_2.extrude_straight_skeleton(V, H, speeds, use_angles, max_height)
+    vertices, faces = _straight_skeleton_2.extrude_straight_skeleton(V, H, speeds, use_angles, max_height, downward)
     mesh = Mesh.from_vertices_and_faces(vertices, faces)
     return _triangulated(mesh), _roof_outline(mesh)

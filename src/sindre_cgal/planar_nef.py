@@ -16,7 +16,7 @@ def _flag(flag):
 
 
 class PlanarNefSet:
-    """可组合的精确平面集合，仅对外提供数组构造及批量成员查询。
+    """可组合的精确平面集合，提供数组构造、集合运算及查询。
 
     &、|、-、^ 和 ~ 分别为交、并、差、对称差和补。不做正则化，
     不自动删除孤立边/点。边界开闭跟随实际集合；本接口不输出网格。
@@ -40,6 +40,14 @@ class PlanarNefSet:
         if co.shape != (3,):
             raise ValueError("Expected half-plane coefficients (a,b,c)")
         return cls(PlanarNef.halfplane(*co, _flag(closed)))
+
+    def is_empty(self):
+        """判断集合是否为空，孤立点或线段仍算非空。"""
+        return self._native.is_empty()
+
+    def is_plane(self):
+        """判断集合是否包含整个平面，排除任一点即返回 False。"""
+        return self._native.is_plane()
 
     def contains(self, points):
         """按集合而非其闭包判断，返回逐行布尔值。"""
