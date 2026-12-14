@@ -26,10 +26,26 @@ RegionSetRows planar_boolean(const RegionSetRows& a, const RegionSetRows& b, con
     lhs.polygons_with_holes(std::back_inserter(regions));
     return write_regions(regions);
 }
+Eigen::VectorXi polygon_point_relation(const RegionSetRows& polygons, const Matrix& points)
+{
+    if (points.cols() != 2 || !points.allFinite())
+        throw std::invalid_argument("Expected finite Nx2 query points");
+
+    Set regions;
+    fill(regions, polygons);
+    Eigen::VectorXi result(points.rows());
+    for (Eigen::Index i = 0; i < points.rows(); ++i) {
+        const auto side = regions.oriented_side(Kernel::Point_2(points(i,0), points(i,1)));
+        result(i) = side == CGAL::ON_POSITIVE_SIDE ? 1 :
+                    (side == CGAL::ON_ORIENTED_BOUNDARY ? 0 : -1);
+    }
+    return result;
+}
 } // namespace
 
 NB_MODULE(_planar_polygons, m)
 {
     planar::bind_repair(m);
     m.def("boolean", &planar_boolean, "left"_a, "right"_a, "operation"_a);
+    m.def("point_relation", &polygon_point_relation, "polygons"_a, "points"_a);
 }

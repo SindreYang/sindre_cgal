@@ -83,3 +83,17 @@ def get_visibility_polygon(polygon, query):
     if point.shape != (2,):
         raise ValueError("Expected a plane query point")
     return _planar_visibility.visibility(_regions([polygon])[0], point.reshape(1,2))
+
+
+def polygon_point_relation(polygons, points):
+    """批量查询点相对于有限二维面域并集的位置。
+
+    polygons 与 polygon_boolean 操作数格式相同：[[外环, 孔, ...], ...]。
+    points 为有限 Nx2 坐标；支持形状为 (0, 2) 的空数组。
+    返回与输入点同序的一维整数数组：内部 1，边界（包括孔边界）0，外部 -1。
+    使用精确几何，不设置边界容差；被并集消除的共享边属于内部。
+    """
+    rows = np.asarray(points, dtype=np.float64, order="C")
+    if rows.ndim != 2 or rows.shape[1] != 2 or not np.isfinite(rows).all():
+        raise ValueError("Expected finite Nx2 query points")
+    return _planar_polygons.point_relation(_regions(polygons), rows)
