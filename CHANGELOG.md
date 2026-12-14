@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 增加非流形三角面集合拆分，保留面行和绕序并返回每个顶点的原始索引。
+- `ExactGeodesicSolver` 支持按原始三角面行号和重心坐标查询精确曲面最短路径，不依赖三维点投影。
+- 网格简化新增 `target_face_count`，可按目标面数停止；原有按边数比例简化的行为不变。
+- 新增按三角面共边邻域识别连续平面的 `shape_detection.detect_mesh_planes`，保留输入面的原始顺序。
+- 新增 `point_geometry.coplanar_hull_indices`，以原始点索引返回三维共面凸包的开口三角面；旧三维凸包仍要求体积。
+- 二维共形三角剖分支持 `criterion="gabriel"`；不指定时仍使用 Delaunay 准则。
+
 - 折线最近点查询在读取坐标前拒绝无效列宽及非有限值，保留二维/三维混合及已成形空数组的原合同。
 
 - 曲面形变的 SRE-ARAP 模式可调原生旋转平滑权重，默认结果不变。

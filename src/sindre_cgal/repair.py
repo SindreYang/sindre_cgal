@@ -79,3 +79,17 @@ def orient_triangle_soup(vertices, faces):
     from sindre_cgal import _soup_cleanup  # type: ignore
 
     return _soup_cleanup.orient_triangle_soup(*_validate(vertices, faces))
+
+
+def detach_nonmanifold_triangle_soup(vertices, faces):
+    """复制非流形顶点，返回新顶点、三角面及逐顶点来源索引。
+
+    保留输入顶点（含未引用顶点）、面行和绕序；不会合并同坐标顶点。
+    CGAL 也可能拆开共边方向相同的两个面，不会自动翻面。输出
+    `source_vertex[out_faces]` 与输入面完全相同，`vertices[source_vertex]`
+    对应输出坐标。不同输出索引可具有相同坐标；不修复几何自交，
+    也不保证水密。允许空面，拒绝退化面；输入数组保持不变。
+    """
+    from sindre_cgal import _soup_cleanup  # type: ignore
+
+    return _soup_cleanup.detach_nonmanifold_triangle_soup(*_validate(vertices, faces))

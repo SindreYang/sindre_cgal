@@ -14,24 +14,28 @@ namespace SMS = CGAL::Surface_mesh_simplification;
 using mesh_query::Mesh;
 
 namespace {
-// 以实际边数为停止条件；保护约束也可能使折叠提前结束。
-struct EdgeBudget
+// 使用活跃边或面计数；保护约束也可能使折叠提前结束。
+struct MeshBudget
 {
     std::size_t target;
+    bool count_faces;
     template<class Cost, class Profile>
-    bool operator()(const Cost&, const Profile&, std::size_t, std::size_t current) const
+    bool operator()(const Cost&, const Profile& profile, std::size_t, std::size_t current_edges) const
     {
-        return current <= target;
+        return (count_faces ? profile.surface_mesh().number_of_faces() : current_edges) <= target;
     }
 };
 
 // 折叠可用边，不修改输入数组。
 std::tuple<compas::RowMatrixXd, compas::RowMatrixXi> simplify(
     mesh_query::VRef v, mesh_query::FRef f, double ratio, bool preserve_boundary,
-    mesh_query::FRef features)
+    mesh_query::FRef features, int target_face_count)
 {
     if (!std::isfinite(ratio) || ratio <= 0.0 || ratio > 1.0) {
         throw std::invalid_argument("Edge ratio must be in (0, 1]");
+    }
+    if (target_face_count < -1 || target_face_count == 0 || (target_face_count > 0 && ratio != 1.0)) {
+        throw std::invalid_argument("Invalid face count or conflicting edge ratio");
     }
     if (features.cols() != 2) {
         throw std::invalid_argument("Expected Kx2 feature edge indices");
@@ -69,11 +73,13 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXi> simplify(
         locked[mesh.edge(h)] = true;
     }
 
-    const auto budget = std::max<std::size_t>(
-        1, static_cast<std::size_t>(std::ceil(ratio * mesh.number_of_edges())));
-    if (budget < mesh.number_of_edges()) {
+    const bool count_faces = target_face_count > 0;
+    const auto budget = count_faces ? static_cast<std::size_t>(target_face_count) :
+        std::max<std::size_t>(1, static_cast<std::size_t>(std::ceil(ratio * mesh.number_of_edges())));
+    const auto initial_count = count_faces ? mesh.number_of_faces() : mesh.number_of_edges();
+    if (budget < initial_count) {
         using Placement = SMS::Constrained_placement<SMS::LindstromTurk_placement<Mesh>, decltype(locked)>;
-        SMS::edge_collapse(mesh, EdgeBudget{budget},
+        SMS::edge_collapse(mesh, MeshBudget{budget, count_faces},
             CGAL::parameters::edge_is_constrained_map(locked)
                 .get_placement(Placement(locked))
                 .filter(SMS::Bounded_normal_change_filter<>()));
@@ -100,5 +106,5 @@ NB_MODULE(_surface_simplification, m)
 {
     using namespace nanobind::literals;
     m.def("simplify", &simplify, "vertices"_a, "faces"_a, "edge_ratio"_a,
-          "preserve_boundary"_a, "feature_edges"_a);
+          "preserve_boundary"_a, "feature_edges"_a, "target_face_count"_a = -1);
 }

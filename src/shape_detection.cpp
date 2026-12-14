@@ -1,7 +1,8 @@
 // CGAL 区域增长平面检测，返回可直接索引原始点云的标签。
-#include "compas.h"
+#include "checked_mesh_query.h"
 #include <CGAL/Point_set_3.h>
 #include <CGAL/Shape_detection/Region_growing/Point_set.h>
+#include <CGAL/Shape_detection/Region_growing/Polygon_mesh.h>
 #include <CGAL/Shape_detection/Region_growing/Region_growing.h>
 #include <cmath>
 #include <limits>
@@ -74,10 +75,75 @@ std::tuple<Eigen::VectorXi, Matrix> detect(Rows p, Rows n, int k, double distanc
     }
     return {std::move(labels), std::move(planes)};
 }
+
+/// 按共享边的面邻域增长平面区域，不改写输入或输出面编号。
+std::tuple<Eigen::VectorXi, Matrix> detect_mesh(
+    mesh_query::VRef v, mesh_query::FRef f, double distance, double angle, int min_size)
+{
+    if (min_size < 1 || !std::isfinite(distance) || distance < 0 ||
+        !std::isfinite(distance * distance) || !std::isfinite(angle) || angle < 0 || angle > 90 ||
+        (v.size() && v.cwiseAbs().maxCoeff() > 1e50)) {
+        throw std::invalid_argument("Invalid planar mesh region settings or coordinate magnitude");
+    }
+    // 共用转换按 int 预留三倍面数的边容量，先检查乘法范围。
+    if (f.rows() > (std::numeric_limits<int>::max)() / 3) {
+        throw std::invalid_argument("Too many triangles for mesh index capacity");
+    }
+    auto mesh = mesh_query::make_query_mesh(v, f);
+    // 拒绝精确上非退化、但 double 面法向长度下溢到零的三角面。
+    for (Eigen::Index i = 0; i < f.rows(); ++i) {
+        const Eigen::Vector3d a = v.row(f(i, 1)) - v.row(f(i, 0));
+        const Eigen::Vector3d b = v.row(f(i, 2)) - v.row(f(i, 0));
+        const double sq_area = a.cross(b).squaredNorm();
+        if (!(sq_area > 0) || !std::isfinite(sq_area)) {
+            throw std::invalid_argument("Triangle normal is unusable at float64 precision");
+        }
+    }
+
+    Eigen::VectorXi labels = Eigen::VectorXi::Constant(f.rows(), -1);
+    if (f.rows() < min_size)
+        return {std::move(labels), Matrix(0, 4)};
+
+    namespace PM = CGAL::Shape_detection::Polygon_mesh;
+    using Mesh = mesh_query::Mesh;
+    using Mesh_neighbors = PM::One_ring_neighbor_query<Mesh>;
+    using Mesh_region = PM::Least_squares_plane_fit_region<compas::Kernel, Mesh>;
+    using Sorting = PM::Least_squares_plane_fit_sorting<compas::Kernel, Mesh, Mesh_neighbors>;
+    using Mesh_detector = SD::Region_growing<Mesh_neighbors, Mesh_region>;
+
+    Mesh_neighbors neighbors(mesh);
+    Mesh_region region(mesh, CGAL::parameters::maximum_distance(distance).maximum_angle(angle)
+                     .minimum_region_size(static_cast<std::size_t>(min_size)));
+    Sorting sorting(mesh, neighbors);
+    sorting.sort();
+    Mesh_detector detector(faces(mesh), sorting.ordered(), neighbors, region);
+    std::vector<Mesh_detector::Primitive_and_region> found;
+    detector.detect(std::back_inserter(found));
+
+    Matrix planes(found.size(), 4);
+    for (std::size_t g = 0; g < found.size(); ++g) {
+        const auto& [plane, ids] = found[g];
+        const double norm = std::hypot(plane.a(), plane.b(), plane.c());
+        if (!(norm > 0) || !std::isfinite(norm) || !std::isfinite(plane.d() / norm)) {
+            throw std::runtime_error("CGAL returned a degenerate mesh plane");
+        }
+        planes.row(g) << plane.a() / norm, plane.b() / norm, plane.c() / norm, plane.d() / norm;
+        for (const auto face : ids) {
+            const std::size_t i = face.idx();
+            if (i >= static_cast<std::size_t>(f.rows()) || labels[i] != -1) {
+                throw std::runtime_error("CGAL returned an invalid or duplicate original face index");
+            }
+            labels[i] = static_cast<int>(g);
+        }
+    }
+    return {std::move(labels), std::move(planes)};
+}
 } // namespace
 
 NB_MODULE(_shape_detection, m)
 {
     m.def("detect_planes", &detect, "points"_a, "normals"_a, "neighbors"_a,
+          "max_distance"_a, "max_angle"_a, "min_region_size"_a);
+    m.def("detect_mesh_planes", &detect_mesh, "vertices"_a, "faces"_a,
           "max_distance"_a, "max_angle"_a, "min_region_size"_a);
 }

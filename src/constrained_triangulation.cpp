@@ -26,12 +26,14 @@ pmp_constrained_delaunay_triangulation(
     Rows boundary_vertices, Rows internal_vertices,
     const std::vector<compas::RowMatrixXd>& holes,
     const std::vector<compas::RowMatrixXd>& curves,
-    bool is_conforming)
+    bool is_conforming, bool is_gabriel)
 {
     Tri tr;
     const auto rings=cdt_domain::insert_constraints(tr,boundary_vertices,internal_vertices,holes,curves);
 
-    if (is_conforming)
+    if (is_gabriel)
+        CGAL::make_conforming_Gabriel_2(tr);
+    else if (is_conforming)
         CGAL::make_conforming_Delaunay_2(tr);
     cdt_domain::mark_domain(tr,rings);
 
