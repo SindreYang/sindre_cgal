@@ -9,7 +9,7 @@
 
 namespace surface_uv {
 CGAL::Surface_mesh_parameterization::Error_code arap(
-    compas::Mesh& mesh,compas::Mesh::Halfedge_index boundary,UVMap uv)
+    compas::Mesh& mesh,compas::Mesh::Halfedge_index boundary,UVMap uv,double lambda)
 {
     namespace SMP=CGAL::Surface_mesh_parameterization;
     std::vector<compas::Mesh::Halfedge_index> non_manifold;
@@ -30,6 +30,6 @@ CGAL::Surface_mesh_parameterization::Error_code arap(
         if (!(squared>0.) || !std::isfinite(squared))
             throw std::invalid_argument("ARAP requires representable positive squared face areas");
     }
-    return SMP::parameterize(mesh,SMP::ARAP_parameterizer_3<compas::Mesh>{},boundary,uv);
+    return SMP::parameterize(mesh,SMP::ARAP_parameterizer_3<compas::Mesh>{lambda},boundary,uv);
 }
 }

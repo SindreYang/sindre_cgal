@@ -8,7 +8,8 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
 subd_catmullclark(
     Eigen::Ref<const compas::RowMatrixXd> vertices,
     const std::vector<std::vector<int>>& faces,
-    unsigned int num_iterations)
+    unsigned int num_iterations,
+    bool preserve_geometry)
 {
     if (num_iterations == 0 || faces.empty() || vertices.cols() != 3 ||
         vertices.rows() > (std::numeric_limits<int>::max)() || !vertices.allFinite()) {
@@ -30,7 +31,9 @@ subd_catmullclark(
     if (mesh.number_of_faces() != faces.size()) {
         throw std::invalid_argument("Invalid polygon mesh topology: not all faces could be added");
     }
-    CGAL::Subdivision_method_3::CatmullClark_subdivision(mesh, CGAL::parameters::number_of_iterations(num_iterations));
+    CGAL::Subdivision_method_3::CatmullClark_subdivision(
+        mesh, CGAL::parameters::number_of_iterations(num_iterations)
+                  .do_not_modify_geometry(preserve_geometry));
     mesh.collect_garbage();
     for (auto face : mesh.faces()) {
         if (mesh.degree(face) != 4) {
@@ -78,6 +81,8 @@ NB_MODULE(_subdivision, m) {
         "    List of face vertex indices (list of lists)\n"
         "num_iterations : int\n"
         "    Number of subdivision steps\n"
+        "preserve_geometry : bool\n"
+        "    Use the native linear mask instead of smoothing.\n"
         "\n"
         "Returns\n"
         "-------\n"
@@ -86,7 +91,8 @@ NB_MODULE(_subdivision, m) {
         "    - Matrix of subdivided face vertex indices (Px4, int32)",
         "vertices"_a,
         "faces"_a,
-        "num_iterations"_a);
+        "num_iterations"_a,
+        "preserve_geometry"_a = false);
 
     m.def(
         "subd_loop",

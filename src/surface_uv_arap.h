@@ -6,5 +6,5 @@
 namespace surface_uv {
 using UVMap = compas::Mesh::Property_map<compas::Mesh::Vertex_index,compas::Kernel::Point_2>;
 CGAL::Surface_mesh_parameterization::Error_code arap(
-    compas::Mesh& mesh,compas::Mesh::Halfedge_index boundary,UVMap uv);
+    compas::Mesh& mesh,compas::Mesh::Halfedge_index boundary,UVMap uv,double lambda);
 }

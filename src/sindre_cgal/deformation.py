@@ -17,16 +17,25 @@ def _indices(values, name, vertex_count):
 
 
 def deform_mesh(mesh, roi, controls, target_positions, *, method="spokes_and_rims",
-                iterations=10, tolerance=1e-4):
+                iterations=10, tolerance=1e-4, sre_arap_alpha=None):
     """将控制点移到目标坐标，只允许 ROI 内顶点变动。
 
     方法可选 arap、spokes_and_rims、sre_arap。返回原顶点顺序的新坐标，
     不修改输入，不自动修复自交或改变面连接。
+
+    sre_arap_alpha 仅用于 sre_arap，控制相邻顶点旋转的平滑程度。
+    None 沿用 CGAL 6.2.1 的默认值 0.02；显式值必须为非负有限数，
+    0 表示不加入旋转平滑项。硬控制点和 ROI 规则不变。
     """
+    if sre_arap_alpha is not None and method != "sre_arap":
+        raise ValueError("sre_arap_alpha is only available for the sre_arap method")
+    alpha = 0.02 if sre_arap_alpha is None else float(sre_arap_alpha)
+    if not np.isfinite(alpha) or alpha < 0:
+        raise ValueError("sre_arap_alpha must be finite and non-negative")
     vertices, faces = _query_mesh_arrays(mesh)
     return _surface_deformation.deform(
         vertices, faces, _indices(roi, "ROI", len(vertices)),
         _indices(controls, "control", len(vertices)),
         np.asarray(target_positions, dtype=np.float64, order="C"),
-        operator.index(iterations), float(tolerance), method,
+        operator.index(iterations), float(tolerance), method, alpha,
     )

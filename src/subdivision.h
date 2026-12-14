@@ -11,6 +11,7 @@
  * @param vertices Matrix of vertex positions (Nx3, float64)
  * @param faces List of face vertex indices (list of lists)
  * @param num_iterations Number of subdivision steps
+ * @param preserve_geometry Use the original CGAL linear geometry mask
  * @return std::tuple<compas::RowMatrixXd, compas::RowMatrixXi> 
  *         Tuple containing:
  *         - Matrix of subdivided vertex positions (Mx3, float64)
@@ -20,7 +21,8 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
 subd_catmullclark(
     Eigen::Ref<const compas::RowMatrixXd> vertices,
     const std::vector<std::vector<int>>& faces,
-    unsigned int num_iterations);
+    unsigned int num_iterations,
+    bool preserve_geometry = false);
 
 /**
  * @brief Subdivide a mesh with the Loop scheme.

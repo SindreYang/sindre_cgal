@@ -75,3 +75,18 @@ def test_rejects_zero_length(fn,args):
 def test_rejects_invalid_pixels(pixel):
     with pytest.raises(ValueError):
         snap_round_segments([[[0,0],[1,1]]],pixel)
+
+
+@pytest.mark.parametrize("iterated", [False, True])
+def test_snap_round_integer_grid(iterated):
+    segments = [[[-2.0, 0.0], [-0.25, 0.25]],
+                [[-1.0, -1.0], [-0.75, -0.75]],
+                [[0.0, 0.0], [0.25, 0.25]]]
+    centers = snap_round_segments(segments, 2.0, iterated=iterated)
+    indices = snap_round_segments(segments, 2.0, iterated=iterated, integer_grid=True)
+    assert len(indices) == len(centers) == 3
+    for index, center in zip(indices, centers):
+        assert index.dtype == np.int64
+        np.testing.assert_array_equal((index + 0.5) * 2.0, center)
+    np.testing.assert_array_equal(indices[1], [[-1, -1]])
+    np.testing.assert_array_equal(indices[2], [[0, 0]])

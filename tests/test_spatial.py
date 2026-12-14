@@ -36,3 +36,41 @@ def test_invalid_geometry_and_queries():
         tree.get_segment_intersections(np.eye(3), [[0., 0., 0.]])
     with pytest.raises(ValueError, match="must differ"):
         tree.get_segment_intersections(np.eye(3), np.eye(3))
+
+
+def test_first_ray_hit_is_nearest_forward_face_beyond_through_point():
+    """近面故意放在面索引 1，区分几何最近与遍历顺序。"""
+    vertices = [[0, 0, 2], [1, 0, 2], [0, 1, 2], [0, 0, 0], [1, 0, 0], [0, 1, 0]]
+    tree = TriangleAABBTree(vertices, [[0, 1, 2], [3, 4, 5]])
+    origins = [[0.25, 0.25, -1], [0.25, 0.25, -1], [0.25, 0.25, 0]]
+    through = [[0.25, 0.25, -0.5], [0.25, 0.25, -2], [0.25, 0.25, 1]]
+    hits = tree.get_first_ray_intersections(origins, through)
+    assert hits[1] is None
+    for hit in (hits[0], hits[2]):
+        assert hit[0] == 1
+        np.testing.assert_allclose(hit[1], [[0.25, 0.25, 0]])
+
+
+def test_first_ray_hit_retains_coplanar_overlap_and_orders_its_endpoints():
+    """共面交线保留完整重合线段，反转射线会改变端点次序。"""
+    tree = TriangleAABBTree([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 1, 2]])
+    origins = [[-1, 0.25, 0], [2, 0.25, 0], [0.25, 0.25, 0]]
+    through = [[0, 0.25, 0], [1, 0.25, 0], [1, 0.25, 0]]
+    hits = tree.get_first_ray_intersections(origins, through)
+    for hit in hits:
+        assert hit[0] == 0
+    np.testing.assert_allclose(hits[0][1], [[0, 0.25, 0], [0.75, 0.25, 0]])
+    np.testing.assert_allclose(hits[1][1], [[0.75, 0.25, 0], [0, 0.25, 0]])
+    np.testing.assert_allclose(hits[2][1], [[0.25, 0.25, 0], [0.75, 0.25, 0]])
+
+
+def test_first_ray_hit_checks_matching_finite_nondegenerate_queries():
+    """批量射线拒绝错行、非有限值与零方向；空批次合法。"""
+    tree = TriangleAABBTree([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 1, 2]])
+    with pytest.raises(ValueError, match="matching lengths"):
+        tree.get_first_ray_intersections([[0, 0, 0]], np.empty((0, 3)))
+    with pytest.raises(ValueError, match="nonzero"):
+        tree.get_first_ray_intersections([[0, 0, 0]], [[0, 0, 0]])
+    with pytest.raises(ValueError, match="finite"):
+        tree.get_first_ray_intersections([[0, 0, 0]], [[np.inf, 0, 0]])
+    assert tree.get_first_ray_intersections(np.empty((0, 3)), np.empty((0, 3))) == []

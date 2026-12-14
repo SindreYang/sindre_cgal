@@ -62,3 +62,12 @@ class TriangleEnvelope3:
         不是三维曲面或封闭网格；不能把 XY 边界当成立体围合边界。
         """
         return EnvelopeProjection(*self._envelope.get_projected_geometry())
+
+    def get_projected_vertex_sources(self):
+        """返回 (offsets, source_ids)，顺序与投影图 vertices 一致。
+
+        每个顶点的原始三角面行号为 source_ids[offsets[i]:offsets[i+1]]，
+        包括并列的全部来源。空图返回 offsets=[0] 和空索引数组。
+        不改变 get_projected_geometry 的返回字段。
+        """
+        return self._envelope.get_projected_vertex_sources()
