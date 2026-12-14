@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：27 包已记录首批源码证据，均为部分核对；全面审计完成 0/123。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
+- 当前：29 包已记录首批源码证据，均为部分核对；全面审计完成 0/123。已有入口的历史包级统计为 112/123，不因此标记任何包已完成。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -25,7 +25,7 @@
 | Convex_hull_d | P1 | 待审计 | — |
 | Polygon | P1 | 待审计 | — |
 | Polygon_repair | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#二维多边形修复)，未穷举 |
-| Boolean_set_operations_2 | P2 | 待审计 | — |
+| Boolean_set_operations_2 | P2 | 部分核对 | 直边正则布尔／成员关系；见首批证据 |
 | Nef_2 | P2 | 待审计 | — |
 | Nef_S2 | P2 | 待审计 | — |
 | Partition_2 | P2 | 待审计 | — |
@@ -119,7 +119,7 @@
 | Polytope_distance_d | P2 | 待审计 | — |
 | Principal_component_analysis | P2 | 待审计 | — |
 | Optimal_bounding_box | P1 | 待审计 | — |
-| Interpolation | P1 | 待审计 | — |
+| Interpolation | P1 | 部分核对 | 散点自然邻居／梯度插值；见首批证据 |
 | Barycentric_coordinates_2 | P2 | 待审计 | — |
 | Barycentric_coordinates_3 | P2 | 待审计 | — |
 | STL_Extension | P2 | 待审计 | — |
