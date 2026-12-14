@@ -623,6 +623,27 @@
 | SR-GROUP | SR-GROUP-PARALLEL / SR-GROUP-ORTHOGONAL / SR-GROUP-COLLINEAR / SR-SEGMENT-UNIQUE | 平行／正交／共线分组与共线代表段提取，不等同轮廓操作 | 未公开 |
 | SR-SOLVER | SR-QP-CUSTOM | 二次规划模型／求解器自定义是扩展接口，不算独立几何算法 | 未公开 |
 
+## 平面内接极值
+
+证据：[CGAL 6.2.1](https://github.com/CGAL/cgal/tree/v6.2.1/Inscribed_areas/doc/Inscribed_areas/CGAL)、[原生](../src/inscribed_areas.cpp)、[回归](../tests/test_planar_optimization_and_spanners.py)。静态求值有穷举对照；未新跑双平台轮包。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| INA-KGON | INA-KGON-AREA / INA-KGON-PERIMETER / INA-KGON-CUSTOM | 最大面积与周长 k 边形均公开；入口先建凸包并保留原点索引。自定义目标 traits 未公开 | 前两者公开 |
+| INA-RECT | INA-RECT-QUERY / INA-RECT-SUPPORT | 静态最大轴对齐空矩形支持显式边界；四个接触支撑点不等同矩形角点，目前不返回 | 仅静态查询公开 |
+| INA-STATE | INA-RECT-INSERT / INA-RECT-REMOVE / INA-RECT-CLEAR / INA-RECT-ITERATE | 插入仅用于内部建表，没有持久动态增删、清空或点迭代 API | 未公开 |
+
+## 任意维凸多面体距离
+
+证据：[CGAL 6.2.1](https://github.com/CGAL/cgal/blob/v6.2.1/Polytope_distance_d/doc/Polytope_distance_d/CGAL/Polytope_distance_d.h)、[原生](../src/convex_distance.cpp)、[回归](../tests/test_convex_distance.py)。原生精确齐次求解，覆盖 1 至 4 维算例、低秩、重叠及非法输入；本轮未新跑轮包。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| PD-DISTANCE | PD-SOLVE-D / PD-SQUARED-FLOAT / PD-WITNESS-FLOAT / PD-SUPPORT-IDS | 任意正维一次性求两凸包距离，返回浮点平方距离、两侧见证及原始支撑点索引 | 公开 |
+| PD-EDGE | PD-DEGENERATE / PD-ZERO | 上游可查询空态退化；Python 拒绝空输入。零距离通过返回值表达，不另算一个算法 | 退化查询未公开；零结果可用 |
+| PD-EXACT | PD-SQUARED-EXACT / PD-WITNESS-EXACT | 上游提供精确分子分母与齐次见证坐标，内部使用但不精确返回 | 未公开 |
+| PD-STATE | PD-STATE-SET / PD-STATE-INSERT / PD-STATE-DIAG | 持久集合重设、单点或范围增量插入、环境维数／计数／校验等状态接口 | 未公开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
@@ -639,3 +660,5 @@
 两次合入的 Git 树均与组合测试树相同。以上测试是轮包回归，不代表覆盖上游所有算法，也不改变审计模式计数。
 
 - [#46](https://github.com/SindreYang/sindre_cgal/pull/46)：落主线 `dc9fbd9`，包含 #12、#16、#18、#20、#25、#28。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49247904611)各 2,253 项，[官方同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49247905209)各 81 项，合入树与验收树相同。
+
+- [#47](https://github.com/SindreYang/sindre_cgal/pull/47)：落主线 `3176953`，包含 #22/#27。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49258861635)各 2,284 项，[官方同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49258861749)各 81 项，合入树与已测树相同。

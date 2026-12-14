@@ -115,8 +115,8 @@
 | Orthtree | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#空间正交树) |
 | Spatial_sorting | P1 | 部分核对 | [公开排序与模式](cgal-algorithm-completeness-first-pass.md#空间排序) |
 | Bounding_volumes | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#包围体) |
-| Inscribed_areas | P2 | 待审计 | — |
-| Polytope_distance_d | P2 | 待审计 | — |
+| Inscribed_areas | P2 | 部分核对 | [平面内接极值](cgal-algorithm-completeness-first-pass.md#平面内接极值) |
+| Polytope_distance_d | P2 | 部分核对 | [任意维凸多面体距离](cgal-algorithm-completeness-first-pass.md#任意维凸多面体距离) |
 | Principal_component_analysis | P2 | 部分核对 | [主成分几何拟合](cgal-algorithm-completeness-first-pass.md#主成分几何拟合) |
 | Optimal_bounding_box | P1 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#三维定向包围盒) |
 | Interpolation | P1 | 部分核对 | 散点自然邻居／梯度插值；见首批证据 |
