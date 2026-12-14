@@ -270,7 +270,7 @@
 |---|---|---|---|
 | PR2-RING | PR2-RING-EVEN-ODD / PR2-RING-NON-ZERO | 单环按奇偶或非零绕数标面；已有自交蝴蝶结与同方向两次描边，重复平方奇偶为空、绕数结果面积为 1 | 两项已有直接原生入口；现有回归不是本轮独立对照 |
 | PR2-REGION | PR2-REGION-EVEN-ODD / PR2-REGION-NON-ZERO | [单个带洞区域重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L65-L100) | 当前环修复不接受带洞结构，未直接公开 |
-| PR2-MULTI | PR2-MULTI-EVEN-ODD / PR2-MULTI-NON-ZERO | [多区域及洞重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L102-L130)，奇偶以边界穿越翻转，不是面积阈值；固定版本的多区域非零绕数要求部件无自相交且绕向合法 | 先验奇偶带洞，多区域非零绕数未绑定 |
+| PR2-MULTI | PR2-MULTI-EVEN-ODD / PR2-MULTI-NON-ZERO | [多区域及洞重载](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L102-L130)，奇偶以边界穿越翻转，不是面积阈值；固定版本的多区域非零绕数要求部件无自相交且绕向合法 | [Draft #27](https://github.com/SindreYang/sindre_cgal/pull/27) `90a38b4` 仅增加多轮廓奇偶，保留旧单环和非零入口。独立固定 CGAL 6.2.1 C++ 7/7（重叠、重复、共边、分离、洞、自交和重复描边）；16 项 Python 专测包括官方交叉多边形 WKT 的坐标重放与期望四区域。[双平台生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49187248271)进行中，多区域非零绕数仍未绑定 |
 | PR2-COVER | PR2-MULTI-UNION / PR2-MULTI-INTERSECTION | [覆盖标记及判定](https://github.com/CGAL/cgal/blob/v6.2.1/Polygon_repair/include/CGAL/Polygon_repair/repair.h#L133-L171)：个数 > 0 或等于部件总数；源码未提供容差面积阈值 | 暂不绑定，不能把未验证的自交部件交给覆盖规则 |
 
 ## 三维曲面细分
@@ -279,7 +279,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| SUB3-PQQ | SUB3-PQQ-SMOOTH-POLYGON / SUB3-PQQ-MIXED-RINGS / SUB3-PQQ-LINEAR | [Catmull–Clark preset 与线性选项](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L94-L151)；现有原生平滑支持定长和混合多边形，零步复制；线性掩码保持旧点并插入角点平均及边中点，不承诺任意非平面或凹面的曲面不变 | 前两模式已公开；线性选项未公开，独立实现中 |
+| SUB3-PQQ | SUB3-PQQ-SMOOTH-POLYGON / SUB3-PQQ-MIXED-RINGS / SUB3-PQQ-LINEAR | [Catmull–Clark preset 与线性选项](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L94-L151)；现有原生平滑支持定长和混合多边形，零步复制；线性掩码保持旧点并插入角点平均及边中点，不承诺任意非平面或凹面的曲面不变 | 前两模式已公开；[Draft #26](https://github.com/SindreYang/sindre_cgal/pull/26) `1185739` 增加原生线性可选项、旧默认及零步保留。独立 CGAL 6.2.1 C++ 实跑原／新网格：闭合立方体 26 点／24 四边面，面积 6→6、体积 1→1；开口混合三／四边面成 13 点／7 四边面，面积 1.5→1.5。[双平台生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49187228833)进行中 |
 | SUB3-PTQ | SUB3-PTQ-SMOOTH-TRI / SUB3-PTQ-LINEAR | [Loop preset 与线性选项](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L165-L225)要求三角输入；现有共享转换不够严格，不能盲扩 | 平滑已有；线性未公开 |
 | SUB3-DQQ | SUB3-DQQ-DOO-SABIN / SUB3-DQQ-OPEN-BOUNDARY | [原生 DQQ](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/internal/subdivision_hosts_impl_3.h#L272-L392)包含开口边界处理，[官方开口用例](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/test/Subdivision_method_3/test_Subdivision_method_3.cpp#L142-L155)；输出面长不固定 | 两项未公开，未来不能假设全三角或全四边 |
 | SUB3-SQRT3 | SUB3-SQRT3-TRI / SUB3-SQRT3-BORDER-PARITY | [原生 √3 preset](https://github.com/CGAL/cgal/blob/v6.2.1/Subdivision_method_3/include/CGAL/Subdivision_method_3/subdivision_methods_3.h#L298-L345)有奇偶步边界行为，现状依赖同次多轮原生调用 | 三角入口已绑定；边界奇偶隐含，现有盒用例不覆盖，非独立无状态开关 |
