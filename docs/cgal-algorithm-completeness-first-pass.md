@@ -529,6 +529,30 @@
 | OBB-OUTPUT | OBB-CORNERS / OBB-TRANSFORM / OBB-MESH-OUT | 原生可输出八角点、对齐仿射变换、六面体；已有角点含旋转包含性、体积与退化回归 | 角点公开；仿射未公开，网格可用角点及已知拓扑组合 |
 | OBB-INPUT | OBB-MESH-IN / OBB-HULL-PREPASS / OBB-ALL-POINTS | 图输入可通过顶点坐标适配；原生可关闭凸包预处理，本库固定开启，并处理规范化坐标 | 点输入适配等价，预处理公开固定；全点路径未公开 |
 
+
+## 空间正交树
+
+证据：[固定版 Orthtree](https://github.com/CGAL/cgal/tree/v6.2.1/Orthtree)、[原生](../src/point_orthtree.cpp)、[Python](../src/sindre_cgal/point_orthtree.py)、[回归](../tests/test_point_orthtree.py)。仅核对算法和用户几何查询，节点属性和通用 traits 后续核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| OCT-DOMAIN | OCT-POINT-2 / OCT-POINT-3 / OCT-POINT-HIGH / OCT-EMPTY-TRAITS / OCT-FACE-GRAPH | 原生四叉/八叉点树已绑定；更高维、空 traits 与面图树是独立合同 | 前两者公开 |
+| OCT-REFINE | OCT-REFINE-DEPTH / OCT-REFINE-CAPACITY / OCT-REFINE-BOTH / OCT-REFINE-CUSTOM | 深度、容量、组合及自定义细分；本库组合受退化停止保护，单条件可用宽另一条件近似，自定义回调未公开 | 组合公开 |
+| OCT-MUTATE | OCT-SPLIT / OCT-GRADE | 单节点细分及分级平衡，当前只返回成品拓扑 | 未公开 |
+| OCT-WALK | OCT-PREORDER / OCT-POSTORDER / OCT-LEAVES / OCT-LEVEL | 四种原生遍历，可由序列化节点和子数组组合，而非已原生绑定 | 公共原生方法未公开 |
+| OCT-QUERY | OCT-LOCATE / OCT-ADJACENCY / OCT-KNN / OCT-RADIUS / OCT-KNN-RADIUS / OCT-INTERSECT-GENERIC / OCT-INTERSECT-BALL | 任意查询点定位、相邻节点、近邻与半径约束、通用及球相交；现入口仅提供建树点对应叶子。测试含空树、重复点、分界、极端数值 | 未公开 |
+
+## 包围体
+
+证据：[固定版 Bounding_volumes](https://github.com/CGAL/cgal/tree/v6.2.1/Bounding_volumes/doc/Bounding_volumes)、[原生](../src/geometry_primitives.cpp)、[Python](../src/sindre_cgal/geometry_primitives.py)、[回归](../tests/test_geometry_primitives.py)。与定向包围盒和 Kernel 圆／球侧谓词分开。增量类、支撑点与求解合同后续细核。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| BV-PLANAR | BV-CIRCLE-2 / BV-ELLIPSE-2 / BV-RECTANGLE-2 / BV-PARALLELOGRAM-2 / BV-STRIP-2 | 最小圆、最小椭圆、最小矩形／平行四边形／条带；参考函数的条带是2D。现有圆谓词采用精确输入，输出有限浮点；矩形包含凸包预处理 | 圆和矩形公开 |
+| BV-PCENTER | BV-PCENTER-2 / BV-PCENTER-3 / BV-PCENTER-4 | 轴对齐方形中心数 2、3、4，对应不同原生路径 | 未公开 |
+| BV-DIMENSIONAL | BV-ELLIPSOID-APPROX-D / BV-SPHERE-POINTS-D / BV-ANNULUS-D | 任意维误差受控椭球近似、任意维点列最小球、环带 | 未公开 |
+| BV-SOS | BV-SOS-POINTS-3 / BV-SOS-SPHERES-FLOAT / BV-SOS-SPHERES-EXACT | 当前只实例化三维点列特化；中心加半径的球列浮点或代数精确输出是独立合同 | 仅点列特化公开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
