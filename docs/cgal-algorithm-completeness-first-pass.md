@@ -781,3 +781,27 @@
 | N3 | N3-AFFINE / N3-TO-MESH | 仿射变换、转换为多面体网格 | 未直接公开；原生多面体输出要求 simple Nef。句柄、访问器和内部球面图另待范围核对。 |
 
 - [#50](https://github.com/SindreYang/sindre_cgal/pull/50)：落主线 `dffafb8`，包含原 #13 的有序边界点补洞。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49331355700)各 2,357 项，原 #13 已合并，实际主线树与已测树相同。此次不单独声明上游同输入对照。
+
+## 三维三角剖分拓扑数据结构
+
+[CGAL 6.2.1 文档和头文件](https://github.com/CGAL/cgal/tree/v6.2.1/TDS_3)。[现有包装](../src/sindre_cgal/triangulation.py)与[原生](../src/triangulation.cpp)是二维数组接口，非三维持久拓扑。 本轮仅源码核对。
+
+| 分组 | 模式 ID | 公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| TDS3 | TDS3-DIM-COUNT / TDS3-RANGE / TDS3-MEMBERSHIP | 维数、计数、实体遍历、单纯形成员 | 未公开三维拓扑句柄或持续可编辑对象。 |
+| TDS3 | TDS3-INCIDENCE-VERTEX / TDS3-INCIDENCE-EDGE / TDS3-MIRROR / TDS3-VALID | 顶点及边邻接／循环、镜像查询、组合有效性 | 上游区分顶点邻接与绕边环；当前二维数组结果不等价。 |
+| TDS3 | TDS3-FLIP-FACET / TDS3-FLIP-EDGE / TDS3-INSERT-LOCAL / TDS3-HOLE | 翻面、翻边、局部插入、空腔星状插入 | 两个翻转是不同组合编辑；预检重载不重复。未暴露。 |
+| TDS3 | TDS3-DIM-EDIT / TDS3-REMOVE-LOW-DEG / TDS3-ALLOCATE / TDS3-COPY | 升降维、按维度删除低度顶点、原始分配、复制 | 未公开；低级分配不保证拓扑有效，类型转换不另计。 |
+
+## 三维几何三角剖分
+
+[CGAL 6.2.1 文档和头文件](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_3)。对照[任意维原生](../src/delaunay_nd.cpp)、[二维原生](../src/triangulation.cpp)和[已有用例](../tests/test_delaunay_nd.py)；周期、受约束四面体化和体网格不算本包重载。 本轮仅源码核对。
+
+| 分组 | 模式 ID | 公开模式 | 绑定与范围 |
+| --- | --- | --- | --- |
+| TRI3 | TRI3-BASE-LOCATE / TRI3-FAST-LOCATE / TRI3-SEGMENT-CELLS / TRI3-SEGMENT-SIMPLICES | 基础定位、快速定位策略、沿线段遍历胞元／混合单纯形 | 无持久三维几何结构入口。 |
+| TRI3 | TRI3-BASE-INSERT / TRI3-BASE-INSERT-LOCATED / TRI3-BASE-INSERT-HULL / TRI3-BASE-FLIP-EDGE / TRI3-BASE-FLIP-FACET | 几何插入、已定位插入、凸／仿射包之外插入及两种几何翻转 | 未暴露；不计纯 TDS 编辑或检查重载。 |
+| TRI3 | TRI3-DEL-BUILD / TRI3-DEL-UPDATE / TRI3-DEL-MOVE / TRI3-DEL-NEAREST / TRI3-DEL-CIRCUMSIDE / TRI3-DEL-CONFLICT | 三维 Delaunay 构建、增删、移动、最近点、外接球／圆侧与冲突区 | d-D 通用入口可输出三维单元，不等于专用三维 Delaunay 及其有状态查询。 |
+| TRI3 | TRI3-DEL-DUAL-CELL / TRI3-DEL-DUAL-FACET / TRI3-DEL-PARALLEL | 对偶胞元中心、对偶面几何、并行编辑 | 未暴露；对偶面不是单独查询中心。 |
+| TRI3 | TRI3-REG-BUILD / TRI3-REG-HIDDEN / TRI3-REG-UPDATE / TRI3-REG-NEAREST / TRI3-REG-POWERSIDE / TRI3-REG-CONFLICT | 非周期带权剖分、隐藏点、增删、幂最近点与侧判定、冲突区 | 未发现专用公开接口；不同于周期带权剖分。 |
+| TRI3 | TRI3-REG-DUAL-CELL / TRI3-REG-DUAL-FACET / TRI3-REG-PARALLEL | 带权对偶胞元／面输出及并行编辑 | 未公开；重载及结构类型不重复计。 |

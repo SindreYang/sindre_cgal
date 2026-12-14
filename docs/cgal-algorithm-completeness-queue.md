@@ -56,8 +56,8 @@
 | Hyperbolic_triangulation_2 | P1 | 待审计 | — |
 | Triangulation_on_hyperbolic_surface_2 | P1 | 待审计 | — |
 | Periodic_4_hyperbolic_triangulation_2 | P1 | 待审计 | — |
-| Triangulation_3 | P1 | 待审计 | — |
-| TDS_3 | P2 | 待审计 | — |
+| Triangulation_3 | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维几何三角剖分) |
+| TDS_3 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维三角剖分拓扑数据结构) |
 | Constrained_triangulation_3 | P1 | 待审计 | — |
 | Periodic_3_triangulation_3 | P1 | 待审计 | — |
 | Triangulation | P1 | 待审计 | — |
