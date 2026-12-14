@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `segment_mesh(..., output_cluster_ids=True)` 可返回 CGAL 聚类标签，不再把同一聚类按连通区域拆分；默认分区方式不变。
+
+- 曲面分割请求的聚类数超过有效分数种类时，直接报错而不是进入不可完成的原生聚类初始化。
+
 - 增加非流形三角面集合拆分，保留面行和绕序并返回每个顶点的原始索引。
 - `ExactGeodesicSolver` 支持按原始三角面行号和重心坐标查询精确曲面最短路径，不依赖三维点投影。
 - 网格简化新增 `target_face_count`，可按目标面数停止；原有按边数比例简化的行为不变。
