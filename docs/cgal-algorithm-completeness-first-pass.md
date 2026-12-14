@@ -600,6 +600,29 @@
 | PCA-CENTROID | PCA-CENTROID-2 / PCA-CENTROID-3 | 独立范围质心和测度标签，不等同拟合时返回中心 | 未公开 |
 | PCA-BARYCENTER | PCA-BARYCENTER-2 / PCA-BARYCENTER-3 | 具有非零总权重的点列质心，不等同广义重心坐标或定长几何对象运算 | 未公开 |
 
+## 局部 Jet 曲面拟合
+
+证据：[CGAL 6.2.1](https://github.com/CGAL/cgal/blob/v6.2.1/Jet_fitting_3/doc/Jet_fitting_3/CGAL/Monge_via_jet_fitting.h)、[原生](../src/surface_jet.cpp)、[回归](../tests/test_surface_jet.py)。现有测试包括抛物面带符号曲率、平面四阶和无效输入；本轮未重跑轮包。点集平滑／估计法向不在此重复计数。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| JET-MONGE | JET-MONGE-01 / JET-MONGE-02 / JET-MONGE-03 / JET-MONGE-04 | 一至四阶 Monge 输出；现有二至四阶，独立非零三阶对照待补 | 二至四阶公开 |
+| JET-FIT | JET-FIT-DEGREE-HIGH / JET-MONGE-ORIENT | 上游拟合次数可高于输出次数；现限制为2至4。支持以给定法向调整输出方向 | 仅方向调整公开 |
+| JET-DIAG | JET-DIAG-COND / JET-DIAG-PCA | 原生条件数已公开；局部 PCA 特征对不同于 Monge 方向，未返回 | 仅条件数公开 |
+| JET-EXT | JET-GENERIC | 自定义核、SVD 和输出流为 C++ 扩展，不计独立几何算法 | 内部扩展 |
+
+## 几何形状规则化
+
+证据：[CGAL 6.2.1](https://github.com/CGAL/cgal/tree/v6.2.1/Shape_regularization)、[平面](../src/regularize_planes.cpp)、[轮廓](../src/regularize_contours.cpp)、[平面测试](../tests/test_regularize_planes.py)、[轮廓测试](../tests/test_regularize_contours_2.py)。轮廓规则化不等同任意线段集合规则化。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SR-PLANE | SR-PLANE-PARALLEL / SR-PLANE-ORTHOGONAL / SR-PLANE-COPLANAR / SR-PLANE-AXIS | 平行、正交、共面及绕轴规则化，独立开关与阈值，支持标识输入及自定轴 | 公开 |
+| SR-CONTOUR | SR-CONTOUR-OPEN / SR-CONTOUR-CLOSED / SR-DIRECTION-LONGEST / SR-DIRECTION-MULTIPLE / SR-DIRECTION-CUSTOM | 开闭轮廓、最长边或多主向策略；未暴露用户自定义方向策略 | 除自定义方向外公开 |
+| SR-SEGMENT | SR-SEGMENT-ANGLE / SR-SEGMENT-OFFSET / SR-SEGMENT-GROUPED | 任意线段角度／偏移及配置分组和邻域策略 | 未公开 |
+| SR-GROUP | SR-GROUP-PARALLEL / SR-GROUP-ORTHOGONAL / SR-GROUP-COLLINEAR / SR-SEGMENT-UNIQUE | 平行／正交／共线分组与共线代表段提取，不等同轮廓操作 | 未公开 |
+| SR-SOLVER | SR-QP-CUSTOM | 二次规划模型／求解器自定义是扩展接口，不算独立几何算法 | 未公开 |
+
 ## 读表注意
 
 独立 PR 的源代码／原生轮包、官方同输入对照和提交规范检查为三类证据。通过原生回归不等于可以合并；例如 #14、#15、#17、#19 的相关原提交还需补变更日志。组合 #14/#15 尚无 Windows 同提交轮包证据。
@@ -614,3 +637,5 @@
 - [#45](https://github.com/SindreYang/sindre_cgal/pull/45)：落主线 `045976e3`，包含 #32、#33、#34、#35、#36、#37、#38、#39、#41。CPython 3.12 的 [Linux 安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49238747467/job/151479987930)与 [Windows 安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49238747467/job/151479987919)各 2,171 项通过。
 
 两次合入的 Git 树均与组合测试树相同。以上测试是轮包回归，不代表覆盖上游所有算法，也不改变审计模式计数。
+
+- [#46](https://github.com/SindreYang/sindre_cgal/pull/46)：落主线 `dc9fbd9`，包含 #12、#16、#18、#20、#25、#28。Windows／Linux CPython 3.12 [安装包回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49247904611)各 2,253 项，[官方同输入对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49247905209)各 81 项，合入树与验收树相同。

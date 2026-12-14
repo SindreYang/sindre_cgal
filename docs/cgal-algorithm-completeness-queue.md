@@ -99,11 +99,11 @@
 | Heat_method_3 | P2 | 待审计 | — |
 | Surface_mesh_topology | P1 | 部分核对 | [曲面路径与同伦](cgal-algorithm-completeness-first-pass.md#曲面网格拓扑) |
 | Ridges_3 | P2 | 待审计 | — |
-| Jet_fitting_3 | P2 | 待审计 | — |
+| Jet_fitting_3 | P2 | 部分核对 | [局部 Jet 曲面拟合](cgal-algorithm-completeness-first-pass.md#局部-jet-曲面拟合) |
 | Point_set_3 | P1 | 待审计 | — |
 | Point_set_processing_3 | P1 | 部分核对 | [点集处理算法与选项](cgal-algorithm-completeness-first-pass.md#点集处理已实现模式与实际缺口)，未穷举 |
 | Shape_detection | P2 | 部分核对 | [形状检测各输入与策略](cgal-algorithm-completeness-first-pass.md#形状检测ransac-与区域生长)，未穷举 |
-| Shape_regularization | P2 | 待审计 | — |
+| Shape_regularization | P2 | 部分核对 | [几何形状规则化](cgal-algorithm-completeness-first-pass.md#几何形状规则化) |
 | Stream_lines_2 | P2 | 待审计 | — |
 | Classification | P2 | 待审计 | — |
 | Point_set_2 | P1 | 待审计 | — |
