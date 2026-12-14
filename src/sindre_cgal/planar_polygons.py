@@ -45,15 +45,21 @@ def polygon_boolean(left, right, *, operation):
     return _arrays(_planar_polygons.boolean(_regions(left), _regions(right), operation))
 
 
-def minkowski_sum(left, right):
+def minkowski_sum(left, right, *, method="reduced_convolution"):
     """计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]。
 
     允许凹环及孔，绕序由内部统一。输出沿用布尔的 [[外环, 孔, ...]]；
+    默认使用约简卷积；method='full_convolution' 仅接受无孔输入，输出仍可能有孔。
     内部精确构造，最终坐标转换为 float64。不等同于直骨架偏移。
     """
     from sindre_cgal import _minkowski_2
 
-    return _arrays(_minkowski_2.sum(_regions([left])[0], _regions([right])[0]))
+    if method not in ("reduced_convolution", "full_convolution"):
+        raise ValueError("Unknown Minkowski sum method")
+    lhs, rhs = _regions([left])[0], _regions([right])[0]
+    if method == "reduced_convolution":
+        return _arrays(_minkowski_2.sum(lhs, rhs))
+    return _arrays(_minkowski_2.sum(lhs, rhs, True))
 
 
 def partition_polygon(ring, *, method="convex"):
