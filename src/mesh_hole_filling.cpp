@@ -53,10 +53,14 @@ bool same_cycle(const Tri& triangle,FRef input,int i)
 }
 
 auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
-          bool refine,double density,bool prefer_planar,bool allow_cubic)
+          bool refine,double density,bool prefer_planar,bool allow_cubic,double threshold_distance)
 {
     if (!std::isfinite(density) || density<1. || density>4.)
         throw std::invalid_argument("Refinement density must be in [1,4]");
+    if (!std::isfinite(threshold_distance) || (threshold_distance<0. && threshold_distance!=-1.))
+        throw std::invalid_argument("threshold_distance must be finite and non-negative");
+    if (!prefer_planar && threshold_distance>=0.)
+        throw std::invalid_argument("threshold_distance requires prefer_planar=True");
     auto mesh=checked_input(vertices,faces,true);
     const int original_v=static_cast<int>(vertices.rows()), original_f=static_cast<int>(faces.rows());
     const Loop selected=read_loop(boundary,original_v);
@@ -98,8 +102,11 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
     }
     std::vector<Mesh::Face_index> faces_added;
     std::vector<Mesh::Vertex_index> vertices_added;
+    // 归一化包围盒对角线不超过 sqrt(3)；更大的阈值不会改变平面筛选结果。
+    const double normalized_threshold=threshold_distance<0. ? -1. : (std::min)(threshold_distance/scale,2.);
     PMP::triangulate_hole(mesh,start,CGAL::parameters::face_output_iterator(std::back_inserter(faces_added))
         .use_2d_constrained_delaunay_triangulation(prefer_planar)
+        .threshold_distance(normalized_threshold)
         .use_delaunay_triangulation(true).do_not_use_cubic_algorithm(!allow_cubic));
     if (faces_added.empty())
         throw std::runtime_error("CGAL found no valid triangulation for the selected hole");

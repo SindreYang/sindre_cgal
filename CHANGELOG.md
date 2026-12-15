@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `fill_mesh_hole` 支持以原始坐标单位指定平面拟合距离阈值；默认策略不变。
+
 - 新增一元多项式精确结式查询 `get_polynomial_resultant`，保留有理精度。
 
 - `get_mesh_skeleton_graph` 新增仅关键字参数 `max_iterations` 和 `area_variation_factor`，用于控制 CGAL 曲线骨架收敛；默认行为不变。

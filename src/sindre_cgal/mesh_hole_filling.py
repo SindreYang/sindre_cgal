@@ -1,6 +1,7 @@
 """CGAL 定向三角网格边界查询和单孔补片。"""
 
 import math
+from numbers import Real
 from typing import NamedTuple
 
 import numpy as np
@@ -31,7 +32,7 @@ def get_mesh_boundary_loops(mesh):
 
 
 def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
-                   prefer_planar=True, allow_cubic=False):
+                   prefer_planar=True, allow_cubic=False, threshold_distance=None):
     """以 CGAL 原生方法补一个完整边界环，返回新网格和补片行号。
 
     boundary 是按环走向排列的原始顶点行号；接受轮换、反向及尾端重复首点。
@@ -39,6 +40,8 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
     默认仅三角化、不增顶点；refine=True 可在补片内部按 density 细化，
     density 范围 [1,4]，值大更密。prefer_planar 优先尝试拟合平面的 2D
     Delaunay，再尝试 3D Delaunay；关闭此选项将直接用 3D。
+    threshold_distance 可指定边界点到拟合平面的最大距离（输入坐标单位，
+    有限且非负），超出则跳过 2D；None 使用 CGAL 默认值。仅用于 prefer_planar=True。
     默认不走立方复杂度搜索；可显式开启，环最多 256 点。
 
     要求原始网格有向、流形、无退化面或自相交。补片必须恰好沿该环缝合，
@@ -50,6 +53,14 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
     for value in (refine, prefer_planar, allow_cubic):
         if not isinstance(value, (bool, np.bool_)):
             raise TypeError("refine, prefer_planar and allow_cubic must be booleans")
+    if threshold_distance is not None:
+        if isinstance(threshold_distance, (bool, np.bool_)) or not isinstance(threshold_distance, Real):
+            raise TypeError("threshold_distance must be a real number or None")
+        threshold_distance = float(threshold_distance)
+        if not math.isfinite(threshold_distance) or threshold_distance < 0:
+            raise ValueError("threshold_distance must be finite and non-negative")
+        if not prefer_planar:
+            raise ValueError("threshold_distance requires prefer_planar=True")
     vertices, faces = _query_mesh_arrays(mesh)
     loop = np.asarray(boundary)
     if loop.ndim != 1 or loop.dtype.kind not in "iu" or loop.size < 3:
@@ -57,7 +68,8 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
     if int(loop.min()) < 0 or int(loop.max()) >= len(vertices) or int(loop.max()) > np.iinfo(np.int32).max:
         raise ValueError("Boundary index out of range")
     result = fill(vertices, faces, np.asarray(loop, dtype=np.int32, order="C"),
-                  bool(refine), float(density), bool(prefer_planar), bool(allow_cubic))
+                  bool(refine), float(density), bool(prefer_planar), bool(allow_cubic),
+                  -1.0 if threshold_distance is None else threshold_distance)
     return HoleFillResult(*result)
 
 
