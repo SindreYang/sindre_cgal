@@ -1045,7 +1045,7 @@
 | SMSK-STEP-GEOMETRY | SMSK-STEP-GEOMETRY / SMSK-STEP-FULL | 单次几何收缩／含重网格与退化处理的完整迭代 | 未公开 |
 | SMSK-REMESH-COLLAPSE | SMSK-REMESH-COLLAPSE / SMSK-REMESH-SPLIT / SMSK-DEGENERACY | 收缩过程里的独立坍缩、拆面与退化检测；组合 remesh 不另计 | 未公开 |
 | SMSK-MESO | SMSK-MESO / SMSK-CONVERT | 中间网格访问、显式转骨架图；不等同自动流程的最终输出 | 未公开 |
-| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [Draft #54](https://github.com/SindreYang/sindre_cgal/pull/54) 增加可选配置；[Linux 已安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49427194311/job/152142724517) 2,410 项通过；Windows 未完成，变更日志检查待修 |
+| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [Draft #54](https://github.com/SindreYang/sindre_cgal/pull/54) 增加可选配置；已同步 #55 后主线并补变更日志；新提交 `224173ed` 的[清单](https://github.com/SindreYang/sindre_cgal/actions/runs/49436670471)与 [Linux 安装回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49436670435/job/152175503515)（2,412 项）已通过，Windows 待验 |
 | SMSK-MEDIAL | SMSK-MEDIAL / SMSK-REMESH-THRESHOLDS | 居中开关与权重、原生最小边长及最大角阈值；默认居中并非缺失 | 当前不可配置 |
 | SMSK-PIN | SMSK-PIN | 对阶段性收缩固定顶点；上游说明可能阻碍收敛 | 未公开 |
 
@@ -1186,3 +1186,36 @@
 | BOLZA-TOPOLOGY | BOLZA-TOPOLOGY / BOLZA-LIFT | 面、邻边和切换周期图幅的数组输出，非原生持久句柄 | 限定公开 |
 | BOLZA-INSERT | BOLZA-INSERT / BOLZA-REMOVE / BOLZA-LOCATE / BOLZA-CONFLICT | 原生动态插入、条件删除、带周期变换的定位及冲突区查询 | 未独立公开 |
 | BOLZA-DUAL-FACE | BOLZA-DUAL-FACE / BOLZA-DUAL-EDGE / BOLZA-VALID | 原生双曲 Voronoi 角点、跨缝对偶边、有效性；后者只有内部验证 | 未独立公开 |
+
+## 多项式（Polynomial）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Polynomial) · [原生](../src/polynomial_algorithms.cpp) · [现有测试](../tests/test_polynomial_algorithms.py)。本批仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| POLY-GCD | POLY-GCD / POLY-SQUARE-FREE | 原生 GCD 及平方自由分解；有理系数和首一化，不等同不可约因式分解 | 精确一元已公开 |
+| POLY-MULTI-CONSTRUCT | POLY-MULTI-CONSTRUCT / POLY-MULTI-COEFF / POLY-MULTI-DEGREE / POLY-VAR-ORDER | 多元稠密／稀疏构造、系数访问、次数和变量置换 | 未公开 |
+| POLY-INTEGRAL-DIV | POLY-INTEGRAL-DIV / POLY-PSEUDODIV / POLY-CONTENT | 精确除、伪除与一元内容；商和余数不拆为两个算法 | 未公开 |
+| POLY-EVAL | POLY-EVAL / POLY-SUBSTITUTE / POLY-HOMOGENEOUS / POLY-TRANSFORM | 精确求值、部分替换、齐次求值及变量变换；不重复精确代数根符号 | 未公开 |
+| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 未公开 |
+
+## 几何分类（Classification）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Classification) · [原生](../src/geometry_classification.cpp) · [现有测试](../tests/test_geometry_classification.py)。本批仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| CLS-FEATURE-ARRAY | CLS-FEATURE-ARRAY / CLS-POINT-EIGEN / CLS-RF-ETHZ / CLS-RAW | 数值特征、原生点邻域协方差谱、ETHZ 随机森林、逐点类别与未经校准的归一化分数 | 已公开 |
+| CLS-POINT-MULTISCALE | CLS-POINT-MULTISCALE / CLS-MESH-FEATURES / CLS-CLUSTER-FEATURES | 多尺度点、网格及聚类级原生特征；输入预算数组不等同内建生成 | 未公开 |
+| CLS-RF-OPENCV | CLS-RF-OPENCV / CLS-WEIGHT-MANUAL / CLS-WEIGHT-TRAIN | 可选 OpenCV 后端与加权特征分类器的手调或监督训练，不作为默认依赖 | 未公开 |
+| CLS-LOCAL-SMOOTH | CLS-LOCAL-SMOOTH / CLS-GRAPHCUT / CLS-EVALUATION / CLS-MODEL-PERSIST | 分类邻域平滑、图割优化、分类分数评估、ETHZ 模型保存／载入；不重复区域生长 | 未公开 |
+
+## 二维动态点集（Point_set_2）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Point_set_2) · [原生](../src/planar_point_set.cpp) · [现有测试](../tests/test_planar_point_set.py)。本批仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| PS2-BUILD | PS2-BUILD / PS2-INSERT / PS2-REMOVE | 动态点集构造和成批增删；同坐标别名共享原生顶点，行号语义为包装保障 | 已公开 |
+| PS2-RANGE-TRIANGLE | PS2-RANGE-TRIANGLE / PS2-RANGE-RECTANGLE / PS2-RANGE-CIRCLE | 闭合三角、轴对齐矩形、圆形范围；不等同模糊 KD 搜索 | 前两项已公开 |
+| PS2-LOOKUP | PS2-LOOKUP / PS2-NEAREST-QUERY / PS2-NEAREST-SITE | 精确坐标查找、任意查询点或现有顶点分别求邻居；不重复底层 Delaunay | 未公开 |

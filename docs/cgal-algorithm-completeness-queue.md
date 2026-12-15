@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：97 包已有逐项证据：94 包部分核对，3/123 完成范围核对，26 包待审计；台账记录 1267 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
+- 当前：100 包已有逐项证据：97 包部分核对，3/123 完成范围核对，23 包待审计；台账记录 1310 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -12,7 +12,7 @@
 | Algebraic_foundations | P2 | 待审计 | — |
 | Number_types | P2 | 待审计 | — |
 | Modular_arithmetic | P2 | 待审计 | — |
-| Polynomial | P2 | 待审计 | — |
+| Polynomial | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Algebraic_kernel_d | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Matrix_search | P2 | 审计完成 | [公开范围及缺口](cgal-algorithm-completeness-first-pass.md#矩阵搜索) |
 | QP_solver | P2 | 待审计 | — |
@@ -105,8 +105,8 @@
 | Shape_detection | P2 | 部分核对 | [形状检测各输入与策略](cgal-algorithm-completeness-first-pass.md#形状检测ransac-与区域生长)，未穷举 |
 | Shape_regularization | P2 | 部分核对 | [几何形状规则化](cgal-algorithm-completeness-first-pass.md#几何形状规则化) |
 | Stream_lines_2 | P2 | 待审计 | — |
-| Classification | P2 | 待审计 | — |
-| Point_set_2 | P1 | 待审计 | — |
+| Classification | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Point_set_2 | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Interval_skip_list | P2 | 部分核对 | [区间跳表](cgal-algorithm-completeness-first-pass.md#区间跳表) |
 | Spatial_searching | P1 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | SearchStructures | P2 | 待审计 | — |
