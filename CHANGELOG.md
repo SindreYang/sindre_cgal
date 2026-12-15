@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 有序边界补面支持以环外邻面第三点引导原生 3D 三角剖分。
+
 - AABB 射线查询支持快速返回任意命中的原始面号，也可获取相交几何；不保证最近命中。
 
 - AABB 最近射线查询支持按原始面号显式排除三角面；不指定时保持原先行为。

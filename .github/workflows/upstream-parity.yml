@@ -5,6 +5,9 @@ on:
     branches: [feat/cgal-official-parity]
   pull_request:
     paths:
+      - 'src/mesh_hole_filling.cpp'
+      - 'src/sindre_cgal/mesh_hole_filling.py'
+      - 'tests/test_guided_hole_polyline.py'
       - 'src/aabb.cpp'
       - 'src/sindre_cgal/spatial.py'
       - 'tests/test_spatial.py'
