@@ -63,6 +63,17 @@ class TriangleAABBTree:
                 skipped.append(idx)
         return self._tree.first_ray_intersections(_query_points(origins), _query_points(through), skipped)
 
+    def get_any_ray_intersections(self, origins, through, *, return_geometry=False):
+        """每条射线返回任意命中的原始面号，未命中返回 None。
+
+        结果按 CGAL 的遍历选择，不承诺最近命中或固定面号。
+        return_geometry=True 时，命中返回 (面号, 交点或重合线段端点)。
+        """
+        if not isinstance(return_geometry, (bool, np.bool_)):
+            raise TypeError("return_geometry must be bool")
+        query = self._tree.any_ray_intersections if return_geometry else self._tree.any_ray_intersected_faces
+        return query(_query_points(origins), _query_points(through))
+
 
 class PointKDTree:
     """索引三维离散样本，支持多次查询，重复坐标保留各自的原点号。"""
