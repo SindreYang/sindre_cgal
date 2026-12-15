@@ -95,6 +95,8 @@
 | AABB-02 | AABB-02-SEGMENT-IDS / AABB-02-EXISTS-COUNT | 有限三维线段命中原面 ID，接触算交点；存在性和计数可由结果组合，不计作原生提前退出 | 已实现待验 |
 | AABB-02 | AABB-02-SEGMENT-GEOMETRY | 返回交点或重合线段及原 primitive ID；只有 ID 不能等价表达 | 确认缺口 |
 | AABB-02 | AABB-02-RAY-FIRST / AABB-02-RAY-ALL / AABB-02-INDEX-2D | 正向射线最近原始交点、全部命中、二维 primitive 相交；投影 API 的双向任意命中、回退及无 ID 不是等价 | 最近正向射线由 [#10](https://github.com/SindreYang/sindre_cgal/pull/10) 实现；固定提交 `4d93cb64` 的原生 wheel 在 [Linux](https://github.com/SindreYang/sindre_cgal/actions/runs/49126395504/job/151119214941)／[Windows](https://github.com/SindreYang/sindre_cgal/actions/runs/49126395504/job/151119214949) 各 2,039 项通过，含 `test_spatial.py`；其余确认缺口 |
+| AABB-02 | AABB-02-ANY-ID / AABB-02-ANY-GEOMETRY / AABB-02-RAY-SKIP | [任意命中](https://github.com/CGAL/cgal/blob/v6.2.1/AABB_tree/include/CGAL/AABB_tree.h#L237-L352)按遍历返回一个原始面 ID，或返回几何加 ID，不保证距离顺序；指定跳过的 primitive 可改变前向最近射线的结果。最近命中的仅 ID 投影不另计，也不把原生短路存在性和计数优化当作新增结果算法 | 三种行为未公开；当前 `#10` 未提供跳过集合 |
+| AABB-01 | AABB-01-DIST-NO-KD / AABB-01-DIST-CUSTOM-KD / AABB-01-DIST-QUERY-HINT | [距离查询种子策略](https://github.com/CGAL/cgal/blob/v6.2.1/AABB_tree/include/CGAL/AABB_tree.h#L380-L477)：关闭默认辅助树、自定义经验证在面上的采样点及面 ID、每次查询显式给出经验证在面上的 hint，分别控制内部搜索。随意给离面 hint 可能被当成候选点返回，不能直接公开不受约束的坐标入口 | 现有 [AABB 初始化](../src/aabb.cpp)仅启用默认辅助树；三种策略未公开，不新增算法计数 |
 | SPAT-01 | SPAT-01-K-EXACT | `PointKDTree` 三维欧氏距离精确固定 k 最近/最远，内部增量搜索不等于公开遍历。float 输入不是精确算术 | 已实现待验 |
 | SPAT-01 | SPAT-01-K-EPS / SPAT-01-BROWSE / SPAT-01-METRIC | 近似 epsilon、渐进遍历、其他维度及距离度量未公开 | 确认缺口 |
 | SPAT-02 | SPAT-02-RANGE-EXACT / SPAT-02-RANGE-FUZZY | 闭球和闭盒范围均有；非零 epsilon 模糊范围未公开 | 精确已实现待验；模糊确认缺口 |
@@ -305,10 +307,12 @@
 |---|---|---|---|
 | UV-FIXED | UV-FIX-01 / UV-FIX-02 / UV-FIX-03 / UV-FIX-04 / UV-FIX-05 | MVC、Tutte、authalic、conformal 和共享默认弧长圆边界 | 已直接调用原生 |
 | UV-BORDERS | UV-FIX-06 / UV-FIX-07 / UV-FIX-08 / UV-FIX-09 / UV-FIX-10 | 均匀圆、弧长方、均匀方、指定四个有序边界角点、迭代 authalic | 未公开 |
+| UV-BORDERS | UV-FIX-10-ITERATIONS | [Iterative Authalic 的独立迭代上限](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/Iterative_authalic_parameterizer_3.h#L1075-L1124)，默认 15；与 ARAP 的迭代控制不是同一算法参数 | 未公开；只新增模式，不重复计算法 |
 | UV-FREE | UV-FREE-01 / UV-FREE-02 / UV-FREE-03 | LSCM 自动双点定标、ARAP 原生默认和显式指定双点 | 前两项公开；用户指定双点未公开 |
 | UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ；精确隔离 Linux CPython 3.12 构建加载 `_surface_uv`，24 项通过（13 新＋11 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) Linux/Windows x64 CPython 3.12 安装后各 2,049 项通过（含 13 项新增），另两项未公开 |
 | UV-SEAMS | UV-SEAM-01 / UV-SEAM-02 | 现有 cut_mesh_seams 实体化并提供行号映射，可接普通圆盘参数化；不等价于原生虚拟 Seam_mesh 同次返回逐角 UV | 组合已存在：安装轮包四面体切缝 4→5 行、环面 30→42 行后接 MVC，输出正定向 UV，映射保留原面行；直接虚拟接缝未公开 |
 | UV-ORBIFOLD | UV-ORBI-01 / UV-ORBI-02 | 球面 orbifold 四种锥点配置（此处按一个模式族计），连接锥点的最短路径接缝 | 未公开 |
+| UV-ORBIFOLD | UV-ORBI-03 | [内部权重](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/orbifold_enums.h#L26-L31)与[原生构造](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/Orbifold_Tutte_parameterizer_3.h#L1004-L1012)：默认余切权重，可选均值权重；不等同独立的二维均值坐标算法 | 未公开 |
 | UV-CHECKS | UV-DIAG-01 / UV-DIAG-02 | 局部反转/退化诊断与 ARAP 简单边界拒绝；独立的原生失真诊断非同一用途 | 前者现有包装；后者未公开 |
 
 ## 曲面网格分割（Surface_mesh_segmentation）
