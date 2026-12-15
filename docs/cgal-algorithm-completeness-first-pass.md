@@ -53,8 +53,6 @@
 | TET-FEATURE | TET-KEEP-FACETS / TET-KEEP-EDGES / TET-KEEP-VERTICES | [约束映射](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L118-L144)：面／边可分裂或折叠、不可翻转，指定角点不可删除或移动；[原生特征用例](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/test/Tetrahedral_remeshing/test_tetrahedral_remeshing_with_features.cpp) | 边只由 [现有锐边策略](../src/tetrahedral_remeshing.cpp#L301) 自动生成，未接受指定输入边；面约束仍缺。顶点约束 [Draft #19](https://github.com/SindreYang/sindre_cgal/pull/19) `8264bae` 接受原顶点行号并保留指定坐标，不承诺输出编号；13 项专项，语法通过，[Windows／manylinux 独立原生回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49155205158)各 2,049 项通过，含 13 项新增；[既有独立对照](https://github.com/SindreYang/sindre_cgal/actions/runs/49155205075)各 81 项通过，不算新增固定顶点的 C++ 对照；CHANGELOG 门槛另未过 |
 | TET-FEATURE | TET-SMOOTH-CONSTRAINED | [沿约束折线平滑](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L157-L172)，固定角点、冻结边界时无效，且可能降低最小二面角质量 | 确认缺口，不默认启用 |
 | TET-C3T3 | TET-C3T3-CONVERT / TET-C3T3-REMESH | [保留体网格生成器的特征转换](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L303-L345) 和 [直接消费已有 C3T3](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L441-L475)；[端到端官方用例](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/test/Tetrahedral_remeshing/test_mesh_and_remesh_polyhedron_with_features.cpp) | 当前从数组建立新三角剖分，无原生 C3T3 特征句柄保留；作为对象生命周期候选，不与普通数组入口重复 |
-| TET-ISO | TET-ISO-02 / TET-ISO-03 | 空间变化尺寸场与显式单元选区，现有接口未公开 | 候选缺口 |
-| TET-ISO | TET-ISO-04 / TET-ISO-05 / TET-ISO-06 / TET-ISO-07 | 显式 edge/facet/vertex 约束与受限边平滑；当前原生 edge map 仅内部用于自动锐边，不是调用者可配置 | 候选缺口 |
 
 ## 网格修复、布尔及裁剪
 
