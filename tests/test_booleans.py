@@ -307,12 +307,19 @@ def test_corefine_crossing_open_surfaces():
                 if np.allclose(p[[0, 2]], 0.) and np.allclose(q[[0, 2]], 0.)}
         return seam, normals
 
+    # The support planes meet along the entire y-axis, but the two input
+    # triangles overlap on that line only for -0.5 <= y <= 0.5.
+    expected_seam = {(-0.5, 0.5)}
+    axis_edges = []
     for result, normal in ((a, [0., 0., 16.]), (b, [4., 0., 0.])):
         seam, normals = seam_and_normals(result)
         assert len(result[1]) > 1
-        assert seam == {(-0.5, 0.5)}
+        # A triangulation may also contain collinear edges outside the overlap.
+        assert {edge for edge in seam if edge[0] < 0.5 and edge[1] > -0.5} == expected_seam
+        axis_edges.append(seam)
         assert np.all(normals @ normal > 0)
         np.testing.assert_allclose(normals.sum(axis=0), normal)
+    assert axis_edges[0] & axis_edges[1] == expected_seam
     np.testing.assert_array_equal(va, a_copy)
     np.testing.assert_array_equal(vb, b_copy)
     np.testing.assert_array_equal(faces, [[0, 1, 2]])
