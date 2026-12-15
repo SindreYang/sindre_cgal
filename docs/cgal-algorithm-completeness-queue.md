@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：88 包已有逐项证据：85 包部分核对，3/123 完成范围核对，35 包待审计；台账记录 1163 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
+- 当前：91 包已有逐项证据：88 包部分核对，3/123 完成范围核对，32 包待审计；台账记录 1190 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -70,7 +70,7 @@
 | Mesh_2 | P1 | 部分核对 | 二维细化／Gabriel／Lloyd；见首批证据 |
 | Alpha_wrap_2 | P2 | 部分核对 | [输入、参数与带孔输出](cgal-algorithm-completeness-first-pass.md#二维-alpha-包裹) |
 | Surface_mesher | P1 | 待审计 | — |
-| Skin_surface_3 | P2 | 待审计 | — |
+| Skin_surface_3 | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | SMDS_3 | P2 | 待审计 | — |
 | Mesh_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Isosurfacing_3 | P2 | 部分核对 | [原生与组合等值面模式](cgal-algorithm-completeness-first-pass.md#alpha-wrap-与等值面补充核对)，未穷举 |
@@ -83,7 +83,7 @@
 | Polygonal_surface_reconstruction | P1 | 待审计 | — |
 | Kinetic_space_partition | P2 | 待审计 | — |
 | Kinetic_surface_reconstruction | P2 | 待审计 | — |
-| Optimal_transportation_reconstruction_2 | P2 | 待审计 | — |
+| Optimal_transportation_reconstruction_2 | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Polygon_mesh_processing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | PMP_Boolean_operations | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | PMP_Remeshing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
@@ -98,7 +98,7 @@
 | Surface_mesh_approximation | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Heat_method_3 | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Surface_mesh_topology | P1 | 部分核对 | [曲面路径与同伦](cgal-algorithm-completeness-first-pass.md#曲面网格拓扑) |
-| Ridges_3 | P2 | 待审计 | — |
+| Ridges_3 | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Jet_fitting_3 | P2 | 部分核对 | [局部 Jet 曲面拟合](cgal-algorithm-completeness-first-pass.md#局部-jet-曲面拟合) |
 | Point_set_3 | P1 | 待审计 | — |
 | Point_set_processing_3 | P1 | 部分核对 | [点集处理算法与选项](cgal-algorithm-completeness-first-pass.md#点集处理已实现模式与实际缺口)，未穷举 |

@@ -1045,7 +1045,7 @@
 | SMSK-STEP-GEOMETRY | SMSK-STEP-GEOMETRY / SMSK-STEP-FULL | 单次几何收缩／含重网格与退化处理的完整迭代 | 未公开 |
 | SMSK-REMESH-COLLAPSE | SMSK-REMESH-COLLAPSE / SMSK-REMESH-SPLIT / SMSK-DEGENERACY | 收缩过程里的独立坍缩、拆面与退化检测；组合 remesh 不另计 | 未公开 |
 | SMSK-MESO | SMSK-MESO / SMSK-CONVERT | 中间网格访问、显式转骨架图；不等同自动流程的最终输出 | 未公开 |
-| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | 当前不可配置 |
+| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [Draft #54](https://github.com/SindreYang/sindre_cgal/pull/54) 增加可选配置，待双平台验收 |
 | SMSK-MEDIAL | SMSK-MEDIAL / SMSK-REMESH-THRESHOLDS | 居中开关与权重、原生最小边长及最大角阈值；默认居中并非缺失 | 当前不可配置 |
 | SMSK-PIN | SMSK-PIN | 对阶段性收缩固定顶点；上游说明可能阻碍收敛 | 未公开 |
 
@@ -1055,7 +1055,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 未公开 |
+| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 已提交 [Draft #55](https://github.com/SindreYang/sindre_cgal/pull/55)，待双平台验收 |
 | VSA-SEED-HIERARCHICAL | VSA-SEED-HIERARCHICAL / VSA-SEED-INCREMENTAL / VSA-SEED-RANDOM | 层次、增量、随机三种初始化；现测试明确拒绝随机 | 前两项已公开 |
 | VSA-PROXY-BUDGET | VSA-PROXY-BUDGET / VSA-ERROR-DROP / VSA-LLOYD-ITERATIONS | 代理数上限、误差下降阈值和外层迭代 | 已公开 |
 | VSA-PARTITION | VSA-PARTITION / VSA-PROXY-NORMALS | 原始面行对齐的分区及代理法线；法线不是完整平面参数 | 已公开 |
@@ -1086,3 +1086,36 @@
 | HEAT-IDT-SINGLE | HEAT-IDT-SINGLE | 使用 CGAL 内蕴 Delaunay 的单源场 | 已公开 |
 | HEAT-IDT-JOINT | HEAT-IDT-JOINT | 固定版原生联合多源场不同于分别求单源再逐点取最小；本库有意不调用原生联合模式，测试约束了避免折叠的产品语义 | 不作为补齐候选 |
 | HEAT-IDT-REUSE | HEAT-IDT-REUSE | 原生持久预处理并增删源点后重算，当前原生对象只在单次包装调用内复用 | 无持久内蕴对象 |
+
+## 曲面脊线与脐点（Ridges_3）
+
+[CGAL 6.2.1](https://github.com/CGAL/cgal/tree/v6.2.1/Ridges_3) · [原生](../src/surface_ridges.cpp) · [Python](../src/sindre_cgal/surface_ridges.py) · [测试](../tests/test_surface_ridges.py)。已有抛物柱解析样例；不重复登记 Jet、曲率估计或网格边界。 本轮仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| RID3-MAX | RID3-MAX / RID3-MIN / RID3-CREST | 最大、最小与 crest 脊线，独立原生 kind | 已公开 |
+| RID3-ORDER3 | RID3-ORDER3 / RID3-ORDER4 | 三阶／四阶判别；四阶需要上传 P1/P2，不重新做 Jet 拟合 | 已公开 |
+| RID3-TYPE-METRICS | RID3-TYPE-METRICS / RID3-SURFACE-TRACE | 类型、强度与锐度，以及原边索引和插值权重；三阶锐度无定义，包装填 0 | 已公开 |
+| RID3-UMBILIC-DETECT | RID3-UMBILIC-DETECT / RID3-UMBILIC-TYPE / RID3-UMBILIC-CONTOUR | 原生定位、按邻域分类并返回局部半边环；只依赖曲率与主方向，不是脊线导数流程 | 未公开 |
+
+## 球集皮肤曲面（Skin_surface_3）
+
+[CGAL 6.2.1](https://github.com/CGAL/cgal/tree/v6.2.1/Skin_surface_3) · [原生](../src/skin_surface.cpp) · [Python](../src/sindre_cgal/skin_surface.py) · [测试](../tests/test_skin_surface.py)。和 Alpha Wrap、普通网格布尔不等价；预算失败与拓扑后验是包装保障，不计上游算法。 本轮仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SKIN3-MESH | SKIN3-MESH / SKIN3-UNION | 正平方半径及 1e−8≤s<1 的皮肤网格；s=1 切换原生球并集专用类 | 已公开 |
+| SKIN3-GROW | SKIN3-GROW / SKIN3-SUBDIVIDE | 球增长开关只在 s<1 改变几何；投影式细分不同于线性细分 | 已公开 |
+| SKIN3-STAGED | SKIN3-STAGED | 原生可分步保留曲面对象及细分已有提取网格；包装每次一体运行 | 无持久分步对象 |
+
+## 二维最优传输重建（Optimal_transportation_reconstruction_2）
+
+[CGAL 6.2.1](https://github.com/CGAL/cgal/tree/v6.2.1/Optimal_transportation_reconstruction_2) · [原生](../src/transport_reconstruction_2.cpp) · [Python](../src/sindre_cgal/transport_reconstruction.py) · [测试](../tests/test_transport_reconstruction_2.py)。二维散点重建，区别于三维表面重建及折线后处理。 本轮仅源码核对。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| OTR2-UNIFORM | OTR2-UNIFORM / OTR2-MASSES | 等权或指定正质量；重复坐标合并质量并保留首行映射 | 已公开 |
+| OTR2-TARGET | OTR2-TARGET / OTR2-STEPS / OTR2-WASSERSTEIN | 目标顶点数、成功折叠上限与归一化传输代价阈值；先到即停，非 Hausdorff | 已公开 |
+| OTR2-RELOCATION-LOCAL | OTR2-RELOCATION-LOCAL / OTR2-RELOCATION-GLOBAL | 逐折叠锚点重定位与独立全局重定位，不同于仅加大局部步数 | 仅局部模式公开 |
+| OTR2-SELECTION | OTR2-SELECTION / OTR2-FLIPS / OTR2-RELEVANCE | 随机候选抽样、边翻转开关与相关性过滤阈值 | 三项均未公开调节 |
+| OTR2-INDEXED | OTR2-INDEXED / OTR2-STATEFUL | 有效线段与孤点索引／来源输出，以及持久对象的分段继续 | 前者公开 |
