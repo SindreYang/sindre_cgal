@@ -1,7 +1,8 @@
 """CGAL 定向三角网格边界查询和单孔补片。"""
 
 import math
-from numbers import Integral, Real
+from numbers import Integral
+from numbers import Real
 from typing import NamedTuple
 
 import numpy as np
