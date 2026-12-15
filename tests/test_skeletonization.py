@@ -111,3 +111,36 @@ def test_skeleton_graph_rejects_empty_mesh_and_isolated_input():
     v, f = _box()
     with pytest.raises(ValueError, match="isolated"):
         get_mesh_skeleton_graph((np.vstack([v, [11., 12., 13.]]), f))
+
+
+def test_skeleton_graph_default_convergence_parameters_preserve_output():
+    mesh = _box()
+    implicit = get_mesh_skeleton_graph(mesh)
+    explicit = get_mesh_skeleton_graph(mesh, max_iterations=500, area_variation_factor=0.0001)
+    np.testing.assert_allclose(implicit[0], explicit[0])
+    np.testing.assert_array_equal(implicit[1], explicit[1])
+    assert len(implicit[2]) == len(explicit[2])
+    for expected, actual in zip(implicit[2], explicit[2]):
+        np.testing.assert_array_equal(expected, actual)
+
+
+def test_skeleton_graph_one_iteration_preserves_source_partition():
+    mesh = _box()
+    nodes, edges, groups = get_mesh_skeleton_graph(
+        mesh, max_iterations=np.int64(1), area_variation_factor=np.float64(0)
+    )
+    assert np.isfinite(nodes).all() and len(nodes) == len(groups)
+    assert edges.shape[1] == 2 and np.all((edges >= 0) & (edges < len(nodes)))
+    np.testing.assert_array_equal(np.sort(np.concatenate(groups)), np.arange(len(mesh[0])))
+
+
+@pytest.mark.parametrize("value", [0, -1, 10001, 1.5, True])
+def test_skeleton_graph_rejects_invalid_iteration_limit(value):
+    with pytest.raises(ValueError, match="max_iterations"):
+        get_mesh_skeleton_graph(_box(), max_iterations=value)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -0.01, 1.01, True, "0.01"])
+def test_skeleton_graph_rejects_invalid_area_variation_factor(value):
+    with pytest.raises(ValueError, match="area_variation_factor"):
+        get_mesh_skeleton_graph(_box(), area_variation_factor=value)
