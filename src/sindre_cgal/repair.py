@@ -135,3 +135,21 @@ def repair_almost_degenerate_faces(
         v, f, ids, face_indices is None, cap_threshold, needle_threshold,
         collapse_length_threshold, flip_triangle_height_threshold,
     )
+
+
+def stitch_mesh_border_pairs(vertices, faces, pairs):
+    """仅缝合显式给出的边界半边对，返回 (顶点, 三角面, 实际缝合对数)。
+
+    pairs 是形状 (N, 2, 2) 的原始顶点行号：每条边沿有向边界方向，
+    双方端点坐标必须严格反向相等，不按容差找边。初版要求所有端点行
+    互不重叠；不处理连续多边接缝。不修改输入，输出行号可能压缩重排。
+    不保证结果水密或没有几何自相交。
+    """
+    v, f = _validate(vertices, faces)
+    edge_pairs = np.asarray(pairs)
+    if edge_pairs.ndim != 3 or edge_pairs.shape[1:] != (2, 2) or edge_pairs.dtype.kind not in "iu":
+        raise ValueError("pairs must be an (N, 2, 2) integer array")
+    if edge_pairs.size and (edge_pairs.min() < 0 or edge_pairs.max() >= len(v)
+                            or edge_pairs.max() > np.iinfo(np.int32).max):
+        raise ValueError("border endpoint index out of bounds")
+    return _repair.stitch_mesh_border_pairs(v, f, np.asarray(edge_pairs, dtype=np.int32).reshape(-1, 4))

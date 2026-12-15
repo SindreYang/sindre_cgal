@@ -21,6 +21,11 @@ on:
       - 'validation/upstream/**'
       - '.github/workflows/upstream-parity.yml'
   workflow_dispatch:
+    inputs:
+      full_platforms:
+        description: Validate Linux and Windows for the final combined package
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       upload_wheels:
@@ -42,15 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            platform: manylinux
-            arch: x86_64
-            jobs: 2
-          - os: windows-2025
-            platform: windows
-            arch: AMD64
-            jobs: 1
+        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.full_platforms == true) || inputs.upload_wheels == true) && '[{"os":"ubuntu-latest","platform":"manylinux","arch":"x86_64","jobs":2},{"os":"windows-2025","platform":"windows","arch":"AMD64","jobs":1}]' || '[{"os":"ubuntu-latest","platform":"manylinux","arch":"x86_64","jobs":2}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     env:
