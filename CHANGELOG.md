@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增 `stitch_mesh_border_pairs`，只按严格反向重合端点缝合显式指定的互不相邻边对。
+
 - 新增 `fill_and_fair_mesh_hole`，仅平滑单孔补片的新增内部顶点，单独返回平滑状态；原补洞接口不变。
 
 - `fill_mesh_hole` 新增可选的 `use_delaunay` 开关以禁用 3D Delaunay 补洞搜索；默认行为不变。
