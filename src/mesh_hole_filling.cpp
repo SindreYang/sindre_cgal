@@ -53,7 +53,8 @@ bool same_cycle(const Tri& triangle,FRef input,int i)
 }
 
 auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
-          bool refine,double density,bool prefer_planar,bool allow_cubic,double threshold_distance)
+          bool refine,double density,bool prefer_planar,bool allow_cubic,double threshold_distance,
+          bool use_delaunay)
 {
     if (!std::isfinite(density) || density<1. || density>4.)
         throw std::invalid_argument("Refinement density must be in [1,4]");
@@ -61,6 +62,8 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
         throw std::invalid_argument("threshold_distance must be finite and non-negative");
     if (!prefer_planar && threshold_distance>=0.)
         throw std::invalid_argument("threshold_distance requires prefer_planar=True");
+    if (!prefer_planar && !use_delaunay && !allow_cubic)
+        throw std::invalid_argument("At least one hole triangulation search must be enabled");
     auto mesh=checked_input(vertices,faces,true);
     const int original_v=static_cast<int>(vertices.rows()), original_f=static_cast<int>(faces.rows());
     const Loop selected=read_loop(boundary,original_v);
@@ -107,7 +110,7 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
     PMP::triangulate_hole(mesh,start,CGAL::parameters::face_output_iterator(std::back_inserter(faces_added))
         .use_2d_constrained_delaunay_triangulation(prefer_planar)
         .threshold_distance(normalized_threshold)
-        .use_delaunay_triangulation(true).do_not_use_cubic_algorithm(!allow_cubic));
+        .use_delaunay_triangulation(use_delaunay).do_not_use_cubic_algorithm(!allow_cubic));
     if (faces_added.empty())
         throw std::runtime_error("CGAL found no valid triangulation for the selected hole");
     if (refine) {

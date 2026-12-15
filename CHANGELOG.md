@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `fill_mesh_hole` 新增可选的 `use_delaunay` 开关以禁用 3D Delaunay 补洞搜索；默认行为不变。
+
 - 新增 `corefine_meshes`，对两份三角网格沿交线共同细化并返回两份表面，不改变布尔运算。
 
 - `fill_mesh_hole` 支持以原始坐标单位指定平面拟合距离阈值；默认策略不变。
