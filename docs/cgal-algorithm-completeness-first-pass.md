@@ -1055,7 +1055,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 已提交 [Draft #55](https://github.com/SindreYang/sindre_cgal/pull/55)，[Linux 已安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49427218898/job/152142822011) 2,399 项通过；Windows 未完成 |
+| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 已由 [#55](https://github.com/SindreYang/sindre_cgal/pull/55) 合并至 `603c9dc`；[Windows 与 manylinux CPython 3.12 安装回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49427218898) 各 2,399 项通过，无新独立 C++ oracle |
 | VSA-SEED-HIERARCHICAL | VSA-SEED-HIERARCHICAL / VSA-SEED-INCREMENTAL / VSA-SEED-RANDOM | 层次、增量、随机三种初始化；现测试明确拒绝随机 | 前两项已公开 |
 | VSA-PROXY-BUDGET | VSA-PROXY-BUDGET / VSA-ERROR-DROP / VSA-LLOYD-ITERATIONS | 代理数上限、误差下降阈值和外层迭代 | 已公开 |
 | VSA-PARTITION | VSA-PARTITION / VSA-PROXY-NORMALS | 原始面行对齐的分区及代理法线；法线不是完整平面参数 | 已公开 |
@@ -1152,3 +1152,37 @@
 | THS2-DELAUNAY | THS2-DELAUNAY / THS2-EDGE-EDIT | 已有原生谓词加翻边的完整循环与终态校验，不把 make_Delaunay 另计；独立选边、单步检查与翻边未公开 | 完整循环公开 |
 | THS2-LIFT-LOCAL | THS2-LIFT-LOCAL / THS2-LIFT-CENTERED | 局部双曲提升与中心化提升；跨接缝局部图幅不等同单个平面网格 | 仅局部公开 |
 | THS2-TOPOLOGY | THS2-TOPOLOGY / THS2-VALIDITY | 邻面与共享边数组、原生有效性查询；数组不等同持久 dart 和交比，校验只在内部调用 | 部分公开 |
+
+## 代数核（Algebraic_kernel_d）
+
+[CGAL 6.2.1 源码](https://github.com/CGAL/cgal/tree/v6.2.1/Algebraic_kernel_d) · [本库原生](../src/algebraic_roots.cpp) · [已有测试](../tests/test_algebraic_roots.py)。本轮仅源码核对。代数底层帮助函数、任意维三角剖分及之前两个双曲剖分包不重复计数。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| AKD1-SOLVE | AKD1-SOLVE / AKD1-ENCLOSE-FLOAT | 原生一元实根及重数；浮点保守包围是本库转换，不是原生可调隔离 | 已公开 |
+| AKD1-CONSTRUCT | AKD1-CONSTRUCT / AKD1-COUNT / AKD1-COMPARE | 按根序号或隔离区间构造、直接计数、不同多项式实根精确排序 | 未公开 |
+| AKD1-APPROX-ABS | AKD1-APPROX-ABS / AKD1-APPROX-REL / AKD1-ISOLATE-AGAINST / AKD1-BOUND-BETWEEN | 指定绝对／相对近似精度、与另一多项式根隔离、寻找分隔有理数 | 未公开 |
+| AKD1-POLYNOMIAL | AKD1-POLYNOMIAL / AKD1-SIGN-AT / AKD1-ZERO-AT | 取定义多项式、判另一多项式在该精确根处的符号或是否为零；不可用浮点中点近似替代 | 未公开 |
+| AKD2-SOLVE | AKD2-SOLVE / AKD2-LOCATE-COORD / AKD2-COMPARE / AKD2-APPROX / AKD2-SIGN-ZERO | 原生二元有限根系统求解、坐标隔离与排序、近似及判符号；不是通用多元求解 | 未公开 |
+
+## 任意维几何核（Kernel_d）
+
+[CGAL 6.2.1 源码](https://github.com/CGAL/cgal/tree/v6.2.1/Kernel_d) · [本库原生](../src/kernel_d_predicates.cpp) · [已有测试](../tests/test_kernel_d_predicates.py)。本轮仅源码核对。代数底层帮助函数、任意维三角剖分及之前两个双曲剖分包不重复计数。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| KD-AFFINE-RANK | KD-AFFINE-RANK / KD-ORIENT / KD-SIMPLEX-CLOSED / KD-CIRCUMSPHERE-BOUNDED / KD-DIST-COMPARE | 精确有理核的仿射秩、定向、嵌入式闭单纯形包含、与绕向无关的外接球内外及距离比较 | 已公开 |
+| KD-LEX-COMPARE | KD-LEX-COMPARE / KD-CIRCUMSPHERE-ORIENTED / KD-HYPERPLANE-SIDE | 通用字典序、带绕向外接球、指定超平面定向侧 | 未直接公开 |
+| KD-INTERSECT-TEST | KD-INTERSECT-TEST / KD-INTERSECT-CONSTRUCT | 线性几何对象相交谓词与相交构造，具体支持类型对待进一步核查 | 未公开 |
+| KD-SQDIST-VALUE | KD-SQDIST-VALUE / KD-AFFINE-TRANSFORM | 平方距离具体数值与通用仿射核对象操作，距排序不等同取值 | 未直接公开 |
+
+## Bolza 周期双曲剖分（Periodic_4_hyperbolic_triangulation_2）
+
+[CGAL 6.2.1 源码](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_4_hyperbolic_triangulation_2) · [本库原生](../src/bolza_triangulation.cpp) · [已有测试](../tests/test_bolza_triangulation.py)。本轮仅源码核对。代数底层帮助函数、任意维三角剖分及之前两个双曲剖分包不重复计数。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| BOLZA-BUILD | BOLZA-BUILD / BOLZA-DOMAIN / BOLZA-DUMMY / BOLZA-PROVENANCE | 固定 Bolza 属二周期剖分、基本域限定、保留必要辅助点、重复点和来源行；无独立位置归约或辅助点编辑 | 限定公开 |
+| BOLZA-TOPOLOGY | BOLZA-TOPOLOGY / BOLZA-LIFT | 面、邻边和切换周期图幅的数组输出，非原生持久句柄 | 限定公开 |
+| BOLZA-INSERT | BOLZA-INSERT / BOLZA-REMOVE / BOLZA-LOCATE / BOLZA-CONFLICT | 原生动态插入、条件删除、带周期变换的定位及冲突区查询 | 未独立公开 |
+| BOLZA-DUAL-FACE | BOLZA-DUAL-FACE / BOLZA-DUAL-EDGE / BOLZA-VALID | 原生双曲 Voronoi 角点、跨缝对偶边、有效性；后者只有内部验证 | 未独立公开 |
