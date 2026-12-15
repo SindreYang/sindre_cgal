@@ -1,6 +1,8 @@
 // CGAL 三角面 AABB 树：保留输入面号，支持重复的最近点与线段查询。
 #include "repair_soup.h"
 #include <CGAL/AABB_traits_3.h>
+#include <CGAL/AABB_traits_2.h>
+#include <CGAL/AABB_segment_primitive_2.h>
 #include <CGAL/AABB_tree.h>
 #include <CGAL/AABB_triangle_primitive_3.h>
 #include <CGAL/squared_distance_3.h>
@@ -228,9 +230,65 @@ public:
         return result;
     }
 };
+
+// 二维线段使用原生二维 traits，输入顺序即 primitive 编号。
+class SegmentAABBTree2 {
+    using Segment = Kernel::Segment_2;
+    using Index2 = std::vector<Segment>::const_iterator;
+    using Primitive2 = CGAL::AABB_segment_primitive_2<Kernel, Index2>;
+    std::vector<Segment> segments;
+    CGAL::AABB_tree<CGAL::AABB_traits_2<Kernel, Primitive2>> tree;
+
+    static void validate(PointsMatrix start, PointsMatrix end)
+    {
+        if (start.cols() != 2 || end.cols() != 2 || start.rows() != end.rows() ||
+            !start.allFinite() || !end.allFinite())
+            throw std::invalid_argument("expected matching finite segment endpoints with shape (N, 2)");
+    }
+
+    static Segment make_segment(PointsMatrix start, PointsMatrix end, Eigen::Index i)
+    {
+        const Kernel::Point_2 a(start(i, 0), start(i, 1)), b(end(i, 0), end(i, 1));
+        if (a == b)
+            throw std::invalid_argument("segment endpoints must differ");
+        return Segment(a, b);
+    }
+
+public:
+    SegmentAABBTree2(PointsMatrix start, PointsMatrix end)
+    {
+        validate(start, end);
+        if (start.rows() == 0)
+            throw std::invalid_argument("at least one segment is required");
+        segments.reserve(static_cast<std::size_t>(start.rows()));
+        for (Eigen::Index i = 0; i < start.rows(); ++i)
+            segments.push_back(make_segment(start, end, i));
+        tree.insert(segments.cbegin(), segments.cend());
+        tree.build();
+    }
+
+    std::vector<std::vector<std::size_t>> intersected_segments(PointsMatrix start, PointsMatrix end) const
+    {
+        validate(start, end);
+        std::vector<std::vector<std::size_t>> result(static_cast<std::size_t>(start.rows()));
+        for (Eigen::Index i = 0; i < start.rows(); ++i) {
+            std::vector<Index2> hits;
+            tree.all_intersected_primitives(make_segment(start, end, i), std::back_inserter(hits));
+            auto& ids = result[static_cast<std::size_t>(i)];
+            ids.reserve(hits.size());
+            for (auto hit : hits)
+                ids.push_back(static_cast<std::size_t>(hit - segments.cbegin()));
+            std::sort(ids.begin(), ids.end());
+        }
+        return result;
+    }
+};
 }
 
 NB_MODULE(_aabb, m) {
+    nb::class_<SegmentAABBTree2>(m, "SegmentAABBTree2")
+        .def(nb::init<PointsMatrix, PointsMatrix>(), "start"_a, "end"_a)
+        .def("intersected_segments", &SegmentAABBTree2::intersected_segments, "start"_a, "end"_a);
     nb::class_<TriangleAABBTree>(m, "TriangleAABBTree")
         .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
         .def("closest", &TriangleAABBTree::closest, "points"_a)
