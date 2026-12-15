@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增 `repair_almost_degenerate_faces`：可选择初始面，返回 CGAL 的修复完成状态。
+
 - `fill_mesh_hole` 支持以原始坐标单位指定平面拟合距离阈值；默认策略不变。
 
 - 新增一元多项式精确结式查询 `get_polynomial_resultant`，保留有理精度。
