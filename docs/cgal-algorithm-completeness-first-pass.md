@@ -1045,7 +1045,7 @@
 | SMSK-STEP-GEOMETRY | SMSK-STEP-GEOMETRY / SMSK-STEP-FULL | 单次几何收缩／含重网格与退化处理的完整迭代 | 未公开 |
 | SMSK-REMESH-COLLAPSE | SMSK-REMESH-COLLAPSE / SMSK-REMESH-SPLIT / SMSK-DEGENERACY | 收缩过程里的独立坍缩、拆面与退化检测；组合 remesh 不另计 | 未公开 |
 | SMSK-MESO | SMSK-MESO / SMSK-CONVERT | 中间网格访问、显式转骨架图；不等同自动流程的最终输出 | 未公开 |
-| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [Draft #54](https://github.com/SindreYang/sindre_cgal/pull/54) 增加可选配置，待双平台验收 |
+| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [Draft #54](https://github.com/SindreYang/sindre_cgal/pull/54) 增加可选配置；[Linux 已安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49427194311/job/152142724517) 2,410 项通过；Windows 未完成，变更日志检查待修 |
 | SMSK-MEDIAL | SMSK-MEDIAL / SMSK-REMESH-THRESHOLDS | 居中开关与权重、原生最小边长及最大角阈值；默认居中并非缺失 | 当前不可配置 |
 | SMSK-PIN | SMSK-PIN | 对阶段性收缩固定顶点；上游说明可能阻碍收敛 | 未公开 |
 
@@ -1055,7 +1055,7 @@
 
 | 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
 |---|---|---|---|
-| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 已提交 [Draft #55](https://github.com/SindreYang/sindre_cgal/pull/55)，待双平台验收 |
+| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 已提交 [Draft #55](https://github.com/SindreYang/sindre_cgal/pull/55)，[Linux 已安装轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49427218898/job/152142822011) 2,399 项通过；Windows 未完成 |
 | VSA-SEED-HIERARCHICAL | VSA-SEED-HIERARCHICAL / VSA-SEED-INCREMENTAL / VSA-SEED-RANDOM | 层次、增量、随机三种初始化；现测试明确拒绝随机 | 前两项已公开 |
 | VSA-PROXY-BUDGET | VSA-PROXY-BUDGET / VSA-ERROR-DROP / VSA-LLOYD-ITERATIONS | 代理数上限、误差下降阈值和外层迭代 | 已公开 |
 | VSA-PARTITION | VSA-PARTITION / VSA-PROXY-NORMALS | 原始面行对齐的分区及代理法线；法线不是完整平面参数 | 已公开 |
@@ -1119,3 +1119,36 @@
 | OTR2-RELOCATION-LOCAL | OTR2-RELOCATION-LOCAL / OTR2-RELOCATION-GLOBAL | 逐折叠锚点重定位与独立全局重定位，不同于仅加大局部步数 | 仅局部模式公开 |
 | OTR2-SELECTION | OTR2-SELECTION / OTR2-FLIPS / OTR2-RELEVANCE | 随机候选抽样、边翻转开关与相关性过滤阈值 | 三项均未公开调节 |
 | OTR2-INDEXED | OTR2-INDEXED / OTR2-STATEFUL | 有效线段与孤点索引／来源输出，以及持久对象的分段继续 | 前者公开 |
+
+## 二维圆核（Circular_kernel_2）
+
+[CGAL 6.2.1 相交声明](https://github.com/CGAL/cgal/blob/v6.2.1/Circular_kernel_2/include/CGAL/Circular_kernel_intersections.h) · [原生](../src/circular_intersections.cpp) · [Python](../src/sindre_cgal/circular_intersections.py) · [测试](../tests/test_circular_intersections.py)。不重复 Arrangement 的插入或查询。 此处仅核对源码与已有用例。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| CK2-CIRCLE-CIRCLE | CK2-CIRCLE-CIRCLE / CK2-LINE-CIRCLE / CK2-ARC-ARC | 原生圆–圆、无限直线–圆及定向圆弧–圆弧。点含重数，弧可能返回重合片段 | 已公开 |
+| CK2-LINEARC-LINEARC | CK2-LINEARC-LINEARC / CK2-ARC-CIRCLE / CK2-ARC-LINE / CK2-ARC-LINEARC / CK2-LINEARC-CIRCLE / CK2-LINEARC-LINE | 有限直线段为原生 Line_arc，不等同无限直线；同一对调换参数不另计 | 未独立公开 |
+| CK2-ARC-HAS-ON | CK2-ARC-HAS-ON / CK2-ARC-DO-OVERLAP / CK2-ARC-SPLIT / CK2-ARC-MAKE-X-MONOTONE / CK2-ARC-LOCAL-Y-ORDER | 原生点归属、重合谓词、拆弧、x 单调分解、右侧局部纵向次序 | 无相应独立 Python API |
+
+## 三维球面圆核（Circular_kernel_3）
+
+[CGAL 6.2.1 手册](https://github.com/CGAL/cgal/blob/v6.2.1/Circular_kernel_3/doc/Circular_kernel_3/Circular_kernel_3.txt) · [原生](../src/spherical_intersections.cpp) · [Python](../src/sindre_cgal/spherical_intersections.py) · [测试](../tests/test_spherical_intersections.py)。不重复球面剖分与 Nef 区域布尔。 此处仅核对源码与已有用例。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| SK3-SPHERE-SPHERE | SK3-SPHERE-SPHERE / SK3-PLANE-SPHERE / SK3-LINE-SPHERE / SK3-CIRCLE-SPHERE | 原生精确球面核调用；现有用例含相切及重合 | 已公开 |
+| SK3-SEGMENT-SPHERE | SK3-SEGMENT-SPHERE | 在已算出的直线交点上做闭区间约束，不是原生 Line_arc_3 通用操作 | 公开包装模式 |
+| SK3-CIRCLE-INTERSECTION | SK3-CIRCLE-INTERSECTION / SK3-ARC-INTERSECTION / SK3-TRIPLE-SURFACE | 空间圆与圆或平面等、有限弧、三曲面联合求交；需区分点、重合与空集 | 未独立公开 |
+| SK3-MEMBERSHIP | SK3-MEMBERSHIP / SK3-COORDINATE-COMPARE / SK3-ALGEBRAIC-RESULT | 对象归属和有界侧、球坐标精确排序、代数点复用；现有 Python 导出浮点，不是持久精确值 | 未独立公开 |
+
+## 双曲商曲面剖分（Triangulation_on_hyperbolic_surface_2）
+
+[CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation_on_hyperbolic_surface_2) · [原生](../src/hyperbolic_surface.cpp) · [Python](../src/sindre_cgal/hyperbolic_surface.py) · [测试](../tests/test_hyperbolic_surface.py)。与双曲平面点集及 Periodic_4 固定 Bolza 剖分分开。 此处仅核对源码与已有用例。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| THS2-FACTORY | THS2-FACTORY / THS2-DOMAIN-PAIRING / THS2-CONSTRUCT | 带种子原生基本域工厂、凸域边配对与闭合商曲面构建；当前限精确代表点构成对称八边形及指定粘合 | 限定模式公开 |
+| THS2-MAP-ANCHOR | THS2-MAP-ANCHOR | 从带交比的组合图与锚点构建及调整 | 未公开 |
+| THS2-DELAUNAY | THS2-DELAUNAY / THS2-EDGE-EDIT | 已有原生谓词加翻边的完整循环与终态校验，不把 make_Delaunay 另计；独立选边、单步检查与翻边未公开 | 完整循环公开 |
+| THS2-LIFT-LOCAL | THS2-LIFT-LOCAL / THS2-LIFT-CENTERED | 局部双曲提升与中心化提升；跨接缝局部图幅不等同单个平面网格 | 仅局部公开 |
+| THS2-TOPOLOGY | THS2-TOPOLOGY / THS2-VALIDITY | 邻面与共享边数组、原生有效性查询；数组不等同持久 dart 和交比，校验只在内部调用 | 部分公开 |

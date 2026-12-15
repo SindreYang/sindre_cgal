@@ -3,7 +3,7 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：91 包已有逐项证据：88 包部分核对，3/123 完成范围核对，32 包待审计；台账记录 1190 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
+- 当前：94 包已有逐项证据：91 包部分核对，3/123 完成范围核对，29 包待审计；台账记录 1225 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
@@ -18,8 +18,8 @@
 | QP_solver | P2 | 待审计 | — |
 | Kernel_23 | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#基础线性几何谓词与距离) |
 | Kernel_d | P1 | 待审计 | — |
-| Circular_kernel_2 | P1 | 待审计 | — |
-| Circular_kernel_3 | P1 | 待审计 | — |
+| Circular_kernel_2 | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Circular_kernel_3 | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Convex_hull_2 | P1 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#二维凸包) |
 | Convex_hull_3 | P1 | 部分核对 | [三维凸包首批](cgal-algorithm-completeness-first-pass.md#三维凸包)，未穷举 |
 | Convex_hull_d | P1 | 待审计 | — |
@@ -54,7 +54,7 @@
 | Triangulation_on_sphere_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Periodic_2_triangulation_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Hyperbolic_triangulation_2 | P1 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
-| Triangulation_on_hyperbolic_surface_2 | P1 | 待审计 | — |
+| Triangulation_on_hyperbolic_surface_2 | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Periodic_4_hyperbolic_triangulation_2 | P1 | 待审计 | — |
 | Triangulation_3 | P1 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维几何三角剖分) |
 | TDS_3 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维三角剖分拓扑数据结构) |
