@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from sindre_cgal.spatial import TriangleAABBTree
+from sindre_cgal.spatial import SegmentAABBTree2, TriangleAABBTree
 
 
 def test_closest_points_keep_original_face_ids():
@@ -176,3 +176,27 @@ def test_all_rays_keep_duplicate_faces_and_extend_beyond_through():
         tree.get_all_ray_intersections([[0, 0, 0]], [[0, 0, 0]])
     with pytest.raises(ValueError, match="matching"):
         tree.get_all_ray_intersections(empty, [[0, 0, 0]])
+
+
+def test_2d_segment_index_keeps_ids_and_finite_contact():
+    start = np.array([[0., 0.], [3., 0.], [0., 0.], [0., -1.]])
+    end = np.array([[2., 0.], [3., 1.], [2., 0.], [0., 0.]])
+    tree = SegmentAABBTree2(start, end)
+    start[:] = 50
+    assert tree.get_segment_intersections(
+        [[1., -1.], [1., 0.], [-1., 0.], [1., 2.]],
+        [[1., 1.], [2.5, 0.], [0., 0.], [2., 2.]],
+    ) == [[0, 2], [0, 2], [0, 2, 3], []]
+    assert tree.get_segment_intersections(np.empty((0, 2)), np.empty((0, 2))) == []
+
+
+def test_2d_segment_index_rejects_invalid_endpoints():
+    with pytest.raises(ValueError, match="at least one"):
+        SegmentAABBTree2(np.empty((0, 2)), np.empty((0, 2)))
+    with pytest.raises(ValueError, match="must differ"):
+        SegmentAABBTree2([[0., 0.]], [[0., 0.]])
+    tree = SegmentAABBTree2([[0., 0.]], [[1., 0.]])
+    with pytest.raises(ValueError, match="matching finite"):
+        tree.get_segment_intersections([[0., 0.]], [[float("nan"), 1.]])
+    with pytest.raises(ValueError, match="must differ"):
+        tree.get_segment_intersections([[0., 0.]], [[0., 0.]])

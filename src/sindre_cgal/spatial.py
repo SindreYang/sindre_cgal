@@ -153,3 +153,20 @@ def is_mesh_hausdorff_distance_larger(mesh_a, mesh_b, *, distance_bound, error_b
         *_query_mesh_arrays(mesh_a), *_query_mesh_arrays(mesh_b),
         float(distance_bound), float(error_bound), symmetric,
     )
+
+
+class SegmentAABBTree2:
+    """索引二维线段，重复线段保留原有编号。端点为两个 (N, 2) 数组。"""
+
+    def __init__(self, start, end):
+        self._tree = _aabb.SegmentAABBTree2(
+            np.asarray(start, dtype=np.float64, order="C"),
+            np.asarray(end, dtype=np.float64, order="C"),
+        )
+
+    def get_segment_intersections(self, start, end):
+        """逐条返回命中的原始零基编号，升序排列。端点接触和共线重叠均算命中。"""
+        return self._tree.intersected_segments(
+            np.asarray(start, dtype=np.float64, order="C"),
+            np.asarray(end, dtype=np.float64, order="C"),
+        )

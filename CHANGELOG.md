@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增二维线段 AABB 索引 `SegmentAABBTree2`，支持批量查询并保留原线段编号。
+
 - AABB 支持返回正向无限射线的全部原始面号与相交几何。
 
 - AABB 有限线段查询可返回原始面号及交点或重合段；默认仍只返回面号。
