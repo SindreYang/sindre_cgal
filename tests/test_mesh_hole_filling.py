@@ -174,3 +174,36 @@ def test_invalid_boundary_arguments(bad):
         opts["refine"] = 1
     with pytest.raises((ValueError, TypeError)):
         fill_mesh_hole(mesh, a, **opts)
+
+
+@pytest.mark.parametrize("distance", [-1.0, np.inf, -np.inf, np.nan])
+def test_hole_planarity_threshold_rejects_invalid_distance(distance):
+    mesh = planar_patch()
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if len(loop) == 4)
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        fill_mesh_hole(mesh, ring, threshold_distance=distance)
+
+
+@pytest.mark.parametrize("distance", [True, "0.1", 1j])
+def test_hole_planarity_threshold_rejects_nonreal_distance(distance):
+    mesh = planar_patch()
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if len(loop) == 4)
+    with pytest.raises(TypeError, match="real number"):
+        fill_mesh_hole(mesh, ring, threshold_distance=distance)
+
+
+def test_hole_planarity_threshold_requires_planar_preference():
+    mesh = planar_patch()
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if len(loop) == 4)
+    with pytest.raises(ValueError, match="prefer_planar=True"):
+        fill_mesh_hole(mesh, ring, prefer_planar=False, threshold_distance=0.0)
+
+
+def test_hole_planarity_threshold_falls_back_to_native_3d():
+    mesh = tube(nonplanar=True)
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if bevel_mask(mesh[0], loop))
+    expected = fill_mesh_hole(mesh, ring, prefer_planar=False)
+    actual = fill_mesh_hole(mesh, ring, threshold_distance=0.0)
+    for a, b in zip(actual, expected):
+        np.testing.assert_array_equal(a, b)
+    disk_and_seam(mesh, actual, ring)
