@@ -310,7 +310,7 @@
 | UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ；精确隔离 Linux CPython 3.12 构建加载 `_surface_uv`，24 项通过（13 新＋11 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) Linux/Windows x64 CPython 3.12 安装后各 2,049 项通过（含 13 项新增），另两项未公开 |
 | UV-SEAMS | UV-SEAM-01 / UV-SEAM-02 | 现有 cut_mesh_seams 实体化并提供行号映射，可接普通圆盘参数化；不等价于原生虚拟 Seam_mesh 同次返回逐角 UV | 组合已存在：安装轮包四面体切缝 4→5 行、环面 30→42 行后接 MVC，输出正定向 UV，映射保留原面行；直接虚拟接缝未公开 |
 | UV-ORBIFOLD | UV-ORBI-01 / UV-ORBI-02 | 球面 orbifold 四种锥点配置（此处按一个模式族计），连接锥点的最短路径接缝 | 未公开 |
-| UV-ORBIFOLD | UV-ORBI-03 | [内部权重](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/orbifold_enums.h#L26-L31)与[原生构造](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/Orbifold_Tutte_parameterizer_3.h#L1004-L1012)：默认余切权重，可选均值权重；不等同独立的二维均值坐标算法 | 未公开 |
+| UV-ORBIFOLD | UV-ORBI-03 | [内部权重](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/orbifold_enums.h#L26-L31)与[原生构造](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/Orbifold_Tutte_parameterizer_3.h#L1004-L1012)：默认余切权重，可选均值权重；不等同独立的二维均值坐标算法 | 未公开；此权重属于独立 Orbifold 原生算法。该算法需要 `Seam_mesh` 与切缝侧锥点映射，类型 I–III 用 4 个切缝侧描述符，类型 IV 用 6 个；现有每个输入顶点返回一行 UV 的接口不能表达切缝两侧，需单独设计映射及返回合同。仅源码证据，未作运行验收 |
 | UV-CHECKS | UV-DIAG-01 / UV-DIAG-02 | 局部反转/退化诊断与 ARAP 简单边界拒绝；独立的原生失真诊断非同一用途 | 前者现有包装；后者未公开 |
 
 ## 曲面网格分割（Surface_mesh_segmentation）
