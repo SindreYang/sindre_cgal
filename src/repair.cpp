@@ -2,6 +2,8 @@
 #include "repair_soup.h"
 #include <CGAL/Polygon_mesh_processing/self_intersections.h>
 #include <CGAL/Polygon_mesh_processing/autorefinement.h>
+#include <CGAL/Polygon_mesh_processing/manifoldness.h>
+#include <CGAL/Polygon_mesh_processing/repair_degeneracies.h>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -79,6 +81,71 @@ std::tuple<compas::RowMatrixXd,compas::RowMatrixXi> refine(
         }
     return {std::move(out_v),std::move(out_f)};
 }
+using VRef = Eigen::Ref<const compas::RowMatrixXd>;
+using FRef = Eigen::Ref<const compas::RowMatrixXi>;
+
+// 面行映射在任何拓扑修改之前建立；不通过 soup 清理或面排序。
+std::tuple<compas::RowMatrixXd,compas::RowMatrixXi,bool> repair_almost(
+    VRef v, FRef f, FRef selection, bool all_faces, double cap, double needle,
+    double max_collapse, double max_flip_height)
+{
+    if (!std::isfinite(cap) || cap < -1 || cap > 0 ||
+        !std::isfinite(needle) || needle < 1 || !std::isfinite(needle * needle) ||
+        !std::isfinite(max_collapse) || max_collapse < 0 ||
+        !std::isfinite(max_flip_height) || max_flip_height < 0 ||
+        !std::isfinite(max_flip_height * max_flip_height))
+        throw std::invalid_argument("Invalid cap, needle, collapse length or flip height threshold");
+    const auto limit = (std::numeric_limits<int>::max)();
+    if (v.cols() != 3 || f.cols() != 3 || !v.allFinite() ||
+        v.rows() > limit || f.rows() > limit)
+        throw std::invalid_argument("Expected finite vertices and int32 triangles");
+    compas::Mesh mesh;
+    std::vector<compas::Mesh::Vertex_index> vertices;
+    std::vector<compas::Mesh::Face_index> faces, selected;
+    vertices.reserve(v.rows());
+    faces.reserve(f.rows());
+    for (Eigen::Index i = 0; i < v.rows(); ++i)
+        vertices.push_back(mesh.add_vertex(compas::Point(v(i,0),v(i,1),v(i,2))));
+    for (Eigen::Index i = 0; i < f.rows(); ++i) {
+        if ((f.row(i).array() < 0).any() || (f.row(i).array() >= v.rows()).any())
+            throw std::invalid_argument("Face index out of range");
+        const auto a = vertices[f(i,0)], b = vertices[f(i,1)], c = vertices[f(i,2)];
+        if (CGAL::collinear(mesh.point(a),mesh.point(b),mesh.point(c)))
+            throw std::invalid_argument("Exact degenerate triangles are not supported");
+        const auto face = mesh.add_face(a,b,c);
+        if (face == compas::Mesh::null_face())
+            throw std::invalid_argument("Invalid oriented manifold mesh: face insertion rejected");
+        faces.push_back(face);
+    }
+    std::vector<compas::Mesh::Halfedge_index> non_manifold;
+    PMP::non_manifold_vertices(mesh,std::back_inserter(non_manifold));
+    if (!non_manifold.empty())
+        throw std::invalid_argument("Mesh has a nonmanifold vertex");
+    if (selection.cols() != 1 || selection.rows() > f.rows() ||
+        (all_faces && selection.rows() != 0))
+        throw std::invalid_argument("Invalid face selection");
+    if (!all_faces) {
+        std::vector<bool> seen(faces.size(),false);
+        selected.reserve(selection.rows());
+        for (Eigen::Index i = 0; i < selection.rows(); ++i) {
+            const int idx = selection(i,0);
+            if (idx < 0 || idx >= f.rows() || seen[idx])
+                throw std::invalid_argument("Face selection must contain unique original face rows");
+            seen[idx] = true;
+            selected.push_back(faces[idx]);
+        }
+    }
+    const auto& seeds = all_faces ? faces : selected;
+    if (seeds.empty())
+        return {compas::RowMatrixXd(v),compas::RowMatrixXi(f),true};
+    const bool complete = PMP::remove_almost_degenerate_faces(
+        seeds,mesh,CGAL::parameters::cap_threshold(cap).needle_threshold(needle)
+            .collapse_length_threshold(max_collapse).flip_triangle_height_threshold(max_flip_height));
+    mesh.collect_garbage();
+    auto [out_v,out_f] = compas::mesh_to_vertices_and_faces(mesh);
+    return {std::move(out_v),std::move(out_f),complete};
+}
+
 }
 
 NB_MODULE(_repair,m) {
@@ -86,6 +153,10 @@ NB_MODULE(_repair,m) {
           "返回自相交面索引对，退化面为 (i,i)。");
     m.def("has_self_intersections",&has_pairs,"vertices"_a,"faces"_a,
           "检测三角面集合的自相交。");
+    m.def("repair_almost_degenerate_faces",&repair_almost,
+          "vertices"_a,"faces"_a,"face_indices"_a,"all_faces"_a,
+          "cap_threshold"_a,"needle_threshold"_a,"collapse_length_threshold"_a,
+          "flip_triangle_height_threshold"_a);
     m.def("autorefine",&refine,"vertices"_a,"faces"_a,
           "iterations"_a=5,"grid_size"_a=23,
           "精确切分和迭代舍入；失败抛出异常。");

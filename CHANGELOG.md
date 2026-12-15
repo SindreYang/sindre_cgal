@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增 `repair_almost_degenerate_faces`：可选择初始面，返回 CGAL 的修复完成状态。
+
 - 新增 `corefine_meshes`，对两份三角网格沿交线共同细化并返回两份表面，不改变布尔运算。
 
 - `fill_mesh_hole` 支持以原始坐标单位指定平面拟合距离阈值；默认策略不变。
