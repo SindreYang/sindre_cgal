@@ -63,3 +63,30 @@ def test_rejects_invalid_data(bad):
         p[0, 2] = np.nan
     with pytest.raises(ValueError):
         detect_pointset_planes(p, n, max_distance=0.01)
+
+
+def test_native_input_order_selects_first_region_from_first_input_row():
+    p, n = scene()
+    for order in (np.arange(len(p)), np.r_[42:84, 0:42, 84:86]):
+        points, normals = p[order], n[order]
+        labels, planes = detect_pointset_planes(
+            points, normals, max_distance=0.02, neighbors=8, min_region_size=20, sort_seeds=False
+        )
+        np.testing.assert_array_equal(labels, np.repeat([0, 1, -1], [42, 42, 2]))
+        for label, equation in enumerate(planes):
+            np.testing.assert_allclose(points[labels == label] @ equation[:3] + equation[3], 0, atol=1e-10)
+
+
+def test_default_seed_sorting_is_unchanged():
+    p, n = scene()
+    default = detect_pointset_planes(p, n, max_distance=0.02)
+    sorted_seeds = detect_pointset_planes(p, n, max_distance=0.02, sort_seeds=np.bool_(True))
+    for actual, expected in zip(sorted_seeds, default):
+        np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("sort_seeds", [0, 1, "false", None])
+def test_seed_sorting_rejects_non_boolean_values(sort_seeds):
+    p, n = scene()
+    with pytest.raises(TypeError, match="sort_seeds"):
+        detect_pointset_planes(p, n, max_distance=0.02, sort_seeds=sort_seeds)

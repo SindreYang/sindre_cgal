@@ -20,7 +20,8 @@ using Neighbors = PS::K_neighbor_query_for_point_set<Cloud>;
 using Region = PS::Least_squares_plane_fit_region_for_point_set<Cloud>;
 using Detector = SD::Region_growing<Neighbors, Region>;
 
-std::tuple<Eigen::VectorXi, Matrix> detect(Rows p, Rows n, int k, double distance, double angle, int min_size)
+std::tuple<Eigen::VectorXi, Matrix> detect(Rows p, Rows n, int k, double distance, double angle, int min_size,
+                                                    bool sort_seeds)
 {
     if (p.cols() != 3 || p.rows() < 3 || p.rows() > (std::numeric_limits<int>::max)() ||
         !p.allFinite() || p.cwiseAbs().maxCoeff() > 1e140 ||
@@ -48,14 +49,20 @@ std::tuple<Eigen::VectorXi, Matrix> detect(Rows p, Rows n, int k, double distanc
     }
     auto neighbors = PS::make_k_neighbor_query(
         cloud, CGAL::parameters::k_neighbors(static_cast<std::size_t>(std::min<Eigen::Index>(k, p.rows()))));
-    auto sorting = PS::make_least_squares_plane_fit_sorting(cloud, neighbors);
-    sorting.sort();
     auto region = PS::make_least_squares_plane_fit_region(
         cloud, CGAL::parameters::maximum_distance(distance).maximum_angle(angle)
             .minimum_region_size(static_cast<std::size_t>(min_size)));
-    Detector detector(cloud, sorting.ordered(), neighbors, region);
     std::vector<Detector::Primitive_and_region> found;
-    detector.detect(std::back_inserter(found));
+    if (sort_seeds) {
+        auto sorting = PS::make_least_squares_plane_fit_sorting(cloud, neighbors);
+        sorting.sort();
+        Detector detector(cloud, sorting.ordered(), neighbors, region);
+        detector.detect(std::back_inserter(found));
+    } else {
+        // Upstream uses the input range as its seed range in this overload.
+        Detector detector(cloud, neighbors, region);
+        detector.detect(std::back_inserter(found));
+    }
 
     Matrix planes(found.size(), 4);
     for (std::size_t g = 0; g < found.size(); ++g) {
@@ -143,7 +150,7 @@ std::tuple<Eigen::VectorXi, Matrix> detect_mesh(
 NB_MODULE(_shape_detection, m)
 {
     m.def("detect_planes", &detect, "points"_a, "normals"_a, "neighbors"_a,
-          "max_distance"_a, "max_angle"_a, "min_region_size"_a);
+          "max_distance"_a, "max_angle"_a, "min_region_size"_a, "sort_seeds"_a = true);
     m.def("detect_mesh_planes", &detect_mesh, "vertices"_a, "faces"_a,
           "max_distance"_a, "max_angle"_a, "min_region_size"_a);
 }

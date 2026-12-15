@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 点集平面区域生长支持按原输入行顺序选择种子，默认仍按拟合质量排序。
+
 - AABB 支持返回正向无限射线的全部原始面号与相交几何。
 
 - AABB 有限线段查询可返回原始面号及交点或重合段；默认仍只返回面号。

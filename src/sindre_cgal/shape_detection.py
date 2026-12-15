@@ -7,7 +7,9 @@ from sindre_cgal import _shape_detection
 from sindre_cgal._mesh_query import _query_mesh_arrays
 
 
-def detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10):
+def detect_pointset_planes(
+    points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10, sort_seeds=True
+):
     """以 CGAL 近邻区域增长找平面，返回 (labels, planes)。
 
     输入为至少三个不重复的 (N,3) 点及对应非零法线。不改写输入。
@@ -16,7 +18,11 @@ def detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_a
     法向系数已归一化，但正负方向不保证。空结果返回 (0,4)。
     max_distance 以坐标单位表示，max_angle 以度表示，允许 [0,90]。
     min_region_size 和 neighbors 至少为 3，近邻数在小点集上自动收缩。
+    sort_seeds 默认沿用拟合质量排序；False 按输入行顺序选择种子，
+    不改变近邻、平面拟合或输出标签的原始行索引。
     """
+    if not isinstance(sort_seeds, (bool, np.bool_)):
+        raise TypeError("sort_seeds must be a boolean")
     integer_values = []
     for v in (neighbors, min_region_size):
         if isinstance(v, (bool, np.bool_)):
@@ -29,7 +35,7 @@ def detect_pointset_planes(points, normals, *, max_distance, neighbors=12, max_a
     p = np.asarray(points, dtype=np.float64, order="C")
     n = np.asarray(normals, dtype=np.float64, order="C")
     return _shape_detection.detect_planes(
-        p, n, integer_values[0], float(max_distance), float(max_angle), integer_values[1]
+        p, n, integer_values[0], float(max_distance), float(max_angle), integer_values[1], bool(sort_seeds)
     )
 
 
