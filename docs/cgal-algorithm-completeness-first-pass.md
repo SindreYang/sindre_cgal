@@ -1045,7 +1045,7 @@
 | SMSK-STEP-GEOMETRY | SMSK-STEP-GEOMETRY / SMSK-STEP-FULL | 单次几何收缩／含重网格与退化处理的完整迭代 | 未公开 |
 | SMSK-REMESH-COLLAPSE | SMSK-REMESH-COLLAPSE / SMSK-REMESH-SPLIT / SMSK-DEGENERACY | 收缩过程里的独立坍缩、拆面与退化检测；组合 remesh 不另计 | 未公开 |
 | SMSK-MESO | SMSK-MESO / SMSK-CONVERT | 中间网格访问、显式转骨架图；不等同自动流程的最终输出 | 未公开 |
-| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [Draft #54](https://github.com/SindreYang/sindre_cgal/pull/54) 增加可选配置；已同步 #55 后主线并补变更日志；新提交 `224173ed` 的[清单](https://github.com/SindreYang/sindre_cgal/actions/runs/49436670471)与 [Linux 安装回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49436670435/job/152175503515)（2,412 项）已通过，Windows 待验 |
+| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | [#54](https://github.com/SindreYang/sindre_cgal/pull/54) 已合并至 `cca871c`，[Windows 与 manylinux CPython 3.12](https://github.com/SindreYang/sindre_cgal/actions/runs/49436670435) 安装回归各 2,412 项通过 |
 | SMSK-MEDIAL | SMSK-MEDIAL / SMSK-REMESH-THRESHOLDS | 居中开关与权重、原生最小边长及最大角阈值；默认居中并非缺失 | 当前不可配置 |
 | SMSK-PIN | SMSK-PIN | 对阶段性收缩固定顶点；上游说明可能阻碍收敛 | 未公开 |
 
@@ -1197,7 +1197,7 @@
 | POLY-MULTI-CONSTRUCT | POLY-MULTI-CONSTRUCT / POLY-MULTI-COEFF / POLY-MULTI-DEGREE / POLY-VAR-ORDER | 多元稠密／稀疏构造、系数访问、次数和变量置换 | 未公开 |
 | POLY-INTEGRAL-DIV | POLY-INTEGRAL-DIV / POLY-PSEUDODIV / POLY-CONTENT | 精确除、伪除与一元内容；商和余数不拆为两个算法 | 未公开 |
 | POLY-EVAL | POLY-EVAL / POLY-SUBSTITUTE / POLY-HOMOGENEOUS / POLY-TRANSFORM | 精确求值、部分替换、齐次求值及变量变换；不重复精确代数根符号 | 未公开 |
-| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 结式已提交 [Draft #56](https://github.com/SindreYang/sindre_cgal/pull/56)，待双平台回归；其余未公开 |
+| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 结式已提交 [Draft #56](https://github.com/SindreYang/sindre_cgal/pull/56)，已同步 #54 主线，等[新提交双平台回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49450001775)；其余未公开 |
 
 ## 几何分类（Classification）
 
@@ -1251,3 +1251,47 @@
 | SSTR-RANGE-WINDOW | SSTR-RANGE-WINDOW | 静态点集轴正交半开窗口 | 未公开 |
 | SSTR-SEGMENT-WINDOW | SSTR-SEGMENT-WINDOW / SSTR-SEGMENT-ENCLOSING | 静态半开区间盒查相交与包含整窗口；两个谓词不同 | 未公开 |
 | SSTR-MIXED-LAYERS | SSTR-MIXED-LAYERS | 各轴混合使用 range/segment tree 进行点与区间谓词查询 | 未公开 |
+
+## 三维标记网格复形（SMDS_3）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/SMDS_3)。当前体网格接口仅导出静态数组；[四面体关联](../src/tetrahedral_complex.cpp)及[测试](../tests/test_tetrahedral_complex.py)不等于持久对象。 本轮仅核对源码。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| SMDS3-CELLS | SMDS3-CELLS / SMDS3-FACETS / SMDS3-INCIDENCE | 标记单元及子域、界面及面片、静态邻接；未公开实时索引查询 | 已有静态输出 |
+| SMDS3-EDGES | SMDS3-EDGES / SMDS3-CORNERS / SMDS3-VERTEX-INDEX | 带标签的特征边与角点、顶点分层维度及索引；普通边关联不是特征标记 | 未公开 |
+| SMDS3-EDIT-MEMBERSHIP | SMDS3-EDIT-MEMBERSHIP / SMDS3-FAR-POINTS / SMDS3-VALID / SMDS3-REBUILD | 增删标记、远支撑点、检查原生复形、从三角支撑重建带标记对象；非网格生成或重网格 | 未独立公开 |
+
+## 组合地图（Combinatorial_map）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Combinatorial_map)。主线没有独立接口；半边的 Euler 编辑和曲面拓扑查询不等同任意维组合地图。 本轮仅核对源码。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| CMAP-CELL-ORBIT | CMAP-CELL-ORBIT / CMAP-CELL-CONSTRUCT | β 轨道与胞腔关联，构造基本组合胞腔 | 未公开 |
+| CMAP-SEW | CMAP-SEW / CMAP-UNSEW / CMAP-CELL-REMOVE / CMAP-CELL-INSERT | 按维度进行带前置条件的粘合、分离、删除和插入 | 未公开 |
+| CMAP-VALID | CMAP-VALID / CMAP-ATTRIBUTE-EDIT | β 及属性不变量检查、胞腔属性随拆合的维护 | 未公开 |
+
+## 线性胞腔复形（Linear_cell_complex）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Linear_cell_complex)。[原生六面体绑定](../src/hexahedral_complex.cpp)与[已有测试](../tests/test_hexahedral_complex.py)；不重复纯组合粘合。 本轮仅核对源码。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| LCC-HEX-BUILD | LCC-HEX-BUILD / LCC-FACET-SEW-GEO / LCC-HEX-INCIDENCE | 原生六面体、几何重合相反面缝合与索引邻接输出；不是可编辑对象 | 限定静态接口 |
+| LCC-EMBEDDED | LCC-EMBEDDED / LCC-BUILD-OTHER / LCC-TRI3-IMPORT | 一般点嵌入和不同拓扑／环境维、其他基本体、三角剖分导入 | 未公开持久能力 |
+| LCC-BARYCENTER | LCC-BARYCENTER / LCC-INSERT-EDGE-GEO / LCC-INSERT-FACET-GEO / LCC-DUAL-GEO / LCC-VALID-GEO | 胞腔重心、在边／面插几何点、带位置的对偶、原生嵌入有效性 | 无独立接口 |
+
+## 广义地图（Generalized_map）
+
+[固定 CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Generalized_map)。只计比组合地图增加的拓扑合同。 本轮仅核对源码。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| GMAP-ALPHA | GMAP-ALPHA / GMAP-FREE-BOUNDARY | α 对合导航与约束；固定点语义表示相应维度自由边界 | 未公开 |
+| GMAP-ORIENTABILITY | GMAP-ORIENTABILITY / GMAP-NONORIENTABLE | 整体可定向判断、允许 Möbius 等不可定向附接；不重复计普通缝合 | 未公开 |
+
+## 数值支撑范围（Number_types、Algebraic_foundations）
+
+- [固定 Number_types 手册](https://github.com/CGAL/cgal/blob/v6.2.1/Number_types/doc/Number_types/NumberTypeSupport.txt)：整数、浮点、精确有理数与区间类型是已有几何算法的数值载体，不登记独立几何模式。根的保守包围、[多项式精确系数](../src/polynomial_algorithms.cpp)及[凸包间距离](../src/convex_distance.cpp)已在其对应算法中计数。不声称所有可选 C++ 数值类型均可从 Python 直接使用。
+- [固定 Algebraic_foundations 手册](https://github.com/CGAL/cgal/blob/v6.2.1/Algebraic_foundations/doc/Algebraic_foundations/Algebraic_foundations.txt)：traits、数值转发和系数适配不重复计入多项式与代数核。扩展欧几里得、整数幂、CRT 等是数字工具而非这些 traits 本身；无独立几何接口，保留为非优先候选，不登记新 ID。

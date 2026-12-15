@@ -3,14 +3,14 @@
 本表从仓库现有 126 包基线清单生成，官方范围见 [6.2.1 包清单](https://github.com/CGAL/cgal/blob/v6.2.1/Documentation/doc/Documentation/packages.txt)；本次未重新独立核对全部上游条目。它仅是专项逐包工作队列，不替代历史 [包级统计](cgal-binding-package-count.md)。方法与功能记录见 [算法完整性专项](cgal-algorithm-completeness.md)。
 
 - 范围：123 个待算法/模式审计的包，3 个显示包沿用已确认排除。
-- 当前：103 包已有逐项证据：100 包部分核对，3/123 完成范围核对，20 包待审计；台账记录 1337 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
+- 当前：109 包已有逐项证据：105 包部分核对，4/123 完成范围核对，14 包待审计；台账记录 1370 个唯一模式 ID。已有入口的历史包级统计为 112/123，不是算法覆盖率。
 - 完成状态仅在该包官方公开能力已全部逐项列出、纳入/排除已确认、Python/C++ 证据和缺口台账齐全时更新。完成审计不等于完成实现或验收。
 - P0 优先服务几何内核；P1 其他常用几何算法；P2 其余稳定功能。优先级不是排除理由。
 
 | 官方包 ID | 优先级 | 模式审计状态 | 证据或备注 |
 |---|---|---|---|
-| Algebraic_foundations | P2 | 待审计 | — |
-| Number_types | P2 | 待审计 | — |
+| Algebraic_foundations | P2 | 部分核对 | [数值支撑范围](cgal-algorithm-completeness-first-pass.md)，数论工具另列 |
+| Number_types | P2 | 审计完成 | [数值支撑范围](cgal-algorithm-completeness-first-pass.md)，无独立几何模式 |
 | Modular_arithmetic | P2 | 待审计 | — |
 | Polynomial | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Algebraic_kernel_d | P1 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
@@ -38,9 +38,9 @@
 | Polyhedron | P2 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md#polyhedron-补充行为)，4项专有，另引用共有项 |
 | HalfedgeDS | P2 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md#半边与多面体共有-euler-操作halfedgedspolyhedron)，共有5项仅计一次 |
 | Surface_mesh | P1 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md#可编辑索引曲面网格surfacemesh)，10项；静态接口不等于持久网格 |
-| Combinatorial_map | P2 | 待审计 | — |
-| Generalized_map | P2 | 待审计 | — |
-| Linear_cell_complex | P2 | 待审计 | — |
+| Combinatorial_map | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Generalized_map | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
+| Linear_cell_complex | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Nef_3 | P2 | 部分核对 | [公开模式](cgal-algorithm-completeness-first-pass.md#三维-nef 集合) |
 | Convex_decomposition_3 | P2 | 部分核对 | [原生模式证据](cgal-algorithm-completeness-first-pass.md) |
 | Minkowski_sum_3 | P2 | 部分核对 | [首批证据](cgal-algorithm-completeness-first-pass.md#三维-minkowski-和) |
@@ -71,7 +71,7 @@
 | Alpha_wrap_2 | P2 | 部分核对 | [输入、参数与带孔输出](cgal-algorithm-completeness-first-pass.md#二维-alpha-包裹) |
 | Surface_mesher | P1 | 待审计 | — |
 | Skin_surface_3 | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
-| SMDS_3 | P2 | 待审计 | — |
+| SMDS_3 | P2 | 部分核对 | [源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Mesh_3 | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
 | Isosurfacing_3 | P2 | 部分核对 | [原生与组合等值面模式](cgal-algorithm-completeness-first-pass.md#alpha-wrap-与等值面补充核对)，未穷举 |
 | Tetrahedral_remeshing | P0 | 部分核对 | [首批源码证据](cgal-algorithm-completeness-first-pass.md)，未穷举 |
