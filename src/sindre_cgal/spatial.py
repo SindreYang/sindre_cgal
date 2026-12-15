@@ -43,6 +43,17 @@ class TriangleAABBTree:
         query = self._tree.segment_intersection_geometry if return_geometry else self._tree.intersected_faces
         return query(_query_points(start), _query_points(end))
 
+    def get_all_ray_intersections(self, origins, through):
+        """返回每条正向无限射线命中的原始面号和坐标。
+
+        origins 与 through 为有限 (N, 3) 数组；through 是射线经过
+        的第二点，不是终点。每条射线的结果按原始面号升序排列，不按
+        距离排序，不合并不同三角面的命中。未命中返回空列表。
+        坐标为 (1, 3) 的交点或 (2, 3) 的共面重合线段，端点按离起点
+        由近到远排列。起点接触算命中，两点不得重合。
+        """
+        return self._tree.all_ray_intersections(_query_points(origins), _query_points(through))
+
     def get_first_ray_intersections(self, origins, through, *, skip_face_indices=None):
         """按输入顺序返回正向无限射线的最近交点。
 
