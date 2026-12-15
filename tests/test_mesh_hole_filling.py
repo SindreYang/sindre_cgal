@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from sindre_cgal.mesh_hole_filling import fill_mesh_hole, get_mesh_boundary_loops
+from sindre_cgal.mesh_hole_filling import fill_and_fair_mesh_hole, fill_mesh_hole, get_mesh_boundary_loops
 
 
 def planar_patch():
@@ -246,3 +246,29 @@ def test_hole_nonplanar_fallback_respects_3d_delaunay_switch():
         np.testing.assert_array_equal(a, b)
     with pytest.raises(RuntimeError, match="no valid triangulation"):
         fill_mesh_hole(mesh, ring, threshold_distance=0.0, use_delaunay=False)
+
+
+@pytest.mark.parametrize("continuity,error", [(True, TypeError), (0.5, TypeError), (-1, ValueError), (3, ValueError)])
+def test_hole_fairing_requires_c0_c1_or_c2(continuity, error):
+    mesh = tube()
+    ring = get_mesh_boundary_loops(mesh)[0]
+    with pytest.raises(error, match="fairing_continuity"):
+        fill_and_fair_mesh_hole(mesh, ring, fairing_continuity=continuity)
+
+
+def test_hole_fairing_only_moves_new_patch_vertices():
+    mesh = tube(nonplanar=True)
+    loops = get_mesh_boundary_loops(mesh)
+    ring = next(loop for loop in loops if bevel_mask(mesh[0], loop))
+    other = next(loop for loop in loops if not bevel_mask(mesh[0], loop))
+    before = fill_mesh_hole(mesh, ring, refine=True, density=2.0, prefer_planar=False)
+    after = fill_and_fair_mesh_hole(mesh, ring, density=2.0, prefer_planar=False, fairing_continuity=np.int32(0))
+    assert after.fairing_succeeded is True
+    disk_and_seam(mesh, after.patch, ring)
+    np.testing.assert_array_equal(after.patch.faces, before.faces)
+    np.testing.assert_array_equal(after.patch.patch_vertex_indices, before.patch_vertex_indices)
+    assert np.max(np.abs(after.patch.vertices[before.patch_vertex_indices]
+                         - before.vertices[before.patch_vertex_indices])) > 1e-10
+    remaining = get_mesh_boundary_loops((after.patch.vertices, after.patch.faces))
+    assert len(remaining) == 1
+    np.testing.assert_array_equal(remaining[0], other)
