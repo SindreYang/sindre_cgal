@@ -90,3 +90,33 @@ def test_seed_sorting_rejects_non_boolean_values(sort_seeds):
     p, n = scene()
     with pytest.raises(TypeError, match="sort_seeds"):
         detect_pointset_planes(p, n, max_distance=0.02, sort_seeds=sort_seeds)
+
+
+@pytest.mark.parametrize("sort_seeds", [False, True])
+def test_pointset_radius_separates_distant_coplanar_patches(sort_seeds):
+    patch = np.array([[0.2 * x, 0.2 * y, 0.0] for x in range(3) for y in range(3)])
+    points = np.vstack((patch, patch + [5.0, 0.0, 0.0]))
+    normals = np.tile([0.0, 0.0, 1.0], (len(points), 1))
+    labels, planes = detect_pointset_planes(
+        points, normals, max_distance=0.01, min_region_size=5,
+        sort_seeds=sort_seeds, neighbor_radius=0.31,
+    )
+    assert planes.shape == (2, 4)
+    assert np.all(labels[:9] == labels[0])
+    assert np.all(labels[9:] == labels[9])
+    assert sorted((labels[0], labels[9])) == [0, 1]
+    np.testing.assert_allclose(np.abs(planes[:, 2]), 1.0)
+    labels, planes = detect_pointset_planes(
+        points, normals, max_distance=0.01, min_region_size=5,
+        sort_seeds=sort_seeds, neighbor_radius=0.01,
+    )
+    assert np.all(labels == -1)
+    assert planes.shape == (0, 4)
+
+
+@pytest.mark.parametrize("radius", [0.0, -1.0, float("nan"), float("inf"), 1e-200, 1e200, True, "1"])
+def test_pointset_radius_rejects_invalid_input(radius):
+    points = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]])
+    normals = np.tile([0, 0, 1], (3, 1))
+    with pytest.raises((ValueError, TypeError), match="neighbor_radius"):
+        detect_pointset_planes(points, normals, max_distance=0.01, neighbor_radius=radius)
