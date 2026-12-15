@@ -1034,3 +1034,55 @@
 | POLY3-BORDER-HOLE | POLY3-BORDER-HOLE | 把指定面变成边界开口或以单面填回拓扑环；不做三角化、细分或公平化 | 未独立公开 |
 | POLY3-BORDER-GROW | POLY3-BORDER-GROW | 沿开口半边连接新面，可同时增加一个顶点，与闭合整个环的填面不同 | 未独立公开 |
 | POLY3-ERASE-SCOPED | POLY3-ERASE-SCOPED | 删除指定面或从选择的半边删除相连分量，维护 Euler 连接；不是按几何阈值筛选 | 未独立公开 |
+
+## 曲面骨架提取（Surface_mesh_skeletonization）
+
+[CGAL 6.2.1 公共方法](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_skeletonization/include/CGAL/Mean_curvature_flow_skeletonization.h) · [原生](../src/skeletonization.cpp) · [Python](../src/sindre_cgal/skeletonization.py) · [测试](../tests/test_skeletonization.py)。折线是现有骨架图的遍历结果，不重复登记。 本轮仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| SMSK-EXTRACT | SMSK-EXTRACT / SMSK-GRAPH / SMSK-SOURCE-MAP | 均曲率流自动提取、无向骨架图与原顶点归属；本库对单个闭合三角流形检查输入，测试覆盖单节点和完整映射 | 已公开 |
+| SMSK-STEP-GEOMETRY | SMSK-STEP-GEOMETRY / SMSK-STEP-FULL | 单次几何收缩／含重网格与退化处理的完整迭代 | 未公开 |
+| SMSK-REMESH-COLLAPSE | SMSK-REMESH-COLLAPSE / SMSK-REMESH-SPLIT / SMSK-DEGENERACY | 收缩过程里的独立坍缩、拆面与退化检测；组合 remesh 不另计 | 未公开 |
+| SMSK-MESO | SMSK-MESO / SMSK-CONVERT | 中间网格访问、显式转骨架图；不等同自动流程的最终输出 | 未公开 |
+| SMSK-CONVERGENCE | SMSK-CONVERGENCE | 最大迭代数与面积变化停止阈值；自动流程已有默认收敛条件 | 当前不可配置 |
+| SMSK-MEDIAL | SMSK-MEDIAL / SMSK-REMESH-THRESHOLDS | 居中开关与权重、原生最小边长及最大角阈值；默认居中并非缺失 | 当前不可配置 |
+| SMSK-PIN | SMSK-PIN | 对阶段性收缩固定顶点；上游说明可能阻碍收敛 | 未公开 |
+
+## 曲面分区近似（Surface_mesh_approximation）
+
+[CGAL 6.2.1 手册](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_approximation/doc/Surface_mesh_approximation/Surface_mesh_approximation.txt) · [原生](../src/surface_approximation.cpp) · [Python](../src/sindre_cgal/surface_approximation.py) · [测试](../tests/test_surface_approximation.py)。不把模板自定义度量当作 Python 缺口，也不与网格简化或 ACVD 重复。 本轮仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| VSA-METRIC-L21 | VSA-METRIC-L21 / VSA-METRIC-L2 | 分别以法线偏差与到拟合平面的距离衡量代理误差 | L²,¹ 已公开；L² 未公开 |
+| VSA-SEED-HIERARCHICAL | VSA-SEED-HIERARCHICAL / VSA-SEED-INCREMENTAL / VSA-SEED-RANDOM | 层次、增量、随机三种初始化；现测试明确拒绝随机 | 前两项已公开 |
+| VSA-PROXY-BUDGET | VSA-PROXY-BUDGET / VSA-ERROR-DROP / VSA-LLOYD-ITERATIONS | 代理数上限、误差下降阈值和外层迭代 | 已公开 |
+| VSA-PARTITION | VSA-PARTITION / VSA-PROXY-NORMALS | 原始面行对齐的分区及代理法线；法线不是完整平面参数 | 已公开 |
+| VSA-MESH-EXTRACT | VSA-MESH-EXTRACT / VSA-ANCHOR-SUBDIVIDE / VSA-ANCHOR-OPTIMIZE / VSA-ANCHOR-DIHEDRAL | 提取网格、锚点细分比、位置优化和按二面角加权 | 前三项已公开 |
+| VSA-EDIT-ADD | VSA-EDIT-ADD / VSA-EDIT-MERGE / VSA-EDIT-SPLIT / VSA-EDIT-TELEPORT | 原生有状态代理新增、合并、拆分与迁移；单次分区不是等价操作 | 未公开 |
+| VSA-SEED-RELAXATION | VSA-SEED-RELAXATION | 每批播种后的内层松弛次数，与外层迭代分别调节 | 未公开 |
+
+## 三维周期体网格（Periodic_3_mesh_3）
+
+[CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_mesh_3) · [原生](../src/periodic_volume_meshing.cpp) · [Python](../src/sindre_cgal/periodic_volume_meshing.py) · [测试](../tests/test_periodic_volume_meshing.py)。规则网格插值是包装层能力，不计另一个上游算法；不重复非周期 Mesh_3 和周期三角剖分。 本轮仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| PM3-MAKE | PM3-MAKE / PM3-SINGLE-PHASE / PM3-TWO-PHASE | 原生新建周期网格，包装提供单相加空域与双材料 | 已公开 |
+| PM3-CANONICAL-CUBOID | PM3-CANONICAL-CUBOID / PM3-DOMAIN-ORACLE / PM3-MULTI-DOMAIN | 一般周期正则长方体、通用隐式标签和三种以上材料；当前单位立方体加规则网格阈值不能等价 | 仅支持限定域合同 |
+| PM3-CELL-CRITERIA | PM3-CELL-CRITERIA / PM3-FACET-CRITERIA / PM3-SIZING-FIELD | 单元与界面常量条件、按位置或子域评估尺寸场 | 前两项已公开 |
+| PM3-FEATURES | PM3-FEATURES / PM3-REFINE | 保护点或曲线特征，以及在已有周期复形上原地细化；重建不是原地细化 | 未公开 |
+| PM3-GLOBAL-OPT | PM3-GLOBAL-OPT / PM3-LOCAL-OPT | Lloyd／ODT 与扰动／exude；当前显式禁用扰动和 exude | 未公开 |
+| PM3-PERIODIC-COMPLEX | PM3-PERIODIC-COMPLEX / PM3-BUDGET | 单元与界面索引、逐角周期偏移、材料标签，以及顶点预算（中止报错，无部分网格）；非持久可编辑 C3T3 | 已公开 |
+
+## 曲面热法测地距离（Heat_method_3）
+
+[CGAL 6.2.1 公共 API](https://github.com/CGAL/cgal/blob/v6.2.1/Heat_method_3/include/CGAL/Heat_method_3/Surface_mesh_geodesic_distances_3.h) · [本库默认后端](../src/geodesics.cpp) · [原生内蕴后端](../src/intrinsic_heat_geodesics.cpp) · [测试](../tests/test_intrinsic_heat_geodesics.py)。不重复精确最短路，也不把自有实现当作直接 CGAL 绑定。 本轮仅核对源码与现有用例。
+
+| 算法 ID | 模式 ID | 上游合同与本库证据 | 状态 |
+|---|---|---|---|
+| HEAT-DIRECT-SINGLE | HEAT-DIRECT-SINGLE / HEAT-DIRECT-JOINT | 固定版 `Direct` 在原网格估计单源或联合多源；默认 `HeatGeodesicSolver` 是本库实现 | 相近接口存在；CGAL Direct 未公开 |
+| HEAT-IDT-SINGLE | HEAT-IDT-SINGLE | 使用 CGAL 内蕴 Delaunay 的单源场 | 已公开 |
+| HEAT-IDT-JOINT | HEAT-IDT-JOINT | 固定版原生联合多源场不同于分别求单源再逐点取最小；本库有意不调用原生联合模式，测试约束了避免折叠的产品语义 | 不作为补齐候选 |
+| HEAT-IDT-REUSE | HEAT-IDT-REUSE | 原生持久预处理并增删源点后重算，当前原生对象只在单次包装调用内复用 | 无持久内蕴对象 |
