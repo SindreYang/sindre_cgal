@@ -10,7 +10,7 @@ from ._mesh_query import _query_mesh_arrays
 
 
 class SurfaceApproximation(NamedTuple):
-    """原面标签、L2,1 代理法向、可选网格及提取状态。"""
+    """原面标签、代理法向、可选网格及提取状态。"""
 
     face_labels: NDArray[np.int32]
     proxy_normals: NDArray[np.float64]
@@ -20,14 +20,15 @@ class SurfaceApproximation(NamedTuple):
 
 def approximate_surface_vsa(
     mesh, *, max_proxies, iterations=20, min_error_drop=0.0, seeding="hierarchical",
-    reconstruct=False, subdivision_ratio=5.0, optimize_anchors=True,
+    reconstruct=False, subdivision_ratio=5.0, optimize_anchors=True, error_metric="l21",
 ):
     """以 CGAL Variational Shape Approximation 拟合三角曲面的法向代理。
 
     输入为连通的有向流形三角壳；允许有边界，无自相交或孤立顶点，闭壳需朝外。
     max_proxies 是上限，范围 1 到 max(1, 面数//3)；CGAL 可在误差下降不足时
     早停。min_error_drop=0 使用 CGAL 自动阈值。代理顺序与标签对应，
-    法向为 CGAL 原始 L2,1 向量，可能为零；不修改输入。
+    默认 l21 返回 CGAL 原始 L2,1 法向，可能为零。l2 使用原生距离到平面指标，
+    返回拟合平面的单位法向，方向符号不保证朝外。两者均不修改输入。
     seeding 支持 hierarchical 和 incremental，不改变全局随机状态。
 
     reconstruct=True 时要求上游确认是有向二维流形，并复查实际 float64 三角
@@ -49,10 +50,14 @@ def approximate_surface_vsa(
     if not isinstance(seeding, str) or seeding not in methods:
         raise ValueError("Expected VSA seeding hierarchical or incremental")
 
+    metrics = {"l21": 0, "l2": 1}
+    if not isinstance(error_metric, str) or error_metric not in metrics:
+        raise ValueError("Expected VSA error_metric l21 or l2")
+
     v, f = _query_mesh_arrays(mesh)
     labels, normals, out_v, out_f, status = run(
         v, f, max_proxies, iterations, float(min_error_drop), methods[seeding],
-        bool(reconstruct), float(subdivision_ratio), bool(optimize_anchors),
+        bool(reconstruct), float(subdivision_ratio), bool(optimize_anchors), metrics[error_metric],
     )
     names = (
         "not_requested", "ready", "degenerate_proxies",

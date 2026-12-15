@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 曲面近似支持原生 CGAL L2 点到代理平面指标；默认 L2,1 法向指标不变。
+
 - `trimesh_remesh` 支持 CGAL 原生曲率自适应尺寸场，新增最小/最大目标边长与误差参数；保留均匀模式的零迭代和零目标边长；不接受负尺寸。加强输入拓扑和约束边前置条件校验，避免静默丢面或修改冻结边。
 
 - 新增封闭三角网格的原生体域绕序判定，不修复或修改输入。

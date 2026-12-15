@@ -167,3 +167,30 @@ def test_invalid_inputs(case):
         f[0,0]=f[0,1]
     with pytest.raises(ValueError):
         approximate_surface_vsa((v,f),**args)
+
+
+def test_vsa_l2_plane_proxies_on_nonplanar_mesh():
+    mesh, _ = cube()
+    result = approximate_surface_vsa(mesh, max_proxies=6, seeding="incremental", error_metric="l2")
+    assert result.face_labels.shape == (len(mesh[1]),)
+    assert result.face_labels.dtype == np.int32
+    np.testing.assert_array_equal(np.unique(result.face_labels), np.arange(len(result.proxy_normals)))
+    assert np.isfinite(result.proxy_normals).all()
+    np.testing.assert_allclose(np.linalg.norm(result.proxy_normals, axis=1), 1.)
+    assert result.mesh is None and result.reconstruction_status == "not_requested"
+
+
+def test_vsa_metric_defaults_and_plane_normal():
+    mesh = grid()
+    default = approximate_surface_vsa(mesh, max_proxies=1)
+    l21 = approximate_surface_vsa(mesh, max_proxies=1, error_metric="l21")
+    l2 = approximate_surface_vsa(mesh, max_proxies=1, error_metric="l2", reconstruct=True,
+                                subdivision_ratio=.05, optimize_anchors=False)
+    np.testing.assert_array_equal(default.face_labels, l21.face_labels)
+    np.testing.assert_array_equal(default.proxy_normals, l21.proxy_normals)
+    np.testing.assert_array_equal(l2.face_labels, 0)
+    np.testing.assert_allclose(np.abs(l2.proxy_normals), [[0, 0, 1]], atol=1e-12)
+    assert l2.reconstruction_status == "ready"
+    assert area(*l2.mesh) == pytest.approx(1., abs=1e-10)
+    with pytest.raises(ValueError, match="error_metric"):
+        approximate_surface_vsa(mesh, max_proxies=1, error_metric="unknown")
