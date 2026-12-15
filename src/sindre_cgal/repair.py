@@ -106,3 +106,32 @@ def has_volume_boundary(vertices, faces):
     from sindre_cgal import _mesh_volume  # type: ignore
 
     return _mesh_volume.has_volume_boundary(*_validate(vertices, faces))
+
+
+def repair_almost_degenerate_faces(
+    vertices, faces, *, face_indices=None, cap_threshold=-0.939692621,
+    needle_threshold=4.0, collapse_length_threshold=0.0,
+    flip_triangle_height_threshold=0.0,
+):
+    """按 CGAL 的帽形和针形规则修复接近退化的三角面。
+
+    需要一致绕序的流形三角面，可含边界；不接受精确退化面。不修改输入。
+    face_indices 为调用前的面行索引，仅指定初始候选，邻面可能一起修改。
+    None 修复全网格；空选区不修改。长度和高度阈值为模型单位，0 表示不限。
+    cap_threshold 是角度余弦，needle_threshold 是最长边与最短边之比。
+    返回 (顶点, 三角面, 是否完成)。False 保留已做的修复；True 不代表
+    网格已经水密、无自相交或通过几何有效性检查。输出索引可能重排。
+    """
+    v, f = _validate(vertices, faces)
+    ids = np.empty((0, 1), dtype=np.int32)
+    if face_indices is not None:
+        selection = np.asarray(face_indices)
+        if selection.ndim != 1 or (selection.dtype.kind not in "iu" and selection.size):
+            raise ValueError("face_indices must be a one-dimensional integer array")
+        if selection.size and (selection.min() < 0 or selection.max() >= len(f)):
+            raise ValueError("face index out of bounds")
+        ids = np.asarray(selection, dtype=np.int32).reshape(-1, 1)
+    return _repair.repair_almost_degenerate_faces(
+        v, f, ids, face_indices is None, cap_threshold, needle_threshold,
+        collapse_length_threshold, flip_triangle_height_threshold,
+    )
