@@ -156,3 +156,23 @@ def test_segment_intersection_geometry_rejects_invalid_options():
         tree.get_segment_intersections([], [], return_geometry=1)
     with pytest.raises(ValueError, match="must differ"):
         tree.get_segment_intersections([[0, 0, 0]], [[0, 0, 0]], return_geometry=True)
+
+
+def test_all_rays_keep_duplicate_faces_and_extend_beyond_through():
+    vertices = [[0, 0, 2], [2, 0, 2], [0, 2, 2], [0, 0, 0], [2, 0, 0], [0, 2, 0]]
+    tree = TriangleAABBTree(vertices, [[0, 1, 2], [3, 4, 5], [0, 1, 2]])
+    hits = tree.get_all_ray_intersections(
+        [[0.25, 0.25, 0], [-1, 0.5, 0], [0.25, 0.25, 0.5]],
+        [[0.25, 0.25, 1], [-0.5, 0.5, 0], [0.25, 0.25, 1]],
+    )
+    assert [[face for face, _ in batch] for batch in hits] == [[0, 1, 2], [1], [0, 2]]
+    for face, xyz in hits[0]:
+        np.testing.assert_array_equal(xyz, [[0.25, 0.25, 0 if face == 1 else 2]])
+    np.testing.assert_array_equal(hits[1][0][1], [[0, 0.5, 0], [1.5, 0.5, 0]])
+    assert tree.get_all_ray_intersections([[0.25, 0.25, 3]], [[0.25, 0.25, 4]]) == [[]]
+    empty = np.empty((0, 3))
+    assert tree.get_all_ray_intersections(empty, empty) == []
+    with pytest.raises(ValueError, match="nonzero"):
+        tree.get_all_ray_intersections([[0, 0, 0]], [[0, 0, 0]])
+    with pytest.raises(ValueError, match="matching"):
+        tree.get_all_ray_intersections(empty, [[0, 0, 0]])
