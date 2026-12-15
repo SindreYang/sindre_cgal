@@ -408,3 +408,8 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 - `repair.has_volume_boundary` 原生判断现有闭合壳体是否围成 CGAL 体域，不改变绕序或输入；合法绕序不兼容返回 `False`，无界体域仍可有效。
 - 覆盖嵌套、多壳、倒向壳、交叉、退化、孤立点和非法索引；当前组合提交以独立轮包回归为准。
+
+
+## 三维网格多结果布尔（已实现待验收）
+
+- CGAL 6.2.1 `corefine_and_compute_boolean_operations`：`booleans.boolean_mesh_mesh_multi` 在一次共细化中计算请求的并、交及双向差。未请求的键不存在，原生流形计算失败为 `None`，成功空结果为两份空数组。复用现有同输入 C++ 对照，新增共面嵌套立方体对照；Windows/Linux CPython 3.12 待验收。

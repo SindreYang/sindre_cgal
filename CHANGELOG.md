@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增 `boolean_mesh_mesh_multi`，共享一次精确共细化并区分未请求、失败及成功空结果。
+
 - 新增 `corefine_meshes`，对两份三角网格沿交线共同细化并返回两份表面，不改变布尔运算。
 
 - `fill_mesh_hole` 支持以原始坐标单位指定平面拟合距离阈值；默认策略不变。

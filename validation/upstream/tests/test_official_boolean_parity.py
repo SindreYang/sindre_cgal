@@ -165,3 +165,34 @@ def test_edge_touching_xor_does_not_silently_return_empty(oracle, inputs, hybrid
     assert _native(oracle, "union", path_a, path_b) is None
     with pytest.raises(RuntimeError, match="manifold result"):
         booleans.boolean_chain([a, b], ["xor"], hybrid=hybrid)
+
+
+def test_multi_against_direct_cgal(oracle, tmp_path):
+    """同一对接触的整数立方体独立对照原生槽位、状态和几何。"""
+    def box(low, high):
+        x, y, z = low
+        X, Y, Z = high
+        vertices = np.array([(x,y,z),(X,y,z),(X,Y,z),(x,Y,z),(x,y,Z),(X,y,Z),(X,Y,Z),(x,Y,Z)], dtype=np.float64)
+        faces = np.array([(0,2,1),(0,3,2),(4,5,6),(4,6,7),(0,1,5),(0,5,4),
+                          (1,2,6),(1,6,5),(2,3,7),(2,7,6),(3,0,4),(3,4,7)], dtype=np.int32)
+        return vertices, faces
+
+    a, b = box((0,0,0), (4,4,4)), box((1,1,2), (3,3,4))
+    paths = [tmp_path / name for name in ("a.off", "b.off")]
+    for path, (vertices, faces) in zip(paths, (a,b)):
+        with path.open("w", encoding="ascii") as stream:
+            stream.write(f"OFF\n{len(vertices)} {len(faces)} 0\n")
+            np.savetxt(stream, vertices, fmt="%d")
+            np.savetxt(stream, np.column_stack([np.full(len(faces), 3), faces]), fmt="%d")
+    run = subprocess.run([str(oracle), "multi_fixture", *map(str, paths)], text=True, capture_output=True,
+                         check=True, timeout=30)
+    rows = [line.split() for line in run.stdout.splitlines()]
+    assert [int(row[0]) for row in rows] == [1, 1, 0, 1]
+    assert all(int(rows[i][1]) == 1 for i in (0, 1, 3))
+    assert [float(rows[i][3]) for i in (0, 1, 3)] == [64., 8., 0.]
+    operations = ("union", "intersection", "reverse_difference")
+    result = booleans.boolean_mesh_mesh_multi(a, b, operations=operations)
+    assert list(result) == list(operations)
+    for i, name in zip((0, 1, 3), operations):
+        _, _, count, volume, area = rows[i]
+        _check_geometry(*result[name], int(count), float(volume), float(area))

@@ -607,3 +607,36 @@ def corefine_meshes(A: VerticesFaces, B: VerticesFaces) -> tuple[VerticesFacesNu
     VA, FA = _checked_boolean_mesh(A)
     VB, FB = _checked_boolean_mesh(B)
     return _booleans.corefine_meshes(VA, FA, VB, FB)
+
+
+def boolean_mesh_mesh_multi(
+    A: VerticesFaces, B: VerticesFaces, *, operations: Iterable[str],
+) -> dict[str, VerticesFacesNumpy | None]:
+    """一次共细化计算所选网格布尔运算，不修改输入数组。
+
+    参数:
+        A: 第一份闭合、无自交并具有一致体积朝向的非空三角网格。
+        B: 第二份闭合、无自交并具有一致体积朝向的非空三角网格。
+        operations: 非空且不重复的运算序列。支持 union、intersection、
+            difference（A−B）和 reverse_difference（B−A）。
+
+    返回:
+        按请求顺序返回字典。未请求的键不存在；原生无法产生流形结果时，
+        对应值为 None；成功但结果为空时返回两份形状为 (0, 3) 的数组。
+
+    异常:
+        ValueError: 输入网格或操作无效。
+        RuntimeError: 原生错误，或精确结果转换至 float64 后不能保留有效拓扑。
+    """
+    if isinstance(operations, str):
+        raise ValueError("operations must be an iterable of distinct operation names")
+    names = tuple(operations)
+    slots = {"union": 0, "intersection": 1, "difference": 2, "reverse_difference": 3}
+    if not names or any(not isinstance(name, str) or name not in slots for name in names):
+        raise ValueError("Expected supported Boolean operation names")
+    if len(names) != len(set(names)):
+        raise ValueError("Expected distinct Boolean operation names")
+    VA, FA = _checked_boolean_mesh(A)
+    VB, FB = _checked_boolean_mesh(B)
+    outputs = _booleans.boolean_multi(VA, FA, VB, FB, sum(1 << slots[name] for name in names))
+    return {name: outputs[slots[name]] for name in names}
