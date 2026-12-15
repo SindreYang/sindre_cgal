@@ -187,7 +187,8 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
     for (Eigen::Index i=0;i<patch_v.size();++i) patch_v(i)=original_v+static_cast<int>(i);
     return std::make_tuple(std::move(out_v),std::move(out_f),std::move(patch_f),std::move(patch_v),fairing_status);
 }
-Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
+Faces triangulate_polyline_impl(VRef vertices,bool prefer_planar,bool allow_cubic,
+                                const VRef* guide)
 {
     // 尾点可以复述起点，但不向算法或结果索引传入重复行。
     if (vertices.cols()!=3 || !vertices.allFinite())
@@ -244,9 +245,30 @@ Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
     using Triangle=CGAL::Triple<int,int,int>;
     std::vector<Triangle> patch;
     patch.reserve(n-2);
-    PMP::triangulate_hole_polyline(points,std::back_inserter(patch),
-        CGAL::parameters::use_2d_constrained_delaunay_triangulation(prefer_planar)
-        .use_delaunay_triangulation(true).do_not_use_cubic_algorithm(!allow_cubic));
+    const auto np=CGAL::parameters::use_2d_constrained_delaunay_triangulation(prefer_planar)
+        .use_delaunay_triangulation(true).do_not_use_cubic_algorithm(!allow_cubic);
+    if (guide) {
+        if (prefer_planar || guide->rows()!=n || guide->cols()!=3 || !guide->allFinite())
+            throw std::invalid_argument("Expected one finite third point per cyclic edge with prefer_planar=False");
+        std::vector<Point> third_points;
+        third_points.reserve(n);
+        for (int i=0;i<n;++i) {
+            const int j=(i+1)%n;
+            const Point a(original(i,0),original(i,1),original(i,2));
+            const Point b(original(j,0),original(j,1),original(j,2));
+            const Point p((*guide)(i,0),(*guide)(i,1),(*guide)(i,2));
+            const Vec q=(guide->row(i).transpose()-center)/scale;
+            if (!q.allFinite() || CGAL::collinear(a,b,p))
+                throw std::invalid_argument("A third point produces a non-finite or degenerate incident face");
+            const Point normalized(q.x(),q.y(),q.z());
+            if (CGAL::collinear(points[i],points[j],normalized))
+                throw std::invalid_argument("A guided incident face degenerates at a common scale");
+            third_points.push_back(normalized);
+        }
+        PMP::triangulate_hole_polyline(points,third_points,std::back_inserter(patch),np);
+    } else {
+        PMP::triangulate_hole_polyline(points,std::back_inserter(patch),np);
+    }
     if (patch.size()!=static_cast<std::size_t>(n-2))
         throw std::runtime_error("CGAL found no complete disk triangulation for the ordered boundary");
 
@@ -270,6 +292,15 @@ Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
     }
     return out;
 }
+Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
+{
+    return triangulate_polyline_impl(vertices,prefer_planar,allow_cubic,nullptr);
+}
+
+Faces triangulate_polyline_guided(VRef vertices,VRef third_points,bool allow_cubic)
+{
+    return triangulate_polyline_impl(vertices,false,allow_cubic,&third_points);
+}
 }
 }
 
@@ -277,5 +308,7 @@ NB_MODULE(_mesh_hole_filling,m)
 {
     m.def("loops",&hole_filling::list_loops,nb::call_guard<nb::gil_scoped_release>());
     m.def("fill",&hole_filling::fill,nb::call_guard<nb::gil_scoped_release>());
+    m.def("triangulate_polyline_guided",&hole_filling::triangulate_polyline_guided,
+          nb::call_guard<nb::gil_scoped_release>());
     m.def("triangulate_polyline",&hole_filling::triangulate_polyline,nb::call_guard<nb::gil_scoped_release>());
 }

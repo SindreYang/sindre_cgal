@@ -112,13 +112,16 @@ def _fill_mesh_hole(mesh, boundary, refine, density, prefer_planar, allow_cubic,
     return HoleFillResult(*result[:4]), result[4]
 
 
-def triangulate_hole_polyline(points, *, prefer_planar=True, allow_cubic=False):
+def triangulate_hole_polyline(points, *, prefer_planar=True, allow_cubic=False, third_points=None):
     """从一条有序三维闭合边界生成三角补片，返回原点行号（int32）。
 
     points 为实数 (N,3) 坐标，顺序给出闭合环，末尾可重复首点一次。
     返回 (N-2,3) 面索引（N 不含重复端点），不增加点、不修改输入；
     补片沿边的面绕序与输入环方向一致。没有承载网格，不能检测补片
-    与环外几何的碰撞，也不支持多环、细化或按相邻面引导。
+    与环外几何的碰撞，也不支持多环或细化。
+    third_points 可按顺序为每条有向边提供环外邻面的第三点，包括最后一边。
+    行数等于不同边界点数，边界末尾重复首点时不要重复第三点。
+    引导模式要求 prefer_planar=False，避免平面 CDT 忽略引导点。
 
     最多 1024 个不同边界点；相交、重叠、重复或全共线边界抛 ValueError。
     默认先尝试近似平面的 2D CDT，失败再尝试原生 3D Delaunay。
@@ -133,6 +136,19 @@ def triangulate_hole_polyline(points, *, prefer_planar=True, allow_cubic=False):
     vertices = np.asarray(points)
     if vertices.ndim != 2 or vertices.shape[1] != 3 or vertices.dtype.kind not in "iuf":
         raise ValueError("Expected an ordered finite real (N,3) boundary")
+    if third_points is not None:
+        if prefer_planar:
+            raise ValueError("third_points requires prefer_planar=False")
+        guide = np.asarray(third_points)
+        if guide.ndim != 2 or guide.shape[1] != 3 or guide.dtype.kind not in "iuf":
+            raise ValueError("Expected finite real (N,3) third_points")
+        from ._mesh_hole_filling import triangulate_polyline_guided
+
+        return triangulate_polyline_guided(
+            np.asarray(vertices, dtype=np.float64, order="C"),
+            np.asarray(guide, dtype=np.float64, order="C"),
+            bool(allow_cubic),
+        )
     return triangulate_polyline(
         np.asarray(vertices, dtype=np.float64, order="C"),
         bool(prefer_planar),
