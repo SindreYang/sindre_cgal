@@ -1197,7 +1197,7 @@
 | POLY-MULTI-CONSTRUCT | POLY-MULTI-CONSTRUCT / POLY-MULTI-COEFF / POLY-MULTI-DEGREE / POLY-VAR-ORDER | 多元稠密／稀疏构造、系数访问、次数和变量置换 | 未公开 |
 | POLY-INTEGRAL-DIV | POLY-INTEGRAL-DIV / POLY-PSEUDODIV / POLY-CONTENT | 精确除、伪除与一元内容；商和余数不拆为两个算法 | 未公开 |
 | POLY-EVAL | POLY-EVAL / POLY-SUBSTITUTE / POLY-HOMOGENEOUS / POLY-TRANSFORM | 精确求值、部分替换、齐次求值及变量变换；不重复精确代数根符号 | 未公开 |
-| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 未公开 |
+| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 结式已提交 [Draft #56](https://github.com/SindreYang/sindre_cgal/pull/56)，待双平台回归；其余未公开 |
 
 ## 几何分类（Classification）
 
@@ -1219,3 +1219,35 @@
 | PS2-BUILD | PS2-BUILD / PS2-INSERT / PS2-REMOVE | 动态点集构造和成批增删；同坐标别名共享原生顶点，行号语义为包装保障 | 已公开 |
 | PS2-RANGE-TRIANGLE | PS2-RANGE-TRIANGLE / PS2-RANGE-RECTANGLE / PS2-RANGE-CIRCLE | 闭合三角、轴对齐矩形、圆形范围；不等同模糊 KD 搜索 | 前两项已公开 |
 | PS2-LOOKUP | PS2-LOOKUP / PS2-NEAREST-QUERY / PS2-NEAREST-SITE | 精确坐标查找、任意查询点或现有顶点分别求邻居；不重复底层 Delaunay | 未公开 |
+
+## 精确线性与二次优化（QP_solver）
+
+[CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/QP_solver)。相关[几何距离](../src/convex_distance.cpp)与[平面优化](../src/sindre_cgal/planar_optimization.py)不提供通用求解器。 本轮仅源码核对。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| QPS-SOLVE-LP | QPS-SOLVE-LP / QPS-SOLVE-QP / QPS-SOLVE-LP-NONNEG / QPS-SOLVE-QP-NONNEG | 通用与专用非负变量的四种原生求解入口；二次项半正定仍属输入前提 | 未公开 |
+| QPS-MODEL | QPS-MODEL / QPS-STATUS / QPS-VALUES / QPS-BASIS | 模型行与变量边界、最优／不可行／无界、精确值与目标、基索引 | 未公开 |
+| QPS-CERT-OPT | QPS-CERT-OPT / QPS-CERT-INFEAS / QPS-CERT-UNBOUND / QPS-VERIFY | 三种结果证书及对所给模型复验；布尔验证不能代替返回证书 | 未公开 |
+| QPS-PRICING | QPS-PRICING / QPS-ITERATIONS | 配置选元策略及返回迭代计数，不计日志 | 未公开 |
+
+## 二维流线（Stream_lines_2）
+
+[CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/Stream_lines_2)。[绑定](../src/streamline_tracing.cpp)、[包装](../src/sindre_cgal/streamlines.py)、[测试](../tests/test_streamline_tracing.py)。不计绘图或内部 Delaunay。 本轮仅源码核对。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| SL2-RK2 | SL2-RK2 / SL2-EULER | 中点 RK2 和 Euler 积分方式；当前步长近似弧长 | 仅 RK2 公开 |
+| SL2-GRID-FIELD | SL2-GRID-FIELD / SL2-IRREGULAR-FIELD | 规则网格双线性与不规则点自然邻域插值 | 仅规则网格公开 |
+| SL2-SEEDED-TRACE | SL2-SEEDED-TRACE | 指定种子和方向，按边界、停滞、预算或近回环停止 | 包装已公开 |
+| SL2-FARTHEST-PLACEMENT | SL2-FARTHEST-PLACEMENT / SL2-GLOBAL-DENSITY / SL2-LOCAL-DENSITY / SL2-SATURATION | 原生最远空隙布线、全局间隔、局部密度与覆盖阈值；不同于单条追踪或采样间距 | 未公开 |
+
+## 静态正交搜索（SearchStructures）
+
+[CGAL 6.2.1 模块](https://github.com/CGAL/cgal/tree/v6.2.1/SearchStructures)。[一维区间跳表](../src/interval_index.cpp)、[批量盒相交](../src/box_intersection.cpp)及普通近邻查询不是以下接口。点刺查询只有组合，维数便捷类型和 payload 不另计。 本轮仅源码核对。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| SSTR-RANGE-WINDOW | SSTR-RANGE-WINDOW | 静态点集轴正交半开窗口 | 未公开 |
+| SSTR-SEGMENT-WINDOW | SSTR-SEGMENT-WINDOW / SSTR-SEGMENT-ENCLOSING | 静态半开区间盒查相交与包含整窗口；两个谓词不同 | 未公开 |
+| SSTR-MIXED-LAYERS | SSTR-MIXED-LAYERS | 各轴混合使用 range/segment tree 进行点与区间谓词查询 | 未公开 |
