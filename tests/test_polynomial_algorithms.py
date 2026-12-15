@@ -3,7 +3,9 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from sindre_cgal.polynomial_algorithms import get_polynomial_gcd, square_free_decompose
+from sindre_cgal.polynomial_algorithms import get_polynomial_gcd
+from sindre_cgal.polynomial_algorithms import get_polynomial_resultant
+from sindre_cgal.polynomial_algorithms import square_free_decompose
 
 
 def poly(*factors):
@@ -110,3 +112,23 @@ def test_unaligned_integer_buffers_are_copied_before_native_read():
     unaligned[:] = [7, 11]
     assert not unaligned.flags.aligned
     assert get_polynomial_gcd([0], unaligned).tolist() == [Fraction(7, 11), 1]
+
+def test_resultant_exact_order_and_common_root():
+    assert get_polynomial_resultant([0.25, 0.5], [1, 1]) == Fraction(1, 4)
+    assert get_polynomial_resultant([1, 1], [0.25, 0.5]) == Fraction(-1, 4)
+    assert get_polynomial_resultant([1, -2, 1], [-1, 1]) == 0
+    assert get_polynomial_resultant([1, 0, 1], [-2, 1]) == 5
+    top = np.array([2**64 - 1, 1], dtype=np.uint64)
+    assert get_polynomial_resultant(top, [0, 1]) == Fraction(-(2**64 - 1))
+
+
+def test_resultant_boundary_conditions():
+    assert get_polynomial_resultant([0], [0]) == 0
+    assert get_polynomial_resultant([2], [0, 0]) == 0
+    assert get_polynomial_resultant([-2, 0], [3, 0]) == 1
+    assert get_polynomial_resultant([-2], [1, 2, 3, 0]) == 4
+    assert get_polynomial_resultant([1, 2, 3, 0], [-2]) == 4
+    with pytest.raises(ValueError, match="finite"):
+        get_polynomial_resultant([np.nan], [0])
+    with pytest.raises(ValueError, match="degree"):
+        get_polynomial_resultant([1], [1] * 258)
