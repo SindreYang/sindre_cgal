@@ -175,21 +175,24 @@ public:
         return result;
     }
 
-    std::vector<std::vector<HitGeometry>> segment_intersection_geometry(PointsMatrix start, PointsMatrix end) const
+    template<class Query>
+    std::vector<std::vector<HitGeometry>> all_intersection_geometry(PointsMatrix start, PointsMatrix end) const
     {
         check_points(start);
         check_points(end);
         if (start.rows() != end.rows())
-            throw std::invalid_argument("segment endpoints must have matching lengths");
-        using Hit = Tree::Intersection_and_primitive_id<Kernel::Segment_3>::Type;
+            throw std::invalid_argument(std::is_same_v<Query, Kernel::Ray_3>
+                ? "ray points must have matching lengths" : "segment endpoints must have matching lengths");
+        using Hit = typename Tree::Intersection_and_primitive_id<Query>::Type;
         std::vector<std::vector<HitGeometry>> result(static_cast<std::size_t>(start.rows()));
         for (Eigen::Index i = 0; i < start.rows(); ++i) {
             const Point a = to_point(start, i);
             const Point b = to_point(end, i);
             if (a == b)
-                throw std::invalid_argument("segment endpoints must differ");
+                throw std::invalid_argument(std::is_same_v<Query, Kernel::Ray_3>
+                    ? "ray direction must be nonzero" : "segment endpoints must differ");
             std::vector<Hit> hits;
-            tree.all_intersections(Kernel::Segment_3(a, b), std::back_inserter(hits));
+            tree.all_intersections(Query(a, b), std::back_inserter(hits));
             auto& geometry = result[static_cast<std::size_t>(i)];
             geometry.reserve(hits.size());
             for (const auto& hit : hits)
@@ -231,7 +234,10 @@ NB_MODULE(_aabb, m) {
     nb::class_<TriangleAABBTree>(m, "TriangleAABBTree")
         .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
         .def("closest", &TriangleAABBTree::closest, "points"_a)
-        .def("segment_intersection_geometry", &TriangleAABBTree::segment_intersection_geometry, "start"_a, "end"_a)
+        .def("segment_intersection_geometry", &TriangleAABBTree::all_intersection_geometry<Kernel::Segment_3>,
+             "start"_a, "end"_a)
+        .def("all_ray_intersections", &TriangleAABBTree::all_intersection_geometry<Kernel::Ray_3>,
+             "origins"_a, "through"_a)
         .def("intersected_faces", &TriangleAABBTree::intersected_faces, "start"_a, "end"_a)
         .def("any_ray_intersections", &TriangleAABBTree::any_ray_intersections<true>, "origins"_a, "through"_a)
         .def("any_ray_intersected_faces", &TriangleAABBTree::any_ray_intersections<false>, "origins"_a, "through"_a)
