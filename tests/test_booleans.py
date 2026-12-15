@@ -287,3 +287,47 @@ def test_edge_touching_union_is_not_an_empty_result(union, intersection):
         union(a, b)
     vertices, faces, *_ = intersection(a, b)
     assert vertices.shape == faces.shape == (0, 3)
+
+
+def test_corefine_crossing_open_surfaces():
+    from sindre_cgal.booleans import corefine_meshes
+
+    va = np.array([[-2., -2., 0.], [2., -2., 0.], [0., 2., 0.]])
+    vb = np.array([[0., -1., -1.], [0., 1., -1.], [0., 0., 1.]])
+    faces = np.array([[0, 1, 2]], dtype=np.int32)
+    a_copy, b_copy = va.copy(), vb.copy()
+    a, b = corefine_meshes((va, faces), (vb, faces))
+
+    def seam_and_normals(mesh):
+        v, f = mesh
+        triangles = v[f]
+        normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+        seam = {tuple(sorted((float(p[1]), float(q[1]))))
+                for tri in triangles for p, q in zip(tri, np.roll(tri, -1, axis=0))
+                if np.allclose(p[[0, 2]], 0.) and np.allclose(q[[0, 2]], 0.)}
+        return seam, normals
+
+    for result, normal in ((a, [0., 0., 16.]), (b, [4., 0., 0.])):
+        seam, normals = seam_and_normals(result)
+        assert len(result[1]) > 1
+        assert seam == {(-0.5, 0.5)}
+        assert np.all(normals @ normal > 0)
+        np.testing.assert_allclose(normals.sum(axis=0), normal)
+    np.testing.assert_array_equal(va, a_copy)
+    np.testing.assert_array_equal(vb, b_copy)
+    np.testing.assert_array_equal(faces, [[0, 1, 2]])
+
+
+def test_corefine_disjoint_and_invalid_arrays():
+    from sindre_cgal.booleans import corefine_meshes
+
+    v = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
+    f = np.array([[0, 1, 2]], dtype=np.int32)
+    a, b = corefine_meshes((v, f), (v + [0., 0., 1.], f))
+    assert len(a[1]) == len(b[1]) == 1
+    np.testing.assert_array_equal(a[0], v)
+    np.testing.assert_array_equal(b[0], v + [0., 0., 1.])
+    with pytest.raises(ValueError):
+        corefine_meshes((v, np.array([[0, 1, 3]])), (v, f))
+    with pytest.raises(ValueError, match="nonempty"):
+        corefine_meshes((v, np.empty((0, 3), dtype=np.int32)), (v, f))

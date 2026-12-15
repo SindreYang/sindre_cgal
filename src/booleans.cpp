@@ -1,4 +1,5 @@
 #include "booleans.h"
+#include "checked_mesh_query.h"
 
 #include <array>
 #include <map>
@@ -10,6 +11,8 @@
 #include <nanobind/stl/vector.h>
 
 #include <CGAL/boost/graph/properties.h>
+#include <CGAL/Polygon_mesh_processing/manifoldness.h>
+#include <CGAL/Polygon_mesh_processing/self_intersections.h>
 #include <CGAL/Cartesian_converter.h>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 
@@ -892,7 +895,61 @@ pmp_boolean_chain_with_face_source(
     return {std::move(V_out), std::move(F_out), std::move(S)};
 }
 
+namespace {
+template <typename Mesh>
+bool valid_corefine_surface(const Mesh& mesh)
+{
+    std::vector<typename Mesh::Halfedge_index> nonmanifold;
+    PMP::non_manifold_vertices(mesh, std::back_inserter(nonmanifold));
+    return nonmanifold.empty() && !PMP::does_self_intersect(mesh);
+}
+
+auto corefine_meshes(const compas::RowMatrixXd& va, const compas::RowMatrixXi& fa,
+                     const compas::RowMatrixXd& vb, const compas::RowMatrixXi& fb)
+{
+    const auto make_checked = [](const auto& v, const auto& f) {
+        if (f.rows() == 0)
+            throw std::invalid_argument("Corefinement requires two nonempty triangle meshes");
+        const auto topology = mesh_query::make_query_mesh(v, f);
+        if (!valid_corefine_surface(topology))
+            throw std::invalid_argument("Corefinement requires manifold meshes without self-intersections");
+        auto exact = exact_chain::slice_to_mesh(v, f, 0, static_cast<int>(v.rows()),
+                                               0, static_cast<int>(f.rows()));
+        if (exact.number_of_faces() != topology.number_of_faces())
+            throw std::invalid_argument("Exact triangle insertion rejected");
+        return exact;
+    };
+    auto a = make_checked(va, fa);
+    auto b = make_checked(vb, fb);
+    const bool closed_a = CGAL::is_closed(a);
+    const bool closed_b = CGAL::is_closed(b);
+    PMP::corefine(a, b, CGAL::parameters::throw_on_self_intersection(true));
+
+    const auto export_checked = [](auto& mesh, bool closed, Eigen::Index original_faces) {
+        const auto limit = static_cast<std::size_t>((std::numeric_limits<int>::max)());
+        if (mesh.number_of_vertices() > limit || mesh.number_of_faces() > limit)
+            throw std::overflow_error("Corefined mesh exceeds int32 capacity");
+        mesh.collect_garbage();
+        if (!CGAL::is_triangle_mesh(mesh) || mesh.number_of_faces() < static_cast<std::size_t>(original_faces))
+            throw std::runtime_error("Unexpected topology after corefinement");
+        auto [v, f] = exact_chain::mesh_to_VF(mesh);
+        try {
+            const auto rounded = mesh_query::make_query_mesh(v, f);
+            if (closed != CGAL::is_closed(rounded) || !valid_corefine_surface(rounded))
+                throw std::runtime_error("Corefined mesh loses validity after float64 conversion");
+        } catch (const std::invalid_argument&) {
+            throw std::runtime_error("Corefined mesh loses validity after float64 conversion");
+        }
+        return std::make_tuple(std::move(v), std::move(f));
+    };
+    return std::make_tuple(export_checked(a, closed_a, fa.rows()),
+                           export_checked(b, closed_b, fb.rows()));
+}
+} // namespace
+
 NB_MODULE(_booleans, m) {
+    m.def("corefine_meshes", &corefine_meshes, "VA"_a, "FA"_a, "VB"_a, "FB"_a,
+          nb::call_guard<nb::gil_scoped_release>());
 
     m.def(
         "boolean_union",
