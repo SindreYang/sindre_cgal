@@ -207,3 +207,42 @@ def test_hole_planarity_threshold_falls_back_to_native_3d():
     for a, b in zip(actual, expected):
         np.testing.assert_array_equal(a, b)
     disk_and_seam(mesh, actual, ring)
+
+
+@pytest.mark.parametrize("use_delaunay", [None, 0, "false"])
+def test_hole_delaunay_switch_requires_boolean(use_delaunay):
+    mesh = planar_patch()
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if len(loop) == 4)
+    with pytest.raises(TypeError, match="use_delaunay"):
+        fill_mesh_hole(mesh, ring, use_delaunay=use_delaunay)
+
+
+def test_hole_rejects_all_searches_disabled():
+    mesh = planar_patch()
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if len(loop) == 4)
+    with pytest.raises(ValueError, match="At least one hole triangulation search"):
+        fill_mesh_hole(mesh, ring, prefer_planar=False, use_delaunay=False)
+
+
+def test_hole_planar_search_can_run_without_3d_delaunay():
+    mesh = planar_patch()
+    loops = get_mesh_boundary_loops(mesh)
+    ring = next(loop for loop in loops if len(loop) == 4)
+    result = fill_mesh_hole(mesh, ring, threshold_distance=0.0, use_delaunay=False)
+    disk_and_seam(mesh, result, ring)
+    assert len(result.patch_face_indices) == 2
+    after = get_mesh_boundary_loops((result.vertices, result.faces))
+    assert [loop.tolist() for loop in after] == [
+        loop.tolist() for loop in loops if not np.array_equal(loop, ring)
+    ]
+
+
+def test_hole_nonplanar_fallback_respects_3d_delaunay_switch():
+    mesh = tube(nonplanar=True)
+    ring = next(loop for loop in get_mesh_boundary_loops(mesh) if bevel_mask(mesh[0], loop))
+    expected = fill_mesh_hole(mesh, ring, threshold_distance=0.0)
+    actual = fill_mesh_hole(mesh, ring, threshold_distance=0.0, use_delaunay=True)
+    for a, b in zip(actual, expected):
+        np.testing.assert_array_equal(a, b)
+    with pytest.raises(RuntimeError, match="no valid triangulation"):
+        fill_mesh_hole(mesh, ring, threshold_distance=0.0, use_delaunay=False)

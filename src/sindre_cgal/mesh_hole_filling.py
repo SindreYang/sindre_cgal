@@ -32,14 +32,16 @@ def get_mesh_boundary_loops(mesh):
 
 
 def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
-                   prefer_planar=True, allow_cubic=False, threshold_distance=None):
+                   prefer_planar=True, allow_cubic=False, threshold_distance=None,
+                   use_delaunay=True):
     """以 CGAL 原生方法补一个完整边界环，返回新网格和补片行号。
 
     boundary 是按环走向排列的原始顶点行号；接受轮换、反向及尾端重复首点。
     仅填选定环；原始顶点坐标及原始面行号、索引、绕序完全保留。
     默认仅三角化、不增顶点；refine=True 可在补片内部按 density 细化，
     density 范围 [1,4]，值大更密。prefer_planar 优先尝试拟合平面的 2D
-    Delaunay，再尝试 3D Delaunay；关闭此选项将直接用 3D。
+    Delaunay。use_delaunay 控制是否尝试 3D Delaunay，默认开启。
+    至少开启一种搜索；关闭 3D 不会自动启用立方搜索。
     threshold_distance 可指定边界点到拟合平面的最大距离（输入坐标单位，
     有限且非负），超出则跳过 2D；None 使用 CGAL 默认值。仅用于 prefer_planar=True。
     默认不走立方复杂度搜索；可显式开启，环最多 256 点。
@@ -50,9 +52,11 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
     """
     from ._mesh_hole_filling import fill
 
-    for value in (refine, prefer_planar, allow_cubic):
+    for value in (refine, prefer_planar, allow_cubic, use_delaunay):
         if not isinstance(value, (bool, np.bool_)):
-            raise TypeError("refine, prefer_planar and allow_cubic must be booleans")
+            raise TypeError("refine, prefer_planar, allow_cubic and use_delaunay must be booleans")
+    if not (prefer_planar or use_delaunay or allow_cubic):
+        raise ValueError("At least one hole triangulation search must be enabled")
     if threshold_distance is not None:
         if isinstance(threshold_distance, (bool, np.bool_)) or not isinstance(threshold_distance, Real):
             raise TypeError("threshold_distance must be a real number or None")
@@ -69,7 +73,7 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
         raise ValueError("Boundary index out of range")
     result = fill(vertices, faces, np.asarray(loop, dtype=np.int32, order="C"),
                   bool(refine), float(density), bool(prefer_planar), bool(allow_cubic),
-                  -1.0 if threshold_distance is None else threshold_distance)
+                  -1.0 if threshold_distance is None else threshold_distance, bool(use_delaunay))
     return HoleFillResult(*result)
 
 

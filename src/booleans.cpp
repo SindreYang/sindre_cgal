@@ -2,6 +2,8 @@
 #include "checked_mesh_query.h"
 
 #include <array>
+#include <optional>
+#include <CGAL/Polygon_mesh_processing/orientation.h>
 #include <map>
 #include <stdexcept>
 
@@ -945,9 +947,80 @@ auto corefine_meshes(const compas::RowMatrixXd& va, const compas::RowMatrixXi& f
     return std::make_tuple(export_checked(a, closed_a, fa.rows()),
                            export_checked(b, closed_b, fb.rows()));
 }
+
+// 一次精确共细化，按调用方请求独立记录各布尔结果。
+nb::list boolean_multi(const compas::RowMatrixXd& va, const compas::RowMatrixXi& fa,
+                       const compas::RowMatrixXd& vb, const compas::RowMatrixXi& fb,
+                       unsigned int mask)
+{
+    if (mask == 0 || mask > 15)
+        throw std::invalid_argument("Invalid Boolean operation mask");
+    using Mesh = exact_chain::EMesh;
+    using VF = std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>;
+    std::array<std::optional<VF>, 4> geometries;
+    {
+        nb::gil_scoped_release release;
+        const auto checked_volume = [](const auto& mesh) {
+            return CGAL::is_closed(mesh) && valid_corefine_surface(mesh) &&
+                   PMP::does_bound_a_volume(mesh) && PMP::is_outward_oriented(mesh);
+        };
+        const auto input = [&checked_volume](const auto& v, const auto& f) {
+            if (f.rows() == 0)
+                throw std::invalid_argument("Multi-output Boolean requires nonempty inputs");
+            const auto topology = mesh_query::make_query_mesh(v, f);
+            if (!CGAL::is_closed(topology) || !valid_corefine_surface(topology))
+                throw std::invalid_argument("Boolean inputs must be closed manifold meshes without self-intersections");
+            auto mesh = exact_chain::slice_to_mesh(v, f, 0, static_cast<int>(v.rows()),
+                                                   0, static_cast<int>(f.rows()));
+            if (mesh.number_of_faces() != topology.number_of_faces() || !checked_volume(mesh))
+                throw std::invalid_argument("Boolean inputs must bound consistently oriented finite volumes");
+            return mesh;
+        };
+        auto a = input(va, fa);
+        auto b = input(vb, fb);
+        std::array<Mesh, 4> meshes;
+        std::array<std::optional<Mesh*>, 4> requests;
+        for (std::size_t i = 0; i < meshes.size(); ++i)
+            if (mask & (1u << i))
+                requests[i] = &meshes[i];
+        const auto ok = PMP::corefine_and_compute_boolean_operations(
+            a, b, requests, PMP::parameters::throw_on_self_intersection(true));
+        for (std::size_t i = 0; i < meshes.size(); ++i) {
+            if (!requests[i] || !ok[i])
+                continue;
+            auto& mesh = meshes[i];
+            if (mesh.number_of_faces() == 0) {
+                geometries[i].emplace(compas::RowMatrixXd(0, 3), compas::RowMatrixXi(0, 3));
+                continue;
+            }
+            const auto limit = static_cast<std::size_t>((std::numeric_limits<int>::max)());
+            if (mesh.number_of_vertices() > limit || mesh.number_of_faces() > limit)
+                throw std::overflow_error("Boolean output exceeds int32 capacity");
+            mesh.collect_garbage();
+            auto result = exact_chain::mesh_to_VF(mesh);
+            try {
+                const auto rounded = mesh_query::make_query_mesh(std::get<0>(result), std::get<1>(result));
+                if (!checked_volume(rounded))
+                    throw std::runtime_error("Boolean output loses validity after float64 conversion");
+            } catch (const std::invalid_argument&) {
+                throw std::runtime_error("Boolean output loses validity after float64 conversion");
+            }
+            geometries[i].emplace(std::move(result));
+        }
+    }
+    nb::list result;
+    for (auto& geometry : geometries) {
+        if (geometry)
+            result.append(nb::cast(std::move(*geometry)));
+        else
+            result.append(nb::none());
+    }
+    return result;
+}
 } // namespace
 
 NB_MODULE(_booleans, m) {
+    m.def("boolean_multi", &boolean_multi, "VA"_a, "FA"_a, "VB"_a, "FB"_a, "mask"_a);
     m.def("corefine_meshes", &corefine_meshes, "VA"_a, "FA"_a, "VB"_a, "FB"_a,
           nb::call_guard<nb::gil_scoped_release>());
 

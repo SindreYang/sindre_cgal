@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `fill_mesh_hole` 新增可选的 `use_delaunay` 开关以禁用 3D Delaunay 补洞搜索；默认行为不变。
+
+- 新增 `boolean_mesh_mesh_multi`，共享一次精确共细化并区分未请求、失败及成功空结果。
+
 - 新增 `repair_almost_degenerate_faces`：可选择初始面，返回 CGAL 的修复完成状态。
 
 - 新增 `corefine_meshes`，对两份三角网格沿交线共同细化并返回两份表面，不改变布尔运算。

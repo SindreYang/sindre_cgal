@@ -338,3 +338,57 @@ def test_corefine_disjoint_and_invalid_arrays():
         corefine_meshes((v, np.array([[0, 1, 3]])), (v, f))
     with pytest.raises(ValueError, match="nonempty"):
         corefine_meshes((v, np.empty((0, 3), dtype=np.int32)), (v, f))
+
+
+def _mesh_volume(mesh):
+    vertices, faces = mesh
+    t = vertices[faces]
+    return np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() / 6
+
+
+def test_boolean_multi_coplanar_containment():
+    """同一调用含空结果及未请求位置，且不改输入数组。"""
+    from sindre_cgal.booleans import boolean_mesh_mesh_multi
+
+    v, f = Box.from_width_height_depth(4, 4, 4).to_vertices_and_faces(triangulated=True)
+    v, f = np.asarray(v), np.asarray(f, dtype=np.int32)
+    a, b = (v + [2, 2, 2], f.copy()), (v / 2 + [2, 2, 3], f.copy())
+    before = [(x.copy(), y.copy()) for x, y in (a, b)]
+    result = boolean_mesh_mesh_multi(a, b, operations=("intersection", "union", "reverse_difference"))
+    assert list(result) == ["intersection", "union", "reverse_difference"]
+    assert _mesh_volume(result["union"]) == pytest.approx(64)
+    assert _mesh_volume(result["intersection"]) == pytest.approx(8)
+    assert all(x.shape == (0, 3) for x in result["reverse_difference"])
+    assert _mesh_volume(boolean_mesh_mesh_multi(a, b, operations=["difference"])["difference"]) == pytest.approx(56)
+    for (v1, f1), (v2, f2) in zip((a, b), before):
+        np.testing.assert_array_equal(v1, v2)
+        np.testing.assert_array_equal(f1, f2)
+
+
+def test_boolean_multi_native_failure_is_distinct():
+    """沿一条边相接时，非流形并集不等于合法空交集。"""
+    from sindre_cgal.booleans import boolean_mesh_mesh_multi
+
+    v, f = Box.from_width_height_depth(2, 2, 2).to_vertices_and_faces(triangulated=True)
+    v, f = np.asarray(v), np.asarray(f, dtype=np.int32)
+    r = boolean_mesh_mesh_multi((v, f), (v + [2, 2, 0], f), operations=("union", "intersection"))
+    assert r["union"] is None
+    assert all(x.shape == (0, 3) for x in r["intersection"])
+    assert "difference" not in r
+
+
+@pytest.mark.parametrize("operations", ["union", (), ("xor",), ("union", "union"), ([],)])
+def test_boolean_multi_invalid_requests(operations, box_sphere_meshes):
+    from sindre_cgal.booleans import boolean_mesh_mesh_multi
+
+    with pytest.raises(ValueError):
+        boolean_mesh_mesh_multi(*box_sphere_meshes, operations=operations)
+
+
+def test_boolean_multi_requires_closed_oriented_inputs(box_sphere_meshes):
+    from sindre_cgal.booleans import boolean_mesh_mesh_multi
+
+    (v, f), b = box_sphere_meshes
+    for bad_f in (f[:-1], np.asarray(f)[:, ::-1], np.empty((0, 3), dtype=np.int32)):
+        with pytest.raises(ValueError):
+            boolean_mesh_mesh_multi((v, bad_f), b, operations=["union"])
