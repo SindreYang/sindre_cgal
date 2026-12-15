@@ -35,7 +35,7 @@ class TriangleAABBTree:
         """返回逐线段的相交面号列表，包含接触，不返回交点或内部判定。"""
         return self._tree.intersected_faces(_query_points(start), _query_points(end))
 
-    def get_first_ray_intersections(self, origins, through):
+    def get_first_ray_intersections(self, origins, through, *, skip_face_indices=None):
         """按输入顺序返回正向无限射线的最近交点。
 
         origins 与 through 均为有限 (N, 3) 数组。through 是射线经过
@@ -44,8 +44,24 @@ class TriangleAABBTree:
         未命中返回 None；命中返回 (原面号, 坐标)。孤立交点的坐标为
         (1, 3)，共面重合线段为 (2, 3)，端点按离起点由近到远排列。
         起点接触算命中；并列最近面不保证选择哪一面。
+
+        skip_face_indices 为整批查询共享的零基原始面号；None 或空序列
+        不排除任何面。重复面号等价于仅出现一次，越界面号会报错。
         """
-        return self._tree.first_ray_intersections(_query_points(origins), _query_points(through))
+        skipped = []
+        if skip_face_indices is not None:
+            if isinstance(skip_face_indices, (str, bytes)):
+                raise TypeError("skip_face_indices must be an iterable of integer face indices")
+            if isinstance(skip_face_indices, np.ndarray) and skip_face_indices.ndim != 1:
+                raise ValueError("skip_face_indices must be one-dimensional")
+            for value in skip_face_indices:
+                if isinstance(value, (bool, np.bool_)):
+                    raise TypeError("skip_face_indices must contain integer face indices, not bool")
+                idx = operator.index(value)
+                if not 0 <= idx <= np.iinfo(np.int32).max:
+                    raise ValueError("skip_face_indices contains an out-of-range face index")
+                skipped.append(idx)
+        return self._tree.first_ray_intersections(_query_points(origins), _query_points(through), skipped)
 
 
 class PointKDTree:

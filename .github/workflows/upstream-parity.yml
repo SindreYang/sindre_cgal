@@ -5,6 +5,9 @@ on:
     branches: [feat/cgal-official-parity]
   pull_request:
     paths:
+      - 'src/aabb.cpp'
+      - 'src/sindre_cgal/spatial.py'
+      - 'tests/test_spatial.py'
       - 'src/booleans.*'
       - 'src/repair*'
       - 'src/mesh_plane_clip.cpp'

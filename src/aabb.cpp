@@ -10,6 +10,7 @@
 #include <cmath>
 #include <iterator>
 #include <optional>
+#include <unordered_set>
 #include <variant>
 
 namespace {
@@ -84,20 +85,32 @@ public:
     // 最近交点也可能为共面重合线段，保留几何及输入面索引。
     using RayHit = std::optional<std::tuple<int, compas::RowMatrixXd>>;
 
-    std::vector<RayHit> first_ray_intersections(PointsMatrix origins, PointsMatrix through) const
+    std::vector<RayHit> first_ray_intersections(
+        PointsMatrix origins, PointsMatrix through, const std::vector<int>& skip_face_indices) const
     {
         check_points(origins);
         check_points(through);
         if (origins.rows() != through.rows())
             throw std::invalid_argument("ray arrays must have matching lengths");
 
+        // 原始面号与 triangles 一一对应；只建立显式排除集合。
+        std::unordered_set<int> skipped;
+        for (int id : skip_face_indices) {
+            if (id < 0 || static_cast<std::size_t>(id) >= triangles.size())
+                throw std::invalid_argument("skip_face_indices contains an out-of-range face index");
+            skipped.insert(id);
+        }
+        const auto skip = [&](const Index& primitive) {
+            return skipped.contains(static_cast<int>(primitive - triangles.cbegin()));
+        };
         std::vector<RayHit> result(static_cast<std::size_t>(origins.rows()));
         for (Eigen::Index i = 0; i < origins.rows(); ++i) {
             const Point a = to_point(origins, i);
             const Point b = to_point(through, i);
             if (a == b || !(through.row(i) - origins.row(i)).allFinite())
                 throw std::invalid_argument("ray points must define a nonzero finite direction");
-            const auto hit = tree.first_intersection(Kernel::Ray_3(a, b));
+            const Kernel::Ray_3 ray(a, b);
+            const auto hit = skipped.empty() ? tree.first_intersection(ray) : tree.first_intersection(ray, skip);
             if (!hit)
                 continue;
 
@@ -157,5 +170,6 @@ NB_MODULE(_aabb, m) {
         .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
         .def("closest", &TriangleAABBTree::closest, "points"_a)
         .def("intersected_faces", &TriangleAABBTree::intersected_faces, "start"_a, "end"_a)
-        .def("first_ray_intersections", &TriangleAABBTree::first_ray_intersections, "origins"_a, "through"_a);
+        .def("first_ray_intersections", &TriangleAABBTree::first_ray_intersections,
+             "origins"_a, "through"_a, "skip_face_indices"_a = std::vector<int>{});
 }

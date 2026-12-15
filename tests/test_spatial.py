@@ -74,3 +74,42 @@ def test_first_ray_hit_checks_matching_finite_nondegenerate_queries():
     with pytest.raises(ValueError, match="finite"):
         tree.get_first_ray_intersections([[0, 0, 0]], [[np.inf, 0, 0]])
     assert tree.get_first_ray_intersections(np.empty((0, 3)), np.empty((0, 3))) == []
+
+
+def test_first_ray_hit_skips_by_original_face_rows_for_the_entire_batch():
+    vertices = [[0, 0, 2], [1, 0, 2], [0, 1, 2], [0, 0, 0], [1, 0, 0], [0, 1, 0]]
+    tree = TriangleAABBTree(vertices, [[0, 1, 2], [3, 4, 5]])
+    origins = [[0.25, 0.25, -1], [0.25, 0.25, 3], [2, 2, -1]]
+    through = [[0.25, 0.25, 0], [0.25, 0.25, 2], [2, 2, 0]]
+    assert [h[0] if h is not None else None for h in tree.get_first_ray_intersections(origins, through)] == [1, 0, None]
+    assert [h[0] if h is not None else None for h in tree.get_first_ray_intersections(origins, through, skip_face_indices=[])] == [1, 0, None]
+
+    hits = tree.get_first_ray_intersections(origins, through, skip_face_indices=np.array([1, 1]))
+    assert hits[2] is None
+    for face, xyz in hits[:2]:
+        assert face == 0
+        np.testing.assert_array_equal(xyz, [[0.25, 0.25, 2]])
+
+    assert tree.get_first_ray_intersections(origins, through, skip_face_indices=[0, 1]) == [None, None, None]
+    assert [h[0] if h is not None else None for h in tree.get_first_ray_intersections(origins, through)] == [1, 0, None]
+
+
+@pytest.mark.parametrize(
+    ("indices", "error"),
+    [
+        ([-1], ValueError),
+        ([1], ValueError),
+        ([2**63], ValueError),
+        ([0.0], TypeError),
+        ([True], TypeError),
+        ([np.bool_(False)], TypeError),
+        ("", TypeError),
+        (np.empty((0, 1), dtype=int), ValueError),
+        (np.array(0), ValueError),
+    ],
+)
+def test_first_ray_hit_rejects_invalid_skip_rows_even_on_empty_batch(indices, error):
+    tree = TriangleAABBTree([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 1, 2]])
+    empty = np.empty((0, 3))
+    with pytest.raises(error):
+        tree.get_first_ray_intersections(empty, empty, skip_face_indices=indices)
