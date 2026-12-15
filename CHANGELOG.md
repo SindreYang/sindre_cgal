@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- AABB 有限线段查询可返回原始面号及交点或重合段；默认仍只返回面号。
+
 - 有序边界补面支持以环外邻面第三点引导原生 3D 三角剖分。
 
 - AABB 射线查询支持快速返回任意命中的原始面号，也可获取相交几何；不保证最近命中。

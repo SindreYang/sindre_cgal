@@ -31,9 +31,17 @@ class TriangleAABBTree:
         """返回最近点 (N,3)、面号 (N,) 和平方距离 (N,)；等距时不保证选中哪一面。"""
         return self._tree.closest(_query_points(points))
 
-    def get_segment_intersections(self, start, end):
-        """返回逐线段的相交面号列表，包含接触，不返回交点或内部判定。"""
-        return self._tree.intersected_faces(_query_points(start), _query_points(end))
+    def get_segment_intersections(self, start, end, *, return_geometry=False):
+        """返回每条有限线段命中的原始面，按面号升序排列。
+
+        默认仅返回面号；return_geometry=True 时每项为 (面号, 坐标)。
+        坐标形状为 (1, 3) 的交点或 (2, 3) 的重合线段，重合端点按离
+        start 由近到远排列。包含端点接触，不合并不同面的命中，不推断实体内外。
+        """
+        if not isinstance(return_geometry, (bool, np.bool_)):
+            raise TypeError("return_geometry must be bool")
+        query = self._tree.segment_intersection_geometry if return_geometry else self._tree.intersected_faces
+        return query(_query_points(start), _query_points(end))
 
     def get_first_ray_intersections(self, origins, through, *, skip_face_indices=None):
         """按输入顺序返回正向无限射线的最近交点。

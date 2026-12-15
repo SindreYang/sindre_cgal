@@ -132,3 +132,27 @@ def test_any_ray_intersections_uses_original_face_ids(return_geometry):
     assert tree.get_any_ray_intersections(np.empty((0, 3)), np.empty((0, 3)), return_geometry=return_geometry) == []
     with pytest.raises(ValueError, match="nonzero"):
         tree.get_any_ray_intersections([[0, 0, 0]], [[0, 0, 0]], return_geometry=return_geometry)
+
+
+def test_segment_intersection_geometry_preserves_face_order_and_finite_endpoints():
+    vertices = [[0, 0, 1], [2, 0, 1], [0, 2, 1], [0, 0, 0], [2, 0, 0], [0, 2, 0]]
+    tree = TriangleAABBTree(vertices, [[0, 1, 2], [3, 4, 5]])
+    start = [[0.25, 0.25, -1], [2, 0.5, 0], [0.25, 0.25, -2]]
+    end = [[0.25, 0.25, 1], [-1, 0.5, 0], [0.25, 0.25, -1]]
+    hits = tree.get_segment_intersections(start, end, return_geometry=True)
+    assert [[idx for idx, _ in row] for row in hits] == tree.get_segment_intersections(start, end)
+    assert [idx for idx, _ in hits[0]] == [0, 1]
+    np.testing.assert_array_equal(hits[0][0][1], [[0.25, 0.25, 1]])
+    np.testing.assert_array_equal(hits[0][1][1], [[0.25, 0.25, 0]])
+    assert hits[1][0][0] == 1
+    np.testing.assert_array_equal(hits[1][0][1], [[1.5, 0.5, 0], [0, 0.5, 0]])
+    assert hits[2] == []
+    assert tree.get_segment_intersections(np.empty((0, 3)), np.empty((0, 3)), return_geometry=True) == []
+
+
+def test_segment_intersection_geometry_rejects_invalid_options():
+    tree = TriangleAABBTree([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 1, 2]])
+    with pytest.raises(TypeError, match="return_geometry"):
+        tree.get_segment_intersections([], [], return_geometry=1)
+    with pytest.raises(ValueError, match="must differ"):
+        tree.get_segment_intersections([[0, 0, 0]], [[0, 0, 0]], return_geometry=True)
