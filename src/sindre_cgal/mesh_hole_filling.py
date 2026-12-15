@@ -1,7 +1,7 @@
 """CGAL 定向三角网格边界查询和单孔补片。"""
 
 import math
-from numbers import Real
+from numbers import Integral, Real
 from typing import NamedTuple
 
 import numpy as np
@@ -17,6 +17,13 @@ class HoleFillResult(NamedTuple):
     faces: NDArray[np.int32]
     patch_face_indices: NDArray[np.int32]
     patch_vertex_indices: NDArray[np.int32]
+
+
+class FairedHoleFillResult(NamedTuple):
+    """选定孔的补片和独立平滑状态：True、False 或无新增顶点时 None。"""
+
+    patch: HoleFillResult
+    fairing_succeeded: bool | None
 
 
 def get_mesh_boundary_loops(mesh):
@@ -50,6 +57,32 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
     形成连通拓扑圆盘，且不触碰其它边界或造成自相交；失败将报错，不返回
     部分结果。不会平滑、翻转原始面或把整个网格隐式封闭。
     """
+    result, _ = _fill_mesh_hole(mesh, boundary, refine, density, prefer_planar,
+                                allow_cubic, threshold_distance, use_delaunay, -1)
+    return result
+
+
+def fill_and_fair_mesh_hole(mesh, boundary, *, density=math.sqrt(2.0),
+                            prefer_planar=True, allow_cubic=False, threshold_distance=None,
+                            use_delaunay=True, fairing_continuity=1):
+    """补指定孔并细化，仅平滑细化新增的内部顶点，原始网格和缝边不变。
+
+    fairing_continuity 为 0、1 或 2，默认 1。未新增顶点时状态为 None；
+    求解失败时保留已细化补片并返回 False。补洞失败或结果未通过几何验证仍报错。
+    其它参数与 fill_mesh_hole 一致。
+    """
+    if isinstance(fairing_continuity, (bool, np.bool_)) or not isinstance(fairing_continuity, Integral):
+        raise TypeError("fairing_continuity must be an integer")
+    if fairing_continuity not in (0, 1, 2):
+        raise ValueError("fairing_continuity must be 0, 1 or 2")
+    result, status = _fill_mesh_hole(mesh, boundary, True, density, prefer_planar,
+                                    allow_cubic, threshold_distance, use_delaunay,
+                                    int(fairing_continuity))
+    return FairedHoleFillResult(result, None if status < 0 else bool(status))
+
+
+def _fill_mesh_hole(mesh, boundary, refine, density, prefer_planar, allow_cubic,
+                    threshold_distance, use_delaunay, fairing_continuity):
     from ._mesh_hole_filling import fill
 
     for value in (refine, prefer_planar, allow_cubic, use_delaunay):
@@ -73,8 +106,9 @@ def fill_mesh_hole(mesh, boundary, *, refine=False, density=math.sqrt(2.0),
         raise ValueError("Boundary index out of range")
     result = fill(vertices, faces, np.asarray(loop, dtype=np.int32, order="C"),
                   bool(refine), float(density), bool(prefer_planar), bool(allow_cubic),
-                  -1.0 if threshold_distance is None else threshold_distance, bool(use_delaunay))
-    return HoleFillResult(*result)
+                  -1.0 if threshold_distance is None else threshold_distance, bool(use_delaunay),
+                  fairing_continuity)
+    return HoleFillResult(*result[:4]), result[4]
 
 
 def triangulate_hole_polyline(points, *, prefer_planar=True, allow_cubic=False):

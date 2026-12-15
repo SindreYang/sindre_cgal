@@ -54,8 +54,10 @@ bool same_cycle(const Tri& triangle,FRef input,int i)
 
 auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
           bool refine,double density,bool prefer_planar,bool allow_cubic,double threshold_distance,
-          bool use_delaunay)
+          bool use_delaunay,int fairing_continuity)
 {
+    if (fairing_continuity < -1 || fairing_continuity > 2 || (fairing_continuity >= 0 && !refine))
+        throw std::invalid_argument("Fairing continuity must be 0, 1 or 2 and requires refinement");
     if (!std::isfinite(density) || density<1. || density>4.)
         throw std::invalid_argument("Refinement density must be in [1,4]");
     if (!std::isfinite(threshold_distance) || (threshold_distance<0. && threshold_distance!=-1.))
@@ -119,6 +121,21 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
                     CGAL::parameters::density_control_factor(density));
     }
 
+    // -1: not attempted (disabled or no new vertices), 0: solver failed, 1: solver succeeded.
+    int fairing_status=-1;
+    if (fairing_continuity>=0 && !vertices_added.empty()) {
+        std::vector<Mesh::Point> pre_fair;
+        pre_fair.reserve(vertices_added.size());
+        for (auto v:vertices_added)
+            pre_fair.push_back(mesh.point(v));
+        const bool success=PMP::fair(mesh,vertices_added,
+            CGAL::parameters::fairing_continuity(static_cast<unsigned int>(fairing_continuity)));
+        fairing_status=success ? 1 : 0;
+        if (!success)
+            for (std::size_t i=0;i<vertices_added.size();++i)
+                mesh.point(vertices_added[i])=pre_fair[i];
+    }
+
     const auto max_int=static_cast<std::size_t>((std::numeric_limits<int>::max)());
     if (mesh.number_of_vertices()>max_int || mesh.number_of_faces()>max_int)
         throw std::overflow_error("Hole fill output exceeds int32 array index limits");
@@ -168,7 +185,7 @@ auto fill(VRef vertices,FRef faces,Eigen::Ref<const Eigen::VectorXi> boundary,
     Eigen::VectorXi patch_f(out_f.rows()-original_f),patch_v(out_v.rows()-original_v);
     for (Eigen::Index i=0;i<patch_f.size();++i) patch_f(i)=original_f+static_cast<int>(i);
     for (Eigen::Index i=0;i<patch_v.size();++i) patch_v(i)=original_v+static_cast<int>(i);
-    return std::make_tuple(std::move(out_v),std::move(out_f),std::move(patch_f),std::move(patch_v));
+    return std::make_tuple(std::move(out_v),std::move(out_f),std::move(patch_f),std::move(patch_v),fairing_status);
 }
 Faces triangulate_polyline(VRef vertices,bool prefer_planar,bool allow_cubic)
 {
