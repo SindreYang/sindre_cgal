@@ -203,3 +203,41 @@ def test_bad_topology():
     with pytest.raises(ValueError, match="vertex neighborhood"):
         remesh_tetrahedra(np.vstack((SIMPLEX, -SIMPLEX[1:])),
                          [[0, 1, 2, 3], [0, 4, 5, 6]], 0.6)
+
+
+@pytest.mark.parametrize("remesh_boundaries,on_surface,offset", [
+    (False, False, 0.0), (True, False, 0.0), (True, True, 0.0),
+    (True, True, 32.0),
+])
+def test_explicit_fixed_vertex_survives_nontrivial_remesh(remesh_boundaries, on_surface, offset):
+    if on_surface:
+        point = [0.03, 0.02, 0.0]
+        cells = np.array([[0, 1, 4, 3], [1, 2, 4, 3], [2, 0, 4, 3]])
+    else:
+        point = [0.03, 0.02, 0.04]
+        cells = np.array([(*face, 4) for face in combinations(range(4), 3)])
+    points = np.vstack([SIMPLEX, point]) + offset
+    # 未限制时此顶点确实消失或被移动，避免使用本来就受保护的尖角。
+    plain, _, _ = remesh_tetrahedra(points, cells, 0.40, iterations=2,
+                                    remesh_boundaries=remesh_boundaries)
+    assert not np.any(np.all(plain == points[4], axis=1))
+    v, f, m = remesh_tetrahedra(points, cells, 0.40, iterations=2,
+                                remesh_boundaries=remesh_boundaries,
+                                fixed_vertex_indices=[np.int64(4), 4])
+    assert np.count_nonzero(np.all(v == points[4], axis=1)) == 1
+    assert len(f) > len(cells) and np.all(m == 1)
+    assert (signed_volume(v, f) > 0).all()
+    if not remesh_boundaries:
+        assert surfaces(v, f, m) == surfaces(points, cells, np.ones(len(cells), dtype=int))
+
+
+def test_empty_fixed_vertex_indices_keep_default():
+    old = remesh_tetrahedra(SIMPLEX, SINGLE, 0.7)
+    new = remesh_tetrahedra(SIMPLEX, SINGLE, 0.7, fixed_vertex_indices=[])
+    assert all(np.array_equal(a, b) for a, b in zip(old, new))
+
+
+@pytest.mark.parametrize("indices", [[-1], [4], [2**64], [1.0], [True], [1, np.bool_(True)], [[0]], 0])
+def test_bad_fixed_vertex_indices(indices):
+    with pytest.raises(ValueError, match="fixed vertex|Fixed tetrahedral vertex"):
+        remesh_tetrahedra(SIMPLEX, SINGLE, 0.7, fixed_vertex_indices=indices)

@@ -214,7 +214,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 体网格四面体重划（已实现待双平台验收）
 
-- [Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)：`tetrahedral_remeshing.remesh_tetrahedra` 对已存在的符合网格做等向重划，输入输出均为坐标、四面体、材料标签数组；默认冻结并逐面复核外边界和材料分界，允许显式开启边界重划。不替代从域构造网格，不充当任意输入的全局交叠检测器。暂不公开局部尺寸场、单元掩码或显式特征约束映射。
+- [Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)：`tetrahedral_remeshing.remesh_tetrahedra` 对已存在的符合网格做等向重划，输入输出均为坐标、四面体、材料标签数组；默认冻结并逐面复核外边界和材料分界，允许显式开启边界重划。不替代从域构造网格，不充当任意输入的全局交叠检测器。`fixed_vertex_indices` 使用 [CGAL 6.2.1 原生顶点约束](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L138-L143) 固定选定输入点的坐标，输出仍重新编号；边界开启及关闭、内部非尖点和非法索引均有回归。暂不公开局部尺寸场、单元掩码或显式棱线／面约束映射。
 - Linux x64 CPython 3.12.16：27 项专项通过。CGAL 官方 sphere.mesh 在冻结分界模式下由 3,586 增至 5,648 个四面体，外边界与体积保持；启用边界重划后边界为数值近似。所用实现为 GPL-3.0-or-later 或商业许可。
 
 ## 二维加性加权站点图（已实现待双平台验收）
