@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 新增 `repair_almost_degenerate_faces`：可选择初始面，返回 CGAL 的修复完成状态。
+
 - 新增一元多项式精确结式查询 `get_polynomial_resultant`，保留有理精度。
 
 - `get_mesh_skeleton_graph` 新增仅关键字参数 `max_iterations` 和 `area_variation_factor`，用于控制 CGAL 曲线骨架收敛；默认行为不变。
