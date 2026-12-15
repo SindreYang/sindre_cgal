@@ -305,7 +305,7 @@
 |---|---|---|---|
 | UV-FIXED | UV-FIX-01 / UV-FIX-02 / UV-FIX-03 / UV-FIX-04 / UV-FIX-05 | MVC、Tutte、authalic、conformal 和共享默认弧长圆边界 | 已直接调用原生 |
 | UV-BORDERS | UV-FIX-06 / UV-FIX-07 / UV-FIX-08 / UV-FIX-09 / UV-FIX-10 | 均匀圆、弧长方、均匀方、指定四个有序边界角点、迭代 authalic | 未公开 |
-| UV-BORDERS | UV-FIX-10-ITERATIONS | [Iterative Authalic 的独立迭代上限](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/Iterative_authalic_parameterizer_3.h#L1075-L1124)，默认 15；与 ARAP 的迭代控制不是同一算法参数 | 未公开；只新增模式，不重复计算法 |
+| UV-BORDERS | UV-FIX-10-ITERATIONS | [Iterative Authalic 的独立迭代上限](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_parameterization/include/CGAL/Surface_mesh_parameterization/Iterative_authalic_parameterizer_3.h#L1075-L1124)，默认 15；与 ARAP 的迭代控制不是同一算法参数 | 未公开；原生 Iterative Authalic 是独立算法，当前 `authalic` 绑定的是 Discrete Authalic，不能通过给现有接口增加迭代参数替代。固定源码的迭代实现对零次迭代存在越界读取，且每轮向 `std::cout` 无条件输出换行，无原生静音开关；暂不新增进程内绑定。仅源码证据，未作运行验收 |
 | UV-FREE | UV-FREE-01 / UV-FREE-02 / UV-FREE-03 | LSCM 自动双点定标、ARAP 原生默认和显式指定双点 | 前两项公开；用户指定双点未公开 |
 | UV-ARAP | UV-FREE-04 / UV-FREE-05 / UV-FREE-06 | λ、迭代上限、容差。固定版 Eigen 3.4 独立 C++ 非平面扇形，λ=0、1、1000 均成功，第三与第一径向 UV 边平方比约 2.344/2.312/2.320，差异不是刚体或单一统一缩放 | 原默认 λ1000/50次/1e-6 保留；[Draft #29](https://github.com/SindreYang/sindre_cgal/pull/29) `be4a41e` 单独增加 λ；精确隔离 Linux CPython 3.12 构建加载 `_surface_uv`，24 项通过（13 新＋11 旧），[生产轮包](https://github.com/SindreYang/sindre_cgal/actions/runs/49194540299) Linux/Windows x64 CPython 3.12 安装后各 2,049 项通过（含 13 项新增），另两项未公开 |
 | UV-SEAMS | UV-SEAM-01 / UV-SEAM-02 | 现有 cut_mesh_seams 实体化并提供行号映射，可接普通圆盘参数化；不等价于原生虚拟 Seam_mesh 同次返回逐角 UV | 组合已存在：安装轮包四面体切缝 4→5 行、环面 30→42 行后接 MVC，输出正定向 UV，映射保留原面行；直接虚拟接缝未公开 |
