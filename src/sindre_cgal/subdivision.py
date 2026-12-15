@@ -74,7 +74,7 @@ def mesh_subdivide_catmull_clark(
     return _subdivision.subd_catmullclark(V, native_faces, k, bool(preserve_geometry))
 
 
-def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
+def mesh_subdivide_loop(mesh: VerticesFaces, k=1, *, preserve_geometry: bool = False) -> VerticesFacesNumpy:
     """Subdivide a mesh with the Loop scheme.
 
     Parameters
@@ -83,6 +83,9 @@ def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
         The mesh to remesh.
     k
         The number of subdivision steps.
+    preserve_geometry
+        Use the native linear mask to keep original vertices and split each
+        triangle into four with edge midpoints, without Loop smoothing.
 
     Returns
     -------
@@ -91,8 +94,19 @@ def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
     """
     V, F = mesh
     V = np.asarray(V, dtype=np.float64, order="C")
+    if not isinstance(preserve_geometry, (bool, np.bool_)):
+        raise TypeError("preserve_geometry must be a boolean")
+    if preserve_geometry:
+        k = operator.index(k)
+        if k < 0 or k > np.iinfo(np.uint32).max:
+            raise ValueError("k must be a non-negative 32-bit iteration count")
+        F = np.asarray(F)
+        if F.ndim != 2 or F.shape[1] != 3 or F.dtype.kind not in "iu":
+            raise ValueError("Expected Mx3 integer triangular faces")
+        if F.size and (F.min() < 0 or F.max() >= len(V) or F.max() > np.iinfo(np.int32).max):
+            raise ValueError("Face index out of range")
     F = np.asarray(F, dtype=np.int32, order="C")
-    return _subdivision.subd_loop(V, F, k)
+    return _subdivision.subd_loop(V, F, k, bool(preserve_geometry))
 
 
 def mesh_subdivide_sqrt3(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
