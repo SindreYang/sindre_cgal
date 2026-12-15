@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- AABB 最近射线查询支持按原始面号显式排除三角面；不指定时保持原先行为。
+
 - 新增 `stitch_mesh_border_pairs`，只按严格反向重合端点缝合显式指定的互不相邻边对。
 
 - `remesh_tetrahedra` 支持按输入顶点索引固定指定点，默认行为不变。
