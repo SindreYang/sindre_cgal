@@ -6,6 +6,7 @@
 #include <CGAL/Polygon_mesh_processing/connected_components.h>
 #include <CGAL/Polygon_mesh_processing/manifoldness.h>
 #include <CGAL/boost/graph/helpers.h>
+#include <cmath>
 #include <iterator>
 #include <limits>
 #include <vector>
@@ -13,8 +14,16 @@
 namespace PMP = CGAL::Polygon_mesh_processing;
 using Skeletonization = CGAL::Mean_curvature_flow_skeletonization<compas::Mesh>;
 
-SkeletonGraph pmp_mesh_skeleton_graph(mesh_query::VRef vertices, mesh_query::FRef faces)
+SkeletonGraph pmp_mesh_skeleton_graph(mesh_query::VRef vertices, mesh_query::FRef faces,
+                                      int max_iterations, double area_variation_factor)
 {
+    if (max_iterations < 1 || max_iterations > 10000) {
+        throw std::invalid_argument("max_iterations must be between 1 and 10000");
+    }
+    if (!std::isfinite(area_variation_factor) || area_variation_factor < 0.0 ||
+        area_variation_factor > 1.0) {
+        throw std::invalid_argument("area_variation_factor must be finite and between 0 and 1");
+    }
     auto mesh = mesh_query::make_query_mesh(vertices, faces);
     if (mesh.number_of_faces() == 0 || !CGAL::is_closed(mesh)) {
         throw std::invalid_argument("Skeletonization requires a nonempty closed mesh");
@@ -39,6 +48,8 @@ SkeletonGraph pmp_mesh_skeleton_graph(mesh_query::VRef vertices, mesh_query::FRe
 
     Skeletonization::Skeleton skeleton;
     Skeletonization mcs(mesh);
+    mcs.set_max_iterations(static_cast<std::size_t>(max_iterations));
+    mcs.set_area_variation_factor(area_variation_factor);
     mcs(skeleton);
 
     const auto node_count = boost::num_vertices(skeleton);
@@ -82,5 +93,6 @@ SkeletonGraph pmp_mesh_skeleton_graph(mesh_query::VRef vertices, mesh_query::FRe
 NB_MODULE(_skeletonization, m)
 {
     using namespace nanobind::literals;
-    m.def("get_mesh_skeleton_graph", &pmp_mesh_skeleton_graph, "vertices"_a, "faces"_a);
+    m.def("get_mesh_skeleton_graph", &pmp_mesh_skeleton_graph, "vertices"_a, "faces"_a,
+          nanobind::kw_only(), "max_iterations"_a = 500, "area_variation_factor"_a = 0.0001);
 }
