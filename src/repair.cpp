@@ -1,5 +1,7 @@
 // CGAL 三角面集合自相交检测及精确切分。
 #include "repair_soup.h"
+#include "checked_mesh_query.h"
+#include <CGAL/Polygon_mesh_processing/stitch_borders.h>
 #include <CGAL/Polygon_mesh_processing/self_intersections.h>
 #include <CGAL/Polygon_mesh_processing/autorefinement.h>
 #include <CGAL/Polygon_mesh_processing/manifoldness.h>
@@ -146,6 +148,55 @@ std::tuple<compas::RowMatrixXd,compas::RowMatrixXi,bool> repair_almost(
     return {std::move(out_v),std::move(out_f),complete};
 }
 
+std::tuple<compas::RowMatrixXd,compas::RowMatrixXi,std::size_t>
+stitch_border_pairs(VRef v, FRef f, FRef pairs)
+{
+    using Mesh = compas::Mesh;
+    if (pairs.cols()!=4 || pairs.rows()>v.rows()/4)
+        throw std::invalid_argument("Expected vertex-disjoint directed border edge pairs");
+    auto mesh=mesh_query::make_query_mesh(v,f);
+    std::vector<Mesh::Halfedge_index> non_manifold;
+    PMP::non_manifold_vertices(mesh,std::back_inserter(non_manifold));
+    if (!non_manifold.empty())
+        throw std::invalid_argument("Mesh has a nonmanifold vertex");
+    if (pairs.rows()==0)
+        return {compas::RowMatrixXd(v),compas::RowMatrixXi(f),0};
+    std::vector<bool> seen(v.rows(),false);
+    std::vector<std::pair<Mesh::Halfedge_index,Mesh::Halfedge_index>> selected;
+    selected.reserve(pairs.rows());
+    const auto border=[&](int from,int to) {
+        const auto h=mesh.halfedge(Mesh::Vertex_index(from),Mesh::Vertex_index(to));
+        if (h==Mesh::null_halfedge() || !mesh.is_border(h) || mesh.is_border(mesh.opposite(h)))
+            throw std::invalid_argument("Selected edge must be a directed border halfedge");
+        return h;
+    };
+    for (Eigen::Index i=0;i<pairs.rows();++i) {
+        for (Eigen::Index k=0;k<4;++k) {
+            const int id=pairs(i,k);
+            if (id<0 || id>=v.rows())
+                throw std::invalid_argument("Border endpoint index out of range");
+            if (seen[id])
+                throw std::invalid_argument("Border edge pairs must have disjoint vertex rows");
+            seen[id]=true;
+        }
+        const auto a=border(pairs(i,0),pairs(i,1)),b=border(pairs(i,2),pairs(i,3));
+        if (mesh.point(mesh.source(a))!=mesh.point(mesh.target(b)) ||
+            mesh.point(mesh.target(a))!=mesh.point(mesh.source(b)))
+            throw std::invalid_argument("Border endpoint positions must match exactly in opposite order");
+        selected.emplace_back(a,b);
+    }
+    const auto stitched=PMP::stitch_borders(mesh,selected);
+    if (mesh.number_of_faces()!=static_cast<std::size_t>(f.rows()) ||
+        !CGAL::is_valid_polygon_mesh(mesh) || !CGAL::is_triangle_mesh(mesh))
+        throw std::runtime_error("Stitching did not preserve a valid triangle mesh");
+    PMP::non_manifold_vertices(mesh,std::back_inserter(non_manifold));
+    if (!non_manifold.empty())
+        throw std::runtime_error("Stitching created a nonmanifold vertex");
+    mesh.collect_garbage();
+    auto [out_v,out_f]=compas::mesh_to_vertices_and_faces(mesh);
+    return {std::move(out_v),std::move(out_f),stitched};
+}
+
 }
 
 NB_MODULE(_repair,m) {
@@ -157,6 +208,8 @@ NB_MODULE(_repair,m) {
           "vertices"_a,"faces"_a,"face_indices"_a,"all_faces"_a,
           "cap_threshold"_a,"needle_threshold"_a,"collapse_length_threshold"_a,
           "flip_triangle_height_threshold"_a);
+    m.def("stitch_mesh_border_pairs",&stitch_border_pairs,"vertices"_a,"faces"_a,"pairs"_a,
+          "仅缝合显式选择且顶点行互不重叠的成对边界半边。");
     m.def("autorefine",&refine,"vertices"_a,"faces"_a,
           "iterations"_a=5,"grid_size"_a=23,
           "精确切分和迭代舍入；失败抛出异常。");
