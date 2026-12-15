@@ -41,6 +41,17 @@ def get_polynomial_gcd(left, right):
     return _exact_array(_polynomial_algorithms.gcd(_coefficients(left),_coefficients(right)))
 
 
+def get_polynomial_resultant(left, right):
+    """返回两个一元多项式的精确结式，结果为 fractions.Fraction。
+
+    输入和次数上限同 get_polynomial_gcd。非零多项式共根时结果为 0；
+    单侧为零多项式时约定结果为 0，两侧为非零常数时结果为 1。
+    """
+    from sindre_cgal import _polynomial_algorithms
+
+    return _ratio(_polynomial_algorithms.resultant(_coefficients(left), _coefficients(right)))
+
+
 def square_free_decompose(coefficients):
     """返回 (leading, factors, multiplicities)，满足 leading * ∏ factors[i]**multiplicities[i]。
 

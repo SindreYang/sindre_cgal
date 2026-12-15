@@ -107,6 +107,21 @@ Coefficients gcd(const Array& left,const Array& right)
     return coefficients(monic(PT::Gcd_up_to_constant_factor{}(a,b)));
 }
 
+Rational resultant(const Array& left,const Array& right)
+{
+    const P a=polynomial(left), b=polynomial(right);
+    if (CGAL::is_zero(a) || CGAL::is_zero(b)) return ratio(Q(0));
+    // 常数边界显式处理，非平凡结式直接委托 CGAL。
+    if (a.degree()==0 || b.degree()==0) {
+        const P& constant=a.degree()==0 ? a : b;
+        const int exponent=a.degree()==0 ? b.degree() : a.degree();
+        Q value(1);
+        for (int i=0;i<exponent;++i) value*=constant.lcoeff();
+        return ratio(value);
+    }
+    return ratio(PT::Resultant{}(a,b));
+}
+
 auto square_free(const Array& values)
 {
     const P p=polynomial(values);
@@ -147,6 +162,8 @@ auto square_free(const Array& values)
 NB_MODULE(_polynomial_algorithms,m)
 {
     m.def("gcd",&gcd,"left"_a.noconvert(),"right"_a.noconvert(),
+          nb::call_guard<nb::gil_scoped_release>());
+    m.def("resultant",&resultant,"left"_a.noconvert(),"right"_a.noconvert(),
           nb::call_guard<nb::gil_scoped_release>());
     m.def("square_free",&square_free,"coefficients"_a.noconvert(),
           nb::call_guard<nb::gil_scoped_release>());
