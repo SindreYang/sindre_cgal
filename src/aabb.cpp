@@ -84,15 +84,16 @@ public:
     }
 
     // 最近交点也可能为共面重合线段，保留几何及输入面索引。
-    using RayHit = std::optional<std::tuple<int, compas::RowMatrixXd>>;
+    using HitGeometry = std::tuple<int, compas::RowMatrixXd>;
+    using RayHit = std::optional<HitGeometry>;
 
     template <typename Hit>
-    RayHit ray_hit(const Hit& hit, const Point& a) const
+    HitGeometry intersection_geometry(const Hit& hit, const Point& a) const
     {
-        const auto* point = std::get_if<Point>(&hit->first);
-        const auto* segment = std::get_if<Kernel::Segment_3>(&hit->first);
+        const auto* point = std::get_if<Point>(&hit.first);
+        const auto* segment = std::get_if<Kernel::Segment_3>(&hit.first);
         if (!point && !segment)
-            throw std::runtime_error("Unexpected CGAL ray intersection geometry");
+            throw std::runtime_error("Unexpected CGAL AABB intersection geometry");
         compas::RowMatrixXd xyz(point ? 1 : 2, 3);
         const auto write = [&](Eigen::Index row, const Point& p) {
             xyz.row(row) << CGAL::to_double(p.x()), CGAL::to_double(p.y()), CGAL::to_double(p.z());
@@ -107,8 +108,8 @@ public:
             write(1, reverse ? source : target);
         }
         if (!xyz.allFinite())
-            throw std::overflow_error("AABB ray query produced a nonfinite result");
-        return std::tuple{static_cast<int>(hit->second - triangles.cbegin()), std::move(xyz)};
+            throw std::overflow_error("AABB query produced a nonfinite result");
+        return std::tuple{static_cast<int>(hit.second - triangles.cbegin()), std::move(xyz)};
     }
 
     template <bool Geometry>
@@ -130,7 +131,7 @@ public:
             if constexpr (Geometry) {
                 const auto hit = tree.any_intersection(ray);
                 if (hit)
-                    item = ray_hit(hit, a);
+                    item = intersection_geometry(*hit, a);
             } else {
                 const auto hit = tree.any_intersected_primitive(ray);
                 if (hit)
@@ -169,7 +170,33 @@ public:
             if (!hit)
                 continue;
 
-            result[static_cast<std::size_t>(i)] = ray_hit(hit, a);
+            result[static_cast<std::size_t>(i)] = intersection_geometry(*hit, a);
+        }
+        return result;
+    }
+
+    std::vector<std::vector<HitGeometry>> segment_intersection_geometry(PointsMatrix start, PointsMatrix end) const
+    {
+        check_points(start);
+        check_points(end);
+        if (start.rows() != end.rows())
+            throw std::invalid_argument("segment endpoints must have matching lengths");
+        using Hit = Tree::Intersection_and_primitive_id<Kernel::Segment_3>::Type;
+        std::vector<std::vector<HitGeometry>> result(static_cast<std::size_t>(start.rows()));
+        for (Eigen::Index i = 0; i < start.rows(); ++i) {
+            const Point a = to_point(start, i);
+            const Point b = to_point(end, i);
+            if (a == b)
+                throw std::invalid_argument("segment endpoints must differ");
+            std::vector<Hit> hits;
+            tree.all_intersections(Kernel::Segment_3(a, b), std::back_inserter(hits));
+            auto& geometry = result[static_cast<std::size_t>(i)];
+            geometry.reserve(hits.size());
+            for (const auto& hit : hits)
+                geometry.push_back(intersection_geometry(hit, a));
+            std::sort(geometry.begin(), geometry.end(), [](const auto& lhs, const auto& rhs) {
+                return std::get<0>(lhs) < std::get<0>(rhs);
+            });
         }
         return result;
     }
@@ -204,6 +231,7 @@ NB_MODULE(_aabb, m) {
     nb::class_<TriangleAABBTree>(m, "TriangleAABBTree")
         .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
         .def("closest", &TriangleAABBTree::closest, "points"_a)
+        .def("segment_intersection_geometry", &TriangleAABBTree::segment_intersection_geometry, "start"_a, "end"_a)
         .def("intersected_faces", &TriangleAABBTree::intersected_faces, "start"_a, "end"_a)
         .def("any_ray_intersections", &TriangleAABBTree::any_ray_intersections<true>, "origins"_a, "through"_a)
         .def("any_ray_intersected_faces", &TriangleAABBTree::any_ray_intersections<false>, "origins"_a, "through"_a)
