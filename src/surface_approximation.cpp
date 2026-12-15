@@ -1,6 +1,8 @@
 // CGAL Variational Shape Approximation：L2,1 法向代理、面标签及可选近似网格。
 #include "surface_approximation_contract.h"
 #include <CGAL/Variational_shape_approximation.h>
+#include <CGAL/Surface_mesh_approximation/L2_metric_plane_proxy.h>
+#include <type_traits>
 #include <array>
 #include <cmath>
 #include <iterator>
@@ -15,9 +17,12 @@ using Vector=compas::Kernel::Vector_3;
 using Point=compas::Kernel::Point_3;
 using Index=Eigen::Index;
 using VertexMap=Mesh::Property_map<Mesh::Vertex_index,Point>;
-using Approximation=CGAL::Variational_shape_approximation<Mesh,VertexMap>;
+using NormalApproximation=CGAL::Variational_shape_approximation<Mesh,VertexMap>;
+using PlaneMetric=VSA::L2_metric_plane_proxy<Mesh,VertexMap>;
+using PlaneApproximation=CGAL::Variational_shape_approximation<Mesh,VertexMap,PlaneMetric>;
 
-auto run(VRef vertices,FRef faces,int max_proxies,int iterations,
+template<class Approximation>
+auto run_with_metric(VRef vertices,FRef faces,int max_proxies,int iterations,
          double min_error_drop,int method,bool reconstruct,double subdivision_ratio,bool optimize)
 {
     if (max_proxies<1 || max_proxies>(std::max)(Index(1),faces.rows()/3)
@@ -53,7 +58,7 @@ auto run(VRef vertices,FRef faces,int max_proxies,int iterations,
     }
 
     const VertexMap vmap=get(CGAL::vertex_point,mesh);
-    Approximation::Error_metric metric(mesh,vmap);
+    typename Approximation::Error_metric metric(mesh,vmap);
     Approximation approx(mesh,vmap,metric);
     approx.initialize_seeds(CGAL::parameters::seeding_method(method==0 ? VSA::HIERARCHICAL : VSA::INCREMENTAL)
         .max_number_of_proxies(static_cast<std::size_t>(max_proxies)).min_error_drop(min_error_drop));
@@ -74,17 +79,28 @@ auto run(VRef vertices,FRef faces,int max_proxies,int iterations,
         labels(f.idx())=static_cast<int>(id);
         ++sizes[id];
     }
-    std::vector<Vector> native;
+    std::vector<typename Approximation::Proxy> native;
     approx.proxies(std::back_inserter(native));
     if (native.size()!=count)
         throw std::runtime_error("CGAL VSA returned an inconsistent number of proxies");
     Points normals(count,3);
     bool zero_proxy=false;
     for (std::size_t i=0;i<count;++i) {
-        const Eigen::Vector3d n(native[i].x(),native[i].y(),native[i].z());
+        const Vector direction = [&] {
+            if constexpr (std::is_same_v<Approximation, PlaneApproximation>)
+                return native[i].orthogonal_vector();
+            else
+                return native[i];
+        }();
+        Eigen::Vector3d n(direction.x(),direction.y(),direction.z());
         const double length=n.stableNorm();
         if (!std::isfinite(length) || sizes[i]==0)
             throw std::runtime_error("CGAL VSA returned an invalid or unused proxy");
+        if constexpr (std::is_same_v<Approximation, PlaneApproximation>) {
+            if (!(length>0.))
+                throw std::runtime_error("CGAL VSA returned a degenerate plane proxy");
+            n/=length;
+        }
         zero_proxy=zero_proxy || length==0.;
         normals.row(i)=n;
     }
@@ -128,6 +144,18 @@ auto run(VRef vertices,FRef faces,int max_proxies,int iterations,
     }
     return std::make_tuple(std::move(labels),std::move(normals),std::move(out_v),std::move(out_f),
                            static_cast<int>(status));
+}
+
+auto run(VRef vertices,FRef faces,int max_proxies,int iterations,double min_error_drop,
+         int method,bool reconstruct,double subdivision_ratio,bool optimize,int error_metric)
+{
+    if (error_metric==0)
+        return run_with_metric<NormalApproximation>(vertices,faces,max_proxies,iterations,
+            min_error_drop,method,reconstruct,subdivision_ratio,optimize);
+    if (error_metric==1)
+        return run_with_metric<PlaneApproximation>(vertices,faces,max_proxies,iterations,
+            min_error_drop,method,reconstruct,subdivision_ratio,optimize);
+    throw std::invalid_argument("Invalid VSA error metric");
 }
 }
 }
