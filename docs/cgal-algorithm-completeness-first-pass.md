@@ -1197,7 +1197,7 @@
 | POLY-MULTI-CONSTRUCT | POLY-MULTI-CONSTRUCT / POLY-MULTI-COEFF / POLY-MULTI-DEGREE / POLY-VAR-ORDER | 多元稠密／稀疏构造、系数访问、次数和变量置换 | 未公开 |
 | POLY-INTEGRAL-DIV | POLY-INTEGRAL-DIV / POLY-PSEUDODIV / POLY-CONTENT | 精确除、伪除与一元内容；商和余数不拆为两个算法 | 未公开 |
 | POLY-EVAL | POLY-EVAL / POLY-SUBSTITUTE / POLY-HOMOGENEOUS / POLY-TRANSFORM | 精确求值、部分替换、齐次求值及变量变换；不重复精确代数根符号 | 未公开 |
-| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 结式已提交 [Draft #56](https://github.com/SindreYang/sindre_cgal/pull/56)，已同步 #54 主线，等[新提交双平台回归](https://github.com/SindreYang/sindre_cgal/actions/runs/49450001775)；其余未公开 |
+| POLY-RESULTANT | POLY-RESULTANT / POLY-SUBRESULTANTS / POLY-SUBRESULTANTS-COFACTORS / POLY-SUBRESULTANTS-PRINCIPAL / POLY-STURM-HABICHT / POLY-STURM-COFACTORS / POLY-STURM-PRINCIPAL | 原生结式、子结式和 Sturm–Habicht 的不同输出形式 | 结式由 [#56](https://github.com/SindreYang/sindre_cgal/pull/56) 合入 `6e7037c`；[Windows](https://github.com/SindreYang/sindre_cgal/actions/runs/49450001775/job/152220962236)／[manylinux](https://github.com/SindreYang/sindre_cgal/actions/runs/49450001775/job/152220962174) CPython 3.12 安装轮包各通过 2,414 项，合入树与验收树一致，未新增独立同输入 C++ 对照；其余未公开 |
 
 ## 几何分类（Classification）
 
@@ -1295,3 +1295,37 @@
 
 - [固定 Number_types 手册](https://github.com/CGAL/cgal/blob/v6.2.1/Number_types/doc/Number_types/NumberTypeSupport.txt)：整数、浮点、精确有理数与区间类型是已有几何算法的数值载体，不登记独立几何模式。根的保守包围、[多项式精确系数](../src/polynomial_algorithms.cpp)及[凸包间距离](../src/convex_distance.cpp)已在其对应算法中计数。不声称所有可选 C++ 数值类型均可从 Python 直接使用。
 - [固定 Algebraic_foundations 手册](https://github.com/CGAL/cgal/blob/v6.2.1/Algebraic_foundations/doc/Algebraic_foundations/Algebraic_foundations.txt)：traits、数值转发和系数适配不重复计入多项式与代数核。扩展欧几里得、整数幂、CRT 等是数字工具而非这些 traits 本身；无独立几何接口，保留为非优先候选，不登记新 ID。
+
+## 历史排除范围核对
+
+以下 11 包仍按用户已确认范围排除。此次只复核 CGAL 6.2.1 源码或手册，不新增模式 ID、绑定、测试或依赖，不计入验收。
+
+| 包 | 固定上游证据 | 排除依据 |
+|---|---|---|
+| Polygonal_surface_reconstruction | [手册](https://github.com/CGAL/cgal/blob/v6.2.1/Polygonal_surface_reconstruction/doc/Polygonal_surface_reconstruction/Polygonal_surface_reconstruction.txt) | 多边形假设经混合整数优化选为分片平面水密表面；文档同时列 GLPK 和 SCIP，不引入求解器依赖。 |
+| Kinetic_space_partition | [手册](https://github.com/CGAL/cgal/blob/v6.2.1/Kinetic_space_partition/doc/Kinetic_space_partition/Kinetic_space_partition.txt) | 支撑平面内传播凸多边形并生成凸胞腔，可输出线性胞腔复形；已核对 LCC 不等于已实现 Kinetic 划分。 |
+| Kinetic_surface_reconstruction | [手册](https://github.com/CGAL/cgal/blob/v6.2.1/Kinetic_surface_reconstruction/doc/Kinetic_surface_reconstruction/Kinetic_surface_reconstruction.txt) | 检测和规则化平面后做 Kinetic 划分与最小割；不计作 Poisson、Alpha Wrap 或独立 Kinetic 划分。 |
+| Convex_hull_d | [手册](https://github.com/CGAL/cgal/blob/v6.2.1/Convex_hull_d/doc/Convex_hull_d/Convex_hull_d.txt) | 自 4.6 弃用，上游建议 dD Triangulations；现有二维、三维凸包不替代此接口。 |
+| Surface_mesher | [手册](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesher/doc/Surface_mesher/Surface_mesher.txt) | 自 6.0 弃用，上游推荐 Mesh_3；不将旧隐式曲面入口重复记为 Mesh_3 的模式。 |
+| Point_set_3 | [头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_3/include/CGAL/Point_set_3.h) | 点、法线及自定义属性容器；不排除 Point_set_processing_3 的独立去离群、采样等算法。 |
+| STL_Extension | [头文件](https://github.com/CGAL/cgal/blob/v6.2.1/STL_Extension/include/CGAL/Compact_container.h) | C++ 容器、迭代器及命名参数支撑；不单列几何模式。 |
+| Solver_interface | [头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Solver_interface/include/CGAL/Eigen_solver_traits.h) | 线性代数后端 traits；不是 QP_solver，不排除使用该后端的独立几何求解。 |
+| Property_map | [头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Property_map/include/CGAL/property_map.h) | 属性映射模型和适配器；返回索引或标签的算法继续归其所属包。 |
+| Circulator | [头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Circulator/include/CGAL/circulator.h) | 循环访问迭代器适配器；不排除独立拓扑算法。 |
+| Stream_support | [头文件](https://github.com/CGAL/cgal/blob/v6.2.1/Stream_support/include/CGAL/IO/io.h) | 流模式与序列化支撑；不作为独立几何算法。 |
+
+## BGL 公共图算法（部分核对）
+
+仅登记具独立用途的图算法，不重复计 PMP 网格连通分量、CGAL 图 traits，或二维折线简化。目前仅核对源码，不算双平台验收。纯 Boost 图算法转发不计，连续测地线不算半边路径。
+
+| 算法 ID | 模式 ID | 证据 | 状态 |
+|---|---|---|---|
+| BGL-ALPHA-EXP | BGL-ALPHA-EXP / BGL-ALPHA-EXP-CSR | [alpha-expansion](https://github.com/CGAL/cgal/blob/v6.2.1/BGL/include/CGAL/boost/graph/alpha_expansion_graphcut.h) 使用多标签一元与二元代价，核对默认 Boost 邻接表和 CSR 模式 | 独立候选；不等同已有 SDF 分割 |
+| BGL-SPLIT-POLYLINES | BGL-SPLIT-POLYLINES / BGL-SPLIT-POLYLINES-TERMINALS | [按图拆折线](https://github.com/CGAL/cgal/blob/v6.2.1/BGL/include/CGAL/boost/graph/split_graph_into_polylines.h) 走访边生成最大折线，可增加终止点条件 | 独立候选；不等同 [现有折线处理](../src/sindre_cgal/polylines.py) |
+| BGL-SELECTION-REGULARIZE | BGL-SELECTION-REGULARIZE | [面选区边界规则化](https://github.com/CGAL/cgal/blob/v6.2.1/BGL/include/CGAL/boost/graph/selection.h)限制图切为选区邻域，几何输入和输出不同于通用标签图切 | 候选缺口 |
+| BGL-SELECTION-DISK | BGL-SELECTION-DISK | [面选区拓扑圆盘测试](https://github.com/CGAL/cgal/blob/v6.2.1/BGL/include/CGAL/boost/graph/selection.h)判断局部面选区，不等于整网格流形性或连通性 | 候选缺口 |
+
+## 模数算术与通用工具范围
+
+- [Modular_arithmetic](https://github.com/CGAL/cgal/blob/v6.2.1/Modular_arithmetic/doc/Modular_arithmetic/Modular_arithmetic.txt) 的 Residue 与 Modular_traits 是代数数值支撑，手册的模筛是示例，不是独立几何入口。无新增模式，不重复计入多项式结式。
+- [Miscellany](https://github.com/CGAL/cgal/blob/v6.2.1/Miscellany/doc/Miscellany/Miscellany.txt) 的计时、内存统计、哈希映射与并查集是通用 C++ 工具，不等于带几何输入输出的网格连通算法。无新增模式。
