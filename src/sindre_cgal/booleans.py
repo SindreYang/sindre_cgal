@@ -587,3 +587,23 @@ def boolean_difference_mesh_meshes(A: VerticesFaces, Bs: Iterable[VerticesFaces]
     """
     B = _concat_meshes(Bs)
     return _boolean(A, B, "difference")
+
+
+def corefine_meshes(A: VerticesFaces, B: VerticesFaces) -> tuple[VerticesFacesNumpy, VerticesFacesNumpy]:
+    """沿两份三角网格的相交处共同细化，不裁掉或封闭任一表面。
+
+    参数:
+        A: 第一份非空三角网格的 (顶点, 面)。
+        B: 第二份非空三角网格的 (顶点, 面)。
+
+    返回:
+        保持输入次序的两份独立 (顶点, 面) 数组，原输入不修改。
+        接受开放和闭合流形；不保留输入面行号或翻译属性。
+
+    异常:
+        ValueError: 输入非流形、存在自交或数组无效。
+        RuntimeError: 无法以 float64 保存有效细化结果。
+    """
+    VA, FA = _checked_boolean_mesh(A)
+    VB, FB = _checked_boolean_mesh(B)
+    return _booleans.corefine_meshes(VA, FA, VB, FB)
