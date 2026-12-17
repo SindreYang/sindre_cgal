@@ -1,4 +1,5 @@
 """点云形状检测：回传原始行号标签和拟合平面。"""
+from math import isfinite
 from operator import index
 
 import numpy as np
@@ -8,7 +9,8 @@ from sindre_cgal._mesh_query import _query_mesh_arrays
 
 
 def detect_pointset_planes(
-    points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10, sort_seeds=True
+    points, normals, *, max_distance, neighbors=12, max_angle=20.0, min_region_size=10, sort_seeds=True,
+    neighbor_radius=None,
 ):
     """以 CGAL 近邻区域增长找平面，返回 (labels, planes)。
 
@@ -20,6 +22,8 @@ def detect_pointset_planes(
     min_region_size 和 neighbors 至少为 3，近邻数在小点集上自动收缩。
     sort_seeds 默认沿用拟合质量排序；False 按输入行顺序选择种子，
     不改变近邻、平面拟合或输出标签的原始行索引。
+    neighbor_radius 以坐标单位指定原生球形邻域；为 None 时使用 K 近邻。
+    指定半径时不使用 neighbors，但仍要求它满足原有输入约束。
     """
     if not isinstance(sort_seeds, (bool, np.bool_)):
         raise TypeError("sort_seeds must be a boolean")
@@ -32,10 +36,18 @@ def detect_pointset_planes(
             raise ValueError("Region counts must be integers in [3, int32 max]")
         integer_values.append(i)
 
+    radius = 0.0
+    if neighbor_radius is not None:
+        if isinstance(neighbor_radius, (bool, np.bool_, str, bytes)):
+            raise TypeError("neighbor_radius must be a real number")
+        radius = float(neighbor_radius)
+        if not (radius > 0 and 0 < radius * radius and isfinite(radius * radius)):
+            raise ValueError("neighbor_radius must have a finite positive squared value")
+
     p = np.asarray(points, dtype=np.float64, order="C")
     n = np.asarray(normals, dtype=np.float64, order="C")
     return _shape_detection.detect_planes(
-        p, n, integer_values[0], float(max_distance), float(max_angle), integer_values[1], bool(sort_seeds)
+        p, n, integer_values[0], float(max_distance), float(max_angle), integer_values[1], bool(sort_seeds), radius
     )
 
 

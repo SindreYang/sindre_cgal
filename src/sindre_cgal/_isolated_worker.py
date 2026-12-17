@@ -8,8 +8,12 @@ import traceback
 from pathlib import Path
 
 
-def main():
-    """逐项接收本地请求；将写完的结果原子替换到约定路径。"""
+def main(*, single_task=False):
+    """逐项接收本地请求；一次性模式在写出唯一结果后直接退出。"""
+    if single_task:
+        from . import isolation
+
+        isolation._SINGLE_TASK_WORKER = True
     for command in sys.stdin.buffer:
         directory = Path(json.loads(command))
         pending = directory / "pending"
@@ -25,7 +29,12 @@ def main():
             with pending.open("wb") as stream:
                 pickle.dump(("error", f"{klass.__module__}.{klass.__qualname__}", traceback.format_exc()), stream)
         pending.replace(directory / "output")
+        if single_task:
+            break
 
 
 if __name__ == "__main__":
-    main()
+    arguments = sys.argv[1:]
+    if arguments not in ([], ["--single-task"]):
+        raise SystemExit("Expected no arguments or --single-task")
+    main(single_task=bool(arguments))

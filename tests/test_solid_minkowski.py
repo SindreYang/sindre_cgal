@@ -74,3 +74,96 @@ def test_invalid_inputs(alter):
         v[0, 0] = np.nan
     with pytest.raises(ValueError):
         get_minkowski_sum((v, f), box())
+
+
+@pytest.mark.parametrize("selection,expected,volume_selected", [
+    ("closed", [True, True, False], True), ("open", [True, False, False], True), ("plane", [False, True, False], False),
+])
+def test_standard_nef_native_plane_clipping_is_not_extended_halfspace_builder(selection, expected, volume_selected):
+    from sindre_cgal.solid_minkowski import NefSet
+
+    a = NefSet.from_mesh(box())
+    result = a.clip_plane([1., 0, 0, -.5], selection=selection)
+    assert result.is_valid() and result < a
+    np.testing.assert_array_equal(result.contains([[.75, .5, .5], [.5, .5, .5], [.25, .5, .5]]), expected)
+    assert result.has_volume() is volume_selected
+
+
+def test_bounded_minkowski_can_preserve_open_volume_marks():
+    from sindre_cgal.solid_minkowski import NefSet
+
+    whole = NefSet.from_mesh(box())
+    open_box = whole.interior()
+    shift = NefSet.from_points([[3, 0, 0]])
+    answer = open_box.minkowski_sum(shift)
+    query = [[3., .5, .5], [3.5, .5, .5], [4., .5, .5]]
+    np.testing.assert_array_equal(answer.contains(query), [False, True, False])
+    np.testing.assert_array_equal(answer.closure().contains(query), [True, True, True])
+    assert open_box < whole and whole.contains([[0., .5, .5]]).item()
+
+
+@pytest.mark.parametrize("feature,max_point", [
+    ("point", [2., 1., 1.]), ("edge", [3., 1., 1.]), ("facet", [3., 2., 1.]), ("surface", [3., 2., 1.]),
+])
+def test_minkowski_lower_dimensional_point_edge_facet_surface(feature, max_point):
+    from sindre_cgal.solid_minkowski import NefSet
+
+    target = NefSet.from_mesh(box())
+    if feature == "point":
+        source = NefSet.from_points([[1, 0, 0]])
+    elif feature == "edge":
+        source = NefSet.from_segment([1, 0, 0], [2, 0, 0])
+    elif feature == "facet":
+        source = NefSet.from_facet([[1, 0, 0], [2, 0, 0], [2, 1, 0], [1, 1, 0]])
+    else:
+        source = NefSet.from_mesh(([[1, 0, 0], [2, 0, 0], [2, 1, 0], [1, 1, 0]], [[0, 1, 2], [0, 2, 3]]), open_surface=True)
+    assert not source.has_volume()
+    result = target.minkowski_sum(source)
+    assert result.has_volume() and result.is_valid()
+    p, t = result.to_polygon_mesh()
+    np.testing.assert_allclose(p.min(axis=0), [1., 0., 0.])
+    np.testing.assert_allclose(p.max(axis=0), max_point)
+    dim = np.asarray(max_point) - [1, 0, 0]
+    assert volume(p, t) == pytest.approx(np.prod(dim))
+    assert not target.contains([[1.5, 0.5, 0.5]]).item()
+
+
+def test_minkowski_preserves_cavity_shell_in_result():
+    from sindre_cgal.solid_minkowski import NefSet
+
+    outer = NefSet.from_mesh(box(10, 10, 10))
+    inner = NefSet.from_mesh(box(6, 6, 6, (2, 2, 2))).interior()
+    shell = outer - inner
+    result = shell.minkowski_sum(NefSet.from_points([[1, 0, 0]]))
+    np.testing.assert_array_equal(result.contains([[2, 1, 1], [4, 4, 4], [3, 4, 4]]), [True, False, True])
+    v, f = result.to_polygon_mesh()
+    assert volume(v, f) == pytest.approx(10**3-6**3)
+    np.testing.assert_allclose(v.min(axis=0), [1., 0., 0.])
+
+
+def test_multishell_minkowski_input_keeps_disconnected_components():
+    from sindre_cgal.solid_minkowski import NefSet
+
+    va, fa = box()
+    vb, fb = box(origin=(4., 0, 0))
+    two_shells = NefSet.from_mesh((np.vstack((va, vb)), np.vstack((fa, fb + len(va)))))
+    result = two_shells.minkowski_sum(NefSet.from_mesh(box(.5, .5, .5)))
+    np.testing.assert_array_equal(result.contains([[.4, .4, .4], [3, .4, .4], [4.4, .4, .4]]), [True, False, True])
+    v, f = result.to_polygon_mesh()
+    assert volume(v, f) == pytest.approx(2 * 1.5**3)
+    assert two_shells.contains([[4.4, .4, .4]]).item()
+
+
+def test_minkowski_invalid_dimensional_and_convexity_inputs():
+    from sindre_cgal.solid_minkowski import NefSet
+    from sindre_cgal.spatial_nef import SpatialNefSet
+
+    p, q = NefSet.from_points([[0, 0, 0]]), NefSet.from_segment([0, 0, 0], [1, 0, 0])
+    with pytest.raises(ValueError, match="three-dimensional volume"):
+        p.minkowski_sum(q)
+    with pytest.raises(ValueError, match="convex"):
+        NefSet.from_facet([[0, 0, 0], [2, 0, 0], [2, 2, 0], [1, 1, 0], [0, 2, 0]])
+    with pytest.raises(TypeError, match="bounded NefSet"):
+        p.minkowski_sum(SpatialNefSet.complete())
+    with pytest.raises(ValueError, match="nonempty valid"):
+        NefSet.empty().minkowski_sum(NefSet.from_mesh(box()))

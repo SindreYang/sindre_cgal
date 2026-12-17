@@ -47,10 +47,36 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
 subd_loop(
     Eigen::Ref<const compas::RowMatrixXd> vertices,
     Eigen::Ref<const compas::RowMatrixXi> faces,
-    unsigned int num_iterations)
+    unsigned int num_iterations,
+    bool preserve_geometry)
 {
+    if (preserve_geometry) {
+        if (vertices.cols() != 3 || !vertices.allFinite() ||
+            vertices.rows() > (std::numeric_limits<int>::max)() ||
+            faces.cols() != 3 || faces.rows() == 0) {
+            throw std::invalid_argument("Expected finite Nx3 vertices and nonempty Mx3 triangular faces");
+        }
+        std::vector<bool> used(static_cast<std::size_t>(vertices.rows()), false);
+        for (Eigen::Index i = 0; i < faces.rows(); ++i) {
+            const int a = faces(i, 0), b = faces(i, 1), c = faces(i, 2);
+            if (a < 0 || b < 0 || c < 0 || a >= vertices.rows() ||
+                b >= vertices.rows() || c >= vertices.rows() || a == b || a == c || b == c) {
+                throw std::invalid_argument("Invalid or repeated vertex index in triangle");
+            }
+            used[a] = used[b] = used[c] = true;
+        }
+        for (bool referenced : used) {
+            if (!referenced) throw std::invalid_argument("Loop linear subdivision does not accept isolated vertices");
+        }
+    }
     compas::Mesh mesh = compas::mesh_from_vertices_and_faces(vertices, faces);
-    CGAL::Subdivision_method_3::Loop_subdivision(mesh, CGAL::parameters::number_of_iterations(num_iterations));
+    if (preserve_geometry && (mesh.number_of_faces() != static_cast<std::size_t>(faces.rows()) ||
+                              !CGAL::is_valid_polygon_mesh(mesh))) {
+        throw std::invalid_argument("Invalid triangular mesh topology");
+    }
+    CGAL::Subdivision_method_3::Loop_subdivision(
+        mesh, CGAL::parameters::number_of_iterations(num_iterations)
+                  .do_not_modify_geometry(preserve_geometry));
     mesh.collect_garbage();
     return compas::mesh_to_vertices_and_faces(mesh);
 }
@@ -67,7 +93,10 @@ subd_sqrt3(
     return compas::mesh_to_vertices_and_faces(mesh);
 }
 
+void bind_doo_sabin(nb::module_& m);
+
 NB_MODULE(_subdivision, m) {
+    bind_doo_sabin(m);
 
     m.def(
         "subd_catmullclark",
@@ -114,7 +143,8 @@ NB_MODULE(_subdivision, m) {
         "    - Matrix of subdivided face vertex indices (Qx3, int32)",
         "vertices"_a,
         "faces"_a,
-        "num_iterations"_a);
+        "num_iterations"_a,
+        "preserve_geometry"_a = false);
 
     m.def(
         "subd_sqrt3",

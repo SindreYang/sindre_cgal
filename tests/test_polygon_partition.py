@@ -74,3 +74,49 @@ def test_partition_pieces_are_y_monotone():
 def test_y_monotonicity_rejects_invalid_rings(ring):
     with pytest.raises(ValueError):
         is_y_monotone_polygon(ring)
+
+
+def test_partition_checks_independent_input_and_piece_properties():
+    from sindre_cgal.planar_polygons import is_valid_polygon_partition
+
+    ring = np.array([[0, 0], [4, 0], [4, 1], [1, 1], [1, 4], [0, 4]])
+    assert is_valid_polygon_partition(ring, [np.arange(6)])
+    assert not is_valid_polygon_partition(ring, [np.arange(6)], kind="convex")
+    # CGAL 在相同 y 时继续比较 x。右链 (4,1)->(1,1) 按此顺序倒退。
+    assert not is_y_monotone_polygon(ring)
+    assert not is_valid_polygon_partition(ring, [ring[::-1]], kind="y_monotone")
+    y_monotone = ring.copy()
+    y_monotone[3, 1] = 2
+    assert is_y_monotone_polygon(y_monotone)
+    assert is_valid_polygon_partition(y_monotone, [y_monotone[::-1]], kind="y_monotone")
+    convex = [[0, 1, 2, 3], [0, 3, 4, 5]]
+    assert is_valid_polygon_partition(ring, convex, kind="convex")
+    assert not is_valid_polygon_partition(ring, convex[:1])
+    assert not is_valid_polygon_partition(ring, convex+convex[:1])
+    assert not is_valid_polygon_partition(ring, [])
+    with pytest.raises(ValueError, match="indices"):
+        is_valid_polygon_partition(ring, [[0, 1, -1]])
+
+
+def test_native_y_monotone_validation_rejects_a_nonmonotone_partition_piece():
+    from sindre_cgal.planar_polygons import is_valid_polygon_partition
+
+    ring = [[0, 0], [5, 0], [5, 4], [4, 4], [4, 1], [1, 1], [1, 4], [0, 4]]
+    assert is_valid_polygon_partition(ring, [ring])
+    assert not is_valid_polygon_partition(ring, [ring], kind="y_monotone")
+
+
+def test_partition_validates_steiner_vertices_and_different_shared_edge_splits():
+    from sindre_cgal.planar_polygons import is_valid_polygon_partition
+
+    t = [[0, 0], [6, 0], [0, 6]]
+    center = [2, 2]
+    parts = [[t[i], t[(i+1) % 3], center] for i in range(3)]
+    assert is_valid_polygon_partition(t, parts, kind="convex")
+    assert is_valid_polygon_partition(t, parts, kind="y_monotone")
+    source = [[0, 0], [4, 0], [4, 2], [0, 2]]
+    left = [[0, 0], [2, 0], [2, 2], [0, 2]]
+    right = [[2, 0], [4, 0], [4, 2], [2, 2], [2, 1]]
+    assert is_valid_polygon_partition(source, [left, right], kind="convex")
+    equal_area_but_overlap = [[1, 0], [3, 0], [3, 2], [1, 2]]
+    assert not is_valid_polygon_partition(source, [left, equal_area_but_overlap])

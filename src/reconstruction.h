@@ -49,7 +49,8 @@ pointset_outlier_removal(
     Eigen::Ref<const compas::RowMatrixXd> points,
     int num_neighbors,
     double radius,
-    double max_remove_percent);
+    double max_remove_percent,
+    double neighbor_radius=0.);
 
 /**
  * @brief Reduce number of points using hierarchy simplification.
@@ -79,7 +80,10 @@ compas::RowMatrixXd
 pointset_smoothing(
     Eigen::Ref<const compas::RowMatrixXd> points,
     int num_neighbors = 8,
-    int num_iterations = 1);
+    int num_iterations = 1,
+    double neighbor_radius=0.,
+    int degree_fitting=2,
+    int degree_monge=2);
 
 /**
  * @brief Estimate pointcloud normals and oriented them.
@@ -96,4 +100,5 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXd>
 pointset_normal_estimation(
     Eigen::Ref<const compas::RowMatrixXd> points,
     int num_neighbors=8,
-    bool erase_unoriented=true);
+    bool erase_unoriented=true,
+    double neighbor_radius=0.);

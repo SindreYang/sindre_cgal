@@ -62,9 +62,10 @@ bool spans_volume(Iterator first, Iterator last)
 }
 
 // 一次返回平滑坐标及可同时索引两套坐标的面，不修改输入数组。
-auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, double radius,
-                 double max_edge_length, double ratio, double beta,
-                 bool use_alpha_shape, double alpha_radius, bool force_manifold, int jet_neighbors)
+auto reconstruct_data(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, double radius,
+                      double max_edge_length, double ratio, double beta, bool use_alpha_shape,
+                      double alpha_radius, bool force_manifold, int jet_neighbors,
+                      bool return_shells, double border_angle)
 {
     const auto limit = (std::numeric_limits<int>::max)();
     if (xyz.cols() != 3 || xyz.rows() < 4 || xyz.rows() > limit) {
@@ -87,6 +88,9 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         (!use_alpha_shape && (alpha_radius != 0 || force_manifold))) {
         throw std::invalid_argument("Mesher options do not match the selected mesher");
     }
+    if (!std::isfinite(border_angle) || border_angle<=0 || border_angle>180 ||
+        (!use_alpha_shape && return_shells) || (!force_manifold && border_angle!=45.0))
+        throw std::invalid_argument("Shell diagnostics require alpha_shape; custom angle requires force_manifold");
     // 0 保留原生旧入口默认，-1 用至多 12 个近邻；二次拟合至少取六个。
     const bool use_jet = jet_neighbors != 0;
     const auto neighbors = jet_neighbors == -1 ? std::min<Eigen::Index>(12, xyz.rows() - 1) : jet_neighbors;
@@ -131,6 +135,8 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         }
     }
     const auto begin = reconstruction.points_begin();
+    Eigen::VectorXi shells(0);
+    compas::RowMatrixXi garbage(0,3);
     if (use_alpha_shape) {
         if (!spans_volume(begin, reconstruction.points_end())) {
             throw std::runtime_error("Alpha-shape meshing needs non-coplanar smoothed points");
@@ -139,7 +145,36 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         if (!std::isfinite(squared_radius) || squared_radius <= 0) {
             throw std::runtime_error("Could not determine a positive finite squared alpha radius");
         }
-        reconstruction.reconstruct_surface(Alpha_shape_mesher<Kernel>(squared_radius, false, force_manifold));
+        Alpha_shape_mesher<Kernel> mesher(squared_radius,return_shells,force_manifold,border_angle);
+        reconstruction.reconstruct_surface(mesher);
+        if (return_shells) {
+            const auto limit_size=static_cast<std::size_t>(limit);
+            if (mesher.number_of_shells()>=limit_size)
+                throw std::runtime_error("Alpha shell count exceeds int32 indices");
+            shells.resize(mesher.number_of_shells()+1);
+            shells(0)=0;
+            std::size_t offset=0;
+            for (std::size_t j=0;j<mesher.number_of_shells();++j) {
+                const auto n=std::distance(mesher.shell_begin(j),mesher.shell_end(j));
+                if (n<0 || static_cast<std::size_t>(n)>limit_size-offset)
+                    throw std::runtime_error("Invalid alpha shell face range");
+                offset+=static_cast<std::size_t>(n);
+                shells(j+1)=static_cast<int>(offset);
+            }
+            if (offset!=reconstruction.number_of_facets())
+                throw std::runtime_error("Native alpha shell offsets do not cover the output");
+            const auto n=std::distance(mesher.garbage_begin(),mesher.garbage_end());
+            if (n<0 || n>limit) throw std::runtime_error("Invalid alpha discard face count");
+            garbage.resize(n,3);
+            Eigen::Index j=0;
+            for (auto it=mesher.garbage_begin();it!=mesher.garbage_end();++it,++j) {
+                for (int k=0;k<3;++k) {
+                    const auto id=static_cast<std::size_t>((*it)[k]);
+                    if (id>=original.size()) throw std::runtime_error("Invalid alpha discard face index");
+                    garbage(j,k)=static_cast<int>(id);
+                }
+            }
+        }
     } else {
         reconstruction.reconstruct_surface(Advancing_front_mesher<Kernel>(max_edge_length, ratio, beta));
     }
@@ -178,7 +213,17 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, doub
         const auto& p = begin[i];
         smoothed.row(i) << p.x(), p.y(), p.z();
     }
-    return std::make_tuple(std::move(smoothed), std::move(faces));
+    return std::make_tuple(std::move(smoothed),std::move(faces),std::move(shells),std::move(garbage));
+}
+
+auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> xyz, int iterations, double radius,
+                 double max_edge_length, double ratio, double beta,
+                 bool use_alpha_shape, double alpha_radius, bool force_manifold, int jet_neighbors)
+{
+    auto [coordinates,faces,shells,garbage]=reconstruct_data(
+        xyz,iterations,radius,max_edge_length,ratio,beta,use_alpha_shape,alpha_radius,force_manifold,
+        jet_neighbors,false,45.);
+    return std::make_tuple(std::move(coordinates),std::move(faces));
 }
 
 } // namespace
@@ -188,4 +233,8 @@ NB_MODULE(_scale_space, m)
     m.def("reconstruct", &reconstruct, "points"_a, "iterations"_a, "smoothing_radius"_a,
           "max_edge_length"_a, "radius_ratio_bound"_a, "beta"_a,
           "use_alpha_shape"_a, "alpha_radius"_a, "force_manifold"_a, "jet_neighbors"_a = 0);
+    m.def("reconstruct_data", &reconstruct_data, "points"_a, "iterations"_a, "smoothing_radius"_a,
+          "max_edge_length"_a, "radius_ratio_bound"_a, "beta"_a,
+          "use_alpha_shape"_a, "alpha_radius"_a, "force_manifold"_a, "jet_neighbors"_a,
+          "return_shells"_a, "border_angle"_a);
 }

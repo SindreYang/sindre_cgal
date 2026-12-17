@@ -4,6 +4,7 @@
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Hyperbolic_Delaunay_triangulation_traits_2.h>
 #include <CGAL/Hyperbolic_surface_traits_2.h>
+#include <CGAL/Hyperbolic_isometry_2.h>
 #include <CGAL/Hyperbolic_fundamental_domain_factory_2.h>
 #include <CGAL/Triangulation_on_hyperbolic_surface_2.h>
 #include <nanobind/stl/vector.h>
@@ -102,7 +103,7 @@ Domain validated_domain(const std::vector<std::string>& coords)
     return Domain(p,pairs);
 }
 
-auto triangulate(const std::vector<std::string>& coords)
+auto triangulate(const std::vector<std::string>& coords,bool centered)
 {
     const auto domain=validated_domain(coords);
     Tri tr(domain);
@@ -128,7 +129,7 @@ auto triangulate(const std::vector<std::string>& coords)
     }
     if (!tr.is_Delaunay() || tr.vertices_range().size()!=1 || tr.edges_range().size()!=9 || tr.faces_range().size()!=6)
         throw std::runtime_error("CGAL output is not a one-vertex closed genus-2 Delaunay triangulation");
-    const auto charts=tr.lift(false);
+    const auto charts=tr.lift(centered);
     if (charts.size()!=6)
         throw std::runtime_error("CGAL did not lift all six triangles of the genus-2 surface");
 
@@ -176,10 +177,46 @@ auto triangulate(const std::vector<std::string>& coords)
     if (next_edge!=9) throw std::runtime_error("CGAL chart does not have nine edges");
     return std::make_tuple(lifted,twin_faces,twin_sides,edge_ids,flips);
 }
+
+using Isometry=CGAL::Hyperbolic_isometry_2<Traits>;
+Point disk_point(const std::vector<std::string>& raw)
+{
+    if(raw.size()!=2) throw std::invalid_argument("Expected two exact disk coordinates");
+    const auto x=rational(raw[0]),y=rational(raw[1]);
+    if(x*x+y*y>=1) throw std::invalid_argument("An exact hyperbolic point must be inside the disk");
+    return Point(x,y);
+}
+std::vector<std::string> apply_isometry(const Isometry& transform,const std::vector<std::string>& raw)
+{
+    const auto p=transform.evaluate(disk_point(raw));
+    if(p.x()*p.x()+p.y()*p.y()>=1) throw std::runtime_error("An isometry did not preserve the open disk");
+    std::ostringstream a,b;a<<p.x();b<<p.y();
+    return {a.str(),b.str()};
+}
+bool domain_valid(const std::vector<std::string>& raw)
+{
+    Tri tri(validated_domain(raw));
+    return tri.is_valid() && tri.has_anchor();
+}
 }
 
 NB_MODULE(_hyperbolic_surface, m)
 {
     m.def("generate",&generate,"seed"_a);
-    m.def("triangulate",&triangulate,"coordinates"_a);
+    m.def("triangulate",&triangulate,"coordinates"_a,"centered"_a=false);
+    m.def("domain_valid",&domain_valid);
+    nb::class_<Isometry>(m,"Isometry")
+        .def(nb::init<>())
+        .def_static("translation",[](const std::vector<std::string>& raw,bool inverse) {
+            return CGAL::hyperbolic_translation<Traits>(disk_point(raw),inverse);
+        })
+        .def_static("rotation",[](const std::vector<std::string>& direction) {
+            // 非零方向的长度无关：用共轭对构造 z -> a/conj(a) * z。
+            const auto q=disk_point(direction);
+            if(q.x()==0 && q.y()==0) throw std::invalid_argument("A nonzero rotation direction is required");
+            const Complex a(q.x(),q.y()),zero(Rational(0));
+            return Isometry(a,zero,zero,conj(a));
+        })
+        .def("apply",&apply_isometry)
+        .def("compose",[](const Isometry& first,const Isometry& second){return first*second;});
 }

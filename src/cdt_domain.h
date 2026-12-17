@@ -179,7 +179,8 @@ inline void require_distinct_rounded_face(const compas::RowMatrixXd& vertices, i
 template<class Tri>
 auto insert_constraints(Tri& tr, Rows boundary, Rows internal,
                         const std::vector<compas::RowMatrixXd>& holes,
-                        const std::vector<compas::RowMatrixXd>& curves)
+                        const std::vector<compas::RowMatrixXd>& curves,
+                        std::vector<typename Tri::Constraint_id>* ordered=nullptr)
 {
     std::vector<CGAL::Polygon_2<typename Tri::Geom_traits>> polygons;
     polygons.reserve(1+holes.size());
@@ -190,14 +191,19 @@ auto insert_constraints(Tri& tr, Rows boundary, Rows internal,
     const auto points=coordinates<Tri>(internal);
     tr.insert(points.begin(),points.end());
     std::vector<std::pair<typename Tri::Constraint_id,int>> rings;
-    for (std::size_t i=0; i<polygons.size(); ++i)
-        rings.emplace_back(add_ring(tr,polygons[i]),i==0?1:2);
+    for (std::size_t i=0; i<polygons.size(); ++i) {
+        const auto id=add_ring(tr,polygons[i]);
+        rings.emplace_back(id,i==0?1:2);
+        if (ordered) ordered->push_back(id);
+    }
     for (const auto& rows : curves) {
         const auto p=curve_points<Tri>(rows);
         if (p.size()<2)
             throw std::invalid_argument("An internal constraint needs at least two distinct vertices");
-        if (tr.insert_constraint(p.begin(), p.end())==nullptr)
+        const auto id=tr.insert_constraint(p.begin(),p.end());
+        if (id==nullptr)
             throw std::runtime_error("CGAL did not retain an internal constraint");
+        if (ordered) ordered->push_back(id);
     }
     return rings;
 }

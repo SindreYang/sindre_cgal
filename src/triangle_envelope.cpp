@@ -14,6 +14,7 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <tuple>
@@ -73,37 +74,92 @@ struct PointLess {
     bool operator()(const Point& a,const Point& b) const {return CGAL::compare_xy(a,b)==CGAL::SMALLER;}
 };
 
+// 查询时要保留原曲面：垂直三角形的投影上一点对应一个高度区间。
+struct Height {
+    std::array<K::Point_3,3> vertices;
+    std::optional<K::Plane_3> plane;
+    bool segment=false;
+
+    FT at(const Point& p,bool upper) const
+    {
+        if (plane && plane->c()!=0)
+            return -(plane->a()*p.x()+plane->b()*p.y()+plane->d())/plane->c();
+        std::optional<FT> extreme;
+        auto record=[&](const FT& z) {
+            if (!extreme || (upper ? z>*extreme : z<*extreme)) extreme=z;
+        };
+        for (int j=0;j<(segment ? 1 : 3);++j) {
+            const auto& a=vertices[j];
+            const auto& b=vertices[(j+1)%3];
+            const Point axy(a.x(),a.y()),bxy(b.x(),b.y());
+            if (axy==bxy) {
+                if (p==axy) {record(a.z());record(b.z());}
+                continue;
+            }
+            if (!K::Segment_2(axy,bxy).has_on(p)) continue;
+            const FT scale=a.x()==b.x() ? (p.y()-a.y())/(b.y()-a.y()) : (p.x()-a.x())/(b.x()-a.x());
+            record(a.z()+scale*(b.z()-a.z()));
+        }
+        if (!extreme) throw std::runtime_error("Native envelope source does not cover the query");
+        return *extreme;
+    }
+};
+
 class TriangleEnvelope3 {
     Diagram diagram_;
-    std::vector<K::Plane_3> planes_;
+    std::vector<Height> heights_;
+    bool upper_;
 
 public:
-    TriangleEnvelope3(Rows vertices,IndexRows faces,bool upper)
+    TriangleEnvelope3(Rows vertices,IndexRows faces,bool upper,bool allow_vertical,
+                      bool xy_monotone,IndexRows segments)
+        : upper_(upper)
     {
         constexpr int cap=(std::numeric_limits<int>::max)();
-        if (vertices.cols()!=3 || faces.cols()!=3 || !vertices.allFinite()
-            || vertices.rows()>cap || faces.rows()>cap)
-            throw std::invalid_argument("Expected finite Nx3 vertices and Mx3 int32 triangle indices");
+        if (vertices.cols()!=3 || faces.cols()!=3 || segments.cols()!=2 || !vertices.allFinite()
+            || vertices.rows()>cap || faces.rows()>cap || segments.rows()>cap-faces.rows())
+            throw std::invalid_argument("Expected finite Nx3 vertices with int32 surface indices");
+        if (!xy_monotone && segments.rows()!=0)
+            throw std::invalid_argument("Explicit 3D segments require the predecomposed XY-monotone route");
         std::vector<K::Point_3> points;
         points.reserve(vertices.rows());
         for (Eigen::Index i=0;i<vertices.rows();++i)
             points.emplace_back(vertices(i,0),vertices(i,1),vertices(i,2));
         std::vector<Traits::Surface_3> surfaces;
-        surfaces.reserve(faces.rows());
-        planes_.reserve(faces.rows());
+        std::vector<Traits::Xy_monotone_surface_3> monotone;
+        heights_.reserve(faces.rows()+segments.rows());
+        if (xy_monotone) monotone.reserve(faces.rows()+segments.rows());
+        else surfaces.reserve(faces.rows());
+        auto vertex=[&](int i) -> const K::Point_3& {
+            if (i<0 || i>=vertices.rows()) throw std::invalid_argument("Surface index exceeds the vertex array");
+            return points[i];
+        };
         for (Eigen::Index i=0;i<faces.rows();++i) {
-            for (int j=0;j<3;++j)
-                if (faces(i,j)<0 || faces(i,j)>=vertices.rows())
-                    throw std::invalid_argument("Triangle indices exceed the vertex array");
-            const auto& a=points[faces(i,0)];
-            const auto& b=points[faces(i,1)];
-            const auto& c=points[faces(i,2)];
-            if (CGAL::orientation(Point(a.x(),a.y()),Point(b.x(),b.y()),Point(c.x(),c.y()))==CGAL::COLLINEAR)
-                throw std::invalid_argument("Triangle projects vertically or degenerately to XY; split height-field input first");
-            planes_.emplace_back(a,b,c);
-            surfaces.emplace_back(Triangle(a,b,c),static_cast<int>(i));
+            const auto& a=vertex(faces(i,0));
+            const auto& b=vertex(faces(i,1));
+            const auto& c=vertex(faces(i,2));
+            if (CGAL::collinear(a,b,c))
+                throw std::invalid_argument("Degenerate triangle cannot define a surface");
+            const K::Plane_3 plane(a,b,c);
+            if (plane.c()==0 && (xy_monotone || !allow_vertical))
+                throw std::invalid_argument("Vertical triangle requires the general route with allow_vertical");
+            heights_.push_back({{{a,b,c}},plane,false});
+            if (xy_monotone) monotone.emplace_back(Triangle(a,b,c),static_cast<int>(i));
+            else surfaces.emplace_back(Triangle(a,b,c),static_cast<int>(i));
         }
-        if (!surfaces.empty()) {
+        for (Eigen::Index i=0;i<segments.rows();++i) {
+            const auto& a=vertex(segments(i,0));
+            const auto& b=vertex(segments(i,1));
+            if (a.x()==b.x() && a.y()==b.y())
+                throw std::invalid_argument("Predecomposed segment must have nonzero XY projection");
+            const int id=static_cast<int>(heights_.size());
+            heights_.push_back({{{a,b,b}},std::nullopt,true});
+            monotone.emplace_back(Triangle(a,b),id);
+        }
+        if (!monotone.empty()) {
+            if (upper) CGAL::upper_envelope_xy_monotone_3(monotone.begin(),monotone.end(),diagram_);
+            else CGAL::lower_envelope_xy_monotone_3(monotone.begin(),monotone.end(),diagram_);
+        } else if (!surfaces.empty()) {
             if (upper) CGAL::upper_envelope_3(surfaces.begin(),surfaces.end(),diagram_);
             else CGAL::lower_envelope_3(surfaces.begin(),surfaces.end(),diagram_);
         }
@@ -133,9 +189,7 @@ public:
             } else throw std::runtime_error("Could not locate query in CGAL envelope diagram");
             if (!source[i].empty()) {
                 dim[i]=dimension;
-                const auto& plane=planes_.at(source[i][0]);
-                const FT value=-(plane.a()*p.x()+plane.b()*p.y()+plane.d())/plane.c();
-                z[i]=finite(value);
+                z[i]=finite(heights_.at(source[i][0]).at(p,upper_));
             }
         }
         auto [offsets,ids]=csr(source);
@@ -211,7 +265,8 @@ public:
 NB_MODULE(_triangle_envelope,m)
 {
     nb::class_<TriangleEnvelope3>(m,"TriangleEnvelope3")
-      .def(nb::init<Rows,IndexRows,bool>(),"vertices"_a,"faces"_a,"upper"_a)
+      .def(nb::init<Rows,IndexRows,bool,bool,bool,IndexRows>(),"vertices"_a,"faces"_a,"upper"_a,
+           "allow_vertical"_a,"xy_monotone"_a,"segments"_a)
       .def("evaluate",&TriangleEnvelope3::evaluate,"xy"_a)
       .def("get_projected_geometry",&TriangleEnvelope3::projected_geometry)
       .def("get_projected_vertex_sources",&TriangleEnvelope3::get_projected_vertex_sources);

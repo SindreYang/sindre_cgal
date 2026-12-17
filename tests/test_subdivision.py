@@ -118,3 +118,29 @@ def test_catmull_clark_linear_thin_face_and_validation():
         mesh_subdivide_catmull_clark((vertices, [[0, 1, 3]]), preserve_geometry=True)
     with pytest.raises(TypeError, match="boolean"):
         mesh_subdivide_catmull_clark((vertices, [[0, 1, 2]]), preserve_geometry=1)
+
+
+@pytest.mark.parametrize("k", [0, 1, 2])
+def test_loop_native_linear_keeps_vertices_and_surface(k):
+    V = np.array([[0., 0., 0.], [2., 0., 0.], [0., 2., 0.]])
+    F = np.array([[0, 1, 2]])
+    vertices, faces = mesh_subdivide_loop((V, F), k=k, preserve_geometry=True)
+    assert faces.shape == (4**k, 3)
+    assert set(map(tuple, V)) <= set(map(tuple, vertices))
+    assert triangulate_for_measure(vertices, faces)[0] == pytest.approx(2)
+    if k == 1:
+        assert set(map(tuple, vertices)) == set(map(tuple, V)) | {(1., 0., 0.), (1., 1., 0.), (0., 1., 0.)}
+        default, default_f = mesh_subdivide_loop((V, F))
+        explicit, explicit_f = mesh_subdivide_loop((V, F), preserve_geometry=False)
+        np.testing.assert_array_equal(default, explicit)
+        np.testing.assert_array_equal(default_f, explicit_f)
+        assert not set(map(tuple, V)) <= set(map(tuple, default))
+
+
+@pytest.mark.parametrize("faces", [
+    [[0, 1, 3]], [[0, 1, 1]], [[0, 1, 2, 0]], [[0., 1., 2.]],
+    [[0, 1, 2**32]], [[0, 1, 2], [0, 1, 2]],
+])
+def test_loop_linear_rejects_invalid_faces(faces):
+    with pytest.raises(ValueError):
+        mesh_subdivide_loop((np.eye(3), faces), preserve_geometry=True)

@@ -64,3 +64,10 @@ def square_free_decompose(coefficients):
 
     leading, factors, ranks = _polynomial_algorithms.square_free(_coefficients(coefficients))
     return _ratio(leading), [_exact_array(f) for f in factors], np.asarray(ranks,dtype=np.int32)
+
+
+def __getattr__(name):
+    if name == "ExactPolynomial":
+        from sindre_cgal.polynomial_modes import ExactPolynomial
+        return ExactPolynomial
+    raise AttributeError(name)

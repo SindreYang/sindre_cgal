@@ -2,6 +2,8 @@
 #include "compas.h"
 #include <CGAL/Multipolygon_with_holes_2.h>
 #include <CGAL/alpha_wrap_2.h>
+#include <CGAL/Intersections_2/Segment_2_Segment_2.h>
+#include <CGAL/box_intersection_d.h>
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -15,8 +17,40 @@ using Matrix = compas::RowMatrixXd;
 using Rows = Eigen::Ref<const Matrix>;
 using Multi = CGAL::Multipolygon_with_holes_2<K>;
 
+// 关闭原生流形修补后，环可在顶点相切，但不接受真正交叉或重叠的边。
 template<class Ring>
-nb::object export_ring(const Ring& ring, CGAL::Orientation orientation)
+void validate_weak_ring(const Ring& ring)
+{
+    using Segment=K::Segment_2;
+    using Box=CGAL::Box_intersection_d::Box_with_info_d<double,2,std::size_t>;
+    std::vector<Segment> edges;
+    std::vector<Box> boxes;
+    edges.reserve(ring.size()); boxes.reserve(ring.size());
+    for (auto e=ring.edges_begin();e!=ring.edges_end();++e) {
+        if (e->source()==e->target()) throw std::runtime_error("CGAL Alpha Wrap 2 returned a zero-length boundary edge");
+        boxes.emplace_back(e->bbox(),edges.size());
+        edges.push_back(*e);
+    }
+    CGAL::box_self_intersection_d(boxes.begin(),boxes.end(),[&](const auto& aa,const auto& bb) {
+        const auto& a=edges[aa.info()]; const auto& b=edges[bb.info()];
+        if (!CGAL::do_intersect(a,b)) return;
+        const auto shared=[&](const auto& p) {return p==b.source() || p==b.target();};
+        const auto inside=[&](const Segment& s,const auto& p) {return p!=s.source() && p!=s.target() && s.has_on(p);};
+        if (!(shared(a.source()) || shared(a.target())) || (shared(a.source()) && shared(a.target()))
+            || inside(a,b.source()) || inside(a,b.target()) || inside(b,a.source()) || inside(b,a.target()))
+            throw std::runtime_error("CGAL Alpha Wrap 2 returned crossed or overlapping boundary edges");
+    });
+}
+
+template<class Ring>
+CGAL::Bounded_side side_of_ring(const Ring& ring,const K::Point_2& p,bool allow)
+{
+    // Polygon_2::bounded_side 有强简单性前置条件；弱简单环沿用奇偶侧定义。
+    return allow ? CGAL::bounded_side_2(ring.begin(),ring.end(),p,K{}) : ring.bounded_side(p);
+}
+
+template<class Ring>
+nb::object export_ring(const Ring& ring, CGAL::Orientation orientation,bool allow)
 {
     if (ring.size() < 3)
         throw std::runtime_error("CGAL Alpha Wrap 2 returned a collapsed ring");
@@ -25,12 +59,17 @@ nb::object export_ring(const Ring& ring, CGAL::Orientation orientation)
     for (const auto& p : ring) rows.row(i++) << p.x(), p.y();
     if (!rows.allFinite())
         throw std::runtime_error("CGAL Alpha Wrap 2 returned nonfinite coordinates");
-    if (!ring.is_simple() || ring.orientation() != orientation)
-        throw std::runtime_error("CGAL Alpha Wrap 2 returned an invalid ring");
+    const bool simple=ring.is_simple();
+    if (!simple && !allow) throw std::runtime_error("CGAL Alpha Wrap 2 returned an invalid ring");
+    if (!simple) validate_weak_ring(ring);
+    const auto result_orientation=simple ? ring.orientation() :
+        CGAL::Polygon::internal::orientation_2_no_precondition(ring.begin(),ring.end(),K{});
+    if (result_orientation!=orientation)
+        throw std::runtime_error("CGAL Alpha Wrap 2 returned an invalid ring orientation");
     return nb::cast(std::move(rows));
 }
 
-nb::list get_wrap(Rows rows, double alpha, double offset, Rows cavity_points)
+nb::list get_wrap(Rows rows, double alpha, double offset, Rows cavity_points,bool allow_nonmanifold,bool keep_inner_components)
 {
     if (rows.rows()==0 || (rows.cols()!=2 && rows.cols()!=4 && rows.cols()!=6) || !rows.allFinite())
         throw std::invalid_argument("Expected nonempty finite 2D primitives");
@@ -63,7 +102,8 @@ nb::list get_wrap(Rows rows, double alpha, double offset, Rows cavity_points)
         for (Eigen::Index i=0;i<cavity_points.rows();++i)
             seeds.emplace_back(cavity_points(i,0),cavity_points(i,1));
     }
-    const auto options = CGAL::parameters::seed_points(std::cref(seeds));
+    const auto options = CGAL::parameters::seed_points(std::cref(seeds))
+        .do_enforce_manifoldness(!allow_nonmanifold).keep_inner_connected_components(keep_inner_components);
     const auto point = [&](Eigen::Index row, Eigen::Index col) {
         return K::Point_2(rows(row,col), rows(row,col+1));
     };
@@ -101,9 +141,9 @@ nb::list get_wrap(Rows rows, double alpha, double offset, Rows cavity_points)
         if (p.is_unbounded())
             throw std::runtime_error("CGAL Alpha Wrap 2 returned an unbounded region");
         nb::list rings;
-        rings.append(export_ring(p.outer_boundary(),CGAL::COUNTERCLOCKWISE));
+        rings.append(export_ring(p.outer_boundary(),CGAL::COUNTERCLOCKWISE,allow_nonmanifold));
         for (auto it=p.holes_begin();it!=p.holes_end();++it)
-            rings.append(export_ring(*it,CGAL::CLOCKWISE));
+            rings.append(export_ring(*it,CGAL::CLOCKWISE,allow_nonmanifold));
         polygons.append(std::move(rings));
     }
     // 上游可能跳过不适用的种子；不把未实现的开腔请求当作成功。
@@ -111,11 +151,11 @@ nb::list get_wrap(Rows rows, double alpha, double offset, Rows cavity_points)
         for (const auto& p : result.polygons_with_holes()) {
             if (p.is_unbounded())
                 throw std::runtime_error("CGAL Alpha Wrap 2 returned an unbounded region");
-            if (p.outer_boundary().bounded_side(*seed)==CGAL::ON_UNBOUNDED_SIDE)
+            if (side_of_ring(p.outer_boundary(),*seed,allow_nonmanifold)==CGAL::ON_UNBOUNDED_SIDE)
                 continue;
             bool in_hole=false;
             for (auto it=p.holes_begin();it!=p.holes_end();++it)
-                if (it->bounded_side(*seed)==CGAL::ON_BOUNDED_SIDE) { in_hole=true; break; }
+                if (side_of_ring(*it,*seed,allow_nonmanifold)==CGAL::ON_BOUNDED_SIDE) { in_hole=true; break; }
             if (!in_hole)
                 throw std::runtime_error("CGAL Alpha Wrap 2 could not open the requested cavity");
         }
@@ -124,4 +164,7 @@ nb::list get_wrap(Rows rows, double alpha, double offset, Rows cavity_points)
 }
 }
 
-NB_MODULE(_alpha_wrap_2, m) { m.def("wrap", &get_wrap); }
+NB_MODULE(_alpha_wrap_2, m) {
+    m.def("wrap",&get_wrap,"primitives"_a,"alpha"_a,"offset"_a,"cavity_points"_a,
+          "allow_nonmanifold"_a=false,"keep_inner_components"_a=false);
+}

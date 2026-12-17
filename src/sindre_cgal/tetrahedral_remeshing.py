@@ -5,9 +5,39 @@ from operator import index
 import numpy as np
 
 
-def remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *,
+def _constraint_indices(values, upper, name, *, width=None, require_nonempty=False):
+    """校验整数索引、保持输入行号并拒绝转换前溢出。"""
+    shape = (0,) if width is None else (0, width)
+    if values is None:
+        return np.empty(shape, dtype=np.int32)
+    # 保留元素类型，不将整数和混入的布尔值一并提升为整数。
+    items = np.asarray(values, dtype=object)
+    if items.shape == (0,) and width is not None:
+        items = items.reshape(shape)
+    if (items.ndim != (1 if width is None else 2)
+            or (width is not None and items.shape[1] != width)):
+        raise ValueError(f"Invalid shape for {name}")
+    if require_nonempty and not items.size:
+        raise ValueError(f"Expected nonempty {name}")
+    rows = np.empty(items.shape, dtype=np.int32)
+    for i, value in enumerate(items.flat):
+        if isinstance(value, (bool, np.bool_)):
+            raise ValueError(f"Expected integer {name}, not booleans")
+        try:
+            row = index(value)
+        except TypeError as exc:
+            raise ValueError(f"Expected integer {name}") from exc
+        if not 0 <= row < upper:
+            raise ValueError(f"Index out of range for {name}")
+        rows.flat[i] = row
+    return rows
+
+
+def remesh_tetrahedra(vertices, tetrahedra, target_edge_length=None, *,
                      labels=None, iterations=1, remesh_boundaries=False,
-                     fixed_vertex_indices=None):
+                     fixed_vertex_indices=None, selected_cell_indices=None,
+                     constrained_facets=None, constrained_edges=None,
+                     smooth_constrained_edges=False, sizing_field=None, sizing_from_mesh=False):
     """等向重网格化已有体网格，返回 (顶点, 四面体, 材料编号)。
 
     输入为有限 Nx3 坐标及非空 Mx4 整数索引，要求无几何自交的共形
@@ -23,6 +53,19 @@ def remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *,
     fixed_vertex_indices 为可选的一维输入顶点行号。选定坐标不会被
     合并删除或由光顺移动，输出仍重新编号；重复行号按一个约束处理。
     None 和空序列均不添加固定点。
+
+    selected_cell_indices 是非空输入单元行号序列，None 为全部。仅重划
+    选区，允许重划边界时相邻单元可能随边界变化；冻结边界时未选单元
+    原样保留。constrained_facets 和 constrained_edges 分别用输入顶点
+    三元组和二元组标记实际输入面和边，顺序不限。冻结边界时约束原样
+    保留，否则面和边允许原生分裂／折叠但不可翻转。允许边界重划时，
+    smooth_constrained_edges=True 才沿约束折线移动可动点；固定角点不动。
+    开启折线光顺不保证最小二面角改善。
+
+    尺寸必须三选一：target_edge_length 单一长度；sizing_field(point,
+    dimension, index) 回调，接受世界坐标三元组、原生维度及整数标记且
+    返回有限正长度；或 sizing_from_mesh=True，从原始体网格采样原生尺寸
+    场。尺寸场在任何重划开始前固定，回调会被原生算法同步反复调用。
     检查退化、连接关系及共用面同侧重叠，但不执行任意非相邻单元的
     相交检测，亦不隐式焊接或填洞。
     """
@@ -46,29 +89,25 @@ def remesh_tetrahedra(vertices, tetrahedra, target_edge_length, *,
     steps = index(iterations)
     if isinstance(iterations, (bool, np.bool_)) or not 1 <= steps <= max_i32:
         raise ValueError("Expected a positive int32 iteration count")
-    length = float(target_edge_length)
-    if not np.isfinite(length) or length <= 0:
+    for name, value in (("remesh_boundaries", remesh_boundaries),
+                        ("smooth_constrained_edges", smooth_constrained_edges),
+                        ("sizing_from_mesh", sizing_from_mesh)):
+        if not isinstance(value, (bool, np.bool_)):
+            raise TypeError(f"{name} must be a boolean")
+    if (int(target_edge_length is not None) + int(sizing_field is not None) + int(sizing_from_mesh)) != 1:
+        raise ValueError("Choose exactly one tetrahedral sizing mode")
+    if sizing_field is not None and not callable(sizing_field):
+        raise TypeError("sizing_field must be callable")
+    length = 0.0 if target_edge_length is None else float(target_edge_length)
+    if target_edge_length is not None and (not np.isfinite(length) or length <= 0):
         raise ValueError("Expected a finite positive target edge length")
-    if not isinstance(remesh_boundaries, (bool, np.bool_)):
-        raise TypeError("remesh_boundaries must be a boolean")
-    fixed = []
-    if fixed_vertex_indices is not None:
-        # 先用 object 保留 Python 元素类型，不把混合布尔值默默转换成整数。
-        ids = np.asarray(fixed_vertex_indices, dtype=object)
-        if ids.ndim != 1:
-            raise ValueError("Expected a one-dimensional sequence of fixed vertex indices")
-        for item in ids:
-            if isinstance(item, (bool, np.bool_)):
-                raise ValueError("Expected integer fixed vertex indices, not booleans")
-            try:
-                row = index(item)
-            except TypeError as exc:
-                raise ValueError("Expected integer fixed vertex indices") from exc
-            if not 0 <= row < len(v):
-                raise ValueError("Fixed tetrahedral vertex index out of range")
-            fixed.append(row)
+    fixed = _constraint_indices(fixed_vertex_indices, len(v), "fixed vertex indices")
+    selected = _constraint_indices(selected_cell_indices, len(t), "selected tetrahedral cell indices",
+                                   require_nonempty=True)
+    facets = _constraint_indices(constrained_facets, len(v), "constrained facet indices", width=3)
+    edges = _constraint_indices(constrained_edges, len(v), "constrained edge indices", width=2)
     return _tetrahedral_remeshing.remesh(
         v, np.asarray(t, dtype=np.int32, order="C"),
         np.asarray(material, dtype=np.int32, order="C"), length, steps, bool(remesh_boundaries),
-        np.asarray(fixed, dtype=np.int32),
+        fixed, selected, facets, edges, bool(smooth_constrained_edges), sizing_field, bool(sizing_from_mesh),
     )

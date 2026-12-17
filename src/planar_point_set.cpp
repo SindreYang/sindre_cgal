@@ -1,14 +1,16 @@
-// CGAL Point_set_2：动态二维点集的闭三角形/矩形查找。
+// CGAL Point_set_2：动态二维点集的闭域、点位与近邻查询。
 #include "compas.h"
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Point_set_2.h>
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 #include <limits>
 #include <map>
 #include <optional>
 #include <set>
 #include <stdexcept>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -36,6 +38,37 @@ class PlanarPointSet {
     {
         if (!valid_) throw std::runtime_error("Point set must be rebuilt after a failed native operation");
     }
+    static Point query(Rows rows)
+    {
+        check(rows);
+        if (rows.rows()!=1) throw std::invalid_argument("Expected one 2D query point");
+        return Point(rows(0,0),rows(0,1));
+    }
+
+    Handle site(int id) const
+    {
+        if (id<0 || static_cast<std::size_t>(id)>=handles_.size() || !handles_[id])
+            throw std::invalid_argument("Unknown or inactive point ID");
+        return *handles_[id];
+    }
+
+    std::tuple<Ids,Ids> group(const std::vector<Handle>& found) const
+    {
+        Ids offsets(found.size()+1);
+        offsets[0]=0;
+        std::vector<int> values;
+        for (std::size_t i=0;i<found.size();++i) {
+            const auto& aliases=buckets_.at(found[i]);
+            if (aliases.size()>static_cast<std::size_t>(max_int)-values.size())
+                throw std::overflow_error("Too many planar point references");
+            values.insert(values.end(),aliases.begin(),aliases.end());
+            offsets[i+1]=static_cast<int>(values.size());
+        }
+        Ids ids(values.size());
+        std::copy(values.begin(),values.end(),ids.data());
+        return {std::move(offsets),std::move(ids)};
+    }
+
     Ids collect(const std::vector<Handle>& found) const
     {
         std::vector<int> ids;
@@ -111,6 +144,71 @@ public:
         }
     }
 
+    Ids circle(Rows center,double radius)
+    {
+        require_valid();
+        const auto p=query(center);
+        if (!std::isfinite(radius) || radius<0)
+            throw std::invalid_argument("Expected a finite nonnegative circle radius");
+        if (radius==0) return lookup(center);
+        const K::FT r(radius);
+        std::vector<Handle> found;
+        try {
+            tree_.range_search(K::Circle_2(p,r*r),std::back_inserter(found));
+        } catch (...) {
+            valid_=false;
+            throw;
+        }
+        return collect(found);
+    }
+
+    Ids lookup(Rows point) const
+    {
+        require_valid();
+        const auto h=tree_.lookup(query(point));
+        return h==Handle() ? Ids(0) : collect({h});
+    }
+
+    Ids nearest_point(Rows point)
+    {
+        require_valid();
+        const auto h=tree_.nearest_neighbor(query(point));
+        return h==Handle() ? Ids(0) : collect({h});
+    }
+
+    Ids nearest_site(int id) const
+    {
+        require_valid();
+        const auto h=tree_.nearest_neighbor(site(id));
+        return h==Handle() ? Ids(0) : collect({h});
+    }
+
+    std::tuple<Ids,Ids> nearest_points(Rows point,int k)
+    {
+        require_valid();
+        const auto p=query(point);
+        if (k<0) throw std::invalid_argument("k must be nonnegative");
+        std::vector<Handle> found;
+        try {
+            tree_.nearest_neighbors(p,static_cast<Tree::size_type>(k),std::back_inserter(found));
+        } catch (...) {
+            // 原生查询可临时插入点，异常时不能假定树状态未变。
+            valid_=false;
+            throw;
+        }
+        return group(found);
+    }
+
+    std::tuple<Ids,Ids> nearest_sites(int id,int k)
+    {
+        require_valid();
+        const auto h=site(id);
+        if (k<0) throw std::invalid_argument("k must be nonnegative");
+        std::vector<Handle> found;
+        tree_.nearest_neighbors(h,static_cast<Tree::size_type>(k),std::back_inserter(found));
+        return group(found);
+    }
+
     Ids triangle(Rows corners)
     {
         require_valid();
@@ -161,5 +259,11 @@ NB_MODULE(_planar_point_set,m)
         .def("insert",&PlanarPointSet::insert,"points"_a)
         .def("remove",&PlanarPointSet::remove,"ids"_a)
         .def("get_points_in_triangle",&PlanarPointSet::triangle,"corners"_a)
-        .def("get_points_in_box",&PlanarPointSet::box,"corners"_a);
+        .def("get_points_in_box",&PlanarPointSet::box,"corners"_a)
+        .def("get_points_in_circle",&PlanarPointSet::circle,"center"_a,"radius"_a)
+        .def("get_point_ids",&PlanarPointSet::lookup,"point"_a)
+        .def("get_nearest_point",&PlanarPointSet::nearest_point,"point"_a)
+        .def("get_nearest_site",&PlanarPointSet::nearest_site,"point_id"_a)
+        .def("get_k_nearest_points",&PlanarPointSet::nearest_points,"point"_a,"k"_a)
+        .def("get_k_nearest_sites",&PlanarPointSet::nearest_sites,"point_id"_a,"k"_a);
 }

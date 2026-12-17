@@ -10,5 +10,5 @@ using Graph = CGAL::Segment_Delaunay_graph_Linf_2<Traits>;
 
 NB_MODULE(_segment_delaunay_linf,m)
 {
-    compas::segment_sites::bind<compas::segment_sites::SegmentSiteGraph<Graph>>(m);
+    compas::segment_sites::bind<compas::segment_sites::SegmentSiteGraph<Graph,true>>(m);
 }

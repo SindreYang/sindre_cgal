@@ -110,7 +110,12 @@ compas::RowMatrixXi component_ids(VRef v, FRef f)
 }
 } // namespace
 
+void bind_mesh_metrics(nb::module_&);
+void bind_mesh_components(nb::module_&);
+
 NB_MODULE(_measure, m) {
+    bind_mesh_metrics(m);
+    bind_mesh_components(m);
     m.def("face_areas", &face_areas, "vertices"_a, "faces"_a);
     m.def("normals", &mesh_normals, "vertices"_a, "faces"_a);
     m.def("sharp_edges", &sharp_edges, "vertices"_a, "faces"_a, "angle"_a, "include_boundary"_a);

@@ -38,6 +38,8 @@ def scale_space_surface_reconstruction(
     force_manifold=False,
     smoother="weighted_pca",
     jet_neighbors=None,
+    return_shells=False,
+    border_angle=None,
 ):
     """对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引。
 
@@ -55,6 +57,9 @@ def scale_space_surface_reconstruction(
     是正半径（坐标单位，不是平方半径），None 表示使用平滑邻域半径。
     Alpha 模式默认保留原生双面薄片及非流形面。显式 force_manifold=True
     允许原生算法删面、去除薄片的其中一侧，并复检结果的流形及绕序。
+    Alpha 模式可设 return_shells=True，返回四元组 (顶点, 面, 壳起止索引, 舍弃面)。
+    壳起止索引是由零开始、以总面数结束的原生分组；舍弃面引用原始点行。
+    force_manifold=True 时 border_angle 可设成 (0,180] 内的度数，默认 45°。
     面顺序以及并列候选的选择由原生建面器决定，不保证逐面可重复。
     允许开口和未使用点，不保证水密或无自交。流形清理后可能不剩任何面；
     无有效面或平滑退化时抛出 RuntimeError，不回退到未平滑网格。
@@ -95,8 +100,17 @@ def scale_space_surface_reconstruction(
     alpha = 0.0 if alpha_radius is None else float(alpha_radius)
     if alpha_radius is not None and not alpha > 0:
         raise ValueError("alpha_radius must be positive or None")
+    if not isinstance(return_shells, (bool, np.bool_)):
+        raise TypeError("return_shells must be boolean")
+    if (return_shells or border_angle is not None) and mesher!="alpha_shape":
+        raise ValueError("Shell diagnostics require alpha_shape")
+    if border_angle is not None and not force_manifold:
+        raise ValueError("border_angle requires force_manifold=True")
+    angle=45.0 if border_angle is None else float(border_angle)
+    if not np.isfinite(angle) or not (0.<angle<=180.):
+        raise ValueError("border_angle must be in (0,180]")
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _scale_space.reconstruct(
+    args=(
         P,
         steps,
         radius,
@@ -108,6 +122,10 @@ def scale_space_surface_reconstruction(
         bool(force_manifold),
         neighbors,
     )
+    if return_shells or border_angle is not None:
+        result=_scale_space.reconstruct_data(*args,bool(return_shells),angle)
+        return result if return_shells else result[:2]
+    return _scale_space.reconstruct(*args)
 
 
 def poisson_surface_reconstruction(
@@ -211,6 +229,7 @@ def pointset_outlier_removal(
     radius: float = 1.0,
     *,
     max_remove_percent: float = 100.0,
+    neighbor_radius=None,
 ) -> FloatNx3:
     """Remove outliers from a point cloud using the point set outlier removal algorithm.
 
@@ -229,6 +248,10 @@ def pointset_outlier_removal(
         By default (100), only the distance criterion applies when nonzero.
         CGAL rounds the minimum number of retained points down, so the
         removed count may round up. Zero percent removes no points.
+    neighbor_radius
+        Optional positive spherical search radius in coordinate units, distinct
+        from the RMS distance threshold. CGAL may fall back to nearest points
+        where the ball is sparse.
 
     Returns
     -------
@@ -237,30 +260,34 @@ def pointset_outlier_removal(
 
     """
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _reconstruction.pointset_outlier_removal(P, nnnbrs, radius, max_remove_percent)
+    return _reconstruction.pointset_outlier_removal(P, nnnbrs, radius, max_remove_percent,
+                                                 _positive_radius(neighbor_radius))
 
 
 def pointset_reduction(
     points: Union[list[Point], FloatNx3],
     spacing: float = 2,
+    *,
+    min_points_per_cell=1,
+    return_indices=False,
 ) -> FloatNx3:
-    """Reduce a point cloud with CGAL grid simplification.
+    """按格子取原始代表点；可按最小占用过滤稀疏格。
 
-    Parameters
-    ----------
-    points
-        The points of the point cloud.
-    spacing
-        The cell size.
-
-    Returns
-    -------
-    numpy.ndarray
-        The vectors of the point cloud.
-
+    return_indices=True 时返回保留点的 int32 原始行号（升序）而非坐标。
+    min_points_per_cell 大于 1 时，CGAL 保留达到规定占用时的代表点，
+    不保证选择格内的第一个点或质心。
     """
+    if not isinstance(return_indices, (bool, np.bool_)):
+        raise TypeError("return_indices must be bool")
+    minimum = _positive_int32(min_points_per_cell, "min_points_per_cell")
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _reconstruction.pointset_reduction(P, spacing)
+    if minimum == 1 and not return_indices:
+        return _reconstruction.pointset_reduction(P, spacing)
+
+    from sindre_cgal import _pointset_modes
+
+    indices = _pointset_modes.grid_indices(P, float(spacing), minimum)
+    return indices if return_indices else P[indices]
 
 
 def _positive_int32(value, name):
@@ -393,24 +420,22 @@ def pointset_smoothing(
     points: Union[list[Point], FloatNx3],
     neighbors: int = 8,
     iterations: int = 1,
+    *,
+    neighbor_radius=None,
+    degree_fitting=2,
+    degree_monge=2,
 ) -> FloatNx3:
-    """Remove outliers from a point cloud using the point set outlier removal algorithm.
+    """以 Jet 局部曲面投影去噪，保持点数和顺序。
 
-    Parameters
-    ----------
-    points
-        The points of the point cloud.
-    neighbors
-        The number of nearest neighbors to consider for each point.
-
-    Returns
-    -------
-    numpy.ndarray
-        The vectors of the point cloud.
-
+    球形查询可指定正半径，稀疏区补足互异的近邻，并始终以待处理的点
+    为 CGAL 拟合的原点。默认固定邻居数与二次拟合不变。
+    拟合阶数 1 到 4，Monge 阶数不大于拟合阶。
     """
     P = np.asarray(points, dtype=np.float64, order="C")
-    return _reconstruction.pointset_smoothing(P, neighbors, iterations)
+    return _reconstruction.pointset_smoothing(
+        P, neighbors, iterations, _positive_radius(neighbor_radius),
+        _positive_int32(degree_fitting, "degree_fitting"), _positive_int32(degree_monge, "degree_monge")
+    )
 
 
 def pointset_normal_estimation(
@@ -421,6 +446,9 @@ def pointset_normal_estimation(
     method="pca",
     offset_radius=None,
     convolution_radius=None,
+    convolution_k=None,
+    neighbor_radius=None,
+    degree_fitting=2,
 ) -> Tuple[FloatNx3, FloatNx3]:
     """估计点云法线并用最小生成树统一方向。
 
@@ -428,7 +456,9 @@ def pointset_normal_estimation(
     互异、非共线采样点和五个近邻。"vcm" 用 Voronoi 协方差估计，要求
     至少四个互异、非共线的点；offset_radius 必填，convolution_radius
     为可选平滑半径，默认 0（不卷积）。VCM 半径均使用坐标长度单位。
-    返回成对的点、法线；MST 可以重排，不保证法线整体朝外。
+    PCA/Jet 可用正 neighbor_radius 来指定球形查询，稀疏区会补足近邻；
+    Jet 可指定拟合阶数。VCM 也可使用 convolution_k 的固定邻居数卷积，
+    与卷积半径互斥。返回成对的点、法线；MST 可以重排，不保证整体朝外。
 
     Parameters
     ----------
@@ -449,10 +479,19 @@ def pointset_normal_estimation(
     P = np.asarray(points, dtype=np.float64, order="C")
     if method not in ("pca", "jet", "vcm"):
         raise ValueError("method must be 'pca', 'jet' or 'vcm'")
-    if method != "vcm" and (offset_radius is not None or convolution_radius is not None):
-        raise ValueError("offset_radius and convolution_radius are only for VCM")
+    if method != "vcm" and (offset_radius is not None or convolution_radius is not None
+                             or convolution_k is not None):
+        raise ValueError("Offset and convolution parameters are only for VCM")
+    if convolution_radius is not None and convolution_k is not None:
+        raise ValueError("Specify only one VCM convolution neighborhood")
+    degree = _positive_int32(degree_fitting, "degree_fitting")
+    if method != "jet" and degree != 2:
+        raise ValueError("degree_fitting is only for Jet")
+    radius = _positive_radius(neighbor_radius)
+    if method == "vcm" and radius != 0.0:
+        raise ValueError("neighbor_radius is only for PCA or Jet")
     if method == "pca":
-        return _reconstruction.pointset_normal_estimation(P, neighbors, erase)
+        return _reconstruction.pointset_normal_estimation(P, neighbors, erase, radius)
 
     from sindre_cgal import _advanced_normals
 
@@ -461,4 +500,136 @@ def pointset_normal_estimation(
         raise ValueError("offset_radius is required for VCM")
     offset = 0.0 if offset_radius is None else float(offset_radius)
     convolution = 0.0 if convolution_radius is None else float(convolution_radius)
-    return _advanced_normals.estimate(P, k, erase, method == "vcm", offset, convolution)
+    convolve_k = 0 if convolution_k is None else _positive_int32(convolution_k, "convolution_k")
+    return _advanced_normals.estimate(P, k, erase, method == "vcm", offset, convolution,
+                                      radius, degree, convolve_k)
+
+
+def get_pointset_random_indices(points, *, removed_percentage):
+    """CGAL 原生随机删除百分比，返回按原输入顺序排列的保留行号。
+
+    比例为 [0,100]；CGAL 将保留数向下取整。不改输入，不承诺随机结果可重现。
+    """
+    from sindre_cgal import _pointset_modes
+
+    return _pointset_modes.random_indices(np.asarray(points, dtype=np.float64, order="C"), float(removed_percentage))
+
+
+def get_pointset_clusters(points, *, neighbor_radius=None, return_adjacencies=False, attraction_factor=2.0):
+    """以半径连通关系标记每个原始点；返回 int32 标签。
+
+    neighbor_radius 默认取包围盒对角线 1%。return_adjacencies=True 时返回
+    (labels, links)，links 为按行排序的 (K,2) 无向簇边；跨簇边使用
+    attraction_factor * neighbor_radius 的更大半径。不作簇大小过滤。
+    """
+    from sindre_cgal import _pointset_modes
+
+    if not isinstance(return_adjacencies, (bool, np.bool_)):
+        raise TypeError("return_adjacencies must be bool")
+    radius = _positive_radius(neighbor_radius)
+    labels, links = _pointset_modes.clusters(
+        np.asarray(points, dtype=np.float64, order="C"), radius, bool(return_adjacencies), float(attraction_factor)
+    )
+    return (labels, links) if return_adjacencies else labels
+
+
+def _positive_radius(value):
+    result = 0.0 if value is None else float(value)
+    if value is not None and (not np.isfinite(result) or result <= 0.0):
+        raise ValueError("neighbor_radius must be finite and positive or None")
+    return result
+
+
+def _row_ids(values, name, *, lower=0):
+    x = np.asarray(values)
+    if x.ndim != 1 or (len(x) and x.dtype.kind not in "iu"):
+        raise TypeError(f"{name} must be a one-dimensional integer array")
+    if x.size and (int(x.min()) < lower or int(x.max()) > np.iinfo(np.int32).max):
+        raise ValueError(f"{name} contains an out-of-range ID")
+    return np.ascontiguousarray(x, dtype=np.int32).reshape(-1, 1)
+
+
+def orient_pointset_normals_mst(points, normals, *, neighbors=8, neighbor_radius=None, seed_indices=None):
+    """定向已有法线，返回原始行顺序的 (normals, oriented_mask)。
+
+    seed_indices 保留这些行已有的方向并从其传播；None 使用 CGAL 默认源。
+    neighbor_radius 可指定球形查询（稀疏位置沿用 CGAL 小邻域补足）。
+    不估计新法线，输出已归一化；无法连接种子的法线不算已定向。
+    """
+    from sindre_cgal import _pointset_modes
+
+    seeds = _row_ids([] if seed_indices is None else seed_indices, "seed_indices")
+    normals, oriented = _pointset_modes.orient_mst(
+        np.asarray(points, dtype=np.float64, order="C"),
+        np.asarray(normals, dtype=np.float64, order="C"),
+        _positive_int32(neighbors, "neighbors"),
+        _positive_radius(neighbor_radius),
+        seeds,
+    )
+    return normals, oriented.astype(bool)
+
+
+def orient_pointset_normals_scanline(points, normals, *, scanline_ids=None, scan_angles=None):
+    """按原始扫描顺序定向法线，返回同顺序的单位法线。
+
+    scanline_ids 可以重复，但相邻扫描线 ID 必须不同；scan_angles 逐点给出
+    采集角（度）。两者均可省略，由 CGAL 推断行及扫描方向。扫描线先后
+    顺序必须正确，不能把无序点云传入本函数；短段和退化段会被明确拒绝。
+    """
+    from sindre_cgal import _pointset_structure
+
+    ids = _row_ids([] if scanline_ids is None else scanline_ids, "scanline_ids", lower=-(2**31))
+    angles = np.asarray([] if scan_angles is None else scan_angles, dtype=np.float64, order="C")
+    if angles.ndim != 1:
+        raise ValueError("scan_angles must be one-dimensional")
+    return _pointset_structure.orient_scanline(
+        np.asarray(points, dtype=np.float64, order="C"),
+        np.asarray(normals, dtype=np.float64, order="C"),
+        ids,
+        angles.reshape(-1, 1),
+    )
+
+
+def structure_pointset_planes(points, normals, planes, plane_indices, *, epsilon, attraction_factor=3.0):
+    """按已有平面分组进行原生结构化采样，可生成分面、边和角的点。
+
+    planes 为 (M,4) 平面方程 ax+by+cz+d=0；plane_indices 为每点的
+    零基平面号，-1 表示未分配。各平面至少 3 个非共线投影点。返回
+    新点阵及法线，不保证点数或顺序与输入相同。不负责识别平面。
+    """
+    from sindre_cgal import _pointset_structure
+
+    return _pointset_structure.structure_planes(
+        np.asarray(points, dtype=np.float64, order="C"),
+        np.asarray(normals, dtype=np.float64, order="C"),
+        np.asarray(planes, dtype=np.float64, order="C"),
+        _row_ids(plane_indices, "plane_indices", lower=-1),
+        float(epsilon),
+        float(attraction_factor),
+    )
+
+
+def get_pointset_vcm(points, *, offset_radius, convolution_radius=None, convolution_k=None):
+    """返回逐点 Voronoi 协方差的 6 个上三角系数 (xx,xy,xz,yy,yz,zz)。
+
+    无卷积时返回原生矩。可选择空间半径卷积，或将原生矩按固定 k 邻居
+    （包括本点）相加；二者互斥。固定 k 使用安全的原生组合，不调用
+    CGAL 6.2.1 中未初始化累加器的重载。
+    """
+    from sindre_cgal import _advanced_normals
+
+    if convolution_radius is not None and convolution_k is not None:
+        raise ValueError("Specify only one VCM convolution neighborhood")
+    k = 0 if convolution_k is None else _positive_int32(convolution_k, "convolution_k")
+    radius = 0.0 if convolution_radius is None else float(convolution_radius)
+    return _advanced_normals.covariance(np.asarray(points, dtype=np.float64, order="C"),
+                                        float(offset_radius), radius, k)
+
+
+def get_pointset_vcm_feature_edges(covariances, *, threshold):
+    """由 (N,6) Voronoi 协方差和原生特征边谱比阈值返回布尔掩码。"""
+    from sindre_cgal import _advanced_normals
+
+    return _advanced_normals.feature_edges(
+        np.asarray(covariances, dtype=np.float64, order="C"), float(threshold)
+    ).astype(bool)

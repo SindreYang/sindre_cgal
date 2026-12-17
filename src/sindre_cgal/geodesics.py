@@ -66,6 +66,32 @@ def _as_face_locations(locations: Sequence[FaceLocation], face_rows: NDArray) ->
     return result
 
 
+def _as_query_xyz(points, name):
+    """校验新的连续坐标批次；空批次保留 (0,3) 形状。"""
+    rows = np.asarray(points, dtype=np.float64, order="C")
+    if rows.shape == (0,):
+        rows = rows.reshape(0, 3)
+    if rows.ndim != 2 or rows.shape[1] != 3 or not np.isfinite(rows).all():
+        raise ValueError(f"Expected finite Nx3 {name}")
+    return rows
+
+
+def _as_query_indices(values, name):
+    """不把布尔、小数或超大整数截断为顶点或源编号。"""
+    result = []
+    for value in values:
+        try:
+            if isinstance(value, (bool, np.bool_)):
+                raise TypeError
+            row = index(value)
+        except TypeError:
+            raise ValueError(f"{name} must be integer indices") from None
+        if not 0 <= row <= np.iinfo(np.int32).max:
+            raise ValueError(f"{name} index out of range")
+        result.append(row)
+    return result
+
+
 def _as_vertices_faces(mesh: MeshInput) -> Tuple[NDArray, NDArray]:
     """Coerce a mesh (compas ``Mesh`` or ``(V, F)`` tuple) to CGAL-ready arrays.
 
@@ -524,6 +550,106 @@ class ExactGeodesicSolver:
             _as_face_locations(sources, self._face_rows), _as_face_locations(targets, self._face_rows)
         )
         return [np.asarray(path).copy() for path in paths], distances.reshape(-1), source_ids.reshape(-1)
+
+    def get_distances_to_vertices(self, targets, *, sources=None):
+        """仅查询目标顶点子集，保留重复目标及输入顺序。
+
+        返回 (距离, 最近源编号)，不可达为 (inf, -1)。传入 sources 时
+        本次替换源集，编号为源列表位置；省略则保留现有源和编辑 ID。
+        """
+        targets = _as_query_indices(targets, "Target vertex")
+        if sources is None:
+            return self._solver.distances_to_vertices(targets)
+        return self._solver.distances_from_vertices(_as_query_indices(sources, "Source vertex"), targets)
+
+    def get_distances_to_face_locations(self, targets):
+        """从现有源集查询连续曲面点的距离和最近源编号，不生成路径。"""
+        return self._solver.distances_to_faces(_as_face_locations(targets, self._face_rows))
+
+    def get_distances_from_face_locations(self, sources, targets):
+        """使用显式曲面源，仅查询连续点距离与最近源列表位置。"""
+        return self._solver.distances_from_faces(
+            _as_face_locations(sources, self._face_rows), _as_face_locations(targets, self._face_rows)
+        )
+
+    def _in_input_face_order(self, face, native_corners, native_weights):
+        lookup = dict(zip(native_corners, native_weights))
+        return tuple(lookup[v] for v in self._face_rows[face])
+
+    def _simplex_batch(self, batch):
+        paths, distances, source_ids = batch
+        decoded = []
+        for path in paths:
+            steps = []
+            for event in path:
+                if event[0] == "face":
+                    kind, face, corners, weights = event
+                    steps.append((kind, face, self._in_input_face_order(face, corners, weights)))
+                else:
+                    steps.append(event)
+            decoded.append(steps)
+        return decoded, distances, source_ids
+
+    def get_shortest_path_simplices_from_face_locations(self, sources, targets):
+        """原生有序单纯形路径，从目标到源；不可达时路径为空。
+
+        元素为 ("vertex", 顶点行号)、("halfedge", 半边号, 起点行号, 终点行号, t)
+        或 ("face", 面行号, 重心三元组)。t 权重对应终点。
+        返回 (路径列表, 距离, 最近源列表位置)。
+        """
+        return self._simplex_batch(self._solver.simplices_from_faces(
+            _as_face_locations(sources, self._face_rows), _as_face_locations(targets, self._face_rows)
+        ))
+
+    def get_shortest_path_simplices_to_vertices(self, targets):
+        """从当前源集查询目标顶点的原生单纯形序列和源编号。"""
+        return self._simplex_batch(self._solver.simplices_to_vertices(
+            _as_query_indices(targets, "Target vertex")
+        ))
+
+    def _location_batch(self, batch):
+        faces, vertices, weights = batch
+        ordered = np.full(weights.shape, np.nan)
+        for i in np.flatnonzero(faces >= 0):
+            ordered[i] = self._in_input_face_order(faces[i], vertices[i], weights[i])
+        return faces, ordered
+
+    def get_face_locations(self, points):
+        """返回每个三维点最近曲面位置的原始面行号和按原面排列的重心。"""
+        return self._location_batch(self._solver.locate_points(_as_query_xyz(points, "query points")))
+
+    def get_ray_face_locations(self, origins, directions):
+        """返回射线最近点交的面行号与重心，不将共面交叠段视为点交。
+
+        directions 为方向而非终点；无点交时面号为 -1，权重为 NaN。
+        """
+        return self._location_batch(self._solver.locate_rays(
+            _as_query_xyz(origins, "ray origins"), _as_query_xyz(directions, "ray directions")
+        ))
+
+    def add_vertex_sources(self, sources):
+        """追加顶点源并返回稳定源 ID；首次编辑从空源集开始。"""
+        return self._solver.add_vertex_sources(_as_query_indices(sources, "Source vertex"))
+
+    def add_face_sources(self, sources):
+        """追加带原始面身份的连续曲面源并返回稳定源 ID。"""
+        return self._solver.add_face_sources(_as_face_locations(sources, self._face_rows))
+
+    def remove_sources(self, source_ids):
+        """按稳定源 ID 删除；源变更后 CGAL 在下一次查询重建序列树。"""
+        self._solver.remove_sources(_as_query_indices(source_ids, "Source ID"))
+
+    def clear_sources(self):
+        """清空当前源集；已发出的编辑 ID 不会复用。"""
+        self._solver.clear_sources()
+
+    def get_source_ids(self):
+        """查询当前通过 add_* 编辑建立的稳定源 ID。
+
+        传入整组源的既有查询会替换活动源集，返回的是对应源列表序号，
+        不延续之前的编辑 ID。
+        """
+        return self._solver.get_source_ids()
 
     @property
     def num_vertices(self) -> int:

@@ -2,6 +2,10 @@
 #pragma once
 
 #include "compas.h"
+#include "segment_voronoi_linf_2.h"
+#include "voronoi_topology_2.h"
+#include <CGAL/Segment_Delaunay_graph_adaptation_traits_2.h>
+#include <CGAL/Segment_Delaunay_graph_adaptation_policies_2.h>
 #include <CGAL/Box_intersection_d/Box_with_info_d.h>
 #include <CGAL/box_intersection_d.h>
 #include <CGAL/intersections.h>
@@ -61,8 +65,11 @@ inline void reject_intersection(const Key& a, const Key& b)
         throw std::invalid_argument("Segments intersect away from shared endpoints; split them first");
 }
 
-template<class Graph>
+template<class Graph,bool Linf=false>
 class SegmentSiteGraph {
+public:
+    static constexpr bool linf=Linf;
+private:
     using Site = typename Graph::Site_2;
     using Point = typename Graph::Point_2;
     struct Record { int id=-1; std::vector<int> origins; };
@@ -156,6 +163,20 @@ public:
         return result;
     }
 
+    bool is_valid() const { return graph_.is_valid(false,1); }
+
+    auto voronoi_topology() const requires (!Linf)
+    {
+        using AT=CGAL::Segment_Delaunay_graph_adaptation_traits_2<Graph>;
+        using AP=CGAL::Segment_Delaunay_graph_caching_degeneracy_removal_policy_2<Graph>;
+        return ::voronoi_topology::adapt<AT,AP>(graph_,[this](const auto& v) { return site_id(v->site()); });
+    }
+
+    auto voronoi() const requires Linf
+    {
+        return segment_linf::geometry(graph_,[this](const auto& site) { return site_id(site); });
+    }
+
     Eigen::VectorXi nearest(Rows queries) const
     {
         validate(queries,2);
@@ -176,10 +197,14 @@ public:
 template<class Impl>
 void bind(nb::module_& m)
 {
-    nb::class_<Impl>(m,"SegmentDelaunayGraph2")
+    auto cls=nb::class_<Impl>(m,"SegmentDelaunayGraph2");
+    cls
         .def(nb::init<Rows,Rows>(),"points"_a,"segments"_a)
         .def("get_sites",&Impl::sites)
         .def("get_edges",&Impl::edges)
-        .def("get_nearest",&Impl::nearest,"queries"_a);
+        .def("get_nearest",&Impl::nearest,"queries"_a)
+        .def("is_valid",&Impl::is_valid);
+    if constexpr (Impl::linf) cls.def("get_voronoi",&Impl::voronoi);
+    else cls.def("get_voronoi_topology",&Impl::voronoi_topology);
 }
 } // namespace compas::segment_sites

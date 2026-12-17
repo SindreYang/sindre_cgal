@@ -7,15 +7,35 @@ from sindre_cgal import _mesh_segmentation  # type: ignore
 from sindre_cgal._mesh_query import _query_mesh_arrays
 
 
-def get_shape_diameter(mesh, *, rays=25, cone_angle=120.0, normalized=True):
+def get_shape_diameter(mesh, *, rays=25, cone_angle=120.0, normalized=True, allow_open=False, return_range=False):
     """返回朝外封闭曲面的逐面形状直径，用输入面的原始顺序。
 
     cone_angle 单位为度。默认在 CGAL 后处理后返回 [0, 1]；
-    normalized=False 时返回原单位，单个没有命中的面用 -1 表示。
+    normalized=False 时返回原单位，未命中用 -1 表示。
+    allow_open=True 可处理开放流形，须禁用归一化，也不代表可可靠分割。
+    return_range=True 追加原生 (min, max)，归一化模式对应平滑后、线性归一化前；
+    原始模式的区间保留 -1。新入口的归一化常量场按零返回。
     """
-    return _mesh_segmentation.shape_diameter(
-        *_query_mesh_arrays(mesh), operator.index(rays), float(cone_angle), normalized,
-    ).reshape(-1)
+    arguments = (*_query_mesh_arrays(mesh), operator.index(rays), float(cone_angle), normalized)
+    if not allow_open and not return_range:
+        return _mesh_segmentation.shape_diameter(*arguments).reshape(-1)
+    values, minimum, maximum = _mesh_segmentation.shape_diameter_advanced(*arguments, allow_open)
+    return (values.reshape(-1), (minimum, maximum)) if return_range else values.reshape(-1)
+
+
+def postprocess_shape_diameter(mesh, scores, *, return_range=False):
+    """只清理已有的逐面原始 SDF，不发射射线。
+
+    输入顺序必须对应原始三角面；值为非负有限距离，或未测到的 -1。
+    返回 [0,1] 归一化值；常量结果按零处理。return_range=True 追加
+    原生 CGAL 的平滑后且归一化之前的 (min, max)。不修改输入分数。
+    """
+    v, f = _query_mesh_arrays(mesh)
+    initial = np.asarray(scores, dtype=np.float64, order="C")
+    if initial.shape != (len(f),):
+        raise ValueError("Expected one raw SDF per original face row")
+    values, minimum, maximum = _mesh_segmentation.postprocess_shape_diameter(v, f, initial[:, None])
+    return (values.reshape(-1), (minimum, maximum)) if return_range else values.reshape(-1)
 
 
 def segment_mesh(mesh, *, scores=None, clusters=None, smoothing=0.26, output_cluster_ids=False):

@@ -127,3 +127,58 @@ def test_invalid_stop_conditions(kwargs):
 def test_invalid_samples(points, masses, match):
     with pytest.raises(ValueError, match=match):
         reconstruct_pointset_2d(points, masses=masses, target_vertices=2)
+
+
+def test_independent_global_relocation_changes_fitted_coordinates_not_collapse_count():
+    x = _stair() + np.random.default_rng(31).normal(0, 0.015, _stair().shape)
+    plain = reconstruct_pointset_2d(x, target_vertices=8)
+    fitted = reconstruct_pointset_2d(x, target_vertices=8, global_relocation_steps=2)
+    _check(x, fitted)
+    assert fitted[-1] == plain[-1]
+    assert np.any(fitted[3] == -1)
+    assert np.all(plain[3] >= 0)
+
+
+def test_native_candidate_sampling_is_repeatable_per_call_and_keeps_budget():
+    x = _stair()
+    params = dict(max_collapses=5, random_sample_size=15, random_seed=81)
+    a = reconstruct_pointset_2d(x, **params)
+    other = reconstruct_pointset_2d(x, **{**params, "random_seed": 21})
+    b = reconstruct_pointset_2d(x, **params)
+    for output in (a, other, b):
+        _check(x, output)
+        assert 0 < output[-1]["collapses"] <= 5
+    for actual, expected in zip(a[:4], b[:4]):
+        np.testing.assert_array_equal(actual, expected)
+    assert a[-1] == b[-1]
+
+
+def test_disable_native_flips_preserves_an_open_collinear_graph():
+    x = np.column_stack([np.linspace(-1., 1., 31), np.zeros(31)])
+    out = reconstruct_pointset_2d(x, target_vertices=2, use_flip=False)
+    _check(x, out)
+    assert out[-1]["stop_reason"] == "target_reached"
+    np.testing.assert_allclose(out[0], x[[0, -1]])
+    np.testing.assert_array_equal(out[1], [[0, 1]])
+
+
+def test_relevance_filters_transport_plan_on_noisy_samples():
+    x = _stair() + np.random.default_rng(83).normal(0, 0.029, _stair().shape)
+    retained = reconstruct_pointset_2d(x, max_collapses=4, relevance=0.01)
+    filtered = reconstruct_pointset_2d(x, max_collapses=4, relevance=100.0)
+    _check(x, retained)
+    _check(x, filtered)
+    assert len(retained[1]) >= 1
+    assert len(filtered[1]) < len(retained[1])
+
+
+@pytest.mark.parametrize("params", [
+    {"global_relocation_steps": -1}, {"global_relocation_steps": 11},
+    {"random_sample_size": 10001}, {"random_sample_size": -1},
+    {"random_seed": 0}, {"random_sample_size": 15, "random_seed": -1},
+    {"random_sample_size": 15, "random_seed": 2**32},
+    {"use_flip": 2}, {"relevance": 0}, {"relevance": np.nan},
+])
+def test_invalid_advanced_options(params):
+    with pytest.raises(ValueError):
+        reconstruct_pointset_2d(_stair(), target_vertices=8, **params)

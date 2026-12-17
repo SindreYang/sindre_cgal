@@ -102,8 +102,11 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXi> simplify(
 }
 } // namespace
 
+void bind_simplification_modes(nb::module_&);
+
 NB_MODULE(_surface_simplification, m)
 {
+    bind_simplification_modes(m);
     using namespace nanobind::literals;
     m.def("simplify", &simplify, "vertices"_a, "faces"_a, "edge_ratio"_a,
           "preserve_boundary"_a, "feature_edges"_a, "target_face_count"_a = -1);

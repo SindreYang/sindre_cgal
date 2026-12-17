@@ -45,3 +45,38 @@ def sample_tetrahedral_mesh(vertices, tetrahedra, count, *, seed=0):
     退化单元或不可表示的相对权重量级报错。count=0 可传空单元。
     """
     return _sample(vertices, tetrahedra, count, seed, True)
+
+
+def _sample_indexed(vertices, indices, count, seed, arity, symbol):
+    from sindre_cgal import _generator_indexed_geometry
+    from sindre_cgal.point_generators import _coordinates
+    from sindre_cgal.point_generators import _count
+    from sindre_cgal.point_generators import _seed
+
+    p = _coordinates(vertices, 3)
+    cells = np.asarray(indices)
+    if cells.ndim != 2 or cells.shape[1] != arity or cells.dtype.kind not in "iu":
+        raise ValueError("Expected geometry indices of the required arity")
+    if cells.size and (cells.min() < 0 or cells.max() >= min(len(p), np.iinfo(np.int32).max)):
+        raise ValueError("Index out of range")
+    return getattr(_generator_indexed_geometry, symbol)(
+        p, np.asarray(cells, dtype=np.int32, order="C"), _count(count), _seed(seed)
+    )
+
+
+def sample_triangle_soup(vertices, triangles, count, *, seed=0):
+    """CGAL 原生按面积从三角汤取点。保留重复三角计量，不返回面号。"""
+    return _sample_indexed(vertices, triangles, count, seed, 3, "triangle_soup")
+
+
+def sample_graph_edges(vertices, edges, count, *, seed=0):
+    """CGAL 原生按边长在三维图边上取点。"""
+    return _sample_indexed(vertices, edges, count, seed, 2, "graph_edges")
+
+
+def sample_tetrahedral_mesh_boundary(vertices, tetrahedra, count, *, seed=0):
+    """CGAL 原生按面积取四面体体网格外边界，剔除双侧共享面。
+
+    只验证拓扑共享面关联与单元定向，不自动重四面体化，不修补互相穿插的网格。
+    """
+    return _sample_indexed(vertices, tetrahedra, count, seed, 4, "tet_boundary")

@@ -1,9 +1,7 @@
 // CGAL Mesh_3 的闭合三角壳约束体网格，输出正向单元和朝外边界。
 #include "volume_meshing_input.h"
-#include <CGAL/Mesh_complex_3_in_triangulation_3.h>
+#include "volume_meshing_c3t3.h"
 #include <CGAL/Mesh_criteria_3.h>
-#include <CGAL/Mesh_triangulation_3.h>
-#include <CGAL/Polyhedral_mesh_domain_with_features_3.h>
 #include <CGAL/make_mesh_3.h>
 #include <array>
 #include <cmath>
@@ -13,14 +11,14 @@
 
 namespace {
 using K = compas::Kernel;
-using Domain = CGAL::Polyhedral_mesh_domain_with_features_3<K,compas::Mesh>;
-using Tr = CGAL::Mesh_triangulation_3<Domain,CGAL::Default,CGAL::Sequential_tag>::type;
-using Complex = CGAL::Mesh_complex_3_in_triangulation_3<Tr,Domain::Corner_index,Domain::Curve_index>;
+using Domain = volume_meshing::Mesh_domain;
+using Tr = volume_meshing::Mesh_triangulation;
+using Complex = volume_meshing::Mesh_complex;
 
 auto tetrahedralize(mesh_query::VRef V, mesh_query::FRef F, double edge_size, double facet_size,
                     double facet_distance, double cell_size, double facet_angle,
                     double cell_radius_edge_ratio, double feature_angle, int max_vertices,
-                    unsigned seed)
+                    unsigned seed,bool return_features)
 {
     const auto positive = [](double x) { return std::isfinite(x) && x > 0.; };
     if (!positive(edge_size) || !positive(facet_size) || !positive(facet_distance)
@@ -94,8 +92,25 @@ auto tetrahedralize(mesh_query::VRef V, mesh_query::FRef F, double edge_size, do
         throw std::runtime_error("Mesh_3 boundary is inconsistent with interior cells");
     compas::RowMatrixXd P(points.size(),3);
     for (std::size_t i=0;i<points.size();++i) P.row(i) << points[i].x(),points[i].y(),points[i].z();
-    return std::make_tuple(std::move(P),std::move(T),std::move(regions),std::move(B),std::move(patches));
+    std::pair<compas::RowMatrixXi,Eigen::VectorXi> features;
+    if (return_features) features=volume_meshing::convert_mesh_features(std::move(mesh),P,T,regions);
+    return std::make_tuple(std::move(P),std::move(T),std::move(regions),std::move(B),std::move(patches),
+                           std::move(features.first),std::move(features.second));
 }
 }
 
-NB_MODULE(_volume_meshing,m) { m.def("tetrahedralize",&tetrahedralize); }
+NB_MODULE(_volume_meshing,m) {
+    m.def("tetrahedralize",[](mesh_query::VRef V,mesh_query::FRef F,double edge_size,double facet_size,
+                            double facet_distance,double cell_size,double facet_angle,double ratio,
+                            double feature_angle,int max_vertices,unsigned seed) {
+        auto [p,t,r,b,s,edges,corners]=tetrahedralize(V,F,edge_size,facet_size,facet_distance,cell_size,
+                                                   facet_angle,ratio,feature_angle,max_vertices,seed,false);
+        return std::make_tuple(std::move(p),std::move(t),std::move(r),std::move(b),std::move(s));
+    });
+    m.def("tetrahedralize_with_features",[](mesh_query::VRef V,mesh_query::FRef F,double edge_size,double facet_size,
+                                          double facet_distance,double cell_size,double facet_angle,double ratio,
+                                          double feature_angle,int max_vertices,unsigned seed) {
+        return tetrahedralize(V,F,edge_size,facet_size,facet_distance,cell_size,facet_angle,ratio,
+                              feature_angle,max_vertices,seed,true);
+    });
+}

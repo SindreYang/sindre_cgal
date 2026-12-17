@@ -124,3 +124,59 @@ def test_arap_lambda_rejects_invalid_value(value):
 def test_arap_lambda_rejects_explicit_option_for_other_methods(method):
     with pytest.raises(ValueError, match="only available"):
         parameterize_disk((V, F), method=method, arap_lambda=1000.)
+
+
+_ORBIFOLD_OCTAHEDRON = (
+    np.array([[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], dtype=float),
+    np.array([[p, a, b] for i in range(4) for p, a, b in ((4, i, (i + 1) % 4), (5, (i + 1) % 4, i))]),
+)
+
+
+@pytest.mark.parametrize("shape,cones", [
+    ("square", [0, 1, 2]),
+    ("diamond", [0, 1, 2]),
+    ("triangle", [0, 1, 2]),
+    ("parallelogram", [0, 1, 2, 3]),
+])
+@pytest.mark.parametrize("weights", ["cotangent", "mean_value"])
+def test_orbifold_cut_sectors_tile_weight_and_readback(shape, cones, weights, capfd):
+    from sindre_cgal.parameterization import get_orbifold_cone_mapping, parameterize_orbifold
+
+    v, f = (array.copy() for array in _ORBIFOLD_OCTAHEDRON)
+    uv, sectors, rows = parameterize_orbifold((v, f), cones, cones, shape=shape, weights=weights)
+    mapped, reported = get_orbifold_cone_mapping((v, f), cones, cones)
+    np.testing.assert_array_equal(v, _ORBIFOLD_OCTAHEDRON[0])
+    np.testing.assert_array_equal(f, _ORBIFOLD_OCTAHEDRON[1])
+    np.testing.assert_array_equal(sectors, mapped)
+    np.testing.assert_array_equal(rows, reported)
+    assert uv.shape == (len(f), 3, 2) and np.isfinite(uv).all()
+    assert sectors.shape == f.shape and rows.shape == (2 * len(cones) - 2, 3)
+    assert np.unique(sectors).size == len(v) + len(cones) - 2
+    for i, vertex in enumerate(cones):
+        copies = rows[rows[:, 0] == vertex]
+        expected_role = 0 if i == 0 else (1 if i == len(cones) - 1 else 2)
+        assert len(copies) == (2 if expected_role == 2 else 1)
+        assert np.all(copies[:, 2] == expected_role)
+        np.testing.assert_array_equal(copies[:, 1], np.unique(sectors[f == vertex]))
+    delta = uv[:, 1:] - uv[:, :1]
+    assert np.all(delta[:, 0, 0] * delta[:, 1, 1] - delta[:, 0, 1] * delta[:, 1, 0] > 0)
+    capture = capfd.readouterr()
+    assert not capture.out and not capture.err
+
+
+def test_orbifold_rejects_invalid_or_closed_seams_without_upstream_output(capfd):
+    from sindre_cgal.parameterization import get_orbifold_cone_mapping, parameterize_orbifold
+
+    mesh = _ORBIFOLD_OCTAHEDRON
+    with pytest.raises(ValueError, match="genus-zero"):
+        get_orbifold_cone_mapping((V, F), [0, 1, 2], [0, 1, 2])
+    with pytest.raises(ValueError, match="unique"):
+        get_orbifold_cone_mapping(mesh, [0, 1, 2], [0, 1, 0, 2])
+    with pytest.raises(ValueError, match="existing mesh edges"):
+        get_orbifold_cone_mapping(mesh, [0, 2, 3], [0, 2, 3])
+    with pytest.raises(ValueError, match="order"):
+        get_orbifold_cone_mapping(mesh, [0, 2, 1, 3], [0, 1, 2, 3])
+    with pytest.raises(ValueError, match="cone count"):
+        parameterize_orbifold(mesh, [0, 1, 2], [0, 1, 2], shape="parallelogram")
+    capture = capfd.readouterr()
+    assert not capture.out and not capture.err

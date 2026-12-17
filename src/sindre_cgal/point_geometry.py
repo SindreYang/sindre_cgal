@@ -1,22 +1,82 @@
 # 点集的凸包与三维剖分；返回原始点数组中的索引。
+from operator import index
+
 import numpy as np
 
 from sindre_cgal import _point_geometry  # type: ignore
 
 
-def convex_hull_indices(points):
+def convex_hull_indices(points, *, method="auto"):
     """返回点集凸包，不复制顶点，支持二维和三维坐标。
 
     二维返回逆时针顶点索引（不重复首点），共线时仅返回端点。
     三维返回三角面索引，要求输入张成一个体积。
-    重复坐标保留首次出现的索引。
+    重复坐标保留首次出现的索引。二维可显式选用 bykat、akl_toussaint、
+    graham_andrew、jarvis、eddy 或 melkman。melkman 的输入必须是按边排列的
+    无自交开折线，不能有重复坐标。默认 auto 仍用现有算法。
     """
     coords = np.asarray(points, dtype=np.float64, order="C")
     if coords.ndim != 2 or coords.shape[1] not in (2, 3):
         raise ValueError("Expected an Nx2 or Nx3 point array")
+    if not isinstance(method, str):
+        raise TypeError("Expected a convex hull method name")
+    if method != "auto":
+        if coords.shape[1] != 2:
+            raise ValueError("Explicit planar hull methods require Nx2 points")
+        from . import _convex_hull_2
+
+        return _convex_hull_2.get_hull(coords, method)
     if coords.shape[1] == 2:
         return _point_geometry.hull2(coords).reshape(-1)
     return _point_geometry.hull3(coords)
+
+
+def get_convex_hull_chain(points, *, upper=False):
+    """返回凸包的一条链：下链从最左点开始，上链从最右点开始，均不含终点。"""
+    from . import _convex_hull_2
+
+    if not isinstance(upper, (bool, np.bool_)):
+        raise TypeError("upper must be boolean")
+    return _convex_hull_2.get_chain(np.asarray(points, dtype=np.float64, order="C"), bool(upper))
+
+
+def get_convex_hull_jarvis_arc(points, start, stop):
+    """返回原生逆时针 Jarvis 弧 [start, stop)，同起终点返回完整环。
+
+    start/stop 是原始点组中的有效极点行号，重复坐标仍映射到首次出现。
+    """
+    from . import _convex_hull_2
+
+    if isinstance(start, (bool, np.bool_)) or isinstance(stop, (bool, np.bool_)):
+        raise TypeError("Expected integer hull vertex IDs")
+    a, b = index(start), index(stop)
+    p = np.asarray(points, dtype=np.float64, order="C")
+    if p.ndim != 2 or not 0 <= a < len(p) or not 0 <= b < len(p):
+        raise ValueError("Expected existing hull endpoint IDs")
+    return _convex_hull_2.get_jarvis_arc(p, a, b)
+
+
+def get_convex_hull_graham_scan(points):
+    """原生 Graham–Andrew 有序扫描，输入严格字典序正向或反向，结果不含末点。"""
+    from . import _convex_hull_2
+
+    return _convex_hull_2.get_graham_scan(np.asarray(points, dtype=np.float64, order="C"))
+
+
+def get_planar_extreme_indices(points):
+    """按北、南、西、东返回原生方向极点。水平/垂直并列按另一坐标决定。"""
+    from . import _convex_hull_2
+
+    return _convex_hull_2.get_directional_extreme_indices(np.asarray(points, dtype=np.float64, order="C"))
+
+
+def is_strongly_convex_polygon(points, *, clockwise=False):
+    """判断按给定绕序的原生强凸性，拒绝重复首点和共线冗余点。"""
+    from . import _convex_hull_2
+
+    if not isinstance(clockwise, (bool, np.bool_)):
+        raise TypeError("clockwise must be boolean")
+    return _convex_hull_2.is_strongly_convex(np.asarray(points, dtype=np.float64, order="C"), bool(clockwise))
 
 
 def coplanar_hull_indices(points):

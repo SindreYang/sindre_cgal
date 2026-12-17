@@ -33,14 +33,30 @@ def repair_polygon(ring, *, rule="even_odd"):
     return _arrays(_planar_polygons.repair(_ring(ring), rule == "non_zero"))
 
 
-def repair_polygon_regions(polygons):
-    """按奇偶规则修复多个二维轮廓，返回 [[外环, 孔, ...], ...]。
+def repair_polygon_region(polygon, *, rule="even_odd"):
+    """修复单个带孔面域 [外环, 孔, ...]，允许交叉或自交输入。
 
-    输入为 [[外环, 孔, ...], ...]，各环是有限 Nx2 坐标，可自交或互相交叉。
-    奇数覆盖保留，偶数覆盖抵消；输入环绕序不影响结果，也不做外孔归属校正。
+    奇偶规则不看绕向；非零规则按输入方向计算有符号绕数，不自动翻转孔。
+    返回 [[外环, 孔, ...], ...]；输出 float64 环且不重复首点。
+    """
+    if rule not in ("even_odd", "non_zero"):
+        raise ValueError("rule must be even_odd or non_zero")
+    return _arrays(_planar_polygons.repair_region(_regions([polygon])[0], rule == "non_zero"))
+
+
+def repair_polygon_regions(polygons, *, rule="even_odd"):
+    """修复多组二维轮廓，返回 [[外环, 孔, ...], ...]。
+
+    默认奇偶：允许各环自交或互相交叉，保留奇数覆盖，无视绕序。
+    非零：各组必须是合法带孔多边形，外环逆时针、孔顺时针；组与组可重叠。
     内部使用精确构造，返回不重复首点的 float64 环。
     """
-    return _arrays(_planar_polygons.repair_regions_even_odd(_regions(polygons)))
+    if rule == "even_odd":
+        return _arrays(_planar_polygons.repair_regions_even_odd(_regions(polygons)))
+    if rule == "non_zero":
+        return _arrays(_planar_polygons.repair_regions_nonzero(_regions(polygons)))
+    raise ValueError("rule must be even_odd or non_zero")
+
 
 def polygon_boolean(left, right, *, operation):
     """计算两个多面域的并、交、差或异或。
@@ -54,18 +70,34 @@ def polygon_boolean(left, right, *, operation):
     return _arrays(_planar_polygons.boolean(_regions(left), _regions(right), operation))
 
 
-def minkowski_sum(left, right, *, method="reduced_convolution"):
+def minkowski_sum(left, right, *, method="reduced_convolution", decomposition=None, right_decomposition=None):
     """计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]。
 
     允许凹环及孔，绕序由内部统一。输出沿用布尔的 [[外环, 孔, ...]]；
     默认使用约简卷积；method='full_convolution' 仅接受无孔输入，输出仍可能有孔。
+    method='decomposition' 可选 nop、optimal、hertel_mehlhorn、greene、
+    angle_bisector、vertical、triangulation；通过 decomposition 和 right_decomposition
+    对两输入分别指定。nop 只接受凸环，带孔仅支持 vertical 和 triangulation。
     内部精确构造，最终坐标转换为 float64。不等同于直骨架偏移。
     """
     from sindre_cgal import _minkowski_2
 
-    if method not in ("reduced_convolution", "full_convolution"):
+    if method not in ("reduced_convolution", "full_convolution", "decomposition"):
         raise ValueError("Unknown Minkowski sum method")
     lhs, rhs = _regions([left])[0], _regions([right])[0]
+    if method == "decomposition":
+        from sindre_cgal import _minkowski_decomposition_2
+
+        modes = {name: i for i, name in enumerate((
+            "nop", "optimal", "hertel_mehlhorn", "greene", "angle_bisector", "vertical", "triangulation",
+        ))}
+        first = "hertel_mehlhorn" if decomposition is None else decomposition
+        second = first if right_decomposition is None else right_decomposition
+        if not isinstance(first, str) or first not in modes or not isinstance(second, str) or second not in modes:
+            raise ValueError("Unknown native Minkowski decomposition strategy")
+        return _arrays(_minkowski_decomposition_2.sum(lhs, rhs, modes[first], modes[second]))
+    if decomposition is not None or right_decomposition is not None:
+        raise ValueError("Decomposition strategies require method='decomposition'")
     if method == "reduced_convolution":
         return _arrays(_minkowski_2.sum(lhs, rhs))
     return _arrays(_minkowski_2.sum(lhs, rhs, True))
@@ -95,6 +127,33 @@ def partition_polygon(ring, *, method="convex"):
     if method not in methods:
         raise ValueError("Unknown polygon partition method")
     return _polygon_partition.partition(_ring(ring), methods[method])
+
+
+def is_valid_polygon_partition(ring, pieces, *, kind="general"):
+    """原生验证普通、凸或 y 单调分区，允许输入顺序和片绕序改变。
+
+    pieces 的每片是原始顶点索引或单独提供的坐标环。允许新增 Steiner
+    点和公共边的不同分段；先用共享精确三角网验证实际覆盖，再调用
+    CGAL 原生分区校验。重叠、漏片、越界或形状不符返回 False。kind 为 general、
+    convex 或 y_monotone。y_monotone 沿用 CGAL 的 (y,x) 字典序：
+    同高的沿链顶点也必须遵从相应方向。
+    """
+    from sindre_cgal import _polygon_partition
+
+    kinds = {"general": 0, "convex": 1, "y_monotone": 2}
+    if not isinstance(kind, str) or kind not in kinds:
+        raise ValueError("Unknown polygon partition validation kind")
+    source = _ring(ring)
+    parts = []
+    for piece in pieces:
+        rows = np.asarray(piece)
+        if rows.ndim == 1:
+            if (rows.dtype.kind not in "iu" or len(rows) < 3 or rows.min() < 0
+                    or rows.max() >= len(source)):
+                raise ValueError("Invalid polygon partition vertex indices")
+            rows = source[rows]
+        parts.append(_ring(rows))
+    return _polygon_partition.check_partition(source, parts, kinds[kind])
 
 
 def get_visibility_polygon(polygon, query, *, method="triangular_expansion"):

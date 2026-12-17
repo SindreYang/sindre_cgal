@@ -2,6 +2,19 @@
 import numpy as np
 
 from sindre_cgal import _repair  # type: ignore
+from sindre_cgal._repair_modes import clean_polygon_soup as clean_polygon_soup
+from sindre_cgal._repair_modes import duplicate_nonmanifold_vertices as duplicate_nonmanifold_vertices
+from sindre_cgal._repair_modes import get_mesh_shell_orientations as get_mesh_shell_orientations
+from sindre_cgal._repair_modes import get_nonmanifold_halfedges as get_nonmanifold_halfedges
+from sindre_cgal._repair_modes import get_volume_components as get_volume_components
+from sindre_cgal._repair_modes import is_nonmanifold_vertex as is_nonmanifold_vertex
+from sindre_cgal._repair_modes import merge_reversible_mesh_components as merge_reversible_mesh_components
+from sindre_cgal._repair_modes import orient_mesh_shells as orient_mesh_shells
+from sindre_cgal._repair_modes import orient_triangle_soup_from_reference as orient_triangle_soup_from_reference
+from sindre_cgal._repair_modes import orient_triangle_soup_with_duplication as orient_triangle_soup_with_duplication
+from sindre_cgal._repair_modes import repair_exact_degenerate_faces as repair_exact_degenerate_faces
+from sindre_cgal._repair_modes import reverse_selected_mesh_faces as reverse_selected_mesh_faces
+from sindre_cgal._repair_modes import stitch_mesh_borders as stitch_mesh_borders
 
 
 def _validate(vertices, faces):
@@ -29,9 +42,21 @@ def has_self_intersections(vertices, faces):
     return _repair.has_self_intersections(*_validate(vertices, faces))
 
 
-def autorefine(vertices, faces, *, iterations=5, grid_size=23):
-    """精确切分并迭代舍入；失败抛异常，不保证输出水密或流形。"""
+def autorefine(vertices, faces, *, iterations=5, grid_size=23, snap=True):
+    """精确切分并迭代舍入；失败抛异常，不保证输出水密或流形。
+
+    snap=False 开启原生不舍入切分，保留原顶点前缀。无法转换为无自交的
+    float64 输出时明确失败；不舍入时不接受改用其他舍入网格或迭代数。
+    """
     v, f = _validate(vertices, faces)
+    if not isinstance(snap,(bool, np.bool_)):
+        raise TypeError("snap must be a boolean")
+    if not snap:
+        from sindre_cgal import _mesh_autorefine_raw
+
+        if iterations!=5 or grid_size!=23:
+            raise ValueError("iterations and grid_size only apply when snap=True")
+        return _mesh_autorefine_raw.refine(v,f)
     return _repair.autorefine(v, f, iterations, grid_size)
 
 

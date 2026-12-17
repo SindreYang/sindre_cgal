@@ -3,6 +3,8 @@
 #include "compas.h"
 
 #include <CGAL/Alpha_shape_3.h>
+#include <CGAL/Object.h>
+#include <nanobind/stl/optional.h>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <algorithm>
 #include <array>
@@ -10,6 +12,8 @@
 #include <iterator>
 #include <limits>
 #include <memory>
+#include <optional>
+#include <variant>
 #include <stdexcept>
 #include <vector>
 
@@ -38,9 +42,71 @@ template<class Triangulation>
 class AlphaShape3Query
 {
     using Shape = CGAL::Alpha_shape_3<Triangulation>;
+    using Vertex = typename Shape::Vertex_handle;
+    using Cell = typename Shape::Cell_handle;
+    using Edge = typename Shape::Edge;
+    using Facet = typename Shape::Facet;
+    using NT = typename Shape::NT;
     static constexpr bool weighted = Triangulation::Weighted_tag::value;
     std::unique_ptr<Shape> shape_;
     Eigen::VectorXi hidden_;
+    std::vector<Vertex> handles_;
+
+    static NT threshold(double alpha)
+    {
+        if (!std::isfinite(alpha) || (!weighted && alpha < 0.0))
+            throw std::invalid_argument(weighted ? "Weighted alpha must be finite" : "Alpha must be finite and nonnegative");
+        return NT(alpha);
+    }
+
+    static double to_user(const NT& value)
+    {
+        const double out = CGAL::to_double(value);
+        if (!std::isfinite(out)) throw std::overflow_error("A critical alpha exceeds float64 range");
+        return out;
+    }
+
+    template<class Ids>
+    std::array<Vertex, 4> get_vertices(const Ids& ids) const
+    {
+        std::array<Vertex, 4> v{};
+        for (Eigen::Index i = 0; i < ids.size(); ++i) {
+            const int id = ids(i);
+            if (id < 0 || static_cast<std::size_t>(id) >= handles_.size())
+                throw std::invalid_argument("Invalid alpha vertex ID");
+            for (Eigen::Index j = 0; j < i; ++j)
+                if (ids(j) == id) throw std::invalid_argument("Simplex IDs must be distinct");
+            v[i] = handles_[id];
+            if (v[i] == Vertex{} && ids.size() > 1)
+                throw std::invalid_argument("Hidden site is not a triangulation simplex vertex");
+        }
+        return v;
+    }
+
+    Edge get_edge(const std::array<Vertex, 4>& v) const
+    {
+        Cell c;
+        int i = -1, j = -1;
+        if (!shape_->is_edge(v[0], v[1], c, i, j)) throw std::invalid_argument("IDs are not a triangulation edge");
+        return Edge(c, i, j);
+    }
+
+    Facet get_facet(const std::array<Vertex, 4>& v) const
+    {
+        Cell c;
+        int i = -1, j = -1, k = -1;
+        if (!shape_->is_facet(v[0], v[1], v[2], c, i, j, k))
+            throw std::invalid_argument("IDs are not a triangulation facet");
+        return Facet(c, 6 - i - j - k);
+    }
+
+    Cell get_cell(const std::array<Vertex, 4>& v) const
+    {
+        Cell c;
+        if (!shape_->is_cell(v[0], v[1], v[2], v[3], c))
+            throw std::invalid_argument("IDs are not a triangulation cell");
+        return c;
+    }
 
 public:
     AlphaShape3Query(Triangulation dt, Eigen::Index requested)
@@ -65,10 +131,123 @@ public:
             }
         }
         shape_ = std::make_unique<Shape>(dt, typename Shape::NT(0), Shape::GENERAL);
+        handles_.resize(requested);
+        for (auto v = shape_->finite_vertices_begin(); v != shape_->finite_vertices_end(); ++v) {
+            const int id = v->info();
+            if (id < 0 || id >= requested || handles_[id] != Vertex{})
+                throw std::runtime_error("Invalid triangulation source index");
+            handles_[id] = v;
+        }
     }
 
     // 被其他权重点遮蔽的点不属于 Alpha 剖分，不能作为孤立点返回。
     Eigen::VectorXi get_hidden_vertices() const { return hidden_; }
+
+    Eigen::VectorXi classify_points(Points points, double alpha) const
+    {
+        if (points.cols() != 3 || !points.allFinite())
+            throw std::invalid_argument("Expected finite (N,3) query points");
+        const auto a = threshold(alpha);
+        Eigen::VectorXi result(points.rows());
+        for (Eigen::Index i = 0; i < points.rows(); ++i) {
+            const Kernel::Point_3 p(points(i, 0), points(i, 1), points(i, 2));
+            if constexpr (weighted) result(i) = shape_->classify(typename Shape::Point(p, 0), a);
+            else result(i) = shape_->classify(p, a);
+        }
+        return result;
+    }
+
+    Eigen::VectorXi classify_simplices(const Matrix& vertices, double alpha) const
+    {
+        if (vertices.cols() < 1 || vertices.cols() > 4)
+            throw std::invalid_argument("Expected one to four vertex IDs per simplex");
+        const auto a = threshold(alpha);
+        const auto& s = *shape_;
+        Eigen::VectorXi result(vertices.rows());
+        for (Eigen::Index row = 0; row < vertices.rows(); ++row) {
+            const auto v = get_vertices(vertices.row(row));
+            if (vertices.cols() == 1)
+                result(row) = v[0] == Vertex{} ? Shape::EXTERIOR : s.classify(v[0], a);
+            else if (vertices.cols() == 2) result(row) = s.classify(get_edge(v), a);
+            else if (vertices.cols() == 3) result(row) = s.classify(get_facet(v), a);
+            else result(row) = s.classify(get_cell(v), a);
+        }
+        return result;
+    }
+
+    std::size_t get_solid_component_count(double alpha) const
+    {
+        return shape_->number_of_solid_components(threshold(alpha));
+    }
+
+    std::optional<double> get_optimal_alpha(unsigned count) const
+    {
+        if (count == 0) throw std::invalid_argument("Desired component count must be positive");
+        const auto it = shape_->find_optimal_alpha(count);
+        if (it == shape_->alpha_end()) return std::nullopt;
+        return to_user(*it);
+    }
+
+    std::tuple<Matrix, Eigen::VectorXd> get_filtration() const
+    {
+        // 原生输出交替为 simplex CGAL::Object 和其精确临界值。
+        using Item = std::variant<CGAL::Object, NT>;
+        std::vector<Item> sequence;
+        shape_->filtration_with_alpha_values(std::back_inserter(sequence));
+        if (sequence.size() % 2) throw std::runtime_error("Invalid CGAL filtration pair count");
+        using Entry = std::pair<NT, std::array<int, 5>>;
+        std::vector<Entry> entries;
+        entries.reserve(sequence.size() / 2);
+        for (std::size_t i = 0; i < sequence.size(); i += 2) {
+            const auto& object = std::get<CGAL::Object>(sequence[i]);
+            const auto& alpha = std::get<NT>(sequence[i + 1]);
+            std::array<int, 5> row{-1, -1, -1, -1, -1};
+            if (const auto* v = CGAL::object_cast<Vertex>(&object)) row = {0, (*v)->info(), -1, -1, -1};
+            else if (const auto* e = CGAL::object_cast<Edge>(&object)) {
+                row = {1, e->first->vertex(e->second)->info(), e->first->vertex(e->third)->info(), -1, -1};
+            } else if (const auto* f = CGAL::object_cast<Facet>(&object)) {
+                row[0] = 2;
+                for (int j = 1; j <= 3; ++j) row[j] = f->first->vertex((f->second + j) % 4)->info();
+            } else if (const auto* cell = CGAL::object_cast<Cell>(&object)) {
+                row[0] = 3;
+                for (int j = 1; j <= 4; ++j) row[j] = (*cell)->vertex(j - 1)->info();
+            } else throw std::runtime_error("Unknown CGAL filtration simplex");
+            entries.emplace_back(alpha, row);
+        }
+        // 同一精确事件时让低维边界先出现，不按已舍入的临界值排序。
+        std::stable_sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) {
+            if (a.first != b.first) return a.first < b.first;
+            return a.second[0] < b.second[0];
+        });
+        std::vector<std::array<int, 5>> rows;
+        rows.reserve(entries.size());
+        Eigen::VectorXd values(entries.size());
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            values(i) = to_user(entries[i].first);
+            rows.push_back(entries[i].second);
+        }
+        return {to_matrix(rows), std::move(values)};
+    }
+
+    std::tuple<compas::RowMatrixXd, Matrix> get_status_intervals(const Matrix& vertices) const
+    {
+        if (vertices.cols() != 2 && vertices.cols() != 3)
+            throw std::invalid_argument("Expected edge or facet IDs");
+        compas::RowMatrixXd values(vertices.rows(), 3);
+        Matrix flags(vertices.rows(), 2);
+        const double unset = std::numeric_limits<double>::quiet_NaN();
+        for (Eigen::Index row = 0; row < vertices.rows(); ++row) {
+            const auto v = get_vertices(vertices.row(row));
+            const auto status = vertices.cols() == 2
+                ? shape_->get_alpha_status(get_edge(v)) : shape_->get_alpha_status(get_facet(v));
+            values(row, 0) = status.is_Gabriel() ? to_user(status.alpha_min()) : unset;
+            values(row, 1) = to_user(status.alpha_mid());
+            values(row, 2) = status.is_on_chull() ? unset : to_user(status.alpha_max());
+            flags(row, 0) = status.is_Gabriel();
+            flags(row, 1) = status.is_on_chull();
+        }
+        return {std::move(values), std::move(flags)};
+    }
 
     // 体元为正定向，正常边界朝向其邻接体元的外侧。
     std::tuple<Matrix, Matrix, Matrix, Matrix, Eigen::VectorXi> get_shape(double alpha, bool regularized) const

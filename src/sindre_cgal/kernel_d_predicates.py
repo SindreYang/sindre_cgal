@@ -74,3 +74,86 @@ def compare_squared_distances(centers, left, right):
     return _kernel_d_predicates.compare_distances(
         a.reshape(-1, a.shape[-1]), b.reshape(-1, a.shape[-1]), c.reshape(-1, a.shape[-1]),
     ).reshape(a.shape[:-1])
+
+
+def _kernel_rows(points):
+    rows=np.asarray(points,dtype=np.float64,order="C")
+    if rows.ndim!=2 or not 1<=rows.shape[1]<=64:
+        raise ValueError("Expected one (N,D) coordinate array with 1 <= D <= 64")
+    return rows
+
+
+def _points_same_shape(left, right):
+    a=_kernel_rows(left)
+    b=_kernel_rows(right)
+    if a.shape!=b.shape:
+        raise ValueError("Expected matching coordinate arrays")
+    return a,b
+
+
+def compare_lexicographic_points(left, right):
+    """逐行以原生精确字典序比较，返回 -1/0/1。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.compare_lex(*_points_same_shape(left,right))
+
+
+def get_squared_distances(left, right):
+    """逐行计算各维均参与的平方距离，转换为 float64。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.squared_distance(*_points_same_shape(left,right))
+
+
+def get_oriented_circumsphere_side(simplex, queries):
+    """返回定向外接球侧；交换两个定义点会翻转符号。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.oriented_side(_kernel_rows(simplex),_kernel_rows(queries))
+
+
+def get_sphere_center(simplex):
+    """计算 d+1 个仿射无关点定义的外接球中心。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.sphere_center(_kernel_rows(simplex))
+
+
+def get_hyperplane_side(coefficients, queries):
+    """对 d+1 个系数定义的超平面返回 -1/0/1。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.plane_side(np.asarray(coefficients,dtype=np.float64).reshape(1,-1),_kernel_rows(queries))
+
+
+def affine_transform_points(points, matrix):
+    """用原生仿射变换对象作用于点，拒绝透视矩阵。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.affine(_kernel_rows(points),np.asarray(matrix,dtype=np.float64))
+
+
+def _linear_object(item):
+    name,payload=item
+    modes=("line","ray","segment","hyperplane")
+    if name not in modes:
+        raise ValueError("Expected line, ray, segment or hyperplane")
+    rows=np.asarray(payload,dtype=np.float64)
+    if name=="hyperplane" and rows.ndim==1:
+        rows=rows.reshape(1,-1)
+    return rows,modes.index(name)
+
+
+def do_intersect_linear_objects(left, right):
+    """原生判断线、射线、线段或其与超平面的相交。两个超平面不支持。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    return _kernel_d_constructions.intersects(*_linear_object(left),*_linear_object(right))
+
+
+def get_linear_object_intersection(left, right):
+    """返回 None 或 (point/line/ray/segment, points)，无界对象不会被截断。"""
+    from sindre_cgal import _kernel_d_constructions
+
+    kind,points=_kernel_d_constructions.intersection(*_linear_object(left),*_linear_object(right))
+    return None if kind==-1 else (("point","line","ray","segment")[kind],points)

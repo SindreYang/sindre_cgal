@@ -48,3 +48,21 @@ class ApolloniusGraph2:
     def get_hidden_indices(self):
         """返回其余行号，包含几何隐藏站点与重复输入。"""
         return self._graph.get_hidden_indices()
+
+    def get_hidden_parents(self):
+        """返回 (隐藏原站点, 原生存放它的可见站点) 映射；不把重复输入当作几何隐藏。"""
+        return self._graph.get_hidden_parents()
+
+    def get_dual_faces(self):
+        """返回 (有限面三个原站点, 原生对偶圆心 x/y 与有符号权重)。"""
+        return self._graph.get_dual_faces()
+
+    def is_valid(self):
+        """执行 CGAL 原生 Apollonius 图几何与拓扑有效性检查。"""
+        return self._graph.is_valid()
+
+    def get_voronoi_topology(self):
+        """把当前原生 Apollonius 图直接交给 CGAL 加性权 Voronoi 适配器。"""
+        from sindre_cgal.voronoi_2 import VoronoiTopology2
+
+        return VoronoiTopology2(*self._graph.get_voronoi_topology())

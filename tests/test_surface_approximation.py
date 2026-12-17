@@ -144,7 +144,7 @@ def test_invalid_inputs(case):
     elif case == "too_many":
         args["max_proxies"]=len(f)
     elif case == "seeding":
-        args["seeding"]="random"
+        args["seeding"]="not_a_method"
     elif case == "iterations":
         args["iterations"]=0
     elif case == "ratio":
@@ -194,3 +194,163 @@ def test_vsa_metric_defaults_and_plane_normal():
     assert area(*l2.mesh) == pytest.approx(1., abs=1e-10)
     with pytest.raises(ValueError, match="error_metric"):
         approximate_surface_vsa(mesh, max_proxies=1, error_metric="unknown")
+
+
+
+def test_native_vsa_random_seed_runs_in_single_task_subprocess():
+    (v, f), _ = cube(3)
+    args = dict(max_proxies=5, iterations=3, seeding="random", random_seed=721,
+                seed_relaxations=1, return_details=True)
+    before_v, before_f = v.copy(), f.copy()
+    first = approximate_surface_vsa((v, f), **args)
+    second = approximate_surface_vsa((v, f), **args)
+    np.testing.assert_array_equal(first.approximation.face_labels, second.approximation.face_labels)
+    np.testing.assert_array_equal(first.approximation.proxy_normals, second.approximation.proxy_normals)
+    assert first.fit_error == second.fit_error
+    assert first.approximation.face_labels.shape == (len(f),)
+    assert len(first.approximation.proxy_normals) == 5
+    assert first.approximation.reconstruction_status == "not_requested"
+    np.testing.assert_array_equal(v, before_v)
+    np.testing.assert_array_equal(f, before_f)
+
+
+def test_native_vsa_refuses_random_rng_in_parent_and_reused_worker():
+    from sindre_cgal import _surface_approximation
+    from sindre_cgal.isolation import IsolatedAlgorithmPool
+    from sindre_cgal.isolation import RemoteAlgorithmError
+
+    (v, f), _ = cube(2)
+    arguments = (
+        v, f.astype(np.int32), 3, 1, 0., 2, False, 5., True, 0,
+        np.empty((0, 4), dtype=np.int32), 1, False, 0., 1,
+        5., False, False, True, False, False, 42,
+    )
+    with pytest.raises(RuntimeError, match="fresh single-task worker"):
+        _surface_approximation.run_options(*arguments)
+    with IsolatedAlgorithmPool(1) as pool:
+        pid = pool.run("os:getpid")
+        with pytest.raises(RemoteAlgorithmError, match="fresh single-task worker"):
+            pool.run("sindre_cgal._surface_approximation:run_options", *arguments)
+        assert pool.run("os:getpid") == pid
+
+
+@pytest.mark.parametrize("seed", [-1, 2**32, 0.25, True])
+def test_random_vsa_seed_validates_before_creating_child(seed):
+    mesh, _ = cube(2)
+    outcome = TypeError if isinstance(seed, (float, bool)) else ValueError
+    with pytest.raises(outcome, match="random_seed|integer"):
+        approximate_surface_vsa(mesh, max_proxies=3, seeding="random", random_seed=seed)
+    with pytest.raises(ValueError, match="requires VSA random"):
+        approximate_surface_vsa(mesh, max_proxies=3, random_seed=0)
+
+
+def test_explicit_seed_relaxation_and_unchanged_default_dispatch():
+    from sindre_cgal import _surface_approximation
+
+    (v, f), _ = cube(3)
+    f = f.astype(np.int32)
+    legacy = _surface_approximation.run(v, f, 4, 20, 0., 0, False, 5., True, 0)
+    result = approximate_surface_vsa((v, f), max_proxies=4)
+    np.testing.assert_array_equal(result.face_labels, legacy[0])
+    np.testing.assert_array_equal(result.proxy_normals, legacy[1])
+    rel = approximate_surface_vsa((v, f), max_proxies=4, seed_relaxations=1)
+    assert rel.face_labels.shape == (len(f),)
+    assert set(rel.face_labels) == set(range(len(rel.proxy_normals)))
+
+
+def test_vsa_edits_use_active_proxies_and_keep_original_face_rows():
+    mesh = grid()
+    edits = [("add", 1, 2), ("best_merge", False), ("merge", 0, 1), ("split", 0, 2, 3)]
+    result = approximate_surface_vsa(mesh, max_proxies=1, edits=edits, return_details=True)
+    np.testing.assert_array_equal(result.edit_log[:, :3], [[0, 1, 2], [5, 2, 2], [1, 2, 1], [2, 1, 2]])
+    np.testing.assert_array_equal(result.edit_log[1, -2:], [0, 1])
+    np.testing.assert_array_equal(result.edit_log[[0, 3], 5], [1, 1])
+    assert result.approximation.face_labels.shape == (len(mesh[1]),)
+    assert set(result.approximation.face_labels) == {0, 1}
+    assert result.fit_error == pytest.approx(0., abs=1e-10)
+
+
+def test_vsa_diffusion_degeneracy_branch_still_counts_faces():
+    mesh = grid()
+    result = approximate_surface_vsa(mesh, max_proxies=1, edits=[("diffuse", 2, 3)], return_details=True)
+    np.testing.assert_array_equal(result.edit_log[:, :3], [[4, 1, 3]])
+    assert result.edit_log[0, 5] == 2 and set(result.approximation.face_labels) == {0, 1, 2}
+
+
+def test_vsa_native_teleport_moves_coplanar_seeds_to_a_curved_component():
+    v, f = grid()
+    warped = v.copy()
+    warped[:, 2] += (warped[:, 0] - 0.5)**2
+    mesh = np.vstack((warped, v + [3, 0, 0])), np.vstack((f, f + len(v)))
+    result = approximate_surface_vsa(mesh, max_proxies=2, allow_disconnected=True,
+                                    edits=[("split", 1, 2, 3), ("teleport", 1, 2, True)], return_details=True)
+    np.testing.assert_array_equal(result.edit_log[:, :3], [[2, 2, 3], [3, 3, 3]])
+    assert result.edit_log[1, 5] == 1
+    first, second = np.split(result.approximation.face_labels, 2)
+    assert len(np.unique(first)) == 2 and len(np.unique(second)) == 1
+    assert set(first).isdisjoint(second)
+
+
+def test_vsa_convergence_and_actual_original_coordinate_proxy_planes():
+    mesh = grid()
+    result = approximate_surface_vsa(mesh, max_proxies=1, error_metric="l2", iterations=12,
+                                    convergence_threshold=.01, convergence_interval=3, return_details=True)
+    assert result.converged is True
+    assert result.fit_error == pytest.approx(0., abs=1e-16)
+    assert result.proxy_planes.shape == (1, 4)
+    normal, distance = result.proxy_planes[0, :3], result.proxy_planes[0, 3]
+    assert np.linalg.norm(normal) == pytest.approx(1.)
+    np.testing.assert_allclose(mesh[0] @ normal + distance, 0., atol=2e-12)
+    assert result.approximation.mesh is None
+    with pytest.raises(ValueError, match="interval"):
+        approximate_surface_vsa(mesh, max_proxies=1, iterations=5, convergence_threshold=.01, convergence_interval=3)
+
+
+def test_vsa_multiple_components_initialization_and_cross_merge_rejection():
+    v, f = grid()
+    mesh = np.vstack((v, v + [0, 0, 2.])), np.vstack((f, f+len(v)))
+    with pytest.raises(ValueError, match="face-connected"):
+        approximate_surface_vsa(mesh, max_proxies=2)
+    with pytest.raises(ValueError, match="budget"):
+        approximate_surface_vsa(mesh, max_proxies=1, allow_disconnected=True)
+    with pytest.raises(ValueError, match="adjacent proxy"):
+        approximate_surface_vsa(mesh, max_proxies=2, allow_disconnected=True, edits=[("merge", 0, 1)])
+    result = approximate_surface_vsa(mesh, max_proxies=2, allow_disconnected=True)
+    first, second = np.split(result.face_labels, 2)
+    assert len(np.unique(first)) == len(np.unique(second)) == 1
+    assert first[0] != second[0]
+
+
+def _curved_outline_disk():
+    angle = np.arange(36) * (2 * np.pi / 36)
+    radius = 1. + np.cos(3 * angle) * .08
+    circ = np.column_stack((radius*np.cos(angle), radius*np.sin(angle), np.zeros_like(angle)))
+    v = np.vstack((circ, np.zeros(3)))
+    f = np.array([[i, (i+1)%36, 36] for i in range(36)])
+    return v, f
+
+
+@pytest.mark.parametrize("setup", [
+    {"boundary_subdivision_ratio": .055, "relative_to_chord": True},
+    {"boundary_subdivision_ratio": .055, "with_dihedral_angle": True, "optimize_boundary_anchors": False, "pca_plane": True},
+    {"boundary_subdivision_ratio": .03, "optimize_anchors": False},
+])
+def test_vsa_independent_boundary_modes_do_not_change_original_face_labels(setup):
+    mesh = _curved_outline_disk()
+    fine = approximate_surface_vsa(mesh, max_proxies=1, reconstruct=True, subdivision_ratio=.08, **setup)
+    np.testing.assert_array_equal(fine.face_labels, np.zeros(len(mesh[1])))
+    assert fine.reconstruction_status == "ready"
+    assert area(*fine.mesh) > 0
+
+
+@pytest.mark.parametrize("kwargs,pattern", [
+    ({"optimize_anchors": False, "optimize_boundary_anchors": True}, "anchor optimization"),
+    ({"boundary_subdivision_ratio": np.nan}, "tolerance"),
+    ({"seed_relaxations": 0}, "relaxation"),
+    ({"edits": [("add", 0, 2)]}, "add count"),
+    ({"edits": [("split", 0, 1, 2)]}, "split proxy"),
+    ({"edits": [("best_merge", 7)]}, "flag"),
+])
+def test_vsa_explicit_modes_reject_bad_arguments(kwargs, pattern):
+    with pytest.raises((ValueError, TypeError), match=pattern):
+        approximate_surface_vsa(grid(), max_proxies=1, **kwargs)

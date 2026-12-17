@@ -199,7 +199,14 @@ stitch_border_pairs(VRef v, FRef f, FRef pairs)
 
 }
 
+void bind_repair_soup_modes(nb::module_& m);
+void bind_repair_topology_modes(nb::module_& m);
+void bind_repair_orientation_modes(nb::module_& m);
+
 NB_MODULE(_repair,m) {
+    bind_repair_soup_modes(m);
+    bind_repair_topology_modes(m);
+    bind_repair_orientation_modes(m);
     m.def("get_self_intersections",&get_pairs,"vertices"_a,"faces"_a,
           "返回自相交面索引对，退化面为 (i,i)。");
     m.def("has_self_intersections",&has_pairs,"vertices"_a,"faces"_a,

@@ -640,3 +640,53 @@ def boolean_mesh_mesh_multi(
     VB, FB = _checked_boolean_mesh(B)
     outputs = _booleans.boolean_multi(VA, FA, VB, FB, sum(1 << slots[name] for name in names))
     return {name: outputs[slots[name]] for name in names}
+
+
+def _refine_constraint_rows(edges):
+    if edges is None:
+        return np.empty((0, 2),dtype=np.int32)
+    rows=np.asarray(edges)
+    if (rows.ndim!=2 or rows.shape[1]!=2 or rows.dtype.kind not in "iu"
+            or (rows.size and (rows.min()<0 or rows.max()>np.iinfo(np.int32).max))):
+        raise ValueError("Constraint edges must be an (N, 2) integer array of vertex indices")
+    return np.asarray(rows,dtype=np.int32,order="C")
+
+
+def corefine_mesh_constraints(A, B, *, first_edges=None, second_edges=None, refine="both"):
+    """原生共细化两份三角网格，返回各自 (vertices, faces, constrained_edges)。
+
+    refine 可选 both、first 或 second。未细化侧保持原数组索引及原约束，
+    细化侧标记原约束产生的子边及网格公共交线。输入不改写。
+    """
+    from sindre_cgal import _mesh_refinement_modes
+
+    modes={"both":0,"first":1,"second":2}
+    if not isinstance(refine,str) or refine not in modes:
+        raise ValueError("refine must be both, first or second")
+    return _mesh_refinement_modes.corefine(
+        *_checked_boolean_mesh(A), *_checked_boolean_mesh(B),
+        _refine_constraint_rows(first_edges), _refine_constraint_rows(second_edges), modes[refine],
+    )
+
+
+def boolean_mesh_mesh_soup(A, B, *, operations=("union", "intersection", "difference", "reverse_difference")):
+    """一次原生共细化返回所选的布尔结果及流形状态。
+
+    每项含 vertices、faces、manifold。合法空结果的 manifold 为真；
+    非流形时返回由 CGAL 访问器直接生成的三角面集合，而非空网格或虚假成功。
+    输入须为有效非空的定向体边界，不修改输入。
+    """
+    from sindre_cgal import _mesh_refinement_modes
+
+    names=("union","intersection","difference","reverse_difference")
+    if isinstance(operations,str):
+        operations=(operations,)
+    wanted=tuple(operations)
+    if not wanted or any(x not in names for x in wanted) or len(wanted)!=len(set(wanted)):
+        raise ValueError("Expected distinct native Boolean output modes")
+    flags=sum(1<<names.index(x) for x in wanted)
+    result=_mesh_refinement_modes.boolean_soup(*_checked_boolean_mesh(A), *_checked_boolean_mesh(B), flags)
+    return {
+        x:dict(zip(("manifold","vertices","faces"),result[names.index(x)]))
+        for x in wanted
+    }

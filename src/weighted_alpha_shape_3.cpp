@@ -61,5 +61,14 @@ NB_MODULE(_weighted_alpha_shape_3, m)
         .def(nb::init<alpha_shape_3::Points, Weights>(), "points"_a, "weights"_a)
         .def("get_shape", [](const WeightedAlphaShape3& s, double alpha, bool regularized) { return s.get_shape(alpha, regularized); }, "alpha"_a, "regularized"_a)
         .def("get_hidden_vertices", [](const WeightedAlphaShape3& s) { return s.get_hidden_vertices(); })
-        .def("get_critical_alphas", [](const WeightedAlphaShape3& s) { return s.get_critical_alphas(); });
+        .def("get_critical_alphas", [](const WeightedAlphaShape3& s) { return s.get_critical_alphas(); })
+        .def("classify_points", [](const WeightedAlphaShape3& s, alpha_shape_3::Points p, double a) { return s.classify_points(p, a); },
+             "points"_a, "alpha"_a)
+        .def("classify_simplices", [](const WeightedAlphaShape3& s, const alpha_shape_3::Matrix& ids, double a) { return s.classify_simplices(ids, a); },
+             "vertices"_a, "alpha"_a)
+        .def("get_solid_component_count", [](const WeightedAlphaShape3& s, double a) { return s.get_solid_component_count(a); }, "alpha"_a)
+        .def("get_optimal_alpha", [](const WeightedAlphaShape3& s, unsigned n) { return s.get_optimal_alpha(n); }, "count"_a)
+        .def("get_filtration", [](const WeightedAlphaShape3& s) { return s.get_filtration(); })
+        .def("get_status_intervals", [](const WeightedAlphaShape3& s, const alpha_shape_3::Matrix& ids) { return s.get_status_intervals(ids); },
+             "vertices"_a);
 }
