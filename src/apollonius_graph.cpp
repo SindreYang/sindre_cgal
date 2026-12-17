@@ -1,11 +1,15 @@
 // CGAL 平面加性有权 Delaunay 图；查询和边均返回调用方原始站点行号。
 #include "compas.h"
+#include "voronoi_topology_2.h"
+#include <CGAL/Apollonius_graph_adaptation_traits_2.h>
+#include <CGAL/Apollonius_graph_adaptation_policies_2.h>
 #include <CGAL/Apollonius_graph_2.h>
 #include <CGAL/Apollonius_graph_filtered_traits_2.h>
 #include <CGAL/Simple_cartesian.h>
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <iterator>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -71,6 +75,51 @@ public:
     Eigen::VectorXi visible() const { return visible_; }
     Eigen::VectorXi hidden() const { return hidden_; }
 
+    auto voronoi() const
+    {
+        using AT=CGAL::Apollonius_graph_adaptation_traits_2<Graph>;
+        using AP=CGAL::Apollonius_graph_caching_degeneracy_removal_policy_2<Graph>;
+        return voronoi_topology::adapt<AT,AP>(graph_,[this](const auto& v) { return row_id(v->site()); });
+    }
+
+    bool is_valid() const { return graph_.is_valid(false,1); }
+
+    compas::RowMatrixXi hidden_parents() const
+    {
+        std::vector<std::pair<int,int>> rows;
+        for (auto it=graph_.finite_vertices_begin();it!=graph_.finite_vertices_end();++it) {
+            const auto parent=row_id(it->site());
+            for (auto h=it->hidden_sites_begin();h!=it->hidden_sites_end();++h)
+                rows.emplace_back(row_id(*h),parent);
+        }
+        std::sort(rows.begin(),rows.end());
+        compas::RowMatrixXi result(rows.size(),2);
+        for (std::size_t i=0;i<rows.size();++i)
+            result.row(i)<<rows[i].first,rows[i].second;
+        return result;
+    }
+
+    auto dual_faces() const
+    {
+        // Apollonius_graph_2::number_of_faces() 包含无穷面，与普通 Triangulation_2 不同。
+        const auto count=graph_.dimension()==2?
+            std::distance(graph_.finite_faces_begin(),graph_.finite_faces_end()):0;
+        compas::RowMatrixXi faces(count,3);
+        compas::RowMatrixXd geometry(count,3);
+        Eigen::Index i=0;
+        if (graph_.dimension()==2)
+            for (auto it=graph_.finite_faces_begin();it!=graph_.finite_faces_end();++it,++i) {
+                const auto native=graph_.dual(Graph::Face_handle(it));
+                const auto* site=CGAL::object_cast<Site>(&native);
+                if (!site) throw std::runtime_error("An Apollonius dual face is not a finite canonical site");
+                geometry.row(i)<<site->point().x(),site->point().y(),site->weight();
+                for (int j=0;j<3;++j) faces(i,j)=row_id(it->vertex(j)->site());
+            }
+        if (!geometry.allFinite())
+            throw std::overflow_error("Apollonius dual site cannot be represented as finite float64");
+        return std::make_tuple(std::move(faces),std::move(geometry));
+    }
+
     compas::RowMatrixXi edges() const
     {
         std::set<std::pair<int,int>> unique;
@@ -112,5 +161,9 @@ NB_MODULE(_apollonius_graph, m)
         .def("get_visible_indices", &ApolloniusGraph2::visible)
         .def("get_hidden_indices", &ApolloniusGraph2::hidden)
         .def("get_edges", &ApolloniusGraph2::edges)
-        .def("get_nearest", &ApolloniusGraph2::nearest, "queries"_a);
+        .def("get_nearest", &ApolloniusGraph2::nearest, "queries"_a)
+        .def("get_hidden_parents", &ApolloniusGraph2::hidden_parents)
+        .def("get_dual_faces", &ApolloniusGraph2::dual_faces)
+        .def("is_valid", &ApolloniusGraph2::is_valid)
+        .def("get_voronoi_topology", &ApolloniusGraph2::voronoi);
 }

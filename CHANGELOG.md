@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- 点集平面区域生长支持原生球形邻域，默认仍使用 K 近邻。
+
+- Loop 三角网格细分可选保留原几何，以原生线性中点细分代替平滑。
+
 - 新增二维线段 AABB 索引 `SegmentAABBTree2`，支持批量查询并保留原线段编号。
 
 - 点集平面区域生长支持按原输入行顺序选择种子，默认仍按拟合质量排序。

@@ -2,6 +2,15 @@
 import numpy as np
 
 from sindre_cgal import _geometry_primitives as _native
+from sindre_cgal._bounding_api import get_approximate_nd_ellipsoid as get_approximate_nd_ellipsoid
+from sindre_cgal._bounding_api import get_exact_nd_enclosing_annulus as get_exact_nd_enclosing_annulus
+from sindre_cgal._bounding_api import get_exact_nd_enclosing_sphere as get_exact_nd_enclosing_sphere
+from sindre_cgal._bounding_api import get_minimum_enclosing_ball_of_balls as get_minimum_enclosing_ball_of_balls
+from sindre_cgal._bounding_api import get_minimum_enclosing_ball_with_support as get_minimum_enclosing_ball_with_support
+from sindre_cgal._bounding_api import get_minimum_enclosing_ellipse as get_minimum_enclosing_ellipse
+from sindre_cgal._bounding_api import get_minimum_enclosing_parallelogram as get_minimum_enclosing_parallelogram
+from sindre_cgal._bounding_api import get_minimum_enclosing_strip as get_minimum_enclosing_strip
+from sindre_cgal._bounding_api import get_rectangular_p_centers as get_rectangular_p_centers
 
 
 def _array(x):
@@ -80,3 +89,83 @@ def get_convex_hull_distance(left, right):
     from sindre_cgal import _convex_distance
 
     return _convex_distance.distance(_array(left), _array(right))
+
+
+def get_oriented_circumball_side(simplex, query):
+    """返回带绕向的二维外接圆或三维外接球侧，-1/0/1。
+
+    三角形或四面体交换两个定义点会翻转符号；不同于不受绕向影响的
+    get_circumball_side。query 可为一个点或按行给出的多个点。
+    """
+    from sindre_cgal import _kernel_exact_modes
+
+    row=_array(query)
+    basis=_simplex(simplex)
+    if basis.ndim!=2 or row.ndim not in (1,2):
+        raise ValueError("Expected one oriented simplex and one or more row-wise query points")
+    out=_kernel_exact_modes.oriented_circumball(basis,np.atleast_2d(row))
+    return int(out[0]) if row.ndim==1 else out
+
+
+def get_rational_rotation_2(direction, *, epsilon=1e-8, exact=False):
+    """由二维方向和误差上界构造原生有理旋转。
+
+    默认返回 2×2 浮点矩阵。exact=True 时也返回四个行优先的精确分数字符串，
+    可用 fractions.Fraction 读取。方向不需要预先归一化。
+    """
+    from sindre_cgal import _kernel_exact_modes
+
+    xy=_array(direction)
+    if xy.shape!=(2,):
+        raise ValueError("Expected a two-component direction")
+    out,coefficients=_kernel_exact_modes.rational_rotation(float(xy[0]),float(xy[1]),float(epsilon))
+    return (out,coefficients) if exact else out
+
+
+def _geometry_measure(items, kind, measure):
+    kinds=("points","segments","triangles","tetrahedra")
+    if kind not in kinds:
+        raise ValueError("Expected points, segments, triangles or tetrahedra")
+    k=kinds.index(kind)
+    a=_array(items)
+    if (k==0 and (a.ndim!=2 or a.shape[1]!=3)) or (k and (a.ndim!=3 or a.shape[1:]!=(k+1,3))):
+        raise ValueError("Expected (N,3) points or (N,K,3) primitive coordinates")
+    if measure is None:
+        measure=k
+    if isinstance(measure,(bool,np.bool_)) or not isinstance(measure,(int,np.integer)) or not 0<=measure<=k:
+        raise ValueError("measure must be an integer between 0 and the primitive dimension")
+    return a.reshape(len(a),3*(k+1)),k,int(measure)
+
+
+def fit_geometry_line(items, *, kind="points", measure=None):
+    """按图元测度拟合，返回 (质心, 单位方向, 拟合质量)。
+
+    measure=0/1/2/3 对应点数/长度/面积/体积，默认使用图元自身的维数。
+    """
+    from sindre_cgal import _measured_geometry
+
+    return _measured_geometry.fit(*_geometry_measure(items,kind,measure),False)
+
+
+def fit_geometry_plane(items, *, kind="points", measure=None):
+    """按图元测度拟合平面，返回 (质心, 单位法线, 拟合质量)。"""
+    from sindre_cgal import _measured_geometry
+
+    return _measured_geometry.fit(*_geometry_measure(items,kind,measure),True)
+
+
+def get_geometry_centroid(items, *, kind="points", measure=None):
+    """返回同一组 3D 图元按点数、长度、面积或体积积分得到的原生质心。"""
+    from sindre_cgal import _measured_geometry
+
+    return _measured_geometry.centroid(*_geometry_measure(items,kind,measure))
+
+
+def get_geometry_barycenter(points, weights):
+    """对三维点计算原生带权重心。权重和不能为零。"""
+    from sindre_cgal import _measured_geometry
+
+    values=_array(weights)
+    if values.ndim!=1:
+        raise ValueError("Expected one weight per point")
+    return _measured_geometry.barycenter(_array(points),values)

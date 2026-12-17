@@ -2,11 +2,14 @@
 #include "checked_mesh_query.h"
 #include <CGAL/Polygon_mesh_processing/manifoldness.h>
 #include <CGAL/Ridges.h>
+#include <CGAL/Umbilics.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <iterator>
 #include <limits>
 #include <memory>
+#include <set>
 
 namespace {
 using mesh_query::Mesh;
@@ -146,9 +149,119 @@ auto extract(VRef points, FRef faces, VRef k, VRef b, VRef d1, VRef d2, VRef p,
     return std::make_tuple(std::move(xyz), std::move(offsets), std::move(types),
                            std::move(metrics), std::move(edges), std::move(weights));
 }
+
+using Scalar_map = Mesh::Property_map<Mesh::Vertex_index,double>;
+using Vector_map = Mesh::Property_map<Mesh::Vertex_index,Vec>;
+using Native_umbilic = CGAL::Umbilic<Mesh>;
+using Umbilic_base = CGAL::Umbilic_approximation<Mesh,Scalar_map,Vector_map>;
+
+struct Checked_umbilics : Umbilic_base {
+    using Umbilic_base::Umbilic_base;
+
+    // Upstream compute() leaks rejected zero-index temporary objects, and its
+    // patch explorer assumes the initial gate queue is nonempty. Keep the
+    // original patch growth and index classification, guard those preconditions.
+    std::vector<Native_umbilic> collect(double size)
+    {
+        std::vector<Native_umbilic> result;
+        for (const auto v:P.vertices()) {
+            if (P.halfedge(v)==Mesh::null_halfedge() || P.is_border(v)) continue;
+            std::vector<Mesh::Vertex_index> neighborhood;
+            std::list<Mesh::Halfedge_index> contour;
+            double one_ring=0.;
+            poly_neighbors->compute_one_ring(v,neighborhood,contour,one_ring);
+            if (!(one_ring>0.) || !std::isfinite(one_ring*size)
+                || std::none_of(contour.begin(),contour.end(),[&](auto h){return !P.is_border(h);}))
+                continue;
+            neighborhood.clear();
+            contour.clear();
+            poly_neighbors->compute_neighbors(v,neighborhood,contour,size);
+            if (contour.size()<3 || neighborhood.empty()) continue;
+            std::set<Mesh::Vertex_index> used;
+            auto prev=contour.back();
+            bool closed=true;
+            for (const auto h:contour) {
+                if (P.is_border(h) || P.source(h)!=P.target(prev) || !used.insert(P.target(h)).second) {
+                    closed=false;
+                    break;
+                }
+                prev=h;
+            }
+            if (!closed) continue;
+            const double value=std::abs(get(k1,v)-get(k2,v));
+            if (std::any_of(neighborhood.begin(),neighborhood.end(),[&](auto p) {
+                return std::abs(get(k1,p)-get(k2,p))<value;
+            })) continue;
+            Native_umbilic candidate(P,v,contour);
+            if (compute_type(candidate)!=0)
+                result.push_back(std::move(candidate));
+        }
+        return result;
+    }
+};
+
+auto extract_umbilics(VRef points,FRef faces,VRef curvatures,VRef d1,VRef d2,double patch_size)
+{
+    const auto n=points.rows();
+    if (!std::isfinite(patch_size) || patch_size<1. || patch_size>64. || n>1000000
+        || points.cols()!=3 || (points.size() && points.cwiseAbs().maxCoeff()>1e100)
+        || curvatures.cols()!=2 || curvatures.rows()!=n || d1.cols()!=3 || d2.cols()!=3
+        || d1.rows()!=n || d2.rows()!=n || !curvatures.allFinite() || !d1.allFinite() || !d2.allFinite())
+        throw std::invalid_argument("Invalid umbilic field shape or patch-size bounds");
+    for (Index i=0;i<n;++i) {
+        if (curvatures(i,0)<curvatures(i,1) || !std::isfinite(curvatures(i,0)-curvatures(i,1))
+            || std::abs(d1.row(i).squaredNorm()-1.)>1e-6 || std::abs(d2.row(i).squaredNorm()-1.)>1e-6
+            || std::abs(d1.row(i).dot(d2.row(i)))>1e-6)
+            throw std::invalid_argument("Expected k1 >= k2 and orthonormal principal directions");
+    }
+    auto mesh=mesh_query::make_query_mesh(points,faces);
+    if (!mesh.number_of_faces())
+        return std::make_tuple(Eigen::VectorXi(0),V(0,3),Eigen::VectorXi(0),Eigen::VectorXi::Zero(1).eval(),F(0,2));
+    std::vector<Mesh::Halfedge_index> nonmanifold;
+    CGAL::Polygon_mesh_processing::non_manifold_vertices(mesh,std::back_inserter(nonmanifold));
+    if (!nonmanifold.empty()) throw std::invalid_argument("Umbilics require manifold mesh vertices");
+    auto k1=mesh.add_property_map<Mesh::Vertex_index,double>("v:umb_k1").first;
+    auto k2=mesh.add_property_map<Mesh::Vertex_index,double>("v:umb_k2").first;
+    auto a=mesh.add_property_map<Mesh::Vertex_index,Vec>("v:umb_d1").first;
+    auto b=mesh.add_property_map<Mesh::Vertex_index,Vec>("v:umb_d2").first;
+    for (const auto v:mesh.vertices()) {
+        const auto i=v.idx();
+        k1[v]=curvatures(i,0);
+        k2[v]=curvatures(i,1);
+        a[v]=Vec(d1(i,0),d1(i,1),d1(i,2));
+        b[v]=Vec(d2(i,0),d2(i,1),d2(i,2));
+    }
+
+    Checked_umbilics approximation(mesh,k1,k2,a,b);
+    const auto parts=approximation.collect(patch_size);
+    const auto limit=std::size_t((std::numeric_limits<int>::max)());
+    std::size_t size=0;
+    for (const auto& u:parts) {
+        if (u.contour_list().size()>limit-size)
+            throw std::overflow_error("Umbilic contour indices exceed int32 range");
+        size+=u.contour_list().size();
+    }
+    Eigen::VectorXi ids(parts.size()), types(parts.size()), offsets(parts.size()+1);
+    V positions(parts.size(),3);
+    F ring_edges(size,2);
+    Index cursor=0;
+    offsets(0)=0;
+    for (std::size_t i=0;i<parts.size();++i) {
+        const auto& u=parts[i];
+        ids(i)=int(u.vertex().idx());
+        positions.row(i)=points.row(ids(i));
+        types(i)=int(u.umbilic_type());
+        for (const auto edge:u.contour_list())
+            ring_edges.row(cursor++)<<int(mesh.source(edge).idx()),int(mesh.target(edge).idx());
+        offsets(i+1)=int(cursor);
+    }
+    return std::make_tuple(std::move(ids),std::move(positions),std::move(types),
+                           std::move(offsets),std::move(ring_edges));
+}
 }
 
 NB_MODULE(_surface_ridges,m)
 {
     m.def("extract", &extract, nb::call_guard<nb::gil_scoped_release>());
+    m.def("extract_umbilics", &extract_umbilics, nb::call_guard<nb::gil_scoped_release>());
 }

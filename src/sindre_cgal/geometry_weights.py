@@ -31,5 +31,35 @@ def get_triangle_region_areas(triangles, *, method="barycentric"):
 
     triangular 返回整三角面积，uniform 采用 CGAL 均匀权重，不是面积。
     """
+    if method=="voronoi":
+        from sindre_cgal import _geometry_weight_modes
+
+        rows=np.asarray(triangles,dtype=np.float64,order="C")
+        if rows.ndim<2 or rows.shape[-2]!=3 or rows.shape[-1] not in (2,3):
+            raise ValueError("Expected (...,3,2) or (...,3,3) triangles")
+        d=rows.shape[-1]
+        area=_geometry_weight_modes.voronoi(rows.reshape(-1,3*d),d)
+        return area.reshape((*rows.shape[:-2],3))
     methods = {"triangular": 0, "barycentric": 1, "mixed_voronoi": 2, "uniform": 3}
     return _dispatch(triangles, method, methods, 3, True)
+
+
+def get_distance_weights(sites, query, *, method="inverse_distance", power=2.0):
+    """逐行计算逆距离或 Shepard 权重；query 可广播单个查询位置。"""
+    from sindre_cgal import _geometry_weight_modes
+
+    if method not in ("inverse_distance","shepard"):
+        raise ValueError("method must be inverse_distance or shepard")
+    pts=np.asarray(sites,dtype=np.float64,order="C")
+    center=np.atleast_2d(np.asarray(query,dtype=np.float64,order="C"))
+    return _geometry_weight_modes.distance(pts,center,method=="inverse_distance",float(power))
+
+
+def get_three_point_weights(items, *, power=1.0):
+    """计算二维三点参数族权重。items 每项为 [左点, 中点, 右点, 查询点]。"""
+    from sindre_cgal import _geometry_weight_modes
+
+    rows=np.asarray(items,dtype=np.float64,order="C")
+    if rows.ndim<2 or rows.shape[-2:]!=(4,2):
+        raise ValueError("Expected (...,4,2) ordered 2D neighborhoods")
+    return _geometry_weight_modes.three_points(rows.reshape(-1,8),float(power)).reshape(rows.shape[:-2])

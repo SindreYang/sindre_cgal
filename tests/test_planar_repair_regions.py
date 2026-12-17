@@ -68,3 +68,28 @@ def test_official_crossing_polygons_fixture():
     assert sorted((*ring.min(axis=0), *ring.max(axis=0)) for ring, in result) == expected_boxes
     for ring, in result:
         assert len(ring) == 4 and signed_area(ring) == 1
+
+
+def test_single_region_even_odd_and_nonzero_respect_signed_holes():
+    from sindre_cgal.planar_polygons import repair_polygon_region
+
+    exterior, hole = square(0, 0, 4), square(1, 1, 2)
+    assert_regions(repair_polygon_region([exterior, hole]), 1, 1, 12)
+    assert_regions(repair_polygon_region([exterior, hole[::-1]], rule="non_zero"), 1, 1, 12)
+    assert_regions(repair_polygon_region([exterior, hole], rule="non_zero"), 1, 0, 16)
+    assert repair_polygon_region([[[0, 0], [1, 0], [2, 0]]], rule="non_zero") == []
+    bow = [[0, 0], [2, 2], [0, 2], [2, 0]]
+    assert_regions(repair_polygon_region([bow], rule="non_zero"), 2, 0, 2)
+
+
+def test_multipolygon_nonzero_overlap_and_native_input_guard():
+    a, b = square(0, 0, 2), square(1, 0, 2)
+    assert_regions(repair_polygon_regions([[a], [b]], rule="non_zero"), 1, 0, 6)
+    assert_regions(repair_polygon_regions([[a], [b]]), 2, 0, 4)
+    assert repair_polygon_regions([], rule="non_zero") == []
+    with pytest.raises(ValueError, match="counterclockwise"):
+        repair_polygon_regions([[a[::-1]]], rule="non_zero")
+    with pytest.raises(ValueError, match="clockwise"):
+        repair_polygon_regions([[a, square(0.5, 0.5, 1)]], rule="non_zero")
+    with pytest.raises(ValueError, match="valid polygon"):
+        repair_polygon_regions([[a, square(3, 3, 1)[::-1]]], rule="non_zero")

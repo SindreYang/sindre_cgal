@@ -87,3 +87,42 @@ def test_checked_fast_concave_and_policy_validation():
     assert np.isnan(a[2]).all()
     with pytest.raises(ValueError, match="Unknown polygon coordinate policy"):
         get_polygon_barycentric_coordinates(CONCAVE, q, policy="unchecked")
+
+
+def test_unchecked_policies_raw_weights_and_explicit_extrapolation():
+    from sindre_cgal.interpolation import get_polygon_barycentric_weights
+
+    p = np.array([[0, 0], [2, 0], [2, 2], [0, 2]])
+    q = [[.3, 1.3], [1., 1.]]
+    exact = get_polygon_barycentric_coordinates(p, q)
+    for policy in ("fast_unchecked", "precise_unchecked"):
+        r = get_polygon_barycentric_coordinates(p, q, policy=policy)
+        np.testing.assert_allclose(r, exact, atol=1e-12)
+        with pytest.raises(ValueError, match="non-boundary"):
+            get_polygon_barycentric_coordinates(p, [[1, 0]], policy=policy)
+    r = get_polygon_barycentric_weights(p, q)
+    np.testing.assert_allclose(r / r.sum(axis=1, keepdims=True), exact)
+    outside = [[-0.5, 1.0]]
+    o = get_polygon_barycentric_coordinates(p, outside, extrapolate=True)
+    assert np.any(o < 0)
+    np.testing.assert_allclose(o @ p, outside, atol=1e-9)
+
+
+def test_2d_simplex_and_independent_boundary_coordinates():
+    from sindre_cgal.interpolation import (
+        get_polygon_boundary_coordinates,
+        get_segment_barycentric_coordinates,
+        get_triangle_barycentric_coordinates,
+    )
+
+    np.testing.assert_allclose(get_segment_barycentric_coordinates([[0, 0], [2, 0]], [[1, 0], [3, 0]]),
+                               [[.5, .5], [-.5, 1.5]])
+    with pytest.raises(ValueError, match="supporting line"):
+        get_segment_barycentric_coordinates([[0, 0], [2, 0]], [[1, 1]])
+    t = np.array([[0., 0], [1, 0], [0, 1]])
+    q = [[0.25, 0.25], [0.5, 0], [-1., 1.]]
+    np.testing.assert_allclose(get_triangle_barycentric_coordinates(t, q) @ t, q)
+    valid, weights = get_polygon_boundary_coordinates(t[::-1], q)
+    assert valid.tolist() == [False, True, False]
+    np.testing.assert_allclose(weights[1], [0, .5, .5])
+    assert np.isnan(weights[~valid]).all()

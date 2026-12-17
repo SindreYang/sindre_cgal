@@ -126,3 +126,53 @@ def test_adjacent_float_distinguishes_boundary_from_outside():
     index = PlanarPointSet([[1, 0], [nxt, 0], [prv, 0], [1, 1], [1, -1]])
     assert index.get_points_in_box([0, -1], [1, 1]).tolist() == [0, 2, 3, 4]
     assert index.get_points_in_triangle([[0, 0], [1, 0], [1, 1]]).tolist() == [0, 2, 3]
+
+
+def test_closed_circle_and_exact_lookup_with_dynamic_aliases():
+    p = PlanarPointSet([[0, 0], [1, 0], [1, 0], [-1, 0], [1, 1], [0, -1]])
+    assert p.get_points_in_circle([0, 0], 1).tolist() == [0, 1, 2, 3, 5]
+    assert p.get_points_in_circle([1, 0], 0).tolist() == [1, 2]
+    assert p.get_point_ids([np.nextafter(1., 2.), 0]).size == 0
+    p.remove([1])
+    assert p.get_point_ids([1, 0]).tolist() == [2]
+    assert p.get_points_in_circle([2, 0], 1).tolist() == [2]
+    with pytest.raises(ValueError, match="radius"):
+        p.get_points_in_circle([0, 0], -1)
+
+
+def test_nearest_point_and_distinct_neighbor_coordinate_and_site_contracts():
+    p = PlanarPointSet([[0, 0], [1, 0], [1, 0], [4, 0]])
+    assert p.get_nearest_point([1.1, 0.4]).tolist() == [1, 2]
+    assert p.get_nearest_site(1).tolist() == [0]
+    assert p.get_nearest_site(0).tolist() == [1, 2]
+    p.remove([0, 3])
+    assert p.get_nearest_site(2).size == 0
+    with pytest.raises(ValueError, match="inactive"):
+        p.get_nearest_site(3)
+
+
+def test_k_nearest_coordinate_and_vertex_return_geometric_point_alias_groups():
+    p = PlanarPointSet([[0, 0], [1, 0], [1, 0], [4, 0], [0, 7]])
+    for coordinate, expected in [([1.25, 0], [[1, 2], [0]]), ([3, 0], [[3], [1, 2]])]:
+        offsets, ids = p.get_k_nearest_points(coordinate, 2)
+        assert [ids[a:b].tolist() for a, b in zip(offsets[:-1], offsets[1:])] == expected
+    offsets, ids = p.get_k_nearest_sites(2, 2)
+    assert offsets.tolist() == [0, 2, 3]
+    assert ids.tolist() == [1, 2, 0]
+    offsets, ids = p.get_k_nearest_sites(2, 99)
+    assert sorted(ids.tolist()) == list(range(5))
+    assert len(offsets) == 5
+    assert p.get_k_nearest_points([2, 2], 0)[0].tolist() == [0]
+    assert p.get_point_ids([3, 0]).size == 0
+    for bad in (-1, 1.5, True, 2**32):
+        with pytest.raises(ValueError, match="nonnegative int32"):
+            p.get_k_nearest_points([0, 0], bad)
+
+
+def test_new_point_queries_on_empty_set():
+    p = PlanarPointSet(np.empty((0, 2)))
+    assert p.get_point_ids([0, 0]).size == 0
+    assert p.get_nearest_point([0, 0]).size == 0
+    assert p.get_points_in_circle([0, 0], 10).size == 0
+    offsets, ids = p.get_k_nearest_points([0, 0], 5)
+    assert offsets.tolist() == [0] and ids.size == 0

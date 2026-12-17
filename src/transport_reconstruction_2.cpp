@@ -1,6 +1,7 @@
 // CGAL 二维最优传输重建，控制折叠预算并保留线边和孤立点。
 #include "compas.h"
 #include <CGAL/Optimal_transportation_reconstruction_2.h>
+#include <CGAL/Random.h>
 #include <CGAL/property_map.h>
 #include <nanobind/stl/optional.h>
 #include <algorithm>
@@ -26,9 +27,19 @@ using Base = CGAL::Optimal_transportation_reconstruction_2<K,
 class Bounded_otr : public Base
 {
 public:
-    Bounded_otr(const std::vector<std::pair<P,double>>& data,unsigned relocation)
-        : Base(data, {}, {}, 0, true, relocation)
-    {}
+    Bounded_otr(const std::vector<std::pair<P,double>>& data,unsigned relocation,
+                unsigned sample_size,bool use_flip,double relevance,
+                std::optional<unsigned> random_seed)
+        : Base(data, {}, {}, sample_size, use_flip, relocation)
+    {
+        // 6.2.1 的随机候选由本三角剖分中的 RNG 生成。不改线程或进程的全局种子。
+        if (random_seed) m_dt.rng=CGAL::Random(*random_seed);
+        if (relevance!=1.) {
+            set_relevance(relevance);
+            // 原生 setter 只更新系数；按新系数重新分类初始的边代价与传输计划。
+            init_cost();
+        }
+    }
 
     auto simplify(std::size_t target, std::size_t limit, double tolerance)
     {
@@ -47,7 +58,8 @@ struct Sample { double mass; int first_row; };
 
 auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> points, Eigen::Ref<const Eigen::VectorXd> masses,
                  std::optional<int> target, std::optional<int> budget, std::optional<double> tolerance,
-                 int relocation)
+                 int relocation,int sample_size,bool use_flip,double relevance,
+                 int global_relocation,std::optional<unsigned> random_seed)
 {
     const auto limit=(std::numeric_limits<int>::max)();
     if (points.cols()!=2 || points.rows()<2 || points.rows()>limit/8
@@ -57,6 +69,10 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> points, Eigen::Ref<const 
     if ((!target && !budget && !tolerance) || (target && *target<1) || (budget && *budget<0)
         || (tolerance && (!std::isfinite(*tolerance) || *tolerance<0.)) || relocation<0 || relocation>10)
         throw std::invalid_argument("Invalid transport tolerance, vertex target, collapse budget or relocation count");
+    if (sample_size<0 || sample_size>10000 || (random_seed && sample_size==0)
+        || !std::isfinite(relevance) || relevance<1.e-12 || relevance>1.e12
+        || global_relocation<0 || global_relocation>10)
+        throw std::invalid_argument("Invalid transport sample size, random seed, relevance or global relocation count");
 
     const double x=std::midpoint(points.col(0).minCoeff(),points.col(0).maxCoeff());
     const double y=std::midpoint(points.col(1).minCoeff(),points.col(1).maxCoeff());
@@ -87,9 +103,12 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> points, Eigen::Ref<const 
     std::vector<std::pair<P,double>> data;
     data.reserve(merged.size());
     for (const auto& q : merged) data.emplace_back(q.first,q.second.mass);
-    Bounded_otr otr(data,static_cast<unsigned>(relocation));
+    Bounded_otr otr(data,static_cast<unsigned>(relocation),static_cast<unsigned>(sample_size),
+                    use_flip,relevance,random_seed);
     const std::size_t goal=static_cast<std::size_t>(target.value_or(1));
     const auto [steps,why]=otr.simplify(goal,budget?static_cast<std::size_t>(*budget):merged.size()-1,dist);
+    // 这是单独的全图拟合，不改变 decimate 的次数，也不宣称仍满足前面的折叠容差。
+    for (int i=0;i<global_relocation;++i) otr.relocate_all_points();
     std::vector<P> isolated;
     std::vector<K::Segment_2> segments;
     otr.list_output(std::back_inserter(isolated),std::back_inserter(segments));
@@ -143,4 +162,9 @@ auto reconstruct(Eigen::Ref<const compas::RowMatrixXd> points, Eigen::Ref<const 
 }
 }
 
-NB_MODULE(_transport_reconstruction_2,m) { m.def("reconstruct",&reconstruct); }
+NB_MODULE(_transport_reconstruction_2,m)
+{
+    m.def("reconstruct",&reconstruct,"points"_a,"masses"_a,"target"_a,"budget"_a,"tolerance"_a,
+          "relocation"_a,"sample_size"_a=0,"use_flip"_a=true,"relevance"_a=1.,
+          "global_relocation"_a=0,"random_seed"_a=nb::none());
+}

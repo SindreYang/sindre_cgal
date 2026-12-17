@@ -92,4 +92,8 @@ std::pair<V,F> run(VRef av,FRef af,VRef bv,FRef bf)
 }
 }
 
-NB_MODULE(_minkowski_sum_3,m) { m.def("add",&run,nb::call_guard<nb::gil_scoped_release>()); }
+void bind_bounded_nef_minkowski(nb::module_& m);
+NB_MODULE(_minkowski_sum_3,m) {
+    m.def("add",&run,nb::call_guard<nb::gil_scoped_release>());
+    bind_bounded_nef_minkowski(m);
+}

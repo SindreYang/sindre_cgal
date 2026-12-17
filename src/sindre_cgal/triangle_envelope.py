@@ -27,23 +27,46 @@ class TriangleEnvelope3:
     """由一组三维三角形建立按 z 取极值的原生 CGAL 包络图。
 
     vertices 为 (N,3)；faces 为 (M,3) 原始三角面顶点索引，不要求网格封闭。
-    upper=False 取最低、True 取最高。所有输入三角面在 XY 上都须有非零面积；
-    不自动改变垂直/退化三角面的几何含义。允许相交、重叠、连通分量或孔洞。
+    upper=False 取最低、True 取最高。默认三角面在 XY 上须有非零面积；
+    allow_vertical=True 时调用 CGAL 的垂直面原生分解，并在投影命中时
+    取沿 z 方向的对应极值。退化三角形始终拒绝。
     """
 
-    def __init__(self, vertices, faces, *, upper=False):
+    def __init__(self, vertices, faces, *, upper=False, allow_vertical=False):
+        self._init(vertices, faces, (), upper, allow_vertical, False)
+
+    @classmethod
+    def from_xy_monotone(cls, vertices, faces, *, segments=(), upper=False):
+        """使用 CGAL 的预分解入口，接收非垂直三角面及有 XY 投影的三维边。
+
+        segments 为 (K,2) 的顶点索引。计算垂直片时，应先按需要的
+        包络方向选好边。曲面来源先按 faces 行号，再按它们之后的
+        segments 行号编号；不会在这个入口自动分解或重排输入。
+        """
+        obj = cls.__new__(cls)
+        obj._init(vertices, faces, segments, upper, False, True)
+        return obj
+
+    def _init(self, vertices, faces, segments, upper, allow_vertical, xy_monotone):
         from sindre_cgal import _triangle_envelope
 
-        if not isinstance(upper, (bool, np.bool_)):
-            raise TypeError("upper must be a boolean")
+        if not isinstance(upper, (bool, np.bool_)) or not isinstance(allow_vertical, (bool, np.bool_)):
+            raise TypeError("upper and allow_vertical must be booleans")
         v = _coordinate_rows(vertices, 3)
-        f = np.asarray(faces)
-        if f.ndim != 2 or f.shape[1] != 3 or not np.issubdtype(f.dtype, np.integer):
-            raise ValueError("Expected integral triangle indices with shape (M, 3)")
-        if f.size and (f.min() < 0 or f.max() >= len(v) or f.max() > np.iinfo(np.int32).max):
-            raise ValueError("Triangle indices are out of range for vertices or int32")
+
+        def indices(a, width, name):
+            a = np.asarray(a)
+            if a.shape == (0,):
+                a = a.astype(np.int32).reshape(0, width)
+            if a.ndim != 2 or a.shape[1] != width or not np.issubdtype(a.dtype, np.integer):
+                raise ValueError(f"Expected integral {name} indices with shape (M, {width})")
+            if a.size and (a.min() < 0 or a.max() >= len(v) or a.max() > np.iinfo(np.int32).max):
+                raise ValueError(f"{name.capitalize()} indices are out of range for vertices or int32")
+            return np.asarray(a, dtype=np.int32, order="C")
+
         self._envelope = _triangle_envelope.TriangleEnvelope3(
-            v, np.asarray(f, dtype=np.int32, order="C"), bool(upper),
+            v, indices(faces, 3, "triangle"), bool(upper), bool(allow_vertical),
+            xy_monotone, indices(segments, 2, "segment"),
         )
 
     def evaluate(self, xy):

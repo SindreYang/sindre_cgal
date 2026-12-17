@@ -1,8 +1,9 @@
 # sindre_cgal Python API
 
-适用于 `sindre_cgal 1.0.1`。目前验收：Windows x64、Linux x86_64，CPython 3.12。
+本页对应当前源码。稳定版本及各平台的支持范围，请查看对应的 [发行说明](https://github.com/SindreYang/sindre_cgal/releases)。
 
 - [完整模块、函数和类签名](reference.md) · [进程隔离与并行](../process-isolation.md)
+- [几何进阶示例](advanced-geometry.md)
 - [CGAL 包与 Python 接口映射](../stable-cgal-coverage.md)
 - [示例](../examples/) · [安装和构建](../installation.md)
 

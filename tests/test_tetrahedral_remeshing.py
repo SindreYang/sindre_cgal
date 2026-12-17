@@ -241,3 +241,138 @@ def test_empty_fixed_vertex_indices_keep_default():
 def test_bad_fixed_vertex_indices(indices):
     with pytest.raises(ValueError, match="fixed vertex|Fixed tetrahedral vertex"):
         remesh_tetrahedra(SIMPLEX, SINGLE, 0.7, fixed_vertex_indices=indices)
+
+
+def cell_geometry(v, t):
+    """与输出单元、顶点重新编号无关的几何键。"""
+    return {tuple(sorted(map(tuple, v[cell]))) for cell in t}
+
+
+def test_custom_sizing_uses_original_coordinates_and_native_tags():
+    points = np.vstack((SIMPLEX, SIMPLEX + [4, 0, 0])) + 32
+    cells = np.vstack((SINGLE, SINGLE + 4))
+    seen = []
+
+    def sizing(point, dimension, label):
+        seen.append((point, dimension, label))
+        return .64 if point[0] < 34 else .29
+
+    v, t, tags = remesh_tetrahedra(points, cells, labels=[3, 7], sizing_field=sizing,
+                                    iterations=2, remesh_boundaries=True)
+    assert seen and all(len(p) == 3 and min(p) >= 31.99 for p, _, _ in seen)
+    assert all(0 <= dim <= 3 and isinstance(mark, int) for _, dim, mark in seen)
+    assert any(dim < 3 for _, dim, _ in seen)
+    assert np.count_nonzero(tags == 7) > np.count_nonzero(tags == 3) >= 1
+    volumes = signed_volume(v, t)
+    assert (volumes > 0).all()
+    assert volumes[tags == 3].sum() == pytest.approx(1/6, rel=.08)
+    assert volumes[tags == 7].sum() == pytest.approx(1/6, rel=.08)
+    np.testing.assert_array_equal(points, np.vstack((SIMPLEX, SIMPLEX + [4, 0, 0])) + 32)
+
+
+def test_mesh_derived_sizing_is_not_uniform_target_alias():
+    v, t, labels = remesh_tetrahedra(SIMPLEX, SINGLE, sizing_from_mesh=True,
+                                     remesh_boundaries=True)
+    finer = remesh_tetrahedra(SIMPLEX, SINGLE, .32, remesh_boundaries=True)
+    assert np.all(labels == 1) and len(finer[1]) > len(t)
+    volumes = signed_volume(v, t)
+    assert (volumes > 0).all()
+    assert volumes.sum() == pytest.approx(1/6, abs=1e-10)
+
+
+def test_selected_cell_rows_do_not_select_another_component_with_the_same_label():
+    points, cells, _ = lattice(2, lambda _: 3)
+    v0 = np.vstack((points, points + [4, 0, 0]))
+    t0 = np.vstack((cells, cells + len(points)))
+    m0 = np.full(len(t0), 3)
+    v, t, m = remesh_tetrahedra(v0, t0, .65, labels=m0, iterations=2,
+                                selected_cell_indices=np.arange(len(cells)))
+    right = v[t, 0].min(axis=1) >= 4
+    assert right.any() and (~right).any()
+    assert cell_geometry(v, t[right]) == cell_geometry(v0, t0[len(cells):])
+    assert cell_geometry(v, t[~right]) != cell_geometry(v0, cells)
+    assert np.all(m == 3) and (signed_volume(v, t) > 0).all()
+    assert surfaces(v, t, m) == surfaces(v0, t0, m0)
+
+
+def test_constrained_internal_facets_and_mirror_vertex_order():
+    # 同标签的双锥中间剖面不属于默认材料/外表面，显式冻结三片内部面。
+    v0 = np.vstack((SIMPLEX, [0, 0, -1], [.08, .06, 0]))
+    interior = np.array([[0, 1, 5], [1, 2, 5], [2, 0, 5]])
+    cells = np.vstack([np.column_stack((interior, np.full(3, apex))) for apex in [3, 4]])
+    v, t, m = remesh_tetrahedra(v0, cells, .4, constrained_facets=interior[:, ::-1],
+                                iterations=2)
+    all_faces = {tuple(sorted(map(tuple, v[list(face)]))) for cell in t
+                 for face in combinations(cell, 3)}
+    assert {tuple(sorted(map(tuple, v0[face]))) for face in interior} <= all_faces
+    assert np.all(m == 1) and (signed_volume(v, t) > 0).all()
+    assert signed_volume(v, t).sum() == pytest.approx(1/3)
+
+
+def test_constrained_internal_edge_survives_when_boundaries_are_frozen():
+    v0 = np.vstack((SIMPLEX, [.03, .02, .04]))
+    t0 = np.array([(*face, 4) for face in combinations(range(4), 3)])
+    default, _, _ = remesh_tetrahedra(v0, t0, .4, iterations=2)
+    assert not np.any(np.all(default == v0[4], axis=1))
+    v, t, m = remesh_tetrahedra(v0, t0, .4, iterations=2, constrained_edges=[[4, 0]])
+    edges = {tuple(sorted(map(tuple, v[list(edge)]))) for cell in t
+             for edge in combinations(cell, 2)}
+    assert tuple(sorted(map(tuple, v0[[0, 4]]))) in edges
+    assert np.all(m == 1) and (signed_volume(v, t) > 0).all()
+
+
+def test_smooth_constrained_chain_moves_only_when_boundary_remeshing_is_enabled():
+    p = np.vstack((SIMPLEX, [.45, 0., 0.]))
+    t = np.array([[0, 4, 2, 3], [4, 1, 2, 3]])
+    chain = dict(constrained_edges=[[0, 4], [4, 1]])
+    unsmoothed = remesh_tetrahedra(p, t, .54, remesh_boundaries=True, **chain)
+    smoothed = remesh_tetrahedra(p, t, .54, remesh_boundaries=True,
+                                  smooth_constrained_edges=True, **chain)
+    assert np.any(np.all(unsmoothed[0] == p[4], axis=1))
+    assert not np.any(np.all(smoothed[0] == p[4], axis=1))
+    assert np.any(np.isclose(smoothed[0][:, 0], .5) & np.all(smoothed[0][:, 1:] == 0, axis=1))
+    assert all(np.any(np.all(smoothed[0] == corner, axis=1)) for corner in SIMPLEX)
+    assert (signed_volume(*smoothed[:2]) > 0).all()
+
+    frozen = remesh_tetrahedra(p, t, .54, **chain)
+    smooth_frozen = remesh_tetrahedra(p, t, .54, smooth_constrained_edges=True, **chain)
+    assert all(np.array_equal(a,b) for a,b in zip(frozen,smooth_frozen))
+    fixed = remesh_tetrahedra(p, t, .54, remesh_boundaries=True,
+                              smooth_constrained_edges=True, fixed_vertex_indices=[4], **chain)
+    assert np.any(np.all(fixed[0] == p[4], axis=1))
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"selected_cell_indices": []}, {"selected_cell_indices": [True]}, {"selected_cell_indices": [1]},
+    {"constrained_facets": [[0, 0, 2]]}, {"constrained_facets": [[0, 1]]},
+    {"constrained_edges": [[1, 2**64]]}, {"constrained_edges": [[True, 2]]},
+])
+def test_bad_constraint_indices(kwargs):
+    with pytest.raises(ValueError, match="tetrahedral constraint|constrained|selected tetrahedral"):
+        remesh_tetrahedra(SIMPLEX, SINGLE, .6, **kwargs)
+
+
+def test_nonexistent_constraints_fail_before_remeshing():
+    points = np.vstack((SIMPLEX, SIMPLEX + [3, 0, 0]))
+    cells = np.vstack((SINGLE, SINGLE + 4))
+    with pytest.raises(ValueError, match="not an input tetrahedral edge"):
+        remesh_tetrahedra(points, cells, .6, constrained_edges=[[0, 4]])
+    with pytest.raises(ValueError, match="not an input tetrahedral facet"):
+        remesh_tetrahedra(points, cells, .6, constrained_facets=[[0, 1, 4]])
+
+
+def test_bad_sizing_modes_and_callback_errors():
+    with pytest.raises(ValueError, match="exactly one"):
+        remesh_tetrahedra(SIMPLEX, SINGLE)
+    with pytest.raises(ValueError, match="exactly one"):
+        remesh_tetrahedra(SIMPLEX, SINGLE, .6, sizing_from_mesh=True)
+    with pytest.raises(TypeError, match="callable"):
+        remesh_tetrahedra(SIMPLEX, SINGLE, sizing_field="constant")
+    with pytest.raises(ValueError, match="positive representable"):
+        remesh_tetrahedra(SIMPLEX, SINGLE, sizing_field=lambda *_: np.nan, remesh_boundaries=True)
+
+    def fail(*_):
+        raise LookupError("user sizing failed")
+
+    with pytest.raises(LookupError, match="user sizing failed"):
+        remesh_tetrahedra(SIMPLEX, SINGLE, sizing_field=fail, remesh_boundaries=True)

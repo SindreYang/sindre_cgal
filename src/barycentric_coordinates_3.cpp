@@ -1,6 +1,7 @@
 // 四面体及三角多面体笼上的三维重心坐标。
 #include "checked_mesh_query.h"
 #include <CGAL/Barycentric_coordinates_3/Discrete_harmonic_coordinates_3.h>
+#include <CGAL/Barycentric_coordinates_3/boundary_coordinates_3.h>
 #include <CGAL/Barycentric_coordinates_3/Mean_value_coordinates_3.h>
 #include <CGAL/Barycentric_coordinates_3/Wachspress_coordinates_3.h>
 #include <CGAL/Barycentric_coordinates_3/tetrahedron_coordinates_3.h>
@@ -17,6 +18,7 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <optional>
 #include <set>
 #include <string>
 #include <type_traits>
@@ -119,8 +121,34 @@ void boundary_row(const Mesh& mesh, VRef vertices, const K::Point_3& q,
     throw std::runtime_error("Boundary classification did not yield a containing triangle");
 }
 
+// 原生 edge 策略选择第一张足够近的支撑平面。仅允许它落在有限面上，
+// 预判和导出检验均不把无限延长部分当作三角面。
+std::optional<std::array<double,3>> projection(const Mesh& mesh,VRef vertices,
+                                               const K::Point_3& q,const E::Point_3& eq,
+                                               bool permit)
+{
+    const auto tolerance=BC::internal::get_tolerance<double>();
+    for (auto f:mesh.faces()) {
+        const auto vv=corners(mesh,f);
+        const auto& a=mesh.point(vv[0]);const auto& b=mesh.point(vv[1]);const auto& c=mesh.point(vv[2]);
+        const auto n=CGAL::cross_product(b-a,c-a);
+        const double length=std::sqrt(n.squared_length());
+        if (!(length>0) || !std::isfinite(length))
+            throw std::runtime_error("Cage face normal is not representable");
+        if (!(std::abs((a-q)*(n/length))<tolerance)) continue;
+        if (!permit) throw std::invalid_argument("Exterior cage query approaches a face supporting plane");
+        const auto ea=point<E::Point_3>(vertices,vv[0].idx()),eb=point<E::Point_3>(vertices,vv[1].idx()),
+                   ec=point<E::Point_3>(vertices,vv[2].idx());
+        const auto foot=E::Plane_3(ea,eb,ec).projection(eq);
+        if (!E::Triangle_3(ea,eb,ec).has_on(foot))
+            throw std::invalid_argument("Cage query approaches a face plane outside the actual triangle");
+        return std::array<double,3>{{CGAL::to_double(foot.x()),CGAL::to_double(foot.y()),CGAL::to_double(foot.z())}};
+    }
+    return std::nullopt;
+}
+
 template<class Row>
-void check_row(const Row& row, VRef vertices, VRef queries, Index i, double scale)
+void check_row(const Row& row,VRef vertices,const std::array<double,3>& expected,Index i,double scale)
 {
     if (!row.allFinite())
         throw std::runtime_error("CGAL returned nonfinite cage weights at query row "+std::to_string(i));
@@ -129,7 +157,7 @@ void check_row(const Row& row, VRef vertices, VRef queries, Index i, double scal
         throw std::runtime_error("Cage weights are numerically unstable at query row "+std::to_string(i));
     for (int axis=0; axis<3; ++axis) {
         // 检查重建的实际浮点坐标；先比较归一化的相对差值。
-        const auto delta=((vertices.col(axis).array()-queries(i,axis))/scale).matrix();
+        const auto delta=((vertices.col(axis).array()-expected[axis])/scale).matrix();
         const double error=std::abs(row.dot(delta));
         if (!std::isfinite(error) || error>1e-8)
             throw std::runtime_error("Cage weights failed affine precision at query row "+std::to_string(i));
@@ -137,10 +165,11 @@ void check_row(const Row& row, VRef vertices, VRef queries, Index i, double scal
 }
 
 template<class Algorithm>
-M evaluate(const Mesh& mesh, VRef vertices, VRef queries)
+M evaluate(const Mesh& mesh,VRef vertices,VRef queries,bool use_edge,bool extrapolate)
 {
     CGAL::Side_of_triangle_mesh<Mesh,K> side(mesh);
-    Algorithm compute(mesh,BC::Computation_policy_3::FAST);
+    Algorithm compute(mesh,use_edge ? BC::Computation_policy_3::FAST_WITH_EDGE_CASES
+                                    : BC::Computation_policy_3::FAST);
     const double scale=(vertices.colwise().maxCoeff()-vertices.colwise().minCoeff()).maxCoeff();
     if (!std::isfinite(scale) || !(scale>0))
         throw std::invalid_argument("Cage scale must be representable in float64");
@@ -148,15 +177,26 @@ M evaluate(const Mesh& mesh, VRef vertices, VRef queries)
     for (Index i=0;i<queries.rows();++i) {
         const auto q=point<K::Point_3>(queries,i);
         const auto where=side(q);
-        if (where==CGAL::ON_UNBOUNDED_SIDE) {
+        if (where==CGAL::ON_UNBOUNDED_SIDE && !extrapolate) {
             result.row(i).setConstant(std::numeric_limits<double>::quiet_NaN());
             continue;
         }
-        if (where==CGAL::ON_BOUNDARY)
-            boundary_row(mesh,vertices,q,point<E::Point_3>(queries,i),result.row(i));
-        else {
+        std::array<double,3> expected{{q.x(),q.y(),q.z()}};
+        const auto eq=point<E::Point_3>(queries,i);
+        if (where==CGAL::ON_BOUNDARY) {
+            boundary_row(mesh,vertices,q,eq,result.row(i));
+        } else {
+            bool native_projection=false;
+            if (where==CGAL::ON_UNBOUNDED_SIDE) {
+                static_cast<void>(projection(mesh,vertices,q,eq,false));
+            } else if (use_edge) {
+                if (const auto foot=projection(mesh,vertices,q,eq,true)) {
+                    expected=*foot;
+                    native_projection=true;
+                }
+            }
             if constexpr (std::is_same_v<Algorithm,BC::Mean_value_coordinates_3<Mesh>>) {
-                for (auto f : mesh.faces()) {
+                if (!native_projection) for (auto f:mesh.faces()) {
                     const auto ids=corners(mesh,f);
                     if (CGAL::coplanar(mesh.point(ids[0]),mesh.point(ids[1]),mesh.point(ids[2]),q))
                         throw std::runtime_error("Mean value interior query lies on an extended face plane at row "
@@ -165,26 +205,58 @@ M evaluate(const Mesh& mesh, VRef vertices, VRef queries)
             }
             compute(q,result.data()+i*result.cols());
         }
-        check_row(result.row(i),vertices,queries,i,scale);
+        check_row(result.row(i),vertices,expected,i,scale);
     }
     return result;
 }
 
-M polyhedron(VRef vertices,FRef faces,VRef queries,int method)
+M polyhedron(VRef vertices,FRef faces,VRef queries,int method,bool use_edge,bool extrapolate)
 {
     if (queries.cols()!=3 || !queries.allFinite() || method<0 || method>2)
         throw std::invalid_argument("Expected finite (Q,3) queries and a supported method");
     const auto mesh=check_cage(vertices,faces,method!=0);
     if (method==0)
-        return evaluate<BC::Mean_value_coordinates_3<Mesh>>(mesh,vertices,queries);
+        return evaluate<BC::Mean_value_coordinates_3<Mesh>>(mesh,vertices,queries,use_edge,extrapolate);
     if (method==1)
-        return evaluate<BC::Discrete_harmonic_coordinates_3<Mesh>>(mesh,vertices,queries);
-    return evaluate<BC::Wachspress_coordinates_3<Mesh>>(mesh,vertices,queries);
+        return evaluate<BC::Discrete_harmonic_coordinates_3<Mesh>>(mesh,vertices,queries,use_edge,extrapolate);
+    return evaluate<BC::Wachspress_coordinates_3<Mesh>>(mesh,vertices,queries,use_edge,extrapolate);
 }
+
+auto boundary(VRef vertices,FRef faces,VRef queries)
+{
+    if (queries.cols()!=3 || !queries.allFinite())
+        throw std::invalid_argument("Expected finite (Q,3) boundary queries");
+    const auto mesh=check_cage(vertices,faces,true);
+    CGAL::Side_of_triangle_mesh<Mesh,K> side(mesh);
+    Eigen::VectorXi where(queries.rows());
+    M result(queries.rows(),vertices.rows());
+    const double scale=(vertices.colwise().maxCoeff()-vertices.colwise().minCoeff()).maxCoeff();
+    if (!(scale>0) || !std::isfinite(scale))
+        throw std::invalid_argument("Cage scale must be representable in float64");
+    for (Index i=0;i<queries.rows();++i) {
+        const auto q=point<K::Point_3>(queries,i);
+        const auto s=side(q);
+        where[i]=s==CGAL::ON_BOUNDARY ? 0 : s==CGAL::ON_BOUNDED_SIDE ? 1 : -1;
+        if (where[i]!=0) {
+            result.row(i).setConstant(std::numeric_limits<double>::quiet_NaN());
+            continue;
+        }
+        const auto eq=point<E::Point_3>(queries,i);
+        static_cast<void>(projection(mesh,vertices,q,eq,true));
+        const auto status=BC::boundary_coordinates_3(mesh,q,result.data()+i*result.cols());
+        if (!status.second)
+            throw std::runtime_error("CGAL did not recognize the actual convex cage boundary");
+        check_row(result.row(i),vertices,{{q.x(),q.y(),q.z()}},i,scale);
+    }
+    return std::make_tuple(std::move(where),std::move(result));
+}
+
 }
 
 NB_MODULE(_barycentric_coordinates_3,m)
 {
     m.def("tetrahedron",&tetrahedron,nb::call_guard<nb::gil_scoped_release>());
-    m.def("polyhedron",&polyhedron,nb::call_guard<nb::gil_scoped_release>());
+    m.def("polyhedron",&polyhedron,"vertices"_a,"faces"_a,"queries"_a,"method"_a,"use_edge"_a=false,
+          "extrapolate"_a=false,nb::call_guard<nb::gil_scoped_release>());
+    m.def("boundary",&boundary,"vertices"_a,"faces"_a,"queries"_a,nb::call_guard<nb::gil_scoped_release>());
 }

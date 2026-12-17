@@ -6,7 +6,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from sindre_cgal.convex_decomposition import decompose_convex_pieces
+from sindre_cgal.convex_decomposition import approximate_convex_cover, decompose_convex_pieces
 
 
 def voxel_shell(cells):
@@ -137,3 +137,62 @@ def test_invalid_shells_rejected(bad):
         f = f.astype(float)
     with pytest.raises(ValueError):
         decompose_convex_pieces((v, f))
+
+
+def test_approximate_convex_cover_with_one_hull_uses_exact_convex_geometry():
+    v=np.eye(4,3,k=-1)
+    f=np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])
+    hulls=approximate_convex_cover((v,f),max_parts=1,max_voxels=512)
+    assert len(hulls)==1
+    assert signed_volume(hulls[0])==pytest.approx(1./6.)
+    assert inside_halfspaces(hulls[0],v,tol=1e-10).all()
+
+
+def test_single_approximate_hull_outward_normalization_preserves_user_input_contract():
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+    faces = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+    perm = np.array([3, 1, 0, 2])
+    shuffled = vertices[perm] * [2., 4., 8.] + [1024., -256., 32.]
+    remapped = np.argsort(perm)[faces[::-1]]
+    before_faces = remapped.copy()
+    hull, = approximate_convex_cover((shuffled, remapped), max_parts=1, max_voxels=512)
+    assert signed_volume((hull[0] - shuffled[0], hull[1])) == pytest.approx(64. / 6.)
+    assert inside_halfspaces(hull, shuffled, tol=1e-10).all()
+    np.testing.assert_array_equal(remapped, before_faces)
+    with pytest.raises(ValueError, match="outward"):
+        approximate_convex_cover((shuffled, remapped[:, [0, 2, 1]]), max_parts=1, max_voxels=512)
+
+
+@pytest.mark.parametrize("split", ["concavity","midpoint"])
+@pytest.mark.parametrize("refit", [True,False])
+def test_approximate_nonconvex_parameter_modes_and_output_contract(split,refit):
+    v,f=voxel_shell([(0,0,0),(1,0,0),(2,0,0),(0,1,0),(0,2,0),(0,0,1)])
+    before=v.copy(),f.copy()
+    hulls=approximate_convex_cover((v,f),max_parts=3,max_depth=3,max_voxels=8000,
+        volume_error=.08,split=split,refit=refit)
+    assert 1<=len(hulls)<=3
+    for hull in hulls:
+        assert hull[0].dtype==np.float64 and hull[1].dtype==np.int32
+        assert signed_volume(hull)>0
+        assert inside_halfspaces(hull,hull[0],tol=2e-8).all()
+    np.testing.assert_array_equal(v,before[0])
+    np.testing.assert_array_equal(f,before[1])
+
+
+def test_depth_zero_keeps_a_single_approximate_hull():
+    v,f=voxel_shell([(0,0,0),(1,0,0),(0,1,0),(0,0,1)])
+    hulls=approximate_convex_cover((v,f),max_parts=4,max_depth=0,refit=False,
+                                   max_voxels=1728,volume_error=.0)
+    assert len(hulls)==1
+    assert inside_halfspaces(hulls[0],v,tol=2e-8).all()
+
+
+@pytest.mark.parametrize("options",[
+    {"max_parts":0},{"max_depth":-1},{"max_voxels":511},{"refit":"yes"},
+    {"volume_error":-0.1},{"split":"bad"},
+])
+def test_approximate_parameter_validation(options):
+    v=np.eye(4,3,k=-1)
+    f=np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])
+    with pytest.raises((ValueError,TypeError)):
+        approximate_convex_cover((v,f),**options)

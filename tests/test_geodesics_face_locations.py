@@ -128,3 +128,101 @@ def test_native_path_batches_preserve_registered_vector_representation():
     assert isinstance(legacy_paths, _types_std.VectorRowMatrixXd)
     assert isinstance(new_paths, _types_std.VectorRowMatrixXd)
     np.testing.assert_allclose(new_distances, legacy_distances, atol=1e-12)
+
+
+
+def test_native_continuous_distance_without_path_and_disconnected_target():
+    triangle = [[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]]
+    solver = ExactGeodesicSolver((np.array(triangle + triangle), np.array([[1,2,0],[4,5,3]])))
+    source = (0,[.2,.1,.7])
+    target = (0,[.45,.25,.30])
+    d, ids = solver.get_distances_from_face_locations([source],[target,(1,target[1]),source])
+    np.testing.assert_allclose(d[[0,2]],[np.hypot(.25,.15),0.],atol=1e-12)
+    assert np.isposinf(d[1])
+    np.testing.assert_array_equal(ids,[0,-1,0])
+
+
+def test_vertex_subset_retains_order_duplicates_and_unreachable_ids():
+    left = [[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]]
+    vertices = np.vstack([left,np.asarray(left)+4])
+    solver = ExactGeodesicSolver((vertices,[[0,1,2],[3,4,5]]))
+    d, ids = solver.get_distances_to_vertices([2,4,1,2,0],sources=[0])
+    np.testing.assert_allclose(d,[1.,np.inf,1.,1.,0.])
+    np.testing.assert_array_equal(ids,[0,-1,0,0,0])
+    for bad in ([True],[np.uint64(2**63)],[1.5],[6]):
+        with pytest.raises(ValueError,match="integer|range"):
+            solver.get_distances_to_vertices(bad,sources=[0])
+
+
+def test_native_simplex_visitor_reconstructs_directed_crossing():
+    v = np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.],[1.,1.,0.]])
+    f = np.array([[1,2,0],[2,1,3]])
+    solver = ExactGeodesicSolver((v,f))
+    src, tgt = (0,[.2,.1,.7]), (1,[.2,.3,.5])
+    paths,d,ids = solver.get_shortest_path_simplices_from_face_locations([src],[tgt])
+    face_end, halfedge, face_start = paths[0]
+    assert face_end[:2]==("face",1) and face_start[:2]==("face",0)
+    np.testing.assert_allclose(face_end[2],tgt[1],atol=1e-12)
+    np.testing.assert_allclose(face_start[2],src[1],atol=1e-12)
+    kind,h,a,b,t = halfedge
+    assert kind=="halfedge" and h>=0 and {a,b}=={1,2} and 0<t<1
+    np.testing.assert_allclose(v[a]*(1-t)+v[b]*t,[.55,.45,0.],atol=1e-12)
+    np.testing.assert_allclose(d,[np.sqrt(.72)],atol=1e-12)
+    np.testing.assert_array_equal(ids,[0])
+    source_id = solver.add_vertex_sources([0])[0]
+    paths,d,ids = solver.get_shortest_path_simplices_to_vertices([2])
+    assert paths[0][0]==("vertex",2) and d[0]==pytest.approx(1.) and ids[0]==source_id
+
+
+def test_face_location_queries_share_native_face_id_and_barycentric_order():
+    triangle = np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]])
+    v = np.vstack([triangle,triangle+[0,0,1]])
+    f = np.array([[1,2,0],[5,3,4]])
+    solver = ExactGeodesicSolver((v,f))
+    got,w = solver.get_face_locations([[.2,.3,.85],[.25,.2,-.1]])
+    np.testing.assert_array_equal(got,[1,0])
+    np.testing.assert_allclose(w,[[.3,.5,.2],[.25,.2,.55]],atol=1e-12)
+    np.testing.assert_allclose(np.einsum("ni,nij->nj",w,v[f[got]]),
+                               [[.2,.3,1.],[.25,.2,0.]],atol=1e-12)
+
+    fids,bary = solver.get_ray_face_locations([[.2,.3,2.],[.2,.3,-1.],[2.,2.,2.]],
+                                                [[0,0,-1],[0,0,1],[0,0,-1]])
+    np.testing.assert_array_equal(fids,[1,0,-1])
+    np.testing.assert_allclose(bary[:2],[[.3,.5,.2],[.2,.3,.5]],atol=1e-12)
+    assert np.isnan(bary[2]).all()
+    with pytest.raises(ValueError,match="direction"):
+        solver.get_ray_face_locations([[0.,0.,1.]],[[0.,0.,0.]])
+
+    single = ExactGeodesicSolver((triangle,[[0,1,2]]))
+    face,weights = single.get_ray_face_locations([[-1.,.2,0.]],[[1.,0.,0.]])
+    np.testing.assert_array_equal(face,[-1])
+    assert np.isnan(weights).all()
+
+
+def test_source_edits_are_stable_across_native_rebuild_and_legacy_switch():
+    v = np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.],[1.,1.,0.]])
+    solver = ExactGeodesicSolver((v,[[0,1,2],[2,1,3]]))
+    a,b = solver.add_vertex_sources([0,3])
+    d,ids = solver.get_distances_to_vertices([0,3,0])
+    np.testing.assert_array_equal(d,0)
+    np.testing.assert_array_equal(ids,[a,b,a])
+    c = solver.add_face_sources([(0,[.5,.2,.3])])[0]
+    assert c not in (a,b)
+    d,ids = solver.get_distances_to_face_locations([(0,[.5,.2,.3])])
+    assert d[0]==pytest.approx(0.,abs=1e-12) and ids[0]==c
+    # 经过一轮真正的波前重建后再删旧 ID，不能复用失效的迭代器。
+    solver.remove_sources([a,c])
+    np.testing.assert_array_equal(solver.get_source_ids(),[b])
+    d,ids = solver.get_distances_to_vertices([0,3])
+    np.testing.assert_allclose(d,[np.sqrt(2.),0.],atol=1e-12)
+    np.testing.assert_array_equal(ids,[b,b])
+    with pytest.raises(ValueError,match="Unknown"):
+        solver.remove_sources([b,a])
+    np.testing.assert_array_equal(solver.get_source_ids(),[b])
+    solver.solve([0])
+    assert len(solver.get_source_ids())==0
+    d,ids = solver.get_distances_to_vertices([3])
+    assert d[0]==pytest.approx(np.sqrt(2.)) and ids[0]==0
+    solver.clear_sources()
+    with pytest.raises(ValueError,match="active geodesic sources"):
+        solver.get_distances_to_vertices([3])

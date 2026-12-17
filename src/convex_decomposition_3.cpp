@@ -151,4 +151,5 @@ std::vector<Piece> run(VRef points,FRef faces)
 NB_MODULE(_convex_decomposition_3,m)
 {
     m.def("decompose", &convex_decomposition::run, nb::call_guard<nb::gil_scoped_release>());
+    m.def("approximate", &convex_decomposition::approximate, nb::call_guard<nb::gil_scoped_release>());
 }

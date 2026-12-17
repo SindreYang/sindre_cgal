@@ -1,5 +1,5 @@
 // CGAL 圆弧/线段排列；保留有向曲线原语、半边相邻及源曲线。
-#include "planar_segments.h"
+#include "circular_curves_2.h"
 #include <CGAL/Arr_circle_segment_traits_2.h>
 #include <CGAL/Arr_consolidated_curve_data_traits_2.h>
 #include <CGAL/Arr_walk_along_line_point_location.h>
@@ -29,46 +29,10 @@ using Vtx=Arr::Vertex_const_handle;
 using Edge=Arr::Halfedge_const_handle;
 using Face=Arr::Face_const_handle;
 using Rows=Eigen::Ref<const compas::RowMatrixXd>;
+using circular_curves::round_exact;
 
 template<class Handle>
 const void* key(const Handle& handle) { return static_cast<const void*>(&*handle); }
-
-template<class Exact>
-double round_exact(const Exact& x)
-{
-    // 圆根近似可能中间上溢或消去；校对精确相邻值，不可靠时有界二进制搜索。
-    static_assert(std::numeric_limits<double>::is_iec559 && sizeof(double)==sizeof(std::uint64_t));
-    const bool negative=x<FT(0);
-    const Exact u=negative ? -x : x;
-    const double cap=(std::numeric_limits<double>::max)();
-    if (u>FT(cap)) throw std::overflow_error("Exact circular arrangement coordinate exceeds float64");
-    double lo=0.,hi=cap;
-    const double near=CGAL::to_double(u);
-    bool bracket=false;
-    if (std::isfinite(near) && near>=0.) {
-        if (u==FT(near)) return negative ? -near : near;
-        if (u<FT(near) && near>0.) {
-            hi=near;
-            lo=std::nextafter(near,0.);
-            bracket=!(u<FT(lo));
-        } else if (u>FT(near) && near<cap) {
-            lo=near;
-            hi=std::nextafter(near,cap);
-            bracket=!(u>FT(hi));
-        }
-    }
-    if (!bracket) {
-        std::uint64_t l=0,r=std::bit_cast<std::uint64_t>(cap);
-        while (r-l>1) {
-            const auto mid=l+(r-l)/2;
-            if (u<FT(std::bit_cast<double>(mid))) r=mid; else l=mid;
-        }
-        lo=std::bit_cast<double>(l); hi=std::bit_cast<double>(r);
-    }
-    const FT midpoint=(FT(lo)+FT(hi))/FT(2);
-    const double chosen=(u>midpoint || (u==midpoint && (std::bit_cast<std::uint64_t>(lo)&1)))?hi:lo;
-    return negative ? -chosen : chosen;
-}
 
 template<class List>
 auto csr(const List& lists)
@@ -150,20 +114,11 @@ class CircularArrangement2 {
 public:
     CircularArrangement2(Rows segments,Rows arcs)
     {
-        const auto cap=(std::numeric_limits<int>::max)();
-        if (segments.rows()>cap || arcs.rows()>cap-segments.rows()
-            || arcs.cols()!=6 || !arcs.allFinite())
-            throw std::invalid_argument("Expected finite circular arc triples and int32 source indices");
-        const auto lines=planar::read_segments(segments);
+        const auto input=circular_curves::read(segments,arcs);
         std::vector<Traits::Curve_2> curves;
-        curves.reserve(lines.size()+arcs.rows());
-        for (std::size_t i=0;i<lines.size();++i) curves.emplace_back(Base::Curve_2(lines[i]),static_cast<int>(i));
-        for (Eigen::Index i=0;i<arcs.rows();++i) {
-            const K::Point_2 a(arcs(i,0),arcs(i,1)), m(arcs(i,2),arcs(i,3)), b(arcs(i,4),arcs(i,5));
-            if (CGAL::orientation(a,m,b)==CGAL::COLLINEAR)
-                throw std::invalid_argument("A circular arc needs three distinct noncollinear points");
-            curves.emplace_back(Base::Curve_2(a,m,b),static_cast<int>(lines.size()+i));
-        }
+        curves.reserve(input.size());
+        for (std::size_t i=0;i<input.size();++i)
+            curves.emplace_back(input[i],static_cast<int>(i));
         if (!curves.empty()) CGAL::insert(arr_,curves.begin(),curves.end());
         index();
     }

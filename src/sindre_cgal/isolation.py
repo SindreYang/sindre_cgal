@@ -15,6 +15,29 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from threading import Thread
 
+_SINGLE_TASK_WORKER = False
+
+
+def _is_single_task_worker():
+    """供必须隔离全局状态的原生入口确认当前只执行一次，非权限检测。"""
+    return _SINGLE_TASK_WORKER
+
+
+def _checked_timeout(timeout):
+    timeout = float(timeout)
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be positive and finite")
+    return timeout
+
+
+def _checked_job(algorithm, args, kwargs):
+    if not isinstance(algorithm, str):
+        raise TypeError("algorithm must be a module:function string")
+    module, sep, function = algorithm.partition(":")
+    if not sep or not all(part.isidentifier() for part in module.split(".")) or not function.isidentifier():
+        raise ValueError("algorithm must have the form module:function")
+    return algorithm, args, kwargs
+
 
 class WorkerCrashedError(RuntimeError):
     """工作进程提前退出；该任务未重试。"""
@@ -46,7 +69,7 @@ class RemoteAlgorithmError(RuntimeError):
         super().__init__(f"{algorithm}: {remote_type}\n{remote_traceback}")
 
 
-def _start_worker():
+def _start_worker(*, once=False):
     """启动可直接回收的解释器；在 Windows 虚拟环境中跳过 PID 不同的转发器。"""
     executable = sys.executable
     env = None
@@ -58,8 +81,11 @@ def _start_worker():
             env = os.environ.copy()
             env["__PYVENV_LAUNCHER__"] = executable
             executable = base_executable
+    command = [executable, "-m", "sindre_cgal._isolated_worker"]
+    if once:
+        command.append("--single-task")
     return subprocess.Popen(
-        [executable, "-m", "sindre_cgal._isolated_worker"],
+        command,
         env=env,
         stdin=subprocess.PIPE,
         stdout=subprocess.DEVNULL,
@@ -85,7 +111,7 @@ class _Lane:
             process.stdin.close()
             self.process = None
 
-    def execute(self, job, timeout):
+    def execute(self, job, timeout, *, once=False):
         algorithm = job[0]
         with TemporaryDirectory(prefix="cgal-job-") as temp:
             directory = Path(temp)
@@ -95,7 +121,7 @@ class _Lane:
             if self.process is not None and self.process.poll() is not None:
                 self.stop()
             if self.process is None:
-                self.process = _start_worker()
+                self.process = _start_worker(once=True) if once else _start_worker()
             process = self.process
             try:
                 process.stdin.write(json.dumps(str(directory)).encode("ascii") + b"\n")
@@ -111,6 +137,8 @@ class _Lane:
                     if remaining <= 0:
                         raise AlgorithmTimeoutError(f"{algorithm}: worker {process.pid} exceeded {timeout:g}s")
                     time.sleep(min(0.01, remaining))
+                if once and time.monotonic() > deadline:
+                    raise AlgorithmTimeoutError(f"{algorithm}: worker {process.pid} exceeded {timeout:g}s")
                 with result.open("rb") as stream:
                     response = pickle.load(stream)
             except BrokenPipeError as error:
@@ -133,9 +161,7 @@ class IsolatedAlgorithmPool(Executor):
     """
 
     def __init__(self, max_workers=2, *, timeout=120.0):
-        self._timeout = float(timeout)
-        if not math.isfinite(self._timeout) or self._timeout <= 0:
-            raise ValueError("timeout must be positive and finite")
+        self._timeout = _checked_timeout(timeout)
         if type(max_workers) is not int or max_workers < 1:
             raise ValueError("max_workers must be a positive integer")
         self._lanes = SimpleQueue()
@@ -147,12 +173,7 @@ class IsolatedAlgorithmPool(Executor):
 
     def submit(self, algorithm, /, *args, **kwargs):
         """提交 module:function；参数和返回值可直接使用普通 NumPy 数组。"""
-        if not isinstance(algorithm, str):
-            raise TypeError("algorithm must be a module:function string")
-        module, sep, function = algorithm.partition(":")
-        if not sep or not all(part.isidentifier() for part in module.split(".")) or not function.isidentifier():
-            raise ValueError("algorithm must have the form module:function")
-        return self._executor.submit(self._execute, (algorithm, args, kwargs))
+        return self._executor.submit(self._execute, _checked_job(algorithm, args, kwargs))
 
     def _execute(self, job):
         lane = self._lanes.get()
@@ -164,6 +185,23 @@ class IsolatedAlgorithmPool(Executor):
     def run(self, algorithm, /, *args, **kwargs):
         """同步执行；适合单项调用，批量并行使用 submit。"""
         return self.submit(algorithm, *args, **kwargs).result()
+
+    @staticmethod
+    def run_once(algorithm, /, *args, timeout=120.0, **kwargs):
+        """在新解释器里只执行一个可信任务，返回后总是回收该进程。
+
+        复用任务协议及子进程的独立 stdout/stderr；不改变父进程流。
+        调用线程同步等待；若它收到 Ctrl+C/KeyboardInterrupt，或任务超时、
+        崩溃，则结束并回收本进程，不等待复用池线程。timeout 为执行时限，
+        不计调用侧输入序列化；保留异常类型，不自动重试。
+        """
+        job = _checked_job(algorithm, args, kwargs)
+        limit = _checked_timeout(timeout)
+        lane = _Lane()
+        try:
+            return lane.execute(job, limit, once=True)
+        finally:
+            lane.stop()
 
     def shutdown(self, wait=True, *, cancel_futures=False):
         """关闭池；wait=False 时仍会在已领取任务结束后回收进程。"""

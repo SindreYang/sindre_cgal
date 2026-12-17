@@ -86,6 +86,29 @@ auto get_local(Rows samples,Rows query)
     return samples.cols()==2 ? estim<K::Point_2>(p,q,scale) : estim<K::Point_3>(p,q,scale);
 }
 
+template<class P>
+std::tuple<int,double> global_for(const Matrix& m,double scale)
+{
+    const auto points=vectors<P>(m);
+    if (std::set<P>(points.begin(),points.end()).size()!=points.size())
+        throw std::invalid_argument("Global scales require distinct samples at float64 precision");
+    const auto k=CGAL::estimate_global_k_neighbor_scale(points);
+    // 全局 API 已从平方距离开根号；只恢复用户坐标的尺度。
+    const double r=CGAL::estimate_global_range_scale(points)*scale;
+    if (k<6 || k>points.size() || !(r>0.) || !std::isfinite(r))
+        throw std::runtime_error("CGAL could not estimate a positive finite global scale");
+    return {static_cast<int>(k),r};
+}
+
+auto get_global(Rows samples)
+{
+    check(samples,6);
+    Matrix p=samples.rowwise()-samples.row(0);
+    const double scale=distance_scale(p);
+    p/=scale;
+    return samples.cols()==2?global_for<K::Point_2>(p,scale):global_for<K::Point_3>(p,scale);
+}
+
 double average_spacing(Rows samples,int neighbors)
 {
     check(samples,3);
@@ -110,5 +133,6 @@ double average_spacing(Rows samples,int neighbors)
 NB_MODULE(_pointset_scales,m)
 {
     m.def("local_scales",&get_local,nb::call_guard<nb::gil_scoped_release>());
+    m.def("global_scales",&get_global,nb::call_guard<nb::gil_scoped_release>());
     m.def("average_spacing",&average_spacing,nb::call_guard<nb::gil_scoped_release>());
 }

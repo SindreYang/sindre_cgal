@@ -74,7 +74,7 @@ def mesh_subdivide_catmull_clark(
     return _subdivision.subd_catmullclark(V, native_faces, k, bool(preserve_geometry))
 
 
-def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
+def mesh_subdivide_loop(mesh: VerticesFaces, k=1, *, preserve_geometry: bool = False) -> VerticesFacesNumpy:
     """Subdivide a mesh with the Loop scheme.
 
     Parameters
@@ -83,6 +83,9 @@ def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
         The mesh to remesh.
     k
         The number of subdivision steps.
+    preserve_geometry
+        Use the native linear mask to keep original vertices and split each
+        triangle into four with edge midpoints, without Loop smoothing.
 
     Returns
     -------
@@ -91,8 +94,19 @@ def mesh_subdivide_loop(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
     """
     V, F = mesh
     V = np.asarray(V, dtype=np.float64, order="C")
+    if not isinstance(preserve_geometry, (bool, np.bool_)):
+        raise TypeError("preserve_geometry must be a boolean")
+    if preserve_geometry:
+        k = operator.index(k)
+        if k < 0 or k > np.iinfo(np.uint32).max:
+            raise ValueError("k must be a non-negative 32-bit iteration count")
+        F = np.asarray(F)
+        if F.ndim != 2 or F.shape[1] != 3 or F.dtype.kind not in "iu":
+            raise ValueError("Expected Mx3 integer triangular faces")
+        if F.size and (F.min() < 0 or F.max() >= len(V) or F.max() > np.iinfo(np.int32).max):
+            raise ValueError("Face index out of range")
     F = np.asarray(F, dtype=np.int32, order="C")
-    return _subdivision.subd_loop(V, F, k)
+    return _subdivision.subd_loop(V, F, k, bool(preserve_geometry))
 
 
 def mesh_subdivide_sqrt3(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
@@ -114,3 +128,36 @@ def mesh_subdivide_sqrt3(mesh: VerticesFaces, k=1) -> VerticesFacesNumpy:
     V = np.asarray(V, dtype=np.float64, order="C")
     F = np.asarray(F, dtype=np.int32, order="C")
     return _subdivision.subd_sqrt3(V, F, k)
+
+
+def mesh_subdivide_doo_sabin(mesh, k=1):
+    """用 CGAL Doo–Sabin DQQ 对多边形网格细分，返回顶点及逐面变长索引。
+
+    支持开放流形和闭合流形；不会额外封洞或三角化。k=0 返回副本，
+    1–10 轮受本机网格容量限制；开放边界通常内缩，不保证几何保真。
+    输入面可为混合度数，不允许同一多边形重复顶点或无效行号。
+    """
+    v, f = mesh
+    if isinstance(k, (bool, np.bool_)):
+        raise ValueError("Doo-Sabin k must be an integer from 0 to 10")
+    k = operator.index(k)
+    if not 0 <= k <= 10:
+        raise ValueError("Doo-Sabin k must be an integer from 0 to 10")
+    vertices = np.asarray(v, dtype=np.float64, order="C")
+    if vertices.ndim != 2 or vertices.shape[1] != 3 or not np.isfinite(vertices).all() or len(vertices) > np.iinfo(np.int32).max:
+        raise ValueError("Expected (N,3) finite vertices for Doo-Sabin")
+    rows = []
+    for face in f:
+        indices = np.asarray(face)
+        if indices.ndim != 1 or indices.size < 3 or indices.dtype.kind not in "iu":
+            raise ValueError("Doo-Sabin polygon faces require at least three integer vertex rows")
+        if indices.min() < 0 or indices.max() >= len(vertices) or np.unique(indices).size != indices.size:
+            raise ValueError("Invalid or repeated Doo-Sabin polygon vertex row")
+        rows.append(indices.tolist())
+    if k == 0:
+        return vertices.copy(), rows
+    faces = _types_std.VectorVectorInt()
+    for row in rows:
+        faces.append(_types_std.VectorInt(row))
+    out_vertices, out_faces = _subdivision.subd_doo_sabin(vertices, faces, k)
+    return out_vertices, [list(row) for row in out_faces]

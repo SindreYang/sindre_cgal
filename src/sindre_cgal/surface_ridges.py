@@ -51,3 +51,29 @@ def get_surface_ridges(
     tests = (np.empty((0, 2)) if ridge_tests is None
              else np.asarray(ridge_tests, dtype=np.float64, order="C"))
     return _surface_ridges.extract(vertices, faces, *fields, tests, choices[kind], ridge_tests is not None)
+
+
+class UmbilicType(IntEnum):
+    """CGAL 原生脐点分类。"""
+
+    NON_GENERIC = 0
+    ELLIPTIC = 1
+    HYPERBOLIC = 2
+
+
+def get_surface_umbilics(mesh, curvatures, maximal_directions, minimal_directions, *, patch_size=2.0):
+    """返回 (vertex_ids, points, types, offsets, edges) 的原生脐点结果。
+
+    三角网格及输入主曲率与方向的合同同 get_surface_ridges。
+    patch_size 为局部一环尺度倍数（1 至 64）；开放边界及接触边界、
+    不能形成简单局部闭环的候选不分类。edges 采用原始有向端点号；
+    第 i 个脐点的闭环是 edges[offsets[i]:offsets[i+1]]。
+    """
+    from sindre_cgal import _surface_ridges
+
+    vertices,faces=_query_mesh_arrays(mesh)
+    return _surface_ridges.extract_umbilics(
+        vertices,faces,np.asarray(curvatures,dtype=np.float64,order="C"),
+        np.asarray(maximal_directions,dtype=np.float64,order="C"),
+        np.asarray(minimal_directions,dtype=np.float64,order="C"),float(patch_size),
+    )

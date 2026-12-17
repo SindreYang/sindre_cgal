@@ -462,3 +462,79 @@ def extrude(points, holes=None, weights=None, angles=None, maximum_height=None, 
     vertices, faces = _straight_skeleton_2.extrude_straight_skeleton(V, H, speeds, use_angles, max_height, downward)
     mesh = Mesh.from_vertices_and_faces(vertices, faces)
     return _triangulated(mesh), _roof_outline(mesh)
+
+
+def _skeleton_ring(ring):
+    coords = np.asarray(ring, dtype=np.float64, order="C")
+    if coords.ndim != 2 or coords.shape[1] not in (2, 3):
+        raise ValueError("Expected an (N,2) or (N,3) straight skeleton contour")
+    return coords
+
+
+def _skeleton_weights(weights):
+    array = np.asarray(weights, dtype=np.float64, order="C")
+    if array.ndim != 1:
+        raise ValueError("Expected a one-dimensional weight array for each skeleton contour")
+    return array
+
+
+class StraightSkeleton2:
+    """原生可复用二维直骨架；无 max_offset 时建内骨架，有时建外骨架。
+
+    权重传入 [外环权重, 孔一权重, ...]，每行 w[i] 对应上一顶点到
+    第 i 个顶点的实际边。原生推进距离为偏移时间除以该边权重。
+    自动规范绕向并随几何边转移权重，不改调用方数组。
+    """
+
+    def __init__(self, points, holes=(), *, weights=None, max_offset=None):
+        from sindre_cgal import _straight_skeleton_modes_2
+
+        self._state = _straight_skeleton_modes_2.StraightSkeleton2(
+            _skeleton_ring(points), [_skeleton_ring(h) for h in holes],
+            [] if weights is None else [_skeleton_weights(w) for w in weights],
+            None if max_offset is None else float(max_offset),
+        )
+
+    def get_component_count(self):
+        """内骨架仅一个；外骨架的 0 号含人工框，后续分量各对应一个洞。"""
+        return self._state.get_component_count()
+
+    def get_graph(self, *, component=0, as_graph=True):
+        """导出指定原生有限骨架分量，支持现有 Graph 或 (点, 编号, 边, 边型)。"""
+        if (not isinstance(component, (int, np.integer)) or isinstance(component, (bool, np.bool_))
+                or not 0 <= component <= np.iinfo(np.int32).max):
+            raise ValueError("component must be a nonnegative int32")
+        arrays = self._state.get_graph(int(component))
+        return graph_from_skeleton_data(*arrays) if as_graph else arrays
+
+    def get_offsets(self, offset):
+        """重复读取同一原生骨架的偏移轮廓，返回 [[外环, 孔, ...], ...]。
+
+        offset 是正的传播时间。外骨架偏移不大于构建时提供的安全上界，
+        输出不含人工框，空的收缩轮廓不返回。
+        """
+        return self._state.get_offsets(float(offset))
+
+
+def weighted_offset_polygon_with_holes(points, holes, offset, weights):
+    """按非均匀真实边权做带孔原生偏移，正值向内、负值向外，返回 NumPy 分组。"""
+    signed = float(offset)
+    return StraightSkeleton2(
+        points, holes, weights=weights, max_offset=-signed if signed < 0 else None,
+    ).get_offsets(abs(signed))
+
+
+def get_outer_frame_margin(points, offset, *, weights=None):
+    """返回 CGAL 的外框最小安全余量；不可表示时返回 None。"""
+    from sindre_cgal import _straight_skeleton_modes_2
+
+    return _straight_skeleton_modes_2.get_outer_frame_margin(
+        _skeleton_ring(points), float(offset), np.empty(0) if weights is None else _skeleton_weights(weights)
+    )
+
+
+def arrange_offset_rings(rings):
+    """按原生绕向和包含关系将有效偏移环归组：逆时针外环、顺时针孔。"""
+    from sindre_cgal import _straight_skeleton_modes_2
+
+    return _straight_skeleton_modes_2.arrange_offset_rings([_skeleton_ring(r) for r in rings])

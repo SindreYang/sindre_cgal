@@ -1,5 +1,6 @@
 // 规则格点标量场等值面，输出数组而不是文件。
 #include "compas.h"
+#include "isosurface_output.h"
 #include <nanobind/stl/pair.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Simple_cartesian.h>
@@ -27,13 +28,14 @@ using Values = IS::Interpolated_discrete_values_3<Grid>;
 std::pair<compas::RowMatrixXd, compas::RowMatrixXi> extract(
     Eigen::Ref<const compas::RowMatrixXd> scalar, int ny, int nz,
     const Eigen::Vector3d& origin, const Eigen::Vector3d& spacing, double level,
-    int method, bool quads)
+    int method, bool quads, bool native_triangulation, bool constrain)
 {
     const auto nx = scalar.rows();
     if (nx < 2 || ny < 2 || nz < 2 || nx > std::numeric_limits<int>::max()
         || scalar.cols() != static_cast<Eigen::Index>(ny) * nz || !scalar.allFinite()
         || !origin.allFinite() || !spacing.allFinite() || (spacing.array() <= 0.).any()
-        || !std::isfinite(level) || method < 0 || method > 2 || (quads && method != 2))
+        || !std::isfinite(level) || method < 0 || method > 2 || (quads && method != 2)
+        || (native_triangulation && (method!=2 || quads)) || (!constrain && method!=2))
         throw std::invalid_argument("Invalid grid shape, coordinates, values or method");
     Eigen::Vector3d span = spacing.cwiseProduct(Eigen::Vector3d(nx-1, ny-1, nz-1));
     Eigen::Vector3d end = origin + span;
@@ -61,63 +63,18 @@ std::pair<compas::RowMatrixXd, compas::RowMatrixXi> extract(
         gradients.compute_discrete_gradients(values);
         IS::Dual_contouring_domain_3 domain{grid, values, gradients};
         IS::dual_contouring<CGAL::Sequential_tag>(domain, level, vertices, faces,
-            CGAL::parameters::do_not_triangulate_faces(true).constrain_to_cell(true));
+            CGAL::parameters::do_not_triangulate_faces(!native_triangulation).constrain_to_cell(constrain));
     } else {
         IS::Marching_cubes_domain_3 domain{grid, values};
         IS::marching_cubes<CGAL::Sequential_tag>(domain, level, vertices, faces,
             CGAL::parameters::use_topologically_correct_marching_cubes(method == 1));
     }
-    if (vertices.size() > std::numeric_limits<int>::max())
-        throw std::overflow_error("Too many isosurface vertices for int32 indices");
-    compas::RowMatrixXd V(vertices.size(),3);
-    const auto output_count = faces.size() * (method == 2 && !quads ? 2 : 1);
-    compas::RowMatrixXi F(output_count,width);
-    for (std::size_t i=0; i<vertices.size(); ++i)
-        V.row(i) << vertices[i].x(), vertices[i].y(), vertices[i].z();
-    if (!V.allFinite())
-        throw std::runtime_error("CGAL produced nonfinite isosurface coordinates");
-    using Predicate = CGAL::Exact_predicates_inexact_constructions_kernel;
-    const Predicate::Collinear_3 collinear{};
-    auto point = [&](std::size_t i) { return Predicate::Point_3(V(i,0),V(i,1),V(i,2)); };
-    for (std::size_t i=0; i<faces.size(); ++i) {
-        const int native_width = method == 2 ? 4 : 3;
-        if (faces[i].size() != static_cast<std::size_t>(native_width))
-            throw std::runtime_error("CGAL produced an unexpected polygon size");
-        std::array<int,4> ids{};
-        for (int j=0; j<native_width; ++j) {
-            if (faces[i][j] >= vertices.size())
-                throw std::runtime_error("CGAL produced an invalid isosurface index");
-            ids[j] = static_cast<int>(faces[i][j]);
-        }
-        auto nondegenerate = [&](int a,int b,int c) {
-            return !collinear(point(ids[a]),point(ids[b]),point(ids[c]));
-        };
-        if (method == 2 && !quads) {
-            // CGAL 的 DC 内置三角化可在平面上生成退化的中心扇形。
-            // 保留原四边形顶点和绕序，选择可用的对角线，不引入新顶点。
-            const bool ac = nondegenerate(0,1,2) && nondegenerate(0,2,3);
-            const bool bd = nondegenerate(0,1,3) && nondegenerate(1,2,3);
-            if (!ac && !bd)
-                throw std::runtime_error("Degenerate polygon; try a different method or isovalue");
-            const double ac_length = (V.row(ids[0])-V.row(ids[2])).stableNorm();
-            const double bd_length = (V.row(ids[1])-V.row(ids[3])).stableNorm();
-            if (ac && (!bd || ac_length <= bd_length)) {
-                F.row(2*i) << ids[0],ids[1],ids[2];
-                F.row(2*i+1) << ids[0],ids[2],ids[3];
-            } else {
-                F.row(2*i) << ids[0],ids[1],ids[3];
-                F.row(2*i+1) << ids[1],ids[2],ids[3];
-            }
-        } else {
-            for (int j=0; j<width; ++j) {
-                if (!nondegenerate(j,(j+1)%width,(j+2)%width))
-                    throw std::runtime_error("Degenerate polygon; try a different method or isovalue");
-                F(i,j) = ids[j];
-            }
-        }
-    }
-    return {std::move(V),std::move(F)};
+    return isosurface_output::format(vertices,faces,method,quads,native_triangulation);
 }
 }
 
-NB_MODULE(_grid_isosurface, m) { m.def("extract", &extract); }
+NB_MODULE(_grid_isosurface,m)
+{
+    m.def("extract",&extract,"scalar"_a,"ny"_a,"nz"_a,"origin"_a,"spacing"_a,"level"_a,
+        "method"_a,"quads"_a,"native_triangulation"_a=false,"constrain_to_cell"_a=true);
+}

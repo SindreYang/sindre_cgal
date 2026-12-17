@@ -39,7 +39,8 @@ std::tuple<compas::RowMatrixXd, compas::RowMatrixXi>
 subd_loop(
     Eigen::Ref<const compas::RowMatrixXd> vertices,
     Eigen::Ref<const compas::RowMatrixXi> faces,
-    unsigned int num_iterations);
+    unsigned int num_iterations,
+    bool preserve_geometry = false);
 
 /**
  * @brief Subdivide a mesh with the Sqrt3 scheme.

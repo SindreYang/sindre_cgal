@@ -117,3 +117,159 @@ def test_bad_base(base):
     v, f = torus()
     with pytest.raises((TypeError, ValueError)):
         SurfaceCycleTopology(v, f).get_shortest_noncontractible_cycle(base_vertex=base)
+
+
+def _edges(faces):
+    return {tuple(sorted((int(a), int(b)))) for face in faces for a, b in zip(face, np.roll(face, 1))}
+
+
+@pytest.mark.parametrize("base", [None, 0, 19])
+def test_native_weighted_euclidean_cycle_reports_actual_mesh_length(base):
+    v, f = torus()
+    top = SurfaceCycleTopology(v, f)
+    cycle, cost = top.get_shortest_noncontractible_cycle(base_vertex=base, weights="euclidean", return_cost=True)
+    assert_edge_cycle(f, cycle)
+    assert not top.is_contractible(cycle)
+    assert cost == pytest.approx(np.linalg.norm(np.diff(v[cycle], axis=0), axis=1).sum())
+    if base is not None:
+        assert cycle[0] == base
+
+
+@pytest.mark.parametrize("base", [None, 0])
+def test_custom_weights_change_global_and_based_native_cycle(base):
+    m, n = 8, 6
+    v, f = torus(m, n)
+    seam = np.r_[np.arange(0, len(v), n), 0]
+    cheap = {tuple(sorted((a, b))) for a, b in zip(seam[:-1], seam[1:])}
+    weights = {edge: (1. if edge in cheap else 100.) for edge in _edges(f)}
+    top = SurfaceCycleTopology(v, f)
+    cycle, cost = top.get_shortest_noncontractible_cycle(base_vertex=base, weights=weights, return_cost=True)
+    assert len(cycle) == m+1 and cost == m
+    assert set(cycle) == set(seam)
+    assert not top.is_contractible(cycle)
+    if base is not None:
+        assert cycle[0] == base
+    assert len(top.get_shortest_noncontractible_cycle()) == n+1
+
+
+def test_missing_or_duplicate_custom_edge_weights_are_rejected():
+    v, f = torus()
+    top = SurfaceCycleTopology(v, f)
+    edges = sorted(_edges(f))
+    with pytest.raises(ValueError, match="exactly one"):
+        top.get_shortest_noncontractible_cycle(weights={edges[0]: 1.})
+    weights = dict.fromkeys(edges[:-1], 1.)
+    a, b = edges[0]
+    weights[b, a] = 2.
+    with pytest.raises(ValueError, match="unique"):
+        top.get_shortest_noncontractible_cycle(weights=weights)
+
+
+def test_face_width_incidence_rows_and_sphere_without_result():
+    assert SurfaceCycleTopology(*sphere()).get_face_width_cycle().shape == (0, 2)
+    v, f = torus()
+    width = SurfaceCycleTopology(v, f).get_face_width_cycle()
+    assert width.shape[0] >= 3 and width.shape[1] == 2
+    for (a, fi), (b, _) in zip(width, np.roll(width, -1, axis=0)):
+        assert a in f[fi] and b in f[fi]
+
+
+def test_native_free_and_fixed_path_homotopy_are_distinct():
+    v, f = torus()
+    top = SurfaceCycleTopology(v, f)
+    alpha = np.r_[np.arange(6), 0]
+    moved = alpha + 6
+    assert top.are_freely_homotopic(alpha, moved)
+    assert not top.are_freely_homotopic(alpha, alpha[::-1])
+    assert not top.are_homotopic_with_fixed_endpoints(alpha, moved)
+    a, b, c = f[0]
+    assert top.are_homotopic_with_fixed_endpoints([a, c], [a, b, c])
+    assert top.are_homotopic_with_fixed_endpoints([a], [a, b, a])
+    with pytest.raises(ValueError, match="two closed"):
+        top.are_freely_homotopic([a, c], [a, b, c])
+
+
+def test_native_path_is_simple_differs_from_homotopy_to_simple():
+    top = SurfaceCycleTopology(*torus())
+    meridian = [0, 1, 2, 3, 4, 5, 0]
+    backtracking = top.make_path([0, 1, *meridian])
+    assert not backtracking.is_simple()
+    assert top.is_homotopic_to_simple_cycle(backtracking)
+    twice = top.make_path(meridian + meridian[1:])
+    assert not top.is_homotopic_to_simple_cycle(twice)
+    assert top.make_path(meridian).is_simple()
+
+
+def test_native_editable_path_owns_surface_and_tracks_endpoints():
+    v, f = torus()
+    top = SurfaceCycleTopology(v, f)
+    p, q = top.make_path([0, 1]), top.make_path([1, 2, 3])
+    p.extend(q)
+    np.testing.assert_array_equal(p.get_vertices(), [0, 1, 2, 3])
+    q.reverse()
+    np.testing.assert_array_equal(q.get_vertices(), [3, 2, 1])
+    with pytest.raises(ValueError, match="different surface"):
+        SurfaceCycleTopology(v, f).is_contractible(p)
+    with pytest.raises(ValueError, match="endpoints"):
+        q.extend(p)
+    del top
+    p.reverse()
+    p.append(5)
+    np.testing.assert_array_equal(p.get_vertices(), [3, 2, 1, 0, 5])
+    p.clear()
+    p.append(2)
+    assert p.is_closed() and p.is_simple()
+
+
+def _cylinder():
+    n = 8
+    t = np.arange(n) * (2*np.pi/n)
+    low = np.column_stack([np.cos(t), np.sin(t), np.zeros(n)])
+    faces = []
+    for i in range(n):
+        j = (i+1)%n
+        faces.extend(([i, j, j+n], [i, j+n, i+n]))
+    return (np.vstack((low, low + [0, 0, 1.])), np.array(faces)), n
+
+
+def test_boundary_simple_paths_check_undirected_edge_and_open_last_vertex():
+    args, n = _cylinder()
+    top = SurfaceCycleTopology(*args, allow_boundary=True)
+    assert top.make_path([]).is_simple()
+    assert top.make_path([0]).is_simple()
+    assert not top.make_path([0, 1, 0]).is_simple()
+    loop = top.make_path([*range(n), 0])
+    assert loop.is_simple()
+    loop.reverse()
+    assert loop.is_simple()
+    # 每条边只走一次，但开路径的末点是已经经过的顶点。
+    repeated_last = top.make_path([0, 1, 2, 2+n, 1+n, 1])
+    assert not repeated_last.is_closed()
+    assert not repeated_last.is_simple()
+
+
+def test_open_cylinder_native_homotopy_does_not_cap_boundary():
+    args, n = _cylinder()
+    top = SurfaceCycleTopology(*args, allow_boundary=True)
+    low = np.r_[np.arange(n), 0]
+    assert not top.is_contractible(low)
+    assert top.are_freely_homotopic(low, low+n)
+    f = args[1]
+    assert top.is_contractible(np.r_[f[1], f[1, 0]])
+    with pytest.raises(ValueError, match="closed"):
+        top.get_shortest_noncontractible_cycle()
+
+
+def test_seeded_native_walk_and_closed_walk_steps_are_bounded():
+    v, f = torus()
+    top = SurfaceCycleTopology(v, f)
+    rows = top.get_random_walk(30, seed=567)
+    np.testing.assert_array_equal(rows, top.get_random_walk(30, seed=567))
+    assert len(rows) == 31
+    edge_set = _edges(f)
+    assert all(tuple(sorted((a, b))) in edge_set for a, b in zip(rows[:-1], rows[1:]))
+    ring = top.get_random_closed_walk(25, seed=567, max_steps=60_000)
+    assert len(ring) >= 26
+    assert_edge_cycle(f, ring)
+    with pytest.raises(RuntimeError, match="did not close"):
+        top.get_random_closed_walk(1, seed=3, max_steps=1)

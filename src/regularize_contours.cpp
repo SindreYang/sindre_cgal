@@ -4,7 +4,9 @@
 #include <CGAL/Shape_regularization/regularize_contours.h>
 #include <cmath>
 #include <iterator>
+#include <limits>
 #include <numeric>
+#include <tuple>
 #include <set>
 #include <stdexcept>
 #include <vector>
@@ -24,10 +26,11 @@ void snap(const Contour& input,const Directions& directions,bool closed,double o
     else C::regularize_open_contour(input,directions,std::back_inserter(out),params);
 }
 
-Matrix regularize(Eigen::Ref<const Matrix> rows,bool closed,bool multiple,double max_offset,
-                  double max_angle,double min_edge)
+std::tuple<Matrix,int> apply(Eigen::Ref<const Matrix> rows,bool closed,int method,double max_offset,
+    double max_angle,double min_edge,const Matrix& prescribed,bool adjust,int task,int edge_index)
 {
-    if (rows.cols()!=2 || rows.rows()<(closed?3:2) || !rows.allFinite())
+    if (rows.cols()!=2 || rows.rows()<(closed?3:2) || rows.rows()>(std::numeric_limits<int>::max)()
+        || !rows.allFinite() || method<0 || method>2 || task<0 || task>2)
         throw std::invalid_argument("Expected finite ordered (N,2) contour vertices");
     if (!std::isfinite(max_offset) || max_offset<0.
         || !std::isfinite(max_angle) || max_angle<=0. || max_angle>=45.
@@ -58,7 +61,20 @@ Matrix regularize(Eigen::Ref<const Matrix> rows,bool closed,bool multiple,double
         if (!poly.is_simple() || (direction=poly.orientation())==CGAL::COLLINEAR)
             throw std::invalid_argument("Closed contour must be simple and have nonzero area");
     }
-    if (multiple) {
+    if (task==2 && (edge_index<0 || edge_index>=rows.rows()-(closed?0:1)))
+        throw std::invalid_argument("Contour edge index out of range");
+    int count=0;
+    const auto process=[&](const auto& directions) {
+        count=static_cast<int>(directions.number_of_directions());
+        if (!count) throw std::runtime_error("CGAL found no usable contour directions");
+        if (task==1) return;
+        if (task==2) {
+            K::Segment_2 segment(input[edge_index],input[(edge_index+1)%input.size()]);
+            directions.orient(static_cast<std::size_t>(edge_index),segment);
+            out={segment.source(),segment.target()};
+        } else snap(input,directions,closed,offset,out);
+    };
+    if (method==1) {
         double longest=0.;
         for (std::size_t i=1;i<input.size();++i)
             longest=(std::max)(longest,CGAL::squared_distance(input[i-1],input[i]));
@@ -67,16 +83,27 @@ Matrix regularize(Eigen::Ref<const Matrix> rows,bool closed,bool multiple,double
             throw std::invalid_argument("No contour edge meets the principal length threshold");
         // 在 6.2.1 实现中 minimum_length 会乘二后与有效边长比较。
         const C::Multiple_directions_2<K,Contour> directions(input,closed,
-            CGAL::parameters::maximum_angle(max_angle).minimum_length(edge/2.));
-        if (directions.number_of_directions()==0)
-            throw std::runtime_error("CGAL found no usable contour directions");
-        snap(input,directions,closed,offset,out);
-    } else {
+            CGAL::parameters::maximum_angle(max_angle).minimum_length(edge/2.).adjust_directions(adjust));
+        process(directions);
+    } else if (method==0) {
         const C::Longest_direction_2<K,Contour> directions(input,closed);
-        snap(input,directions,closed,offset,out);
+        process(directions);
+    } else {
+        if (prescribed.cols()!=2 || prescribed.rows()<1 || prescribed.rows()>256 || !prescribed.allFinite())
+            throw std::invalid_argument("Expected 1 to 256 finite 2D principal directions");
+        std::vector<K::Direction_2> custom;
+        custom.reserve(prescribed.rows());
+        for (Eigen::Index i=0;i<prescribed.rows();++i) {
+            const double m=prescribed.row(i).cwiseAbs().maxCoeff();
+            if (m==0.) throw std::invalid_argument("Principal direction must be nonzero");
+            custom.emplace_back(prescribed(i,0)/m,prescribed(i,1)/m);
+        }
+        const C::User_defined_directions_2<K,Contour> directions(input,closed,custom);
+        process(directions);
     }
-    if (closed && out.size()>1 && out.front()==out.back()) out.pop_back();
-    if (out.size()<(closed?3u:2u))
+    if (task==1) return {Matrix(0,2),count};
+    if (task==0 && closed && out.size()>1 && out.front()==out.back()) out.pop_back();
+    if (out.size()<(task==0 && closed?3u:2u))
         throw std::runtime_error("CGAL produced a collapsed regularized contour");
     Matrix result(out.size(),2);
     Contour rounded;
@@ -88,13 +115,23 @@ Matrix regularize(Eigen::Ref<const Matrix> rows,bool closed,bool multiple,double
         result.row(i)<<x,y;
         rounded.emplace_back(x,y);
     }
-    if (closed) {
+    if (task==0 && closed) {
         const CGAL::Polygon_2<K> poly(rounded.begin(),rounded.end());
         if (!poly.is_simple() || poly.orientation()!=direction)
             throw std::runtime_error("CGAL regularized contour lost validity or orientation");
     }
-    return result;
+    return {std::move(result),count};
+}
+
+Matrix regularize(Eigen::Ref<const Matrix> rows,bool closed,bool multiple,double max_offset,
+                  double max_angle,double min_edge)
+{
+    return std::get<0>(apply(rows,closed,multiple?1:0,max_offset,max_angle,min_edge,Matrix(0,2),true,0,-1));
 }
 }
 
-NB_MODULE(_regularize_contours,m) { m.def("regularize",&regularize); }
+NB_MODULE(_regularize_contours,m)
+{
+    m.def("regularize",&regularize);
+    m.def("directions",&apply,nb::call_guard<nb::gil_scoped_release>());
+}

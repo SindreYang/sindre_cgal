@@ -9,7 +9,8 @@
 
 namespace surface_uv {
 CGAL::Surface_mesh_parameterization::Error_code arap(
-    compas::Mesh& mesh,compas::Mesh::Halfedge_index boundary,UVMap uv,double lambda)
+    compas::Mesh& mesh,compas::Mesh::Halfedge_index boundary,UVMap uv,double lambda,
+    std::array<int,2> anchors,unsigned iterations,double tolerance)
 {
     namespace SMP=CGAL::Surface_mesh_parameterization;
     std::vector<compas::Mesh::Halfedge_index> non_manifold;
@@ -30,6 +31,17 @@ CGAL::Surface_mesh_parameterization::Error_code arap(
         if (!(squared>0.) || !std::isfinite(squared))
             throw std::invalid_argument("ARAP requires representable positive squared face areas");
     }
-    return SMP::parameterize(mesh,SMP::ARAP_parameterizer_3<compas::Mesh>{lambda},boundary,uv);
+    using Param=SMP::ARAP_parameterizer_3<compas::Mesh>;
+    if (anchors==std::array<int,2>{-1,-1} && iterations==50 && tolerance==1e-6)
+        return SMP::parameterize(mesh,Param{lambda},boundary,uv);
+    Param::Border_parameterizer border;
+    if (anchors!=std::array<int,2>{-1,-1}) {
+        const auto n=mesh.number_of_vertices();
+        if (lambda!=0. || anchors[0]<0 || anchors[1]<0 || anchors[0]==anchors[1]
+            || std::size_t(anchors[0])>=n || std::size_t(anchors[1])>=n)
+            throw std::invalid_argument("ARAP anchors require lambda zero and two distinct vertex rows");
+        border=Param::Border_parameterizer(compas::Mesh::Vertex_index(anchors[0]),compas::Mesh::Vertex_index(anchors[1]));
+    }
+    return SMP::parameterize(mesh,Param{border,Param::Solver_traits{},lambda,iterations,tolerance},boundary,uv);
 }
 }

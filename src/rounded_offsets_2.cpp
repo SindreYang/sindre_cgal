@@ -1,6 +1,7 @@
 // CGAL 圆盘偏移/内缩；保留有误差界的原生直线段及圆弧，不转折线。
 #include "planar_region.h"
 #include <CGAL/approximated_offset_2.h>
+#include <CGAL/Polygon_convex_decomposition_2.h>
 #include <nanobind/stl/vector.h>
 #include <algorithm>
 #include <cmath>
@@ -87,11 +88,13 @@ Loop export_loop(Polygon polygon,CGAL::Orientation desired,Exported& exact)
     return std::make_tuple(std::move(kind),std::move(data));
 }
 
-std::vector<Component> rounded_offset(const planar::RegionRows& rings,double radius,double eps,bool inset)
+std::vector<Component> rounded_offset(const planar::RegionRows& rings,double radius,double eps,bool inset,bool decompose)
 {
     const auto region=planar::read_region(rings);
     if (inset && region.number_of_holes()!=0)
         throw std::invalid_argument("CGAL approximated inset requires a simple polygon without holes");
+    if (decompose && (inset || region.number_of_holes()!=0))
+        throw std::invalid_argument("CGAL approximate decomposition offset requires one simple exterior ring");
     validate(region,radius,eps);
     std::vector<Component> result;
     Exported exact;
@@ -105,7 +108,9 @@ std::vector<Component> rounded_offset(const planar::RegionRows& rings,double rad
             result.push_back(std::move(component));
         }
     } else {
-        const auto output=CGAL::approximated_offset_2(region,K::FT(radius),eps);
+        const auto output=decompose?CGAL::approximated_offset_2(region.outer_boundary(),K::FT(radius),eps,
+                CGAL::Hertel_Mehlhorn_convex_decomposition_2<K>{}):
+            CGAL::approximated_offset_2(region,K::FT(radius),eps);
         Component component;
         component.push_back(export_loop(output.outer_boundary(),CGAL::COUNTERCLOCKWISE,exact));
         for (auto h=output.holes_begin();h!=output.holes_end();++h)
@@ -118,5 +123,5 @@ std::vector<Component> rounded_offset(const planar::RegionRows& rings,double rad
 
 NB_MODULE(_rounded_offsets_2,m)
 {
-    m.def("offset",&rounded_offset,"rings"_a,"radius"_a,"error_bound"_a,"inset"_a);
+    m.def("offset",&rounded_offset,"rings"_a,"radius"_a,"error_bound"_a,"inset"_a,"decompose"_a=false);
 }

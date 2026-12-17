@@ -116,3 +116,46 @@ def test_self_intersecting_closed_shell():
                  + [(b,a,5) for a,b in zip(range(4), (1,2,3,0))])
     with pytest.raises(ValueError, match="intersects itself"):
         tetrahedralize_closed_surface((v,f), cell_size=.3)
+
+
+def test_c3t3_conversion_keeps_exact_corner_and_ridge_marks(tetra):
+    original_v, original_f = tetra
+    kwargs = dict(cell_size=.28, edge_size=.17, seed=43)
+    base = tetrahedralize_closed_surface(tetra, **kwargs)
+    v, t, regions, boundary, patches, edges, corners = tetrahedralize_closed_surface(
+        tetra, return_features=True, **kwargs,
+    )
+    for before, after in zip(base, (v, t, regions, boundary, patches)):
+        np.testing.assert_array_equal(before, after)
+    assert check_complex(v, t, regions, boundary, patches) == pytest.approx(1/6, abs=1e-8)
+    assert edges.dtype == corners.dtype == np.int32 and edges.shape[1] == 2 and corners.ndim == 1
+    assert np.all(edges[:, 0] < edges[:, 1]) and set(corners).issubset(set(edges.ravel()))
+    assert set(map(tuple, v[corners])) == set(map(tuple, original_v))
+    boundary_edges = {tuple(sorted(pair)) for face in boundary for pair in combinations(face, 2)}
+    native_edges = set(map(tuple, edges))
+    assert len(native_edges) == len(edges) and native_edges <= boundary_edges
+
+    # 不是仅找回六条粗边。逐条对照解析棱线，子边正好连接排序后的采样点。
+    expected = set()
+    for a, b in combinations(original_v, 2):
+        delta = b-a
+        u = (v-a) @ delta / (delta @ delta)
+        line = a+u[:, None]*delta
+        on = np.flatnonzero((u >= -1e-12) & (u <= 1+1e-12)
+                            & np.all(np.isclose(v,line,rtol=0,atol=1e-10),axis=1))
+        on = on[np.argsort(u[on])]
+        assert len(on) >= 3 and u[on[0]] == pytest.approx(0) and u[on[-1]] == pytest.approx(1)
+        expected.update(tuple(sorted(pair)) for pair in zip(on,on[1:]))
+    assert native_edges == expected
+    np.testing.assert_array_equal(original_f, [[0,2,1],[0,1,3],[0,3,2],[1,2,3]])
+
+
+def test_c3t3_conversion_empty_features_and_budget(tetra):
+    result = tetrahedralize_closed_surface(tetra, cell_size=.29, feature_angle=170,
+                                             return_features=True)
+    assert check_complex(*result[:5]) > 0
+    assert result[5].shape == (0, 2) and result[6].shape == (0,)
+    with pytest.raises(TypeError, match="return_features"):
+        tetrahedralize_closed_surface(tetra, cell_size=.28, return_features="yes")
+    with pytest.raises(RuntimeError, match="maximal number of vertices"):
+        tetrahedralize_closed_surface(tetra, cell_size=.08, max_vertices=4, return_features=True)

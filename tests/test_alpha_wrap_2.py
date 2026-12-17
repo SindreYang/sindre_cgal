@@ -128,3 +128,47 @@ def test_numerically_unsafe_scale(coords, alpha, offset, message):
 def test_invalid_cavity_points(cavity):
     with pytest.raises(ValueError, match="cavity points"):
         alpha_wrap_2d([[0,0]], alpha=.35, offset=.08, cavity_points=cavity)
+
+
+def test_new_native_wrap_modes_default_equal_existing_ring_api():
+    from sindre_cgal import _alpha_wrap_2
+
+    points = np.array([[0., 0.], [1., 0.], [0., 1.]])
+    options = {"alpha": .23, "offset": .04}
+    native = _alpha_wrap_2.wrap(points, options["alpha"], options["offset"], np.empty((0, 2)))
+    explicit = alpha_wrap_2d(points, **options, keep_inner_components=False, allow_nonmanifold=False)
+    assert len(native) == len(explicit)
+    for left, right in zip(native, explicit):
+        assert len(left) == len(right)
+        for a, b in zip(left, right):
+            np.testing.assert_array_equal(a, b)
+
+
+@pytest.mark.parametrize("allow_nonmanifold", [False, True])
+def test_wrap_retention_and_manifold_options_coexist_with_explicit_cavities(allow_nonmanifold):
+    shell = _square_segments()
+    output = alpha_wrap_2d(
+        shell, alpha=.27, offset=.055, cavity_points=[[0., 0.]],
+        allow_nonmanifold=allow_nonmanifold, keep_inner_components=True,
+    )
+    _check_rings(output)
+    assert _contains(output, [0, 2]) and not _contains(output, [0, 0])
+
+
+def test_keep_inner_components_does_not_add_seed_or_fill_any_extra_region():
+    outer = _square_segments(radius=2.)
+    inner = _square_segments(radius=.55)
+    primitives = np.concatenate((outer[:-1], inner))
+    kwargs = dict(alpha=.22, offset=.05, allow_nonmanifold=True)
+    purge = alpha_wrap_2d(primitives, **kwargs)
+    keep = alpha_wrap_2d(primitives, **kwargs, keep_inner_components=True)
+    for x in np.linspace(-2.23, 2.18, 37):
+        for y in np.linspace(-2.37, 2.13, 41):
+            if _contains(keep, [x, y]):
+                assert _contains(purge, [x, y])
+
+
+@pytest.mark.parametrize("kwargs", [{"allow_nonmanifold": "yes"}, {"keep_inner_components": 1}])
+def test_wrap_new_manifold_and_retention_options_require_booleans(kwargs):
+    with pytest.raises(TypeError, match="must be boolean"):
+        alpha_wrap_2d([[0, 0]], alpha=.35, offset=.08, **kwargs)

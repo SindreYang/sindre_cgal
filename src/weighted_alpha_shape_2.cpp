@@ -16,18 +16,31 @@ using Vertex = CGAL::Alpha_shape_vertex_base_2<Kernel, Info>;
 using RegFace = CGAL::Regular_triangulation_face_base_2<Kernel>;
 using Face = CGAL::Alpha_shape_face_base_2<Kernel, RegFace>;
 using Tds = CGAL::Triangulation_data_structure_2<Vertex, Face>;
-using Triangulation = CGAL::Regular_triangulation_2<Kernel, Tds>;
+using Regular = CGAL::Regular_triangulation_2<Kernel, Tds>;
+
+// Alpha_shape_2(Dt&) 调用 Dt::swap。6.2.1 的 Regular 仅继承
+// Triangulation_2::swap，后者没搬运 Regular 的隐藏点计数。
+// 使用原生复制/清空保留真实 TDS 及隐藏点链，不从坐标重建。
+struct Triangulation : Regular {
+    void swap(Triangulation& other)
+    {
+        if (this == &other) return;
+        if (dimension() < 0) {
+            Regular::operator=(other);
+            other.clear();
+            return;
+        }
+        const Regular old(*this);
+        Regular::operator=(other);
+        static_cast<Regular&>(other) = old;
+    }
+};
+
 using Weights = Eigen::Ref<const Eigen::VectorXd>;
 using Query = AlphaShape2Query<Triangulation>;
 
-struct Input
-{
-    Triangulation dt;
-    Kernel::FT shift{0};
-};
-
 // 等量平移所有权重和幂阈值，避免有效负临界值与 CGAL 2D 的内部负哨兵碰撞。
-Input prepare(Points points, Weights weights)
+auto indexed_sites(Points points, Weights weights)
 {
     if (points.cols() != 2 || points.rows() < 3 || !points.allFinite() ||
         points.rows() >= (std::numeric_limits<int>::max)()) {
@@ -36,8 +49,7 @@ Input prepare(Points points, Weights weights)
     if (weights.size() != points.rows() || !weights.allFinite()) {
         throw std::invalid_argument("Expected one finite weight per point");
     }
-    Input out;
-    out.shift = Kernel::FT((std::max)(0.0, weights.maxCoeff()));
+    const Kernel::FT shift((std::max)(0.0, weights.maxCoeff()));
     std::vector<std::pair<Kernel::Weighted_point_2, int>> indexed;
     indexed.reserve(points.rows());
     {
@@ -47,19 +59,39 @@ Input prepare(Points points, Weights weights)
             if (!seen.insert(p).second) {
                 throw std::invalid_argument("Duplicate points are not supported");
             }
-            indexed.emplace_back(Kernel::Weighted_point_2(p, Kernel::FT(weights[i]) - out.shift), static_cast<int>(i));
+            indexed.emplace_back(Kernel::Weighted_point_2(p, Kernel::FT(weights[i]) - shift), static_cast<int>(i));
         }
     }
-    out.dt.insert(indexed.begin(), indexed.end());
-    return out;
+    return std::pair{std::move(indexed), shift};
 }
+
+// 原生状态连同阈值移位和输入行数一起传递。
+struct WeightedAlphaTriangulation2 {
+    Triangulation dt;
+    Kernel::FT shift{0};
+    Eigen::Index count;
+
+    WeightedAlphaTriangulation2(Points points, Weights weights) : count(points.rows())
+    {
+        auto indexed = indexed_sites(points, weights);
+        shift = std::move(indexed.second);
+        dt.insert(indexed.first.begin(), indexed.first.end());
+    }
+
+    Indices get_triangulation() const { return source_faces(dt); }
+};
 
 struct WeightedAlphaShape2 : Query
 {
-    WeightedAlphaShape2(Points points, Weights weights) : WeightedAlphaShape2(prepare(points, weights), points.rows()) {}
+    WeightedAlphaShape2(Points points, Weights weights) { rebuild(points, weights); }
+    explicit WeightedAlphaShape2(const WeightedAlphaTriangulation2& input)
+        : Query(input.dt, input.count, input.shift) {}
 
-private:
-    WeightedAlphaShape2(Input input, Eigen::Index count) : Query(std::move(input.dt), count, std::move(input.shift)) {}
+    void rebuild(Points points, Weights weights)
+    {
+        const auto [indexed, shift] = indexed_sites(points, weights);
+        rebuild_indexed(indexed, shift);
+    }
 };
 } // namespace
 
@@ -67,9 +99,23 @@ NB_MODULE(_weighted_alpha_shape_2, m)
 {
     namespace nb = nanobind;
     using namespace nb::literals;
+    nb::class_<WeightedAlphaTriangulation2>(m, "WeightedAlphaTriangulation2")
+        .def(nb::init<alpha_shape_2::Points, Weights>(), "points"_a, "weights"_a)
+        .def("get_triangulation", &WeightedAlphaTriangulation2::get_triangulation);
     nb::class_<WeightedAlphaShape2>(m, "WeightedAlphaShape2")
         .def(nb::init<alpha_shape_2::Points, Weights>(), "points"_a, "weights"_a)
+        .def(nb::init<const WeightedAlphaTriangulation2&>(), "triangulation"_a)
         .def("get_shape", [](WeightedAlphaShape2& s, double a, bool r) { return s.get_shape(a, r); }, "alpha"_a, "regularized"_a)
         .def("get_hidden_vertices", [](const WeightedAlphaShape2& s) { return s.get_hidden_vertices(); })
-        .def("get_critical_alphas", [](const WeightedAlphaShape2& s) { return s.get_critical_alphas(); });
+        .def("get_critical_alphas", [](const WeightedAlphaShape2& s) { return s.get_critical_alphas(); })
+        .def("rebuild", &WeightedAlphaShape2::rebuild, "points"_a, "weights"_a)
+        .def("get_triangulation", [](const WeightedAlphaShape2& s) { return s.get_triangulation(); })
+        .def("classify_points", [](WeightedAlphaShape2& s, Points p, double a, bool r) { return s.classify_points(p, a, r); },
+             "points"_a, "alpha"_a, "regularized"_a)
+        .def("classify_simplices", [](WeightedAlphaShape2& s, const Indices& ids, double a, bool r) { return s.classify_simplices(ids, a, r); },
+             "vertices"_a, "alpha"_a, "regularized"_a)
+        .def("get_spectrum_entry", [](const WeightedAlphaShape2& s, double a, const std::string& method) { return s.get_spectrum_entry(a, method); },
+             "alpha"_a, "method"_a)
+        .def("get_solid_component_count", [](const WeightedAlphaShape2& s, double a) { return s.get_solid_component_count(a); }, "alpha"_a)
+        .def("get_optimal_alpha", [](const WeightedAlphaShape2& s, unsigned n) { return s.get_optimal_alpha(n); }, "count"_a);
 }

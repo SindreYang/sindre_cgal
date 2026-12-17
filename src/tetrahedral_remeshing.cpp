@@ -1,5 +1,6 @@
 // CGAL 四面体等向重网格：使用原单元和材料标签。
 #include "compas.h"
+#include <CGAL/Adaptive_remeshing_sizing_field.h>
 #include <CGAL/Cartesian_converter.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Exact_rational.h>
@@ -14,9 +15,11 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <memory>
 #include <set>
 #include <stdexcept>
 #include <tuple>
+#include <variant>
 
 namespace {
 using Remesh_base_kernel = CGAL::Exact_predicates_inexact_constructions_kernel;
@@ -107,6 +110,32 @@ struct Incident {
     CGAL::Orientation side=CGAL::COPLANAR;
 };
 using Facets = std::map<Face,Incident>;
+using Vh = Tr::Vertex_handle;
+using Ch = Tr::Cell_handle;
+using Native_sizing = CGAL::Adaptive_remeshing_sizing_field<Tr>;
+
+template <std::size_t N, typename T>
+std::array<T,N> ordered(std::array<T,N> values) {
+    std::sort(values.begin(),values.end());
+    return values;
+}
+
+template <std::size_t N>
+std::array<int,N> constraint(const I& rows,Eigen::Index i,Eigen::Index nv) {
+    std::array<int,N> ids;
+    for (std::size_t j=0;j<N;++j) ids[j]=rows(i,j);
+    ids=ordered(ids);
+    if (ids.front()<0 || ids.back()>=nv || std::adjacent_find(ids.begin(),ids.end())!=ids.end())
+        throw std::invalid_argument("Invalid tetrahedral constraint vertex indices");
+    return ids;
+}
+
+template <std::size_t N>
+std::array<Point,N> geometry_key(const std::vector<Point>& points,const std::array<int,N>& ids) {
+    std::array<Point,N> key;
+    for (std::size_t i=0;i<N;++i) key[i]=points[ids[i]];
+    return ordered(key);
+}
 
 [[noreturn]] void invalid(bool output, const char* reason) {
     if (output) throw std::runtime_error(reason);
@@ -221,6 +250,66 @@ struct Sharp_edge_map {
     }
 };
 
+// 共享句柄集合由原生原子操作更新：单元删除前移除，新单元继承选区。
+// 默认仍按非零域编号选择全部单元，与 CGAL 的默认选择器一致。
+struct Selected_cells_map {
+    using key_type=Ch;
+    using value_type=bool;
+    using reference=bool;
+    using category=boost::read_write_property_map_tag;
+    std::set<Ch>* cells=nullptr;
+
+    friend bool get(const Selected_cells_map& map,const Ch& cell) {
+        return map.cells ? map.cells->contains(cell) : cell->subdomain_index()!=0;
+    }
+    friend void put(const Selected_cells_map& map,const Ch& cell,bool value) {
+        if (!map.cells) return;
+        if (value) map.cells->insert(cell);
+        else map.cells->erase(cell);
+    }
+};
+
+// 原生只需读入面约束。以三个顶点句柄记键，两侧单元给出同一标记。
+struct Constrained_facets_map {
+    using key_type=Tr::Facet;
+    using value_type=bool;
+    using reference=bool;
+    using category=boost::readable_property_map_tag;
+    const std::set<std::array<Vh,3>>* facets=nullptr;
+
+    friend bool get(const Constrained_facets_map& map,const key_type& f) {
+        if (!map.facets || map.facets->empty()) return false;
+        const auto& [cell,index]=f;
+        return map.facets->contains(ordered(std::array{
+            cell->vertex((index+1)%4),cell->vertex((index+2)%4),cell->vertex((index+3)%4)}));
+    }
+};
+
+struct Remesh_sizing {
+    double target;
+    const Native_sizing* native;
+    nb::handle callback;
+    const Eigen::RowVector3d& origin;
+
+    double operator()(const Point& point,int dimension,const Tr::Vertex::Index& index) const {
+        if (!native && !callback.is_valid()) return target;
+        double size;
+        if (native) {
+            size=(*native)(point,dimension,index);
+        } else {
+            nb::gil_scoped_acquire acquire;
+            const auto result=callback(nb::make_tuple(point.x()+origin[0],point.y()+origin[1],
+                                                      point.z()+origin[2]),dimension,std::get<int>(index));
+            if (PyBool_Check(result.ptr()))
+                throw std::invalid_argument("Expected a positive numeric tetrahedral sizing value");
+            size=nb::cast<double>(result);
+        }
+        if (!std::isfinite(size) || size<=0 || !std::isfinite(size*size) || size*size==0)
+            throw std::invalid_argument("Expected a positive representable tetrahedral sizing value");
+        return size;
+    }
+};
+
 struct Fixed_vertex_map {
     using key_type=Tr::Vertex_handle;
     using value_type=bool;
@@ -274,13 +363,24 @@ std::set<Sharp_edge_map::key_type> sharp_edges(
 }
 
 std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::VectorXi& labels,
-        double target,int iterations,bool remesh_boundaries,const Eigen::VectorXi& fixed_vertex_indices) {
+        double target,int iterations,bool remesh_boundaries,const Eigen::VectorXi& fixed_vertex_indices,
+        const Eigen::VectorXi& selected_cell_indices,const I& constrained_facets,const I& constrained_edges,
+        bool smooth_constrained_edges,nb::handle sizing_field,bool sizing_from_mesh) {
+    const nb::handle callback=sizing_field.is_none() ? nb::handle{} : sizing_field;
+    if (callback.is_valid() && !PyCallable_Check(callback.ptr()))
+        throw std::invalid_argument("Expected a callable tetrahedral sizing field");
+    if (callback.is_valid() && sizing_from_mesh)
+        throw std::invalid_argument("Choose either a custom or mesh-derived tetrahedral sizing field");
+    nb::gil_scoped_release release;
     const auto limit=(std::numeric_limits<int>::max)();
     if (v.cols()!=3 || v.rows()<4 || v.rows()>limit || !v.allFinite() || t.cols()!=4
         || t.rows()<1 || t.rows()>limit || labels.size()!=t.rows() || (labels.array()<=0).any())
         throw std::invalid_argument("Expected finite Nx3 vertices, Mx4 tetrahedra and M positive labels");
-    if (!std::isfinite(target) || target<=0 || !std::isfinite(target*target) || target*target==0 || iterations<1)
+    if (iterations<1 || (!sizing_from_mesh && !callback.is_valid() &&
+           (!std::isfinite(target) || target<=0 || !std::isfinite(target*target) || target*target==0)))
         throw std::invalid_argument("Expected positive representable target length and iteration count");
+    if (constrained_facets.cols()!=3 || constrained_edges.cols()!=2)
+        throw std::invalid_argument("Expected Nx3 constrained facets and Mx2 constrained edges");
     for (int j=0;j<3;++j) {
         const double span=v.col(j).maxCoeff()-v.col(j).minCoeff();
         if (!std::isfinite(span*span)) throw std::invalid_argument("Tetrahedral coordinate extent is too large");
@@ -321,13 +421,87 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
         fixed_vertices.insert(handles[id+1]);
         fixed_positions.emplace(v(id,0),v(id,1),v(id,2));
     }
-    // 原生重网格会更新折线集合，并将三条及以上折线交汇点视为固定角点。
+    // 输入单元行号只用于初始选择；重网格期间由 CGAL 通过可写映射传递。
+    std::set<Ch> selected;
+    std::vector<bool> selected_rows;
+    if (selected_cell_indices.size()) {
+        selected_rows.resize(cells.size(),false);
+        for (const auto id:selected_cell_indices) {
+            if (id<0 || id>=t.rows()) throw std::invalid_argument("Selected tetrahedral cell index out of range");
+            if (selected_rows[id]) continue;
+            const auto& c=cells[id];
+            Ch ch;
+            if (!mesh.is_cell(handles[c[0]+1],handles[c[1]+1],handles[c[2]+1],handles[c[3]+1],ch))
+                throw std::runtime_error("A selected input cell is missing from the CGAL triangulation");
+            selected.insert(ch);
+            selected_rows[id]=true;
+        }
+    }
+    const Selected_cells_map cell_map{selected_rows.empty() ? nullptr : &selected};
+
+    // 合并自动折线和显式约束，原生重划可在分裂或折叠时更新折线集合。
     auto features=remesh_boundaries ? sharp_edges(p,materials,before,handles)
                                     : std::set<Sharp_edge_map::key_type>{};
-    CGAL::tetrahedral_isotropic_remeshing(mesh,target,
-        CGAL::parameters::number_of_iterations(iterations).remesh_boundaries(remesh_boundaries)
-                         .edge_is_constrained_map(Sharp_edge_map{&features})
-                         .vertex_is_constrained_map(Fixed_vertex_map{&fixed_vertices}));
+    std::set<std::array<Point,2>> frozen_edges;
+    for (Eigen::Index i=0;i<constrained_edges.rows();++i) {
+        const auto e=constraint<2>(constrained_edges,i,v.rows());
+        auto a=handles[e[0]+1], b=handles[e[1]+1];
+        Ch ch; int x,y;
+        if (!mesh.is_edge(a,b,ch,x,y)) throw std::invalid_argument("Constrained edge is not an input tetrahedral edge");
+        if (b<a) std::swap(a,b);
+        features.emplace(a,b);
+        if (!remesh_boundaries) frozen_edges.insert(geometry_key(p,e));
+    }
+    std::set<std::array<Vh,3>> facets;
+    std::set<std::array<Point,3>> frozen_facets;
+    for (Eigen::Index i=0;i<constrained_facets.rows();++i) {
+        const auto f=constraint<3>(constrained_facets,i,v.rows());
+        const auto found=before.find(f);
+        if (found==before.end()) throw std::invalid_argument("Constrained facet is not an input tetrahedral facet");
+        const auto& incidence=found->second;
+        const int a=materials[incidence.a], b=incidence.b<0 ? 0 : materials[incidence.b];
+        // 6.2.1 原生整数面片编号编码；不让新增内部面约束引发整数溢出。
+        if (1000LL*(std::min)(a,b)+(std::max)(a,b)>limit)
+            throw std::invalid_argument("Material labels exceed the native constrained-facet patch index range");
+        facets.insert(ordered(std::array{handles[f[0]+1],handles[f[1]+1],handles[f[2]+1]}));
+        if (!remesh_boundaries) frozen_facets.insert(geometry_key(p,f));
+    }
+    std::set<std::pair<std::array<Point,4>,int>> frozen_cell_geometry;
+    if (!remesh_boundaries && !selected_rows.empty()) {
+        for (std::size_t i=0;i<cells.size();++i)
+            if (!selected_rows[i]) frozen_cell_geometry.emplace(geometry_key(p,cells[i]),materials[i]);
+    }
+
+    const Sharp_edge_map edge_map{&features};
+    const auto np=CGAL::parameters::number_of_iterations(iterations)
+        .remesh_boundaries(remesh_boundaries).edge_is_constrained_map(edge_map)
+        .vertex_is_constrained_map(Fixed_vertex_map{&fixed_vertices})
+        .facet_is_constrained_map(Constrained_facets_map{&facets})
+        .cell_is_selected_map(cell_map).smooth_constrained_edges(smooth_constrained_edges);
+    std::unique_ptr<Native_sizing> derived;
+    if (sizing_from_mesh) {
+        // 四面体导入器把各有限顶点标成三维。构建尺寸场前先补上真实
+        // 表面及选择分界的维度，避免把界面采样误当体内，或触发原生前置条件。
+        auto sampling_facets=facets;
+        for (const auto& [face,incidence]:before) {
+            const auto [a,b,side]=incidence;
+            const auto f=ordered(std::array{handles[face[0]+1],handles[face[1]+1],handles[face[2]+1]});
+            if (b<0 || materials[a]!=materials[b] ||
+                (!selected_rows.empty() && selected_rows[a]!=selected_rows[b]) || facets.contains(f)) {
+                sampling_facets.insert(f);
+                for (auto vertex:f) vertex->set_dimension(2);
+            }
+        }
+        for (const auto& [a,b]:features) { a->set_dimension(1); b->set_dimension(1); }
+        for (auto vertex:fixed_vertices) vertex->set_dimension(0);
+        // CGAL 的尺寸场持有 KD 树；C++17 同型纯右值直接构造，不要求移动 KD 树。
+        derived.reset(new Native_sizing(CGAL::create_adaptive_remeshing_sizing_field(mesh,
+            CGAL::parameters::edge_is_constrained_map(edge_map)
+                .facet_is_constrained_map(Constrained_facets_map{&sampling_facets})
+                .cell_is_selected_map(cell_map))));
+    }
+    const Remesh_sizing sizing{target,derived.get(),callback,origin};
+    CGAL::tetrahedral_isotropic_remeshing(mesh,sizing,np);
 
     std::vector<Point> out_p;
     std::vector<Tet> out_cells;
@@ -359,6 +533,19 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
     const auto after=validate(out_p,out_cells,true);
     if (!remesh_boundaries && boundary_keys(p,materials,before)!=boundary_keys(out_p,out_material,after))
         throw std::runtime_error("CGAL changed the protected volume boundary or material interface");
+    if (!frozen_facets.empty())
+        for (const auto& [f,incidence]:after) frozen_facets.erase(geometry_key(out_p,f));
+    for (std::size_t i=0;i<out_cells.size() && (!frozen_edges.empty() || !frozen_cell_geometry.empty());++i) {
+        const auto& c=out_cells[i];
+        if (!frozen_edges.empty())
+            for (int a=0;a<4;++a)
+                for (int b=a+1;b<4;++b)
+                    frozen_edges.erase(geometry_key(out_p,Edge{c[a],c[b]}));
+        if (!frozen_cell_geometry.empty())
+            frozen_cell_geometry.erase({geometry_key(out_p,c),out_material[i]});
+    }
+    if (!frozen_facets.empty() || !frozen_edges.empty() || !frozen_cell_geometry.empty())
+        throw std::runtime_error("CGAL changed a frozen explicit constraint or unselected cell");
     V ov(out_p.size(),3);
     I ot(out_cells.size(),4);
     Eigen::VectorXi om(out_material.size());
@@ -374,5 +561,6 @@ std::tuple<V,I,Eigen::VectorXi> remesh(const V& v,const I& t,const Eigen::Vector
 NB_MODULE(_tetrahedral_remeshing,m) {
     m.def("remesh",&remesh,"vertices"_a,"tetrahedra"_a,"labels"_a,
           "target_edge_length"_a,"iterations"_a,"remesh_boundaries"_a,"fixed_vertex_indices"_a,
-          nb::call_guard<nb::gil_scoped_release>());
+          "selected_cell_indices"_a,"constrained_facets"_a,"constrained_edges"_a,
+          "smooth_constrained_edges"_a,"sizing_field"_a.none(),"sizing_from_mesh"_a);
 }

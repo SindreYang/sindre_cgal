@@ -1,4 +1,4 @@
-"""二维／三维点集的采样间距及局部尺度。"""
+"""二维／三维点集的采样间距及采样尺度。"""
 from operator import index
 
 import numpy as np
@@ -28,3 +28,15 @@ def get_local_point_scales(points, queries=None):
 
     p = _array(points)
     return local_scales(p, p if queries is None else _array(queries))
+
+
+
+def get_global_point_scales(points):
+    """返回 (全局邻居数, 全局半径)，单位分别为点数和原坐标长度。
+
+    至少六个不同的 2D/3D 点；CGAL 分别取各样点局部尺度排序后的
+    中间秩（偶数时取靠右中位，不求两个中位的均值）。
+    """
+    from ._pointset_scales import global_scales
+
+    return global_scales(_array(points))

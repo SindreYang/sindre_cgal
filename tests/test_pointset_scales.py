@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from sindre_cgal.pointset_scales import get_average_point_spacing, get_local_point_scales
+from sindre_cgal.pointset_scales import get_average_point_spacing, get_global_point_scales, get_local_point_scales
 
 
 @pytest.mark.parametrize("dimension", [2,3])
@@ -55,3 +55,21 @@ def test_invalid_local_inputs(p,q):
 def test_invalid_k(k):
     with pytest.raises(ValueError):
         get_average_point_spacing(np.arange(20).reshape(10,2),k)
+
+
+@pytest.mark.parametrize("dimension", [2, 3])
+@pytest.mark.parametrize("count", [42,43])
+def test_global_scale_is_upper_median_of_local_scales(dimension, count):
+    points = np.random.default_rng(820).random((count,dimension))
+    local_k, local_r = get_local_point_scales(points)
+    k, r = get_global_point_scales(points)
+    assert k == sorted(local_k)[count // 2]
+    assert r == pytest.approx(sorted(local_r)[count // 2])
+    transformed_k, transformed_r = get_global_point_scales(points*16+2)
+    assert transformed_k == k
+    assert transformed_r == pytest.approx(r*16)
+
+
+def test_global_scale_rejects_no_usable_extent():
+    with pytest.raises(ValueError):
+        get_global_point_scales(np.zeros((12,3)))

@@ -119,3 +119,54 @@ def test_exactly_enough_distinct_effective_scores_are_accepted(clusters, scores)
     labels, count = segment_mesh((V, F), scores=scores, clusters=clusters, output_cluster_ids=True)
     assert count == clusters
     assert labels.shape == (4,) and np.all((labels >= 0) & (labels < count))
+
+
+def test_explicit_open_sdf_retains_the_native_missing_sentinel_and_range():
+    planar_vertices = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]
+    planar_faces = [[0, 1, 2]]
+    values, limits = get_shape_diameter(
+        (planar_vertices, planar_faces), allow_open=True, normalized=False, return_range=True,
+    )
+    np.testing.assert_array_equal(values, [-1.])
+    assert limits == (-1., -1.)
+    with pytest.raises(ValueError, match="only as raw"):
+        get_shape_diameter((planar_vertices, planar_faces), allow_open=True)
+
+
+def test_external_postprocess_matches_normalized_sdf_and_prestretch_range():
+    from sindre_cgal.segmentation import postprocess_shape_diameter
+
+    mesh = V, F
+    raw, raw_range = get_shape_diameter(mesh, normalized=False, return_range=True)
+    np.testing.assert_allclose(raw, get_shape_diameter(mesh, normalized=False), atol=1e-13, rtol=0)
+    assert raw_range == (raw.min(), raw.max())
+    baseline, normalized_range = get_shape_diameter(mesh, return_range=True)
+    result, limits = postprocess_shape_diameter(mesh, raw, return_range=True)
+    np.testing.assert_allclose(result, baseline, atol=1e-13, rtol=0)
+    np.testing.assert_allclose(result, get_shape_diameter(mesh), atol=1e-13, rtol=0)
+    np.testing.assert_allclose(limits, normalized_range, atol=1e-13, rtol=0)
+    assert limits[1]>limits[0] and np.all((0<=result) & (result<=1))
+
+
+def test_external_sdf_fills_missing_constant_field_without_changing_input():
+    from sindre_cgal.segmentation import postprocess_shape_diameter
+
+    initial = np.array([12., -1., -1., 12.])
+    previous = initial.copy()
+    scores, limits = postprocess_shape_diameter((V, F), initial, return_range=True)
+    np.testing.assert_array_equal(scores, np.zeros(4))
+    np.testing.assert_array_equal(initial, previous)
+    assert limits == (12., 12.)
+
+
+@pytest.mark.parametrize("scores,match", [
+    ([-1.] * 4, "At least one"),
+    ([1., -0.001, 2., 3.], "finite raw SDF"),
+    ([1., np.inf, 2., 3.], "finite raw SDF"),
+    ([1., 2.], "per original face"),
+])
+def test_external_sdf_rejects_missing_or_invalid_input(scores, match):
+    from sindre_cgal.segmentation import postprocess_shape_diameter
+
+    with pytest.raises(ValueError, match=match):
+        postprocess_shape_diameter((V, F), scores)

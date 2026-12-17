@@ -9,13 +9,14 @@
 #include <cmath>
 #include <iterator>
 #include <set>
+#include <utility>
 
 namespace convex_decomposition {
 namespace {
 namespace PMP = CGAL::Polygon_mesh_processing;
 using Mesh = mesh_query::Mesh;
 
-void check_shell(VRef points,FRef faces)
+Mesh checked_shell(VRef points,FRef faces)
 {
     if (points.rows()<4 || faces.rows()<4 || points.cols()!=3 || !points.allFinite())
         throw std::invalid_argument("Expected a nonempty closed triangular shell");
@@ -38,7 +39,12 @@ void check_shell(VRef points,FRef faces)
         throw std::invalid_argument("Expected one connected shell surface");
     if (PMP::does_self_intersect(mesh))
         throw std::invalid_argument("Shell must not self-intersect");
-    if (!PMP::is_outward_oriented(mesh))
+    return mesh;
+}
+
+void check_shell(VRef points,FRef faces)
+{
+    if (!PMP::is_outward_oriented(checked_shell(points,faces)))
         throw std::invalid_argument("Shell triangles must be outward oriented");
 }
 
@@ -85,6 +91,19 @@ void check_rounded_convexity(VRef points, FRef faces, const Eigen::Vector3d& cen
 void check_input(VRef points, FRef faces)
 {
     check_shell(points,faces);
+}
+
+void orient_approximate_output(VRef points,F& faces)
+{
+    // Only normalize a valid connected native shell. Input still goes through the strict check.
+    auto mesh=checked_shell(points,faces);
+    if (PMP::is_outward_oriented(mesh))
+        return;
+    PMP::reverse_face_orientations(mesh);
+    if (!PMP::is_outward_oriented(mesh))
+        throw std::invalid_argument("Native approximate shell cannot be oriented outward");
+    for (Eigen::Index i=0;i<faces.rows();++i)
+        std::swap(faces(i,1),faces(i,2));
 }
 
 void check_output(VRef points,FRef faces,const std::vector<Piece>& pieces)

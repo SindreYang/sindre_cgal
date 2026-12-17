@@ -87,3 +87,45 @@ def test_alpha_shape_rejects_coplanar_input():
 def test_mismatched_or_invalid_alpha_options(kwargs):
     with pytest.raises((TypeError, ValueError)):
         scale_space_surface_reconstruction(TETRA, **kwargs)
+
+
+def test_shell_offsets_cover_both_components():
+    points=np.vstack((TETRA,TETRA+[10,0,0]))
+    v,faces,offsets,garbage=run_alpha(points,smoothing_radius=.1,alpha_radius=.9,return_shells=True)
+    np.testing.assert_array_equal(v,points)
+    np.testing.assert_array_equal(offsets,[0,4,8])
+    assert offsets.dtype==np.int32 and garbage.shape==(0,3)
+    assert {tuple(np.unique(faces[a:b])) for a,b in zip(offsets[:-1],offsets[1:])}=={
+        (0,1,2,3),(4,5,6,7),
+    }
+
+
+def test_manifold_singular_mirrors_are_not_discarded():
+    _,faces,offsets,garbage=run_alpha(smoothing_radius=.1,alpha_radius=.75,force_manifold=True,
+                                    return_shells=True,border_angle=45.)
+    assert len(faces)==3 and garbage.shape==(0,3)
+    assert offsets[0]==0 and offsets[-1]==len(faces)
+
+
+def test_manifold_diagnostics_report_discarded_faces():
+    bubble=np.array([[3.,0.,0.],[4.,0.,.125],[4.,1.,0.],[3.,1.,.125]])
+    points=np.vstack((TETRA,bubble))
+    _,faces,offsets,garbage=run_alpha(points,smoothing_radius=.1,alpha_radius=.9,force_manifold=True,
+                                    return_shells=True,border_angle=45.)
+    assert offsets[0]==0 and offsets[-1]==len(faces) and np.all(np.diff(offsets)>=0)
+    assert garbage.dtype==np.int32 and garbage.shape[1]==3 and len(garbage)>0
+    assert garbage.min()>=0 and garbage.max()<len(points)
+    assert np.all(np.logical_or((garbage<4).all(axis=1),(garbage>=4).all(axis=1)))
+    assert (garbage>=4).all(axis=1).sum()==2
+    combined=np.vstack((faces,garbage))
+    expected={(0,1,2):1,(0,1,3):1,(0,2,3):1,(1,2,3):1}
+    assert Counter(face_keys(combined[(combined>=4).all(axis=1)]-4))==expected
+
+
+def test_shell_options_reject_incompatible_modes():
+    with pytest.raises(ValueError,match="alpha_shape"):
+        scale_space_surface_reconstruction(TETRA,return_shells=True)
+    with pytest.raises(ValueError,match="force_manifold"):
+        run_alpha(border_angle=45.)
+    with pytest.raises(ValueError,match="border_angle"):
+        run_alpha(force_manifold=True,border_angle=-1.)

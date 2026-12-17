@@ -122,3 +122,32 @@ def test_concave_mean_value_reports_upstream_coplanar_singularity():
     # z = 1-y 是南侧凹三角面的支撑平面，此点在笼内但不在该三角面上。
     with pytest.raises(RuntimeError, match="extended face plane"):
         get_polyhedron_barycentric_coordinates((vertices, faces), [[.5, .75, .25]])
+
+
+@pytest.mark.parametrize("method", ["mean_value", "discrete_harmonic", "wachspress"])
+def test_native_edge_case_policy_projects_only_to_actual_cage_face(method):
+    from sindre_cgal.barycentric_coordinates_3 import get_polyhedron_boundary_coordinates
+
+    vertices = np.array([[0., 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
+    faces = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+    mesh = (vertices, faces)
+    q = [[.2, .3, 5e-11]]
+    w = get_polyhedron_barycentric_coordinates(mesh, q, method=method, policy="fast_with_edge_cases")
+    np.testing.assert_allclose(w, [[.5, .2, .3, 0.]], atol=1e-8)
+    sign, weights = get_polyhedron_boundary_coordinates(mesh, [[.2, .3, 0], q[0], [2, .2, 0]])
+    assert sign.tolist() == [0, 1, -1]
+    np.testing.assert_allclose(weights[0], [.5, .2, .3, 0.], atol=1e-8)
+    assert np.isnan(weights[1:]).all()
+
+
+def test_cage_extrapolation_is_opt_in_signed_and_rejects_supporting_planes():
+    vertices = np.array([[0., 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
+    faces = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+    mesh = (vertices, faces)
+    q = [[1.2, 0.15, 0.2]]
+    assert np.isnan(get_polyhedron_barycentric_coordinates(mesh, q)).all()
+    w = get_polyhedron_barycentric_coordinates(mesh, q, extrapolate=True)
+    assert np.any(w < 0)
+    np.testing.assert_allclose(w @ vertices, q, atol=1e-8)
+    with pytest.raises(ValueError, match="supporting plane"):
+        get_polyhedron_barycentric_coordinates(mesh, [[2, .2, 0]], extrapolate=True)

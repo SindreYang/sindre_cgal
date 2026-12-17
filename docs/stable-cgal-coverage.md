@@ -106,7 +106,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 曲面骨架索引图（已实现待验收）
 
-复用 CGAL 6.2.1 `Mean_curvature_flow_skeletonization`，`get_mesh_skeleton_graph` 返回骨架点、索引边、逐点原网格顶点分组；边为空也保留骨架点。两个既有端点接口保留返回样式，走同一求解器。前置检查拒绝开口、多连通分量、退化、非流形和孤立输入点；不作为自相交检测。Linux x64 CPython 3.12.16 原生编译及 10 项骨架专项用例已通过；Windows 和全量回归待执行。
+复用 CGAL 6.2.1 `Mean_curvature_flow_skeletonization`，`get_mesh_skeleton_graph` 返回骨架点、索引边、逐点原网格顶点分组；边为空也保留骨架点。两个既有端点接口保留返回样式，走同一求解器。前置检查拒绝开口、多连通分量、退化、非流形和孤立输入点；不作为自相交检测。Linux x64 CPython 3.12.16 原生编译及 10 项骨架专项用例已通过；Windows 和全量回归待执行。 新增 11 个显式原生模式：分阶段几何/完整收缩、局部坍缩/拆分/退化标记、中间网格/显式转图、居中、阈值、几何固定点和速度权重。原默认不变；阶段回归随 Linux 合包待验收。
 
 ## 无法线点云推进前沿重建（已实现待验收）
 
@@ -214,7 +214,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 体网格四面体重划（已实现待双平台验收）
 
-- [Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)：`tetrahedral_remeshing.remesh_tetrahedra` 对已存在的符合网格做等向重划，输入输出均为坐标、四面体、材料标签数组；默认冻结并逐面复核外边界和材料分界，允许显式开启边界重划。不替代从域构造网格，不充当任意输入的全局交叠检测器。`fixed_vertex_indices` 使用 [CGAL 6.2.1 原生顶点约束](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L138-L143) 固定选定输入点的坐标，输出仍重新编号；边界开启及关闭、内部非尖点和非法索引均有回归。暂不公开局部尺寸场、单元掩码或显式棱线／面约束映射。
+- [Tetrahedral_remeshing](https://github.com/CGAL/cgal/tree/v6.2.1/Tetrahedral_remeshing)：`tetrahedral_remeshing.remesh_tetrahedra` 对已存在的符合网格做等向重划，输入输出均为坐标、四面体、材料标签数组；默认冻结并逐面复核外边界和材料分界，允许显式开启边界重划。不替代从域构造网格，不充当任意输入的全局交叠检测器。`fixed_vertex_indices` 使用 [CGAL 6.2.1 原生顶点约束](https://github.com/CGAL/cgal/blob/v6.2.1/Tetrahedral_remeshing/include/CGAL/tetrahedral_remeshing.h#L138-L143) 固定选定输入点的坐标，输出仍重新编号；边界开启及关闭、内部非尖点和非法索引均有回归。新增原生空间尺寸回调、输入网格尺寸场、可写单元选区、显式面／边约束与可选约束折线光顺（6 模式，随 6.2.1 合包待验收）；输入仍为 NumPy 数组。已提供选择隔离、拓扑/材料保持、约束回归与无效参数用例，旧测试结论不作为这 6 个模式的验收证据。
 - Linux x64 CPython 3.12.16：27 项专项通过。CGAL 官方 sphere.mesh 在冻结分界模式下由 3,586 增至 5,648 个四面体，外边界与体积保持；启用边界重划后边界为数值近似。所用实现为 GPL-3.0-or-later 或商业许可。
 
 ## 二维加性加权站点图（已实现待双平台验收）
@@ -224,7 +224,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 从闭合曲面生成四面体网格（已实现待双平台验收）
 
-- [Mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Mesh_3)：`volume_meshing.tetrahedralize_closed_surface` 从单一外向三角壳网格创建体网格，含锐边保护、单元/面尺寸、表面逼近及顶点预算。返回正向四面体、域号、朝外边界和表面片号。预算触顶不返回半成品。当前不接多个壳体、内腔、多材料或可选 sliver 优化。GPL-3.0-or-later 或商业许可。
+- [Mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Mesh_3)：`volume_meshing.tetrahedralize_closed_surface` 从单一外向三角壳网格创建体网格，含锐边保护、单元/面尺寸、表面逼近及顶点预算。返回正向四面体、域号、朝外边界和表面片号。预算触顶不返回半成品。当前不接多个壳体、内腔、多材料或可选 sliver 优化。新增可选 CGAL C3T3 原生转换特征导出（显式角点、子边），仍使用正则剖分；不调用原地重划 C3T3。6.2.1 合包验收待执行。GPL-3.0-or-later 或商业许可。
 - Linux x64 CPython 3.12.16：20 项专项通过；实际 elephant.off（5,558 面）生成 10,688 个正向四面体、6,426 个朝外边界面。本批 6 个新增原生模块共 108 项新增测试、43 项相关回归通过。尚未进行扩充分支的 Windows/Linux 全量验收。
 
 ## 二维包络、线段站点、盒重叠及三维重心坐标（已实现待双平台验收）
@@ -266,7 +266,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 周期体网格、高维剖分与点到盒索引（已实现待双平台验收）
 
-- [Periodic_3_mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_mesh_3)：`generate_periodic_volume_mesh` 原生三线性周期场支持单位立方体内单相和双相，返回逐角整数偏移、正向四面体与定向界面标签。Schwarz P 的 24³ 网格生成 10,308 个四面体，总体积为 1；15 项专项。
+- [Periodic_3_mesh_3](https://github.com/CGAL/cgal/tree/v6.2.1/Periodic_3_mesh_3)：`generate_periodic_volume_mesh` 原生三线性周期场支持单位立方体内单相和双相，返回逐角整数偏移、正向四面体与定向界面标签。Schwarz P 的 24³ 网格生成 10,308 个四面体，总体积为 1；15 项专项。 新增长方体周期、原生域回调、多材料及采样尺寸场 4 项，待 Linux 合包验收；前述历史用例不构成新模式已验收。 已有原生复形细化、全局 Lloyd/ODT、局部 Perturb/Exude 另 3 项待合包验收；特征保护暂缓，优化不写回底图。
 - [Triangulation](https://github.com/CGAL/cgal/tree/v6.2.1/Triangulation)：`get_delaunay_triangulation` 返回 4～8 维点的正向单纯形、互逆面邻接、定向凸包面与重复点首次行号。要求满秩，不替代已有低维剖分，不公开 C++ 容器。1,000 个四维点得 25,723 个正向单元，复核凸包边界；13 项专项。
 - [SearchStructures](https://github.com/CGAL/cgal/tree/v6.2.1/SearchStructures)：`BoxIndex` 用分层线段树对固定的 2～4 维盒做重复点包含查询，支持闭/半开边界、稳定原行号与 CSR 结果。5,832 个三维盒的中心点和边角两批查询与解析计数一致；20 项专项。
 - [Voronoi_diagram_2](https://github.com/CGAL/cgal/tree/v6.2.1/Voronoi_diagram_2)：`VoronoiDiagram2` 使用 CGAL 精确点站点适配器，返回有限交汇点、分段边、射线及直线，原始代表站点编号，并定位单面、边和顶点的全部精确等距代表。5,000 站点得到 9,981 交汇点、14,963 段和 17 射线，1,000 查询对照穷举；11 项专项。
@@ -291,7 +291,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 曲面显式面位置最短路径（已实现待双平台验收）
 
-- [Surface_mesh_shortest_path](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2675-L2728)：`ExactGeodesicSolver.get_shortest_paths_from_face_locations` 绑定 CGAL 6.2.1 原生面与重心坐标路径查询；保留原始面行号、重心权重顺序和最近源位置，不投影到其他面。已有顶点与投影路径不变；距离查询专用模式及单纯形序列不纳入本项。
+- [Surface_mesh_shortest_path](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2675-L2728)：`ExactGeodesicSolver.get_shortest_paths_from_face_locations` 绑定 CGAL 6.2.1 原生面与重心坐标路径查询；保留原始面行号、重心权重顺序和最近源位置，不投影到其他面。已有顶点与投影路径不变。新增原生顶点子集距离、连续面位置距离、有序单纯形、射线点定位、最近点定位（SUP-034 共用能力仅计一次）、稳定源增删，共 6 模式待 Linux 合包验收。CORE 精确平方根内核另列，EPICK 模式不冒称精确平方根。
 - 测试：不对称重心权重及循环换序、跨边解析距离、相同坐标的断开面、多源序号、边和顶点、非法/退化输入及空批次，见 `tests/test_geodesics_face_locations.py`。Windows/Linux x64 CPython 3.12 原生 wheel 回归待验收。CGAL 包为 GPL-3.0-or-later 或商业许可。
 
 ## 平面排列、单模可脱离、环谓词与原生内蕴热法（已实现待双平台验收）
@@ -299,7 +299,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 - [Arrangement_on_surface_2](https://github.com/CGAL/cgal/tree/v6.2.1/Arrangement_on_surface_2)：`SegmentArrangement2` 原生精确线段排列，保留交叉、重叠、反向重复的全部源行号，返回有限顶点、完整半边及面环/孔，查询可定位点、边、面。81×81 网格的 6,400 有界面定位全部吻合；8 项专项。
 - [Set_movable_separability_2](https://github.com/CGAL/cgal/tree/v6.2.1/Set_movable_separability_2)：`planar_mold_casting` 返回给定方向对应的出口边，以及每条边的顺时针闭可行角域，精确端点可追溯原边号。单模平移脱离，不是任意两物体的通用运动规划；18 项专项。
 - [Polygon](https://github.com/CGAL/cgal/tree/v6.2.1/Polygon)：`polygon_queries` 直接返回普通二维环的简单性、凸性、精确有向面积和绕序，以及精确点侧分类。不为非简单环假定面积值；21 项专项。LGPL-3.0-or-later 或商业许可。
-- [Heat_method_3](https://github.com/CGAL/cgal/tree/v6.2.1/Heat_method_3)：`get_intrinsic_heat_geodesic_distances` 用 CGAL 内蕴 Delaunay 剖分和一次复用的分解，对不同源单独求距离后逐点取最小。默认自有热法不改，不使用 CGAL 的多源合并后位势折叠策略。508 源凹起伏圆盘中，原始合并策略约 83.4% 违反测试下界，独立源最小值无此类违例，所有源精确为零。偏斜平面 43×41 网格同输入对照既有直接热法，平均相对误差由 35.45% 降至 1.35%（该样例，不泛推至所有网格）；13 项专项。
+- [Heat_method_3](https://github.com/CGAL/cgal/tree/v6.2.1/Heat_method_3)：`get_intrinsic_heat_geodesic_distances` 用 CGAL 内蕴 Delaunay 剖分和一次复用的分解，对不同源单独求距离后逐点取最小。默认自有热法不改，不使用 CGAL 的多源合并后位势折叠策略。508 源凹起伏圆盘中，原始合并策略约 83.4% 违反测试下界，独立源最小值无此类违例，所有源精确为零。偏斜平面 43×41 网格同输入对照既有直接热法，平均相对误差由 35.45% 降至 1.35%（该样例，不泛推至所有网格）；13 项专项。 新增可复用的原生 Direct/IDT 热法对象，显式联合多源、原生源增删及可选局部共线面 mollify 共 5 模式，待 Linux 合包验收；不替代既有默认热法或独立源最小值。
 - [Nef_2](https://github.com/CGAL/cgal/tree/v6.2.1/Nef_2)：`PlanarNefSet` 用精确有理扩展内核构造有界多边形和无界半平面，支持交、并、差、对称差、补、内部、闭包和边界；组合后保留孤立点与边，按真实成员查询而非正则化近似。10 项专项。
 - 除 Polygon 外，以上所用 CGAL 实现为 GPL-3.0-or-later 或商业许可。Linux x64 CPython 3.12.16：70 项新增及 39 项相关回归通过；Windows/Linux 全量验收仍待执行。
 

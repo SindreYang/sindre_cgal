@@ -43,12 +43,30 @@ class TriangleAABBTree {
     std::vector<Triangle> triangles;
     Tree tree;
 
+    using Distance_hint = Tree::Point_and_primitive_id;
+    using Closest_result = std::tuple<compas::RowMatrixXd, Eigen::VectorXi, Eigen::VectorXd>;
+
+    Distance_hint face_corner(int face, int corner) const
+    {
+        if (face < 0 || static_cast<std::size_t>(face) >= triangles.size() || corner < 0 || corner >= 3)
+            throw std::invalid_argument("Expected a valid original face index and triangle corner 0..2");
+        const auto id = triangles.cbegin() + face;
+        // Exact original vertex, not a caller-supplied approximation to the surface.
+        return {id->vertex(corner), id};
+    }
+
 public:
     TriangleAABBTree(const TriangleAABBTree&) = delete;
     TriangleAABBTree& operator=(const TriangleAABBTree&) = delete;
 
     TriangleAABBTree(PointsMatrix vertices, FacesMatrix faces)
+        : TriangleAABBTree(vertices, faces, true, compas::RowMatrixXi(0,2))
+    {}
+
+    TriangleAABBTree(PointsMatrix vertices, FacesMatrix faces, bool accelerate, FacesMatrix samples)
     {
+        if (samples.cols() != 2 || (!accelerate && samples.rows()))
+            throw std::invalid_argument("Custom face corners require distance acceleration");
         auto [points, indices] = sindre_repair::read_soup(vertices, faces);
         if (indices.empty())
             throw std::invalid_argument("AABB tree requires at least one triangle");
@@ -59,15 +77,22 @@ public:
                 throw std::invalid_argument("AABB tree does not accept degenerate triangles");
             triangles.push_back(triangle);
         }
+        std::vector<Distance_hint> custom;
+        custom.reserve(samples.rows());
+        for (Eigen::Index i = 0; i < samples.rows(); ++i)
+            custom.push_back(face_corner(samples(i,0), samples(i,1)));
         tree.insert(triangles.cbegin(), triangles.cend());
         tree.build();
-        if (!tree.accelerate_distance_queries())
+        if (!accelerate)
+            tree.do_not_accelerate_distance_queries();
+        else if (!(custom.empty() ? tree.accelerate_distance_queries()
+                                  : tree.accelerate_distance_queries(custom.cbegin(), custom.cend())))
             throw std::runtime_error("Could not accelerate AABB distance queries");
     }
 
+private:
     // 最近点、原输入面号与平方距离分别返回。
-    std::tuple<compas::RowMatrixXd, Eigen::VectorXi, Eigen::VectorXd>
-    closest(PointsMatrix points) const
+    Closest_result closest_impl(PointsMatrix points, const FacesMatrix* hints) const
     {
         check_points(points);
         compas::RowMatrixXd xyz(points.rows(), 3);
@@ -75,7 +100,9 @@ public:
         Eigen::VectorXd distances(points.rows());
         for (Eigen::Index i = 0; i < points.rows(); ++i) {
             const Point query = to_point(points, i);
-            const auto hit = tree.closest_point_and_primitive(query);
+            const auto hit = hints
+                ? tree.closest_point_and_primitive(query, face_corner((*hints)(i,0), (*hints)(i,1)))
+                : tree.closest_point_and_primitive(query);
             xyz.row(i) << CGAL::to_double(hit.first.x()), CGAL::to_double(hit.first.y()), CGAL::to_double(hit.first.z());
             ids(i) = static_cast<int>(hit.second - triangles.cbegin());
             distances(i) = CGAL::to_double(CGAL::squared_distance(query, hit.first));
@@ -83,6 +110,16 @@ public:
         if (!xyz.allFinite() || !distances.allFinite())
             throw std::overflow_error("AABB distance query produced a nonfinite result");
         return {std::move(xyz), std::move(ids), std::move(distances)};
+    }
+
+public:
+    Closest_result closest(PointsMatrix points) const { return closest_impl(points, nullptr); }
+
+    Closest_result closest_with_face_corners(PointsMatrix points, FacesMatrix hints) const
+    {
+        if (hints.cols() != 2 || hints.rows() != points.rows())
+            throw std::invalid_argument("Expected one (face index, corner) pair per query point");
+        return closest_impl(points, &hints);
     }
 
     // 最近交点也可能为共面重合线段，保留几何及输入面索引。
@@ -291,7 +328,10 @@ NB_MODULE(_aabb, m) {
         .def("intersected_segments", &SegmentAABBTree2::intersected_segments, "start"_a, "end"_a);
     nb::class_<TriangleAABBTree>(m, "TriangleAABBTree")
         .def(nb::init<PointsMatrix, FacesMatrix>(), "vertices"_a, "faces"_a)
+        .def(nb::init<PointsMatrix, FacesMatrix, bool, FacesMatrix>(), "vertices"_a, "faces"_a,
+             "accelerate_distances"_a, "distance_samples"_a)
         .def("closest", &TriangleAABBTree::closest, "points"_a)
+        .def("closest_with_face_corners", &TriangleAABBTree::closest_with_face_corners, "points"_a, "hints"_a)
         .def("segment_intersection_geometry", &TriangleAABBTree::all_intersection_geometry<Kernel::Segment_3>,
              "start"_a, "end"_a)
         .def("all_ray_intersections", &TriangleAABBTree::all_intersection_geometry<Kernel::Ray_3>,
