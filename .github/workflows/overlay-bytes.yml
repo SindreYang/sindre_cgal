@@ -1,0 +1,62 @@
+name: Check source overlay bytes
+on:
+  pull_request:
+    paths:
+      - 'src/streamline_placement_621.cmake'
+      - 'src/tetrahedral_selector_621.cmake'
+      - '.github/workflows/overlay-bytes.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows pinned overlay byte regression
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the original two inputs and the exact generated LF files on Windows
+        shell: python
+        run: |
+          import hashlib
+          import io
+          import os
+          from pathlib import Path
+          import runpy
+          import subprocess
+          import tempfile
+          import urllib.request
+          import zipfile
+
+          url, locked = runpy.run_path("tools/release_assets.py")["DEPS"]["CGAL-6.2.1.zip"]
+          with urllib.request.urlopen(url, timeout=90) as stream:
+              data = stream.read()
+          assert hashlib.sha256(data).hexdigest() == locked
+          cases = [
+              ("streamline_placement_621", "CGAL/Stream_lines_2.h",
+               "d722121913c2afad6769f3afe37a655746d7ddeddded21bf78e9c249208ba41e"),
+              ("tetrahedral_selector_621", "CGAL/Tetrahedral_remeshing/internal/tetrahedral_adaptive_remeshing_impl.h",
+               "2bdcfb6cc0159842aedeb5f3c0eaf5ce90530117da022016fbbd5b4fdab6402f"),
+          ]
+          assert os.name == "nt"
+          print(subprocess.check_output(["cmake", "--version"], text=True).splitlines()[0])
+          with zipfile.ZipFile(io.BytesIO(data)) as archive, tempfile.TemporaryDirectory() as d:
+              td = Path(d)
+              for name, path, expected in cases:
+                  input_file = td / (name + ".h")
+                  output = td / (name + ".out.h")
+                  original = archive.read("CGAL-6.2.1/include/" + path)
+                  input_file.write_bytes(original)
+                  command = ["cmake", "-DINPUT=" + str(input_file), "-DOUTPUT=" + str(output), "-P", str(Path("src", name + ".cmake").resolve())]
+                  for repeat in range(2):
+                      subprocess.run(command, check=True)
+                      assert input_file.read_bytes() == original
+                      result = output.read_bytes()
+                      assert b"\r\n" not in result and hashlib.sha256(result).hexdigest() == expected
+                  print(name, "PASS:", expected)

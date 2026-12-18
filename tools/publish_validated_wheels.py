@@ -45,7 +45,7 @@ def expected():
     fail_if(os.environ["GITHUB_REPOSITORY"] != REPO or os.environ["GITHUB_REF"] != "refs/heads/main"
             or git("rev-parse", "HEAD") != sha, "Wrong repository, branch or frozen commit.")
     intent = json.loads(Path(f"release/v{version}.json").read_text(encoding="utf-8"))
-    fail_if(intent != {"distribution": "sindre-cgal", "version": version, "platforms": ["manylinux", "windows"],
+    fail_if(intent != {"qualification_revision": 2, "distribution": "sindre-cgal", "version": version, "platforms": ["manylinux", "windows"],
                        "python": "3.12", "assets": "tested-wheels-only"}, "Missing explicit release intent.")
     obj = json.loads(Path("qualification-seal/verdict.json").read_text(encoding="utf-8"))
     fail_if((obj["commit"], obj["version"], obj["run"], obj["tree"]) != (sha, version, run, git("rev-parse", "HEAD^{tree}"))

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.0]
 
+- 修正 Windows 的 CMake 换行行为：流线和四面体原版头的补丁结果现在按固定 LF 字节写入，保留算法及原有双重 SHA256 检查。
+
 - 合入 CGAL 6.2.1 扩展批次，包括空间查询、点云与网格处理等。780 是此次集成清单条目数，不代表 780 个独立算法均有官方对照。
 - Windows x64 与 Linux x86_64 仅发布与同一冻结提交匹配的已验收 wheel；源码及重建步骤见 [对应源码说明](docs/github-release.md)。
 

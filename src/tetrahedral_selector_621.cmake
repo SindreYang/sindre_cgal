@@ -32,7 +32,10 @@ if(EXISTS "${OUTPUT}")
 endif()
 get_filename_component(output_dir "${OUTPUT}" DIRECTORY)
 file(MAKE_DIRECTORY "${output_dir}")
-file(WRITE "${OUTPUT}.tmp" "${updated}")
+# file(WRITE) 在 Windows 上将 LF 变为 CRLF；显式生成和已锁定字节一致的头文件。
+# CONFIGURE 自带最后一个 LF，替换模板变量一次，不展开上游内容中的模板字符。
+string(REGEX REPLACE "\n$" "" overlay_payload "${updated}")
+file(CONFIGURE OUTPUT "${OUTPUT}.tmp" CONTENT "@overlay_payload@" @ONLY NEWLINE_STYLE LF)
 file(SHA256 "${OUTPUT}.tmp" written_sha)
 if(NOT written_sha STREQUAL expected_sha)
     message(FATAL_ERROR "Generated header bytes differ from the expected overlay")
