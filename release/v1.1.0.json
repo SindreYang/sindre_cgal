@@ -1,0 +1,7 @@
+{
+  "distribution": "sindre-cgal",
+  "version": "1.1.0",
+  "platforms": ["manylinux", "windows"],
+  "python": "3.12",
+  "assets": "tested-wheels-only"
+}

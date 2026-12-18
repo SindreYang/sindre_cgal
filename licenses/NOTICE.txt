@@ -1,4 +1,4 @@
-sindre_cgal 1.0.1: third-party notices for the compiled distribution
+sindre_cgal 1.1.0: third-party notices for the compiled distribution
 
 The wrapper's original copyright and licensing notices are in LICENSE and
 the source files. This distribution uses CGAL 6.2.1 under its open-source
@@ -12,7 +12,7 @@ extension. Their original notices and applicable conditions are preserved in
 the source archives. NumPy and COMPAS are declared runtime dependencies; their
 packages are not redistributed in these wheels.
 
-For a published binary, the same GitHub Releases entry provides a
-corresponding-source archive containing the exact wrapper source, pinned
-third-party source archives and the workflow/build instructions. No CGAL
-commercial license is relied upon for this distribution.
+Corresponding source, pinned upstream source archives, the eight source overlays,
+licenses, and rebuild instructions are available without registration at:
+https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/docs/github-release.md
+No CGAL commercial license is relied upon for this distribution.
