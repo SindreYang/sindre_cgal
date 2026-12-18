@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [1.1.0]
+
+- 合入 CGAL 6.2.1 扩展批次，包括空间查询、点云与网格处理等。780 是此次集成清单条目数，不代表 780 个独立算法均有官方对照。
+- Windows x64 与 Linux x86_64 仅发布与同一冻结提交匹配的已验收 wheel；源码及重建步骤见 [对应源码说明](docs/github-release.md)。
+
 - 点集平面区域生长支持原生球形邻域，默认仍使用 K 近邻。
 
 - Loop 三角网格细分可选保留原几何，以原生线性中点细分代替平滑。

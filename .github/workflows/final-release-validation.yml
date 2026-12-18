@@ -1,0 +1,158 @@
+name: Final source-locked wheel qualification
+run-name: Validate sindre-cgal ${{ inputs.version }} at ${{ inputs.expected_sha }}
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      expected_sha:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Owner-approved new package version (X.Y.Z)
+        required: true
+        type: string
+      expected_sha:
+        description: Full frozen source commit on main (40 lowercase hex digits)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sindre-cgal-final-qualification-${{ inputs.expected_sha }}
+  cancel-in-progress: false
+
+env:
+  EXPECTED_SHA: ${{ inputs.expected_sha }}
+  EXPECTED_VERSION: ${{ inputs.version }}
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  source_identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Reject stale, repeated, or already published candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/final_release_gate.py guard
+
+  qualify:
+    needs: source_identity
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: manylinux
+            arch: x86_64
+            jobs: 2
+          - os: windows-2025
+            platform: windows
+            arch: AMD64
+            jobs: 1
+    runs-on: ${{ matrix.os }}
+    name: Qualify ${{ matrix.platform }} CPython 3.12
+    timeout-minutes: 300
+    env:
+      TARGET_PLATFORM: ${{ matrix.platform }}
+      CIBW_BUILD: "cp312-*"
+      CIBW_ARCHS: ${{ matrix.arch }}
+      CIBW_ENVIRONMENT: "CMAKE_BUILD_PARALLEL_LEVEL=${{ matrix.jobs }}"
+      CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
+      CIBW_BEFORE_BUILD: 'python "{package}/tools/final_release_gate.py" before-build "{package}"'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Verify exact checkout and stage four public source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          echo "PARITY_DIR=$RUNNER_TEMP/cgal-final-parity" >> "$GITHUB_ENV"
+          echo "SINDRE_CGAL_UPSTREAM_ROOT=$RUNNER_TEMP/cgal-final-parity/fixtures" >> "$GITHUB_ENV"
+          echo "SINDRE_CGAL_PARITY_BIN=$RUNNER_TEMP/cgal-final-parity/build/bin" >> "$GITHUB_ENV"
+          python validation/upstream/prepare.py "$RUNNER_TEMP/cgal-final-parity"
+          python tools/final_release_gate.py stage "$RUNNER_TEMP/cgal-final-parity"
+      - name: Build six original CGAL references (not the patched binding)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cmake -S validation/upstream -B "$PARITY_DIR/build" -DPARITY_DEPS_DIR="$PARITY_DIR/deps" -A x64
+          else
+            cmake -S validation/upstream -B "$PARITY_DIR/build" -DPARITY_DEPS_DIR="$PARITY_DIR/deps" -DCMAKE_BUILD_TYPE=Release
+          fi
+          cmake --build "$PARITY_DIR/build" --config Release --parallel 1
+      - name: Build exactly one wheel and run the normal clean-install suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install cibuildwheel==2.23.1
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export CIBW_TEST_COMMAND='python "{project}/tools/final_release_gate.py" project-tests "{project}" "{project}/qualification-candidate/project.xml"'
+          else
+            # cibuildwheel copies /project; persist JUnit through this one dedicated output mount.
+            export CIBW_CONTAINER_ENGINE="docker; disable_host_mount: true; create_args: --mount type=bind,source=$GITHUB_WORKSPACE/qualification-candidate,target=/qualification-evidence"
+            export CIBW_TEST_COMMAND='python "{project}/tools/final_release_gate.py" project-tests "{project}" /qualification-evidence/project.xml'
+          fi
+          python -m cibuildwheel --output-dir wheelhouse .
+      - name: Retest the same wheel against the original reference programs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/final_release_gate.py official "$RUNNER_TEMP/cgal-final-wheel-venv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-qualification-${{ matrix.platform }}-${{ github.sha }}
+          path: qualification-candidate/
+          if-no-files-found: error
+          retention-days: 30
+
+  seal:
+    needs: [source_identity, qualify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-qualification-manylinux-${{ github.sha }}
+          path: qualification-seal/manylinux
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-qualification-windows-${{ github.sha }}
+          path: qualification-seal/windows
+      - name: Seal both artifacts by exact commit, version and wheel digest
+        run: python tools/final_release_gate.py seal qualification-seal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-qualification-verdict-${{ github.sha }}
+          path: qualification-seal/verdict.json
+          if-no-files-found: error
+          retention-days: 30
