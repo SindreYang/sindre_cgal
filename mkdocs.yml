@@ -132,6 +132,11 @@ plugins:
             unwrap_annotated: true
 
 nav:
+  - 中文使用手册:
+      - 从这里开始: handbook/index.md
+      - CGAL 与 Python 对照: handbook/crosswalk.md
+      - 按模块运行示例: handbook/examples.md
+      - 公开转出与原生类方法: handbook/wheel-exports.md
   - Getting Started:
       - Introduction: index.md
       - Installation: installation.md
