@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- README 可直接进入中文在线手册，按 CGAL 与 Python 名称查询，并浏览 1.1.0 的模块示例。
+
 ## [1.1.0]
 
 - 修正 Windows 的 CMake 换行行为：流线和四面体原版头的补丁结果现在按固定 LF 字节写入，保留算法及原有双重 SHA256 检查。

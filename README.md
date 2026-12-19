@@ -2,6 +2,8 @@
 
 用 NumPy 数组处理 2D 和 3D 几何。检查 STL 网格有没有自相交、计算两个模型的交集，或从点云重建表面，不用写 C++。
 
+**[在线中文手册](https://github.com/SindreYang/sindre_cgal/blob/main/docs/handbook/index.md)** · [CGAL C++ ↔ Python 对照表](https://github.com/SindreYang/sindre_cgal/blob/main/docs/handbook/crosswalk.md) · [按模块运行示例](https://github.com/SindreYang/sindre_cgal/blob/main/docs/handbook/examples.md)
+
 **CGAL 6.2.1 包级覆盖率：91.1%（112/123）。** 每个计入的包至少有一个原生算法可用 Python 调用；不代表覆盖这些包的全部算法。统计范围不含显示模块。[查看覆盖明细](https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/docs/cgal-binding-package-count.md)
 
 | 你想做什么 | 从这里开始 |
@@ -42,7 +44,7 @@ print(len(pairs))  # 1：第 0 和第 1 个三角面相交
 
 顶点数组的形状是 `(N, 3)`，面索引数组是 `(M, 3)`，索引从 0 开始。检查结果不改动网格，返回的是原始面编号。开放网格可以用来检查自相交，但实体布尔运算需要满足闭合等输入条件。
 
-**[找 API](https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/docs/api/index.md)** · **[看更多示例](https://github.com/SindreYang/sindre_cgal/tree/v1.1.0/docs/examples)** · **[发行版本](https://github.com/SindreYang/sindre_cgal/releases)**
+**[找 API](https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/docs/api/index.md)** · **[看更多示例](https://github.com/SindreYang/sindre_cgal/blob/main/docs/handbook/examples.md)** · **[发行版本](https://github.com/SindreYang/sindre_cgal/releases)**
 
 基于 [COMPAS CGAL](https://github.com/compas-dev/compas_cgal) 和 CGAL；许可及署名随发行包提供。
 
