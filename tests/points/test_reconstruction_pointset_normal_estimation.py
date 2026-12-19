@@ -10,7 +10,7 @@ from sindre_cgal.reconstruction import pointset_reduction
 
 
 def reconstruction_pointset_normal_estimation():
-    FILE = Path(__file__).parent.parent / "data" / "box.ply"
+    FILE = Path(__file__).resolve().parents[2] / "data" / "box.ply"
 
     cloud = Pointcloud.from_ply(FILE)
     reduced_cloud = Pointcloud(pointset_reduction(cloud, 1000))

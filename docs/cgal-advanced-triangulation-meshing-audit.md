@@ -29,6 +29,6 @@
 ## 执行顺序与验收边界
 
 - 按基础数组合同、剖分与周期索引、约束域、网格生成及重网格的依赖顺序。普通四面体剖分、带边界约束的剖分、带材料与质量条件的体网格不可互相代验。
-- 对照 [已有二维剖分](../src/triangulation.cpp)、[已有 3D Alpha Wrap](../src/alpha_wrap.cpp) 与 [曲面等值线](../src/isolines.cpp)。Alpha Shapes 保留输入点构成的单纯形语义，Wrap 是外包络，等值面取标量场水平集；三者不重做同一输出。
+- 对照 [已有二维剖分](../src/native/triangulation/triangulation.cpp)、[已有 3D Alpha Wrap](../src/native/mesh/alpha_wrap.cpp) 与 [曲面等值线](../src/native/surface/isolines.cpp)。Alpha Shapes 保留输入点构成的单纯形语义，Wrap 是外包络，等值面取标量场水平集；三者不重做同一输出。
 - TDS 与 SMDS 是实现层，不新增容器；废弃入口由现行算法承载，不重复绑定。符号域、周期格和一般体网格都保持坐标/索引输入，不增加文件读写、显示或通用 C++ 类型。
 - 本轮仅改盘点文档。待全部核清再逐项补，最后 Windows/Linux Python 3.12 集中回归。

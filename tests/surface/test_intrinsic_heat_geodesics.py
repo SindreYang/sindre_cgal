@@ -45,7 +45,7 @@ def test_multisource_equals_min_of_independent_source_fields():
 
 def test_star_disk_does_not_fold_multisource_field():
     # CGAL 6.2.1 联合多源模式在原反例均值约 0.54，83% 低于 0.75×真实近带距离。
-    path = Path(__file__).parents[1]/"data"/"flat_star_disk_irregular_rim.off"
+    path = Path(__file__).resolve().parents[2]/"data"/"flat_star_disk_irregular_rim.off"
     with path.open() as stream:
         rows = (s.partition("#")[0].strip() for s in stream)
         rows = (s for s in rows if s)

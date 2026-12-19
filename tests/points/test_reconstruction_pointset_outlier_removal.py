@@ -6,7 +6,7 @@ import numpy as np
 
 
 def reconstruction_pointset_outlier_removal():
-    FILE = Path(__file__).parent.parent / "data" / "forked_branch_1.ply"
+    FILE = Path(__file__).resolve().parents[2] / "data" / "forked_branch_1.ply"
     c1 = Pointcloud.from_ply(FILE)
     points = pointset_outlier_removal(c1, 30, 2.0)
     c2 = Pointcloud(points)

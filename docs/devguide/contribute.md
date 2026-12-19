@@ -20,15 +20,14 @@ git checkout <branch_name>
 
 ### C++ Binding
 
-Create new files in the `src` folder:
+For a mesh algorithm, create the source in `src/native/mesh` and its header in `src/native/include`:
 
 ``` bash
-cd src
-touch new_module.cpp
-touch new_module.h
+touch src/native/mesh/new_module.cpp
+touch src/native/include/new_module.h
 ```
 
-Define new methods declarations in `src/new_module.h`:
+Define new methods declarations in `src/native/include/new_module.h`:
 
 ``` cpp
 #pragma once
@@ -39,10 +38,10 @@ Define new methods declarations in `src/new_module.h`:
 ```
 
 Implement the functions and add the nanobind module registration:
-`src/new_module.cpp`, we name modules started with `_`:
+`src/native/mesh/new_module.cpp`, we name modules started with `_`:
 
 ``` cpp
-#include "new_module"
+#include "new_module.h"
 
 // Your method definitions here
 
@@ -69,7 +68,7 @@ pip install --no-build-isolation -ve . -Ceditable.rebuild=true
 Add the new module to the CMakeLists.txt file:
 
 ``` cmake
-add_nanobind_module(_new_module src/new_module.cpp)
+add_nanobind_module(_new_module src/native/mesh/new_module.cpp)
 ```
 
 > [!NOTE]

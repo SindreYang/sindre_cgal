@@ -70,7 +70,7 @@ def test_rejects_invalid_controls(kwargs):
 
 def test_bunny_scan_reconstruction():
     # 复用仓库已有扫描的顶点，忽略原始面及非坐标属性。
-    path = Path(__file__).resolve().parents[1] / "data" / "Bunny.ply"
+    path = Path(__file__).resolve().parents[2] / "data" / "Bunny.ply"
     with path.open(encoding="ascii") as stream:
         for line in stream:
             if line.startswith("element vertex "):

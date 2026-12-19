@@ -23,6 +23,8 @@
 
 ## 3. 绑定与接口规范
 
+- 新的原生实现放在 `src/native/<领域>/`，共享头放在 `src/native/include/`，固定版本 CGAL 的 CMake 补丁放在 `src/native/cmake/`；在根 CMakeLists 中按原有方式显式注册目标。Python 接口保留在 `src/sindre_cgal/`，对应的常规回归放在 `tests/<领域>/`，原版对照仍在 `validation/upstream/`。
+
 - 不新增编辑器、项目管理、重复的 STL/PLY/OBJ 读写，以及显示、查看器或 GUI 功能；迭代器、属性映射、求解器适配及内部网格和数值类型保留为 C++ 支撑，不专门做 Python 类型。不能因此排除插值权重、图构建等独立算法。
 - 原生输入继续使用现有 NumPy 坐标与索引契约，不引入新的模型输入类型。
 - 优先绑定 CGAL 原生算法，不自行重写已有几何内核；Python 层负责参数校验、数组转换及用户友好接口，不重复实现核心算法。

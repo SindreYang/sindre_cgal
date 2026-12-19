@@ -26,15 +26,14 @@ Binding Process
 C++ Binding
 -----------
 
-Create new files in the ``src`` folder:
+For a mesh algorithm, create the source in ``src/native/mesh`` and its header in ``src/native/include``:
 
 .. code-block:: bash
 
-    cd src
-    touch new_module.cpp
-    touch new_module.h
+    touch src/native/mesh/new_module.cpp
+    touch src/native/include/new_module.h
 
-Define new methods declarations in ``src/new_module.h``:
+Define new methods declarations in ``src/native/include/new_module.h``:
 
 .. code-block:: cpp
 
@@ -44,11 +43,11 @@ Define new methods declarations in ``src/new_module.h``:
 
     // Your method declarations here
 
-Implement the functions and add the nanobind module registration: ``src/new_module.cpp``, we name modules started with ``_``:
+Implement the functions and add the nanobind module registration: ``src/native/mesh/new_module.cpp``, we name modules started with ``_``:
 
 .. code-block:: cpp
 
-    #include "new_module"
+    #include "new_module.h"
 
     // Your method definitions here
 
@@ -77,7 +76,7 @@ Add the new module to the CMakeLists.txt file:
 
 .. code-block:: cmake
 
-    add_nanobind_module(_new_module src/new_module.cpp)
+    add_nanobind_module(_new_module src/native/mesh/new_module.cpp)
 
 .. note::
     - We build small dynamic libraries for each module to avoid large monolithic libraries for two reasons: build time and file size.
