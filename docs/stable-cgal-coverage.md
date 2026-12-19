@@ -28,7 +28,7 @@
 
 - 审计项：REP-HOLE-POINTS。CGAL 6.2.1 [`triangulate_hole_polyline`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/triangulate_hole.h#L804-L819) 对单个有序三维边界生成补片，不需要原网格。
 - Python：`sindre_cgal.mesh_hole_filling.triangulate_hole_polyline` 返回输入点的三角面索引，支持可选闭合重复点，不改网格输入接口。按原坐标核对补片拓扑及自交；相邻第三点引导、细化和多环不在本接口范围。
-- [回归](../tests/test_hole_polyline.py)：平面凹环、官方非平面四边形、绕序、闭合尾点、非法几何和资源上限。Linux/Windows CPython 3.12 wheel 原 PR 各通过 2048 项；整合轮包待验收。
+- [回归](../tests/mesh/test_hole_polyline.py)：平面凹环、官方非平面四边形、绕序、闭合尾点、非法几何和资源上限。Linux/Windows CPython 3.12 wheel 原 PR 各通过 2048 项；整合轮包待验收。
 
 ## 验收要求
 
@@ -54,7 +54,7 @@
 
 - CGAL 6.2.1：`pca_estimate_normals`、`compute_average_spacing`、`mst_orient_normals`。原 `pointset_normal_estimation` 的自动半径不再把 0 交给需要至少 2 邻居的原生函数，-1/1 拒绝，邻居数不超过可用点数。
 - `poisson_surface_reconstruction_delaunay`：原 `poisson_surface_reconstruction` 先拒绝零法线和非有限输入，原生 false 或空输出显式报告失败。
-- 用例：`tests/test_reconstruction_pointset_normal_estimation.py`、`tests/test_reconstruction_poisson_surface_reconstruction.py`。Windows/Linux Python 3.12 原生编译、用例执行和集中回归待进行。
+- 用例：`tests/points/test_reconstruction_pointset_normal_estimation.py`、`tests/points/test_reconstruction_poisson_surface_reconstruction.py`。Windows/Linux Python 3.12 原生编译、用例执行和集中回归待进行。
 
 ## 二维网格细化角度（已实现待验收）
 
@@ -66,7 +66,7 @@
 
 ## 点集凸包与四面体剖分（已实现待验收）
 
-CGAL 6.2.1 原生 `convex_hull_2`、`convex_hull_3`、`Delaunay_triangulation_3` 与 `Regular_triangulation_3` 已接入，保留原点索引，不重复绑定二维 Delaunay 或面约束剖分。见 `sindre_cgal.point_geometry` 与 `tests/test_point_geometry.py`。Windows/Linux Python 3.12 原生验收待执行。
+CGAL 6.2.1 原生 `convex_hull_2`、`convex_hull_3`、`Delaunay_triangulation_3` 与 `Regular_triangulation_3` 已接入，保留原点索引，不重复绑定二维 Delaunay 或面约束剖分。见 `sindre_cgal.point_geometry` 与 `tests/points/test_point_geometry.py`。Windows/Linux Python 3.12 原生验收待执行。
 
 ## 三角网格逐元素量测与特征（已实现待验收）
 
@@ -292,7 +292,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 ## 曲面显式面位置最短路径（已实现待双平台验收）
 
 - [Surface_mesh_shortest_path](https://github.com/CGAL/cgal/blob/v6.2.1/Surface_mesh_shortest_path/include/CGAL/Surface_mesh_shortest_path/Surface_mesh_shortest_path.h#L2675-L2728)：`ExactGeodesicSolver.get_shortest_paths_from_face_locations` 绑定 CGAL 6.2.1 原生面与重心坐标路径查询；保留原始面行号、重心权重顺序和最近源位置，不投影到其他面。已有顶点与投影路径不变。新增原生顶点子集距离、连续面位置距离、有序单纯形、射线点定位、最近点定位（SUP-034 共用能力仅计一次）、稳定源增删，共 6 模式待 Linux 合包验收。CORE 精确平方根内核另列，EPICK 模式不冒称精确平方根。
-- 测试：不对称重心权重及循环换序、跨边解析距离、相同坐标的断开面、多源序号、边和顶点、非法/退化输入及空批次，见 `tests/test_geodesics_face_locations.py`。Windows/Linux x64 CPython 3.12 原生 wheel 回归待验收。CGAL 包为 GPL-3.0-or-later 或商业许可。
+- 测试：不对称重心权重及循环换序、跨边解析距离、相同坐标的断开面、多源序号、边和顶点、非法/退化输入及空批次，见 `tests/surface/test_geodesics_face_locations.py`。Windows/Linux x64 CPython 3.12 原生 wheel 回归待验收。CGAL 包为 GPL-3.0-or-later 或商业许可。
 
 ## 平面排列、单模可脱离、环谓词与原生内蕴热法（已实现待双平台验收）
 
@@ -383,7 +383,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 - 固定 CGAL 6.2.1 [`duplicate_non_manifold_edges_in_polygon_soup`](https://github.com/CGAL/cgal/blob/v6.2.1/PMP_Mesh_repair/include/CGAL/Polygon_mesh_processing/orient_polygon_soup_extension.h#L60-L83)，GPL-3.0-or-later 或商业许可。
 - `sindre_cgal.repair.detach_nonmanifold_triangle_soup(vertices, faces)` 返回 `out_vertices, out_faces, source_vertex`。保留所有面、绕序及输入顶点；可用 `source_vertex` 传递原始逐点属性。同方向的两面共边也可能拆分；不自动定向、焊接、补洞或修复自交。
-- [专项测试](../tests/test_soup_detachment.py)覆盖保序映射、孤立及同坐标点、同向共边、共享点、多面共边、空面和非法数据；正式 wheel 跨平台回归以本 PR 的 CI 为证，未完成前不标验收。
+- [专项测试](../tests/mesh/test_soup_detachment.py)覆盖保序映射、孤立及同坐标点、同向共边、共享点、多面共边、空面和非法数据；正式 wheel 跨平台回归以本 PR 的 CI 为证，未完成前不标验收。
 
 ## 三角网格平面区域生长（实现待验收）
 
@@ -397,7 +397,7 @@ CGAL 6.2.1 原生 ARAP、Spokes-and-Rims、平滑旋转增强 ARAP 共用 `defor
 
 ## 点集 Poisson 消除
 
-`reconstruction.get_pointset_poisson_indices` 调用 [CGAL 6.2.1 Poisson 消除](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L221-L279)，按固定数量选择已有坐标，不移动或重新生成点；区别于网格/分层降采样及 WLOP。普通模式按输入行序返回，渐进模式保留原生输出顺序。原生函数在 [6.2.1 返回坐标](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L452-L455)，通过检查输入互异及输出精确匹配来恢复原行号。零体积或不能安全计算默认半径的包围盒必须指定正半径，不自动切换算法。仅公开 2D 表面/3D 体域及半径；不绑定内部权重截断、平铺或自定义函数。[专项](../tests/test_reconstruction_pointset_poisson_elimination.py)覆盖子集、参数及显式半径平面分布；Linux CPython 3.12 原生扩展已通过 25 项专项，双平台轮包验收待执行。
+`reconstruction.get_pointset_poisson_indices` 调用 [CGAL 6.2.1 Poisson 消除](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L221-L279)，按固定数量选择已有坐标，不移动或重新生成点；区别于网格/分层降采样及 WLOP。普通模式按输入行序返回，渐进模式保留原生输出顺序。原生函数在 [6.2.1 返回坐标](https://github.com/CGAL/cgal/blob/v6.2.1/Point_set_processing_3/include/CGAL/poisson_eliminate.h#L452-L455)，通过检查输入互异及输出精确匹配来恢复原行号。零体积或不能安全计算默认半径的包围盒必须指定正半径，不自动切换算法。仅公开 2D 表面/3D 体域及半径；不绑定内部权重截断、平铺或自定义函数。[专项](../tests/points/test_reconstruction_pointset_poisson_elimination.py)覆盖子集、参数及显式半径平面分布；Linux CPython 3.12 原生扩展已通过 25 项专项，双平台轮包验收待执行。
 
 ### 平面细化与共面裁剪
 

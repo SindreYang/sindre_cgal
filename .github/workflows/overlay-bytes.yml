@@ -2,8 +2,8 @@ name: Check source overlay bytes
 on:
   pull_request:
     paths:
-      - 'src/streamline_placement_621.cmake'
-      - 'src/tetrahedral_selector_621.cmake'
+      - 'src/native/cmake/streamline_placement_621.cmake'
+      - 'src/native/cmake/tetrahedral_selector_621.cmake'
       - '.github/workflows/overlay-bytes.yml'
 
 permissions:
@@ -53,7 +53,7 @@ jobs:
                   output = td / (name + ".out.h")
                   original = archive.read("CGAL-6.2.1/include/" + path)
                   input_file.write_bytes(original)
-                  command = ["cmake", "-DINPUT=" + str(input_file), "-DOUTPUT=" + str(output), "-P", str(Path("src", name + ".cmake").resolve())]
+                  command = ["cmake", "-DINPUT=" + str(input_file), "-DOUTPUT=" + str(output), "-P", str(Path("src/native/cmake", name + ".cmake").resolve())]
                   for repeat in range(2):
                       subprocess.run(command, check=True)
                       assert input_file.read_bytes() == original

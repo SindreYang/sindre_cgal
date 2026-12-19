@@ -10,7 +10,7 @@ from sindre_cgal.geodesics import geodesic_isolines_split
 from sindre_cgal.geodesics import heat_geodesic_distances
 from sindre_cgal.geodesics import HeatGeodesicSolver
 
-IFILE = Path(__file__).parent.parent / "data" / "flat_star_disk_irregular_rim.off"
+IFILE = Path(__file__).resolve().parents[2] / "data" / "flat_star_disk_irregular_rim.off"
 
 
 @pytest.fixture

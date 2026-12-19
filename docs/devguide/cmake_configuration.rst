@@ -117,10 +117,10 @@ We use precompiled headers to improve build times. The configuration is optimize
     # Configure PCH for the extension
     target_precompile_headers(compas_cgal_ext 
         PRIVATE 
-        src/compas.h
+        src/native/include/compas.h
     )
 
-Note: When adding new headers that are frequently included, consider adding them to the precompiled header ``src/compas.h`` to further improve build times. Common headers to precompile:
+Note: When adding new headers that are frequently included, consider adding them to the precompiled header ``src/native/include/compas.h`` to further improve build times. Common headers to precompile:
 
 * STL containers (vector, string)
 * CGAL core headers

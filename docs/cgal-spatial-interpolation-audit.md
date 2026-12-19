@@ -21,6 +21,6 @@
 
 ## 共享合同
 
-- [三角面 AABB](../src/aabb.cpp)、[折线投影](../src/polylines.cpp)、[面定位](../src/geodesics_exact.cpp) 均查询连续几何；空间点索引才返回离散样本，验收用“落在边中点但不等于任一顶点”的样例区分。
+- [三角面 AABB](../src/native/spatial/aabb.cpp)、[折线投影](../src/native/planar/polylines.cpp)、[面定位](../src/native/surface/geodesics_exact.cpp) 均查询连续几何；空间点索引才返回离散样本，验收用“落在边中点但不等于任一顶点”的样例区分。
 - Voronoi 只建设一组站点/单元结果，点、线段、圆盘与度量由算法选择区分，不能把不同度量隐藏成同一数值合同。
 - 邻居、插值和重心权重均返回 NumPy 数组或现有索引表示；分区和带孔/无限拓扑允许辅助索引数组，不暴露 CGAL traits。点查询支持并列距离及空结果的确定性。按领域复用窄范围基准，核对完再集中跑 Windows/Linux x64、Python 3.12。

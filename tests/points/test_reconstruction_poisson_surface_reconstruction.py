@@ -10,7 +10,7 @@ from compas.geometry import Scale
 from sindre_cgal.reconstruction import poisson_surface_reconstruction
 
 # Test data file path
-TEST_DATA_FILE = Path(__file__).parent.parent / "data" / "oni.xyz"
+TEST_DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "oni.xyz"
 
 
 def load_test_data(file_path):
