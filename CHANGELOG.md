@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- README 可直接进入中文在线手册，按 CGAL 与 Python 名称查询，并浏览 1.1.0 的模块示例。
 - 按算法领域整理原生 C++ 源文件与回归测试；共享头文件和固定版本的 CMake 补丁分别归档。Python 导入、算法实现、扩展目标和发布版本保持不变。
 
 ## [1.1.0]
