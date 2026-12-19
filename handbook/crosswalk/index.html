@@ -1,0 +1,4800 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://sindreyang.github.io/sindre_cgal/handbook/crosswalk/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../examples/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../public/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>CGAL 与 Python 对照 - sindre_cgal</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cgal-c-python" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="https://github.com/SindreYang/sindre_cgal/" title="sindre_cgal" class="md-header__button md-logo" aria-label="sindre_cgal" data-md-component="logo">
+      
+  <img src="../../assets/logos/compas_icon_white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            sindre_cgal
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CGAL 与 Python 对照
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/SindreYang/sindre_cgal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SindreYang/sindre_cgal
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  中文使用手册
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/example_booleans/" class="md-tabs__link">
+          
+  
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://github.com/SindreYang/sindre_cgal/" title="sindre_cgal" class="md-nav__button md-logo" aria-label="sindre_cgal" data-md-component="logo">
+      
+  <img src="../../assets/logos/compas_icon_white.png" alt="logo">
+
+    </a>
+    sindre_cgal
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/SindreYang/sindre_cgal/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SindreYang/sindre_cgal
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    中文使用手册
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    中文使用手册
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从这里开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CGAL 与 Python 对照
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CGAL 与 Python 对照
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三角网格与布尔运算
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        曲面距离、变形与参数化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        点云、形状检测与重建
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二维曲线与多边形
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        空间查询、相交与包围体
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三角剖分与邻接结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        体网格、等值面与实体
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        拓扑与组合结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        几何数值与坐标
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        类型、别名与辅助入口
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    按模块运行示例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wheel-exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公开转出与原生类方法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/conda_environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conda Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compiler Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/cmake_configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CMake Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/contribute/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../devguide/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../acknowledgements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acknowledgements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_booleans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_booleans_with_edges/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans With Edges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_booleans_with_face_source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Booleans With Face Source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_boolean_difference_mesh_meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CSG Drilled Rounded Cube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_geodesics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geodesics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_geodesics_exact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geodesics Exact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_intersections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intersections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_isolines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Isolines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_measure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_meshing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_meshing_dual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshing Dual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_normal_estimation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Normal Estimation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_outlier_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Outlier Removal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_reduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point Reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_pointset_smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_reconstruction_poisson_surface_reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Poisson Surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_simplify_polylines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polylines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_skeletonization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skeletonization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_skeletonization_with_mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skeletonization With Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_slicer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Slicer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Interior
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton_offset_polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Offset Polygon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton_weighted_offset_polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Weighted Offset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_interior_straight_skeleton_with_holes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton With Holes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_straight_skeleton_2_extrude/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Straight Skeleton Extrusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_subdivision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subdivision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/example_triangulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triangulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完整接口签名
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.booleans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.booleans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.geodesics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.geodesics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.intersections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.intersections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.isolines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.isolines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.measure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.measure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.meshing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.meshing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.polylines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.polylines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.reconstruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.skeletonization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.skeletonization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.slicer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.slicer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.straight_skeleton_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.straight_skeleton_2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.subdivision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.subdivision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.triangulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.triangulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/sindre_cgal.types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sindre_cgal.types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三角网格与布尔运算
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        曲面距离、变形与参数化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        点云、形状检测与重建
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二维曲线与多边形
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        空间查询、相交与包围体
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三角剖分与邻接结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        体网格、等值面与实体
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        拓扑与组合结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        几何数值与坐标
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        类型、别名与辅助入口
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cgal-c-python">CGAL C++ ↔ Python 对照表<a class="headerlink" href="#cgal-c-python" title="Permanent link">¤</a></h1>
+<p>在本页用浏览器的<strong>页内查找</strong>（电脑端 <code>Ctrl+F</code> / <code>⌘F</code>，手机端用浏览器菜单）输入中文用途、CGAL 名称或 Python 入口。例如搜「补洞」、<code>isotropic_remeshing</code> 或 <code>meshing.trimesh_remesh</code>。Python 列省略共同前缀 <code>sindre_cgal.</code>。</p>
+<p><strong>怎么看：</strong>「原生」指调用相应原生算法；「组合」表示有多步操作；「选定模式／代表性映射」只覆盖列出的行为，不代表整个 C++ 类、所有模板或每个重载都已绑定。点击 CGAL 包查看官方说明，点击 Python 入口查看函数源码或签名。运行示例按模块提供，并非每个选项都有单独示例。</p>
+<p>本页有 <strong>263 个带原生对应关系的 Python 入口</strong>，以及 56 个单列的类型、别名和辅助入口。它们是检索条目，不是算法总数。更多函数、类方法与参数请查<a href="../../api/reference/">Python 签名</a>与<a href="../wheel-exports/">补充公开转出和原生类方法</a>；780 是 v1.1.0 的集成清单条目数，不是本表行数或与官方逐项一致的证明。</p>
+<p><a href="../">返回中文手册</a> · <a href="../examples/">按模块找示例</a></p>
+<p><a href="#group-mesh">三角网格与布尔运算</a> | <a href="#group-surface">曲面距离、变形与参数化</a> | <a href="#group-points">点云、形状检测与重建</a> | <a href="#group-planar">二维曲线与多边形</a> | <a href="#group-spatial">空间查询、相交与包围体</a> | <a href="#group-triangulation">三角剖分与邻接结构</a> | <a href="#group-volume">体网格、等值面与实体</a> | <a href="#group-topology">拓扑与组合结构</a> | <a href="#group-math">几何数值与坐标</a></p>
+<p><a id="group-mesh"></a></p>
+<h2 id="_1">三角网格与布尔运算<a class="headerlink" href="#_1" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_wrap_3/index.html">Alpha_wrap_3</a><br><code>alpha_wrap_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L63"><code>repair.alpha_wrap</code></a></td>
+<td>重建无自相交水密外壳，允许改变原始拓扑、边界及表面位置（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_wrap_3/index.html">Alpha_wrap_3</a><br><code>alpha_wrap_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L74"><code>repair.alpha_wrap_points</code></a></td>
+<td>包裹非空 (N, 3) 点集，返回无自相交的水密三角网格（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/BGL/index.html">BGL</a><br><code>Dual</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/meshing.py#L99"><code>meshing.trimesh_dual</code></a></td>
+<td>由原网格构造对偶网格（组合）</td>
+<td><a href="../../examples/mesh/example_meshing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>Polygon_mesh_slicer</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/slicer.py#L13"><code>slicer.slice_mesh_planes</code></a></td>
+<td>平面组与网格→各切面的截线（原生）</td>
+<td><a href="../../examples/mesh/example_slicer.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>autorefine_triangle_soup</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L45"><code>repair.autorefine</code></a></td>
+<td>精确切分并迭代舍入；失败抛异常，不保证输出水密或流形（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>clip</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_clipping.py#L5"><code>mesh_clipping.clip_mesh_plane</code></a></td>
+<td>裁剪三角网格到 ax+by+cz+d 的指定一侧，返回 (vertices, faces)（原生）</td>
+<td><a href="../../examples/mesh/example_mesh_clipping.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L592"><code>booleans.corefine_meshes</code></a></td>
+<td>沿交线细化两份网格，仍返回两张曲面（代表性映射）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_boolean_operations</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L612"><code>booleans.boolean_mesh_mesh_multi</code></a></td>
+<td>共享一次共细化，分别请求多个实体布尔结果（代表性映射）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_difference</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L165"><code>booleans.boolean_difference_mesh_mesh</code></a></td>
+<td>两张闭合三角网格→第一张减第二张（原生）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_difference</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L306"><code>booleans.boolean_difference_mesh_mesh_with_edges</code></a></td>
+<td>差集并返回交线边（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_difference</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L367"><code>booleans.boolean_difference_mesh_mesh_with_face_source</code></a></td>
+<td>差集并追踪原模型及面号（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_difference</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L578"><code>booleans.boolean_difference_mesh_meshes</code></a></td>
+<td>从第一张网格逐次扣除多个实体（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L201"><code>booleans.boolean_intersection_mesh_mesh</code></a></td>
+<td>两张闭合三角网格→实体交集边界（原生）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L311"><code>booleans.boolean_intersection_mesh_mesh_with_edges</code></a></td>
+<td>交集并返回交线边（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L372"><code>booleans.boolean_intersection_mesh_mesh_with_face_source</code></a></td>
+<td>交集并追踪原模型及面号（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_union</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L129"><code>booleans.boolean_union_mesh_mesh</code></a></td>
+<td>两张闭合三角网格→并集边界（原生）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_union</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L296"><code>booleans.boolean_union_mesh_mesh_with_edges</code></a></td>
+<td>并集并返回交线边（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_union</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L357"><code>booleans.boolean_union_mesh_mesh_with_face_source</code></a></td>
+<td>并集并追踪原模型及面号（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_union、corefine_and_compute_difference、corefine_and_compute_intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L400"><code>booleans.boolean_chain</code></a></td>
+<td>按顺序组合多个布尔运算（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>corefine_and_compute_union、corefine_and_compute_difference、corefine_and_compute_intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L478"><code>booleans.boolean_chain_with_face_source</code></a></td>
+<td>连续布尔运算并追踪初始面来源（组合）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>intersection_polylines</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/intersections.py#L12"><code>intersections.intersection_mesh_mesh</code></a></td>
+<td>两张曲面→相交折线；不计算公共实体（原生）</td>
+<td><a href="../../examples/mesh/example_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>refine_with_plane</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_clipping.py#L39"><code>mesh_clipping.refine_mesh_plane</code></a></td>
+<td>沿平面细化三角网格，返回 (vertices, faces)，保留平面两侧（原生）</td>
+<td><a href="../../examples/mesh/example_mesh_clipping.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Boolean_operations/index.html">PMP_Boolean_operations</a><br><code>split</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/booleans.py#L237"><code>booleans.split_mesh_mesh</code></a></td>
+<td>按两网格交线切分第一张，非实体差集（原生）</td>
+<td><a href="../../examples/mesh/example_booleans.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>does_bound_a_volume</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L123"><code>repair.has_volume_boundary</code></a></td>
+<td>判断现有绕序是否围成有效的 CGAL 体域，不修改输入（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>duplicate_non_manifold_edges_in_polygon_soup</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L109"><code>repair.detach_nonmanifold_triangle_soup</code></a></td>
+<td>复制非流形顶点，返回新顶点、三角面及逐顶点来源索引（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>orient_polygon_soup</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L99"><code>repair.orient_triangle_soup</code></a></td>
+<td>返回绕序一致的面索引，不改顶点或输入数组（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>remove_almost_degenerate_faces</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L136"><code>repair.repair_almost_degenerate_faces</code></a></td>
+<td>按帽形与针形条件修复几乎退化的三角面（代表性映射）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>repair_polygon_soup</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L88"><code>repair.clean_triangle_soup</code></a></td>
+<td>合并坐标完全一致的顶点，移除退化面、重复面及孤立点（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>stitch_borders</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L165"><code>repair.stitch_mesh_border_pairs</code></a></td>
+<td>仅缝合显式给出的边界半边对，返回 (顶点, 三角面, 实际缝合对数)（选定模式）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>triangulate_hole_polyline</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_hole_filling.py#L115"><code>mesh_hole_filling.triangulate_hole_polyline</code></a></td>
+<td>从一条有序三维闭合边界生成三角补片，返回原点行号（int32）（原生）</td>
+<td><a href="../../examples/mesh/example_mesh_hole_filling.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Mesh_repair/index.html">PMP_Mesh_repair</a><br><code>triangulate_hole、refine</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_hole_filling.py#L42"><code>mesh_hole_filling.fill_mesh_hole</code></a></td>
+<td>以 CGAL 原生方法补一个完整边界环，返回新网格和补片行号（组合）</td>
+<td><a href="../../examples/mesh/example_mesh_hole_filling.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Remeshing/index.html">PMP_Remeshing</a><br><code>angle_and_area_smoothing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_angle_smoothing.py#L22"><code>mesh_angle_smoothing.smooth_mesh_angles</code></a></td>
+<td>执行原生 CGAL 角度平滑，返回 (vertices, faces)，不改变输入（选定模式）</td>
+<td><a href="../../examples/mesh/example_mesh_angle_smoothing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/PMP_Remeshing/index.html">PMP_Remeshing</a><br><code>isotropic_remeshing / Adaptive_sizing_field</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/meshing.py#L17"><code>meshing.trimesh_remesh</code></a></td>
+<td>均匀重网格，或以 adaptive=True 选择曲率自适应模式（代表性映射）</td>
+<td><a href="../../examples/mesh/example_meshing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>area</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L13"><code>measure.mesh_area</code></a></td>
+<td>三角网格元组→总面积（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>centroid</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L65"><code>measure.mesh_centroid</code></a></td>
+<td>闭合三角网格→体积重心（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>compute_normals</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L94"><code>measure.get_mesh_normals</code></a></td>
+<td>按原面/点顺序返回法线；polygons=True 接受有向的简单平面多边形（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>connected_components</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L123"><code>measure.get_face_component_ids</code></a></td>
+<td>逐面返回连通分量。可把指定已有边或超过二面角阈值的锐边视为阻断（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>detect_sharp_edges</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L118"><code>measure.get_sharp_edges</code></a></td>
+<td>按二面折角（度）提取锐边，返回原顶点索引对（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>does_triangle_soup_self_intersect</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L40"><code>repair.has_self_intersections</code></a></td>
+<td>判断三角面集合是否存在自相交或退化面（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>extract_boundary_cycles</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_hole_filling.py#L30"><code>mesh_hole_filling.get_mesh_boundary_loops</code></a></td>
+<td>返回有向流形三角网格的边界环，每个环为原始 int32 顶点行号（原生）</td>
+<td><a href="../../examples/mesh/example_mesh_hole_filling.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>face_area</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L86"><code>measure.get_face_areas</code></a></td>
+<td>按原面顺序返回面积；squared=True 直接计算原生面积平方（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>triangle_soup_self_intersections</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/repair.py#L35"><code>repair.get_self_intersections</code></a></td>
+<td>返回 (K, 2) 原始面索引，退化面按 CGAL 约定为 (i,i)（原生）</td>
+<td><a href="../../examples/mesh/example_repair.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>triangulate_hole / refine / fair</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_hole_filling.py#L66"><code>mesh_hole_filling.fill_and_fair_mesh_hole</code></a></td>
+<td>补洞并平滑补片内部的新顶点，分别报告平滑状态（代表性映射）</td>
+<td><a href="../../examples/mesh/example_mesh_hole_filling.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>volume</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/measure.py#L34"><code>measure.mesh_volume</code></a></td>
+<td>定向闭合三角网格→有向体积，先确认朝向（原生）</td>
+<td><a href="../../examples/mesh/example_measure.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Subdivision_method_3/index.html">Subdivision_method_3</a><br><code>CatmullClark_subdivision</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/subdivision.py#L13"><code>subdivision.mesh_subdivide_catmull_clark</code></a></td>
+<td>用 Catmull–Clark 方案细分曲面（原生）</td>
+<td><a href="../../examples/mesh/example_subdivision.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Subdivision_method_3/index.html">Subdivision_method_3</a><br><code>Loop_subdivision</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/subdivision.py#L77"><code>subdivision.mesh_subdivide_loop</code></a></td>
+<td>用 Loop 方案细分三角网格（原生）</td>
+<td><a href="../../examples/mesh/example_subdivision.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Subdivision_method_3/index.html">Subdivision_method_3</a><br><code>Sqrt3_subdivision</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/subdivision.py#L112"><code>subdivision.mesh_subdivide_sqrt3</code></a></td>
+<td>按 √3 方案细分三角网格（原生）</td>
+<td><a href="../../examples/mesh/example_subdivision.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_simplification/index.html">Surface_mesh_simplification</a><br><code>edge_collapse</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/simplification.py#L38"><code>simplification.simplify_mesh</code></a></td>
+<td>按指定停止条件折叠边，返回重新编号的 (vertices, faces)（原生）</td>
+<td><a href="../../examples/mesh/example_simplification.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-surface"></a></p>
+<h2 id="_2">曲面距离、变形与参数化<a class="headerlink" href="#_2" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Heat_method_3/index.html">Heat_method_3</a><br><code>Surface_mesh_geodesic_distances_3、Intrinsic_Delaunay</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/intrinsic_geodesics.py#L10"><code>intrinsic_geodesics.get_intrinsic_heat_geodesic_distances</code></a></td>
+<td>以 CGAL 内蕴 Delaunay 热法逐源求距离，再取逐顶点最小值（选定模式）</td>
+<td><a href="../../examples/surface/example_intrinsic_geodesics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Jet_fitting_3/index.html">Jet_fitting_3</a><br><code>Monge_via_jet_fitting</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/surface_differentials.py#L7"><code>surface_differentials.fit_surface_jet</code></a></td>
+<td>返回 (origin, frame, coefficients, condition_number)（原生）</td>
+<td><a href="../../examples/surface/example_surface_differentials.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>refine_mesh_at_isolevel</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geodesics.py#L258"><code>geodesics.geodesic_isolines</code></a></td>
+<td>根据测地距离提取等值折线（组合）</td>
+<td><a href="../../examples/surface/example_geodesics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>refine_mesh_at_isolevel</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geodesics.py#L216"><code>geodesics.geodesic_isolines_split</code></a></td>
+<td>根据测地距离切分等值线两侧区域（组合）</td>
+<td><a href="../../examples/surface/example_geodesics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a>、<a href="https://doc.cgal.org/6.2.1/BGL/index.html">BGL</a><br><code>refine_mesh_at_isolevel、split_graph_into_polylines</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/isolines.py#L91"><code>isolines.isolines</code></a></td>
+<td>顶点标量和等值→曲面上的等值折线；1.0.1 单独调用时应注意示例中的导入顺序（组合）</td>
+<td><a href="../../examples/surface/example_isolines.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Ridges_3/index.html">Ridges_3</a><br><code>Ridge_approximation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/surface_ridges.py#L21"><code>surface_ridges.get_surface_ridges</code></a></td>
+<td>在带边界或封闭的有向流形三角网格上追踪 CGAL 脊线（原生）</td>
+<td><a href="../../examples/surface/example_surface_ridges.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_approximation/index.html">Surface_mesh_approximation</a><br><code>Variational_shape_approximation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/surface_approximation.py#L66"><code>surface_approximation.approximate_surface_vsa</code></a></td>
+<td>以 CGAL Variational Shape Approximation 拟合三角曲面代理（选定模式）</td>
+<td><a href="../../examples/surface/example_surface_approximation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_deformation/index.html">Surface_mesh_deformation</a><br><code>Surface_mesh_deformation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/deformation.py#L19"><code>deformation.deform_mesh</code></a></td>
+<td>将控制点移到目标坐标，只允许 ROI 内顶点变动（原生）</td>
+<td><a href="../../examples/surface/example_deformation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_parameterization/index.html">Surface_mesh_parameterization</a><br><code>parameterize</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/parameterization.py#L23"><code>parameterization.parameterize_disk</code></a></td>
+<td>返回原顶点顺序的 (N,2) UV，只接受已切开的一个拓扑圆盘（选定模式）</td>
+<td><a href="../../examples/surface/example_parameterization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_segmentation/index.html">Surface_mesh_segmentation</a><br><code>sdf_values、sdf_values_postprocessing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/segmentation.py#L10"><code>segmentation.get_shape_diameter</code></a></td>
+<td>返回朝外封闭曲面的逐面形状直径，用输入面的原始顺序（原生）</td>
+<td><a href="../../examples/surface/example_segmentation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_segmentation/index.html">Surface_mesh_segmentation</a><br><code>sdf_values、segmentation_from_sdf_values</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/segmentation.py#L41"><code>segmentation.segment_mesh</code></a></td>
+<td>按形状直径切分曲面，返回逐面分区标签及实际分区数量（组合）</td>
+<td><a href="../../examples/surface/example_segmentation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_shortest_path/index.html">Surface_mesh_shortest_path</a><br><code>Surface_mesh_shortest_path</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geodesics.py#L422"><code>geodesics.ExactGeodesicSolver</code></a></td>
+<td>为同一网格复用最短路求解结构（原生）</td>
+<td><a href="../../examples/surface/example_geodesics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_shortest_path/index.html">Surface_mesh_shortest_path</a><br><code>Surface_mesh_shortest_path</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geodesics.py#L302"><code>geodesics.exact_geodesic_distances</code></a></td>
+<td>从源顶点计算多面体表面最短距离（原生）</td>
+<td><a href="../../examples/surface/example_geodesics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_shortest_path/index.html">Surface_mesh_shortest_path</a><br><code>Surface_mesh_shortest_path</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geodesics.py#L366"><code>geodesics.exact_geodesic_distances_from_points</code></a></td>
+<td>从指定点计算多面体表面最短距离（原生）</td>
+<td><a href="../../examples/surface/example_geodesics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_shortest_path/index.html">Surface_mesh_shortest_path</a><br><code>Surface_mesh_shortest_path</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geodesics_exact_sqrt.py#L27"><code>geodesics_exact_sqrt.get_exact_sqrt_geodesic_distances</code></a></td>
+<td>用带精确平方根的核算表面距离，输出为浮点数（代表性映射）</td>
+<td><a href="../../examples/surface/example_geodesics_exact_sqrt.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_skeletonization/index.html">Surface_mesh_skeletonization</a><br><code>Mean_curvature_flow_skeletonization</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/skeletonization.py#L20"><code>skeletonization.get_mesh_skeleton_graph</code></a></td>
+<td>返回骨架点 (K,3)、索引边 (L,2) 和逐骨架点的原顶点索引（组合）</td>
+<td><a href="../../examples/surface/example_skeletonization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_skeletonization/index.html">Surface_mesh_skeletonization</a><br><code>Mean_curvature_flow_skeletonization</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/skeletonization.py#L167"><code>skeletonization.mesh_skeleton</code></a></td>
+<td>以原有的端点坐标列表返回曲线骨架的边（原生）</td>
+<td><a href="../../examples/surface/example_skeletonization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_skeletonization/index.html">Surface_mesh_skeletonization</a><br><code>Mean_curvature_flow_skeletonization</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/skeletonization.py#L174"><code>skeletonization.mesh_skeleton_with_mapping</code></a></td>
+<td>以原有格式返回各骨架边的端点坐标及对应原顶点索引（组合）</td>
+<td><a href="../../examples/surface/example_skeletonization.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-points"></a></p>
+<h2 id="_3">点云、形状检测与重建<a class="headerlink" href="#_3" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Advancing_front_surface_reconstruction/index.html">Advancing_front_surface_reconstruction</a><br><code>advancing_front_surface_reconstruction</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L14"><code>reconstruction.advancing_front_surface_reconstruction</code></a></td>
+<td>从无须法线的点集重建三角曲面，返回 (M,3) 原始顶点行索引（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_shapes_2/index.html">Alpha_shapes_2</a><br><code>Alpha_shape_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/alpha_shape.py#L80"><code>alpha_shape.AlphaShape2D</code></a></td>
+<td>为 (N,2) 点集建立 Alpha Shape，可选同长度的有限幂权重（原生）</td>
+<td><a href="../../examples/points/example_alpha_shape.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_shapes_2/index.html">Alpha_shapes_2</a><br><code>Alpha_shape_2 / Periodic_2_Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/periodic_alpha_shape.py#L32"><code>periodic_alpha_shape.PeriodicAlphaShape2D</code></a></td>
+<td>在二维周期域内构造 Alpha 形状及跨域偏移（代表性映射）</td>
+<td><a href="../../examples/points/example_periodic_alpha_shape.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_shapes_3/index.html">Alpha_shapes_3</a><br><code>Alpha_shape_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/alpha_shape.py#L170"><code>alpha_shape.AlphaShape3D</code></a></td>
+<td>为非共面的 (N,3) 点集建立可复用的三维 Alpha Shape（原生）</td>
+<td><a href="../../examples/points/example_alpha_shape.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_shapes_3/index.html">Alpha_shapes_3</a><br><code>Alpha_shape_3 / Periodic_3_Delaunay_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/periodic_alpha_shape.py#L51"><code>periodic_alpha_shape.PeriodicAlphaShape3D</code></a></td>
+<td>在三维周期域内构造 Alpha 形状（代表性映射）</td>
+<td><a href="../../examples/points/example_periodic_alpha_shape.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_shapes_3/index.html">Alpha_shapes_3</a><br><code>Fixed_alpha_shape_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/fixed_alpha_shape.py#L10"><code>fixed_alpha_shape.FixedAlphaShape3D</code></a></td>
+<td>在固定尺度下编辑点并读取三维形状（代表性映射）</td>
+<td><a href="../../examples/points/example_fixed_alpha_shape.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Alpha_wrap_2/index.html">Alpha_wrap_2</a><br><code>alpha_wrap_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/alpha_wrapping.py#L5"><code>alpha_wrapping.alpha_wrap_2d</code></a></td>
+<td>包围二维点集、线段汤或三角形汤，返回 [[外环, 孔, ...], ...]（原生）</td>
+<td><a href="../../examples/points/example_alpha_wrapping.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Classification/index.html">Classification</a><br><code>Classification::Mesh_feature_generator</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_classification_modes.py#L50"><code>geometry_classification_modes.get_mesh_classification_features</code></a></td>
+<td>按原始三角面生成多尺度特征（代表性映射）</td>
+<td><a href="../../examples/points/example_geometry_classification_modes.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Classification/index.html">Classification</a><br><code>Classification::Point_set_feature_generator</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_classification_modes.py#L39"><code>geometry_classification_modes.get_pointset_multiscale_features</code></a></td>
+<td>按原始点行生成多尺度特征（代表性映射）</td>
+<td><a href="../../examples/points/example_geometry_classification_modes.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Classification/index.html">Classification</a><br><code>ETHZ::Random_forest_classifier</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_classification.py#L135"><code>geometry_classification.GeometryRandomForest</code></a></td>
+<td>以 CGAL ETHZ 随机森林学习点或网格等几何元素的数值特征（原生）</td>
+<td><a href="../../examples/points/example_geometry_classification.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Classification/index.html">Classification</a><br><code>Point_set_neighborhood、create_from_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_classification.py#L36"><code>geometry_classification.get_pointset_eigenfeatures</code></a></td>
+<td>返回每点三个升序的归一化局部协方差特征值，按输入行排列（组合）</td>
+<td><a href="../../examples/points/example_geometry_classification.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_hull_2/index.html">Convex_hull_2</a><br><code>convex_hull_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_geometry.py#L82"><code>point_geometry.coplanar_hull_indices</code></a></td>
+<td>返回三维共面点集的开口凸包三角面（组合）</td>
+<td><a href="../../examples/points/example_point_geometry.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_hull_2/index.html">Convex_hull_2</a>、<a href="https://doc.cgal.org/6.2.1/Convex_hull_3/index.html">Convex_hull_3</a><br><code>convex_hull_2、convex_hull_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_geometry.py#L9"><code>point_geometry.convex_hull_indices</code></a></td>
+<td>返回点集凸包，不复制顶点，支持二维和三维坐标（原生）</td>
+<td><a href="../../examples/points/example_point_geometry.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Generator/index.html">Generator</a><br><code>Random_points_on_sphere_3 / Random_points_in_cube_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_generators.py#L33"><code>point_generators.get_random_points</code></a></td>
+<td>按指定域与种子生成点；此列举三维模式（代表性映射）</td>
+<td><a href="../../examples/points/example_point_generators.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Optimal_transportation_reconstruction_2/index.html">Optimal_transportation_reconstruction_2</a><br><code>Optimal_transportation_reconstruction_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/transport_reconstruction.py#L9"><code>transport_reconstruction.reconstruct_pointset_2d</code></a></td>
+<td>返回 (vertices, edges, isolated, source_rows, stats)；可表示开放曲线、点和分支（选定模式）</td>
+<td><a href="../../examples/points/example_transport_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Periodic_2_triangulation_2/index.html">Periodic_2_triangulation_2</a>、<a href="https://doc.cgal.org/6.2.1/Periodic_3_triangulation_3/index.html">Periodic_3_triangulation_3</a><br><code>Periodic_2_Delaunay_triangulation_2、Periodic_3_Delaunay_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_geometry.py#L132"><code>point_geometry.get_periodic_delaunay</code></a></td>
+<td>正方形或立方体周期域上的 Delaunay，返回 (原行号, 每角整数偏移)（原生）</td>
+<td><a href="../../examples/points/example_point_geometry.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>bilateral_smooth_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L368"><code>reconstruction.pointset_bilateral_smoothing</code></a></td>
+<td>按局部法线方向做双边去噪，返回同顺序的 (points, normals) 两个 (N,3) 数组（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>compute_average_spacing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/pointset_scales.py#L14"><code>pointset_scales.get_average_point_spacing</code></a></td>
+<td>返回 CGAL 的全局平均欧氏邻距，单位与坐标相同（原生）</td>
+<td><a href="../../examples/points/example_pointset_scales.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>edge_aware_upsample_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L393"><code>reconstruction.pointset_edge_aware_upsampling</code></a></td>
+<td>利用已定向法线做保边上采样，返回 (points, normals) 两个 (target_count,3) 数组（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>estimate_local_k_neighbor_scales、estimate_local_range_scales</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/pointset_scales.py#L21"><code>pointset_scales.get_local_point_scales</code></a></td>
+<td>返回查询位置的 (估计邻居数, 局部半径) 原生 CGAL 数组（原生）</td>
+<td><a href="../../examples/points/example_pointset_scales.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>grid_simplify_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L267"><code>reconstruction.pointset_reduction</code></a></td>
+<td>按格子取原始代表点；可按最小占用过滤稀疏格（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>hierarchy_simplify_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L305"><code>reconstruction.get_pointset_hierarchy_indices</code></a></td>
+<td>按局部密度和表面变化自适应降采样，返回递增的原始 int32 行号（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>jet_smooth_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L419"><code>reconstruction.pointset_smoothing</code></a></td>
+<td>以 Jet 局部曲面投影去噪，保持点数和顺序（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>pca_estimate_normals、jet_estimate_normals、vcm_estimate_normals、mst_orient_normals</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L441"><code>reconstruction.pointset_normal_estimation</code></a></td>
+<td>估计点云法线并用最小生成树统一方向（组合）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>poisson_eliminate</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L320"><code>reconstruction.get_pointset_poisson_indices</code></a></td>
+<td>通过 CGAL Poisson 消除选择定量原始点，返回 int32 原行号（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>remove_outliers</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L226"><code>reconstruction.pointset_outlier_removal</code></a></td>
+<td>按邻域距离筛除离群点（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_processing_3/index.html">Point_set_processing_3</a><br><code>wlop_simplify_and_regularize_point_set</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L345"><code>reconstruction.pointset_wlop_regularization</code></a></td>
+<td>按 WLOP 对无向点云降采样并去噪，返回新的 (M,3) float64 坐标（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Poisson_surface_reconstruction_3/index.html">Poisson_surface_reconstruction_3</a><br><code>poisson_surface_reconstruction_delaunay</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L131"><code>reconstruction.poisson_surface_reconstruction</code></a></td>
+<td>带定向法向的点云→泊松重建表面（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Scale_space_reconstruction_3/index.html">Scale_space_reconstruction_3</a><br><code>Scale_space_surface_reconstruction_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/reconstruction.py#L28"><code>reconstruction.scale_space_surface_reconstruction</code></a></td>
+<td>对带噪点云进行尺度空间重建，返回平滑后的 (N,3) 坐标与 (M,3) 面索引（原生）</td>
+<td><a href="../../examples/points/example_reconstruction.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Shape_detection/index.html">Shape_detection</a><br><code>Efficient_RANSAC</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/shape_ransac.py#L146"><code>shape_ransac.detect_pointset_shapes_ransac</code></a></td>
+<td>返回 (labels, models)，标签按原始点行序排列，-1 表示未分配（原生）</td>
+<td><a href="../../examples/points/example_shape_ransac.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Shape_detection/index.html">Shape_detection</a><br><code>Region_growing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/shape_detection.py#L54"><code>shape_detection.detect_mesh_planes</code></a></td>
+<td>按三角面的共边邻域拟合平面，返回 (labels, planes)（原生）</td>
+<td><a href="../../examples/points/example_shape_detection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Shape_detection/index.html">Shape_detection</a><br><code>Region_growing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/shape_detection.py#L11"><code>shape_detection.detect_pointset_planes</code></a></td>
+<td>以 CGAL 近邻区域增长找平面，返回 (labels, planes)（原生）</td>
+<td><a href="../../examples/points/example_shape_detection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Shape_detection/index.html">Shape_detection</a><br><code>Shape_detection::Region_growing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/shape_region_modes.py#L38"><code>shape_region_modes.detect_pointset_regions</code></a></td>
+<td>从带法向的二维或三维点中生长指定类型区域（代表性映射）</td>
+<td><a href="../../examples/points/example_shape_region_modes.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Shape_regularization/index.html">Shape_regularization</a><br><code>regularize_open_contour、regularize_closed_contour</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/shape_regularization.py#L45"><code>shape_regularization.regularize_contour_2d</code></a></td>
+<td>正规化二维有序轮廓的近似平行、正交与共线关系，返回 (K,2) 浮点坐标（原生）</td>
+<td><a href="../../examples/points/example_shape_regularization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Shape_regularization/index.html">Shape_regularization</a><br><code>regularize_planes</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/shape_regularization.py#L5"><code>shape_regularization.regularize_planes</code></a></td>
+<td>正规化已拟合的三维平面关系，返回同顺序 (M,4) 系数（原生）</td>
+<td><a href="../../examples/points/example_shape_regularization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_3/index.html">Triangulation_3</a><br><code>Delaunay_triangulation_3、Regular_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_geometry.py#L96"><code>point_geometry.tetrahedralize_points</code></a></td>
+<td>返回原始点索引构成的正向四面体，仅用于无边界约束的点集（原生）</td>
+<td><a href="../../examples/points/example_point_geometry.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_on_sphere_2/index.html">Triangulation_on_sphere_2</a><br><code>Delaunay_triangulation_on_sphere_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_geometry.py#L114"><code>point_geometry.get_spherical_delaunay</code></a></td>
+<td>将三维输入沿径向投到指定球面，返回 (投影点, 实面, 补拓扑面)（原生）</td>
+<td><a href="../../examples/points/example_point_geometry.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-planar"></a></p>
+<h2 id="_4">二维曲线与多边形<a class="headerlink" href="#_4" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::closest_point</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polylines.py#L73"><code>polylines.closest_points_on_polyline</code></a></td>
+<td>空间折线和查询点→最近点（原生）</td>
+<td><a href="../../examples/planar/example_polylines.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Arrangement_on_surface_2/index.html">Arrangement_on_surface_2</a><br><code>Arrangement_2、Arr_circle_segment_traits_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/circular_arrangement.py#L21"><code>circular_arrangement.CircularArrangement2</code></a></td>
+<td>构造混合线段和圆弧的排列，不对圆弧采样（原生）</td>
+<td><a href="../../examples/planar/example_circular_arrangement.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Arrangement_on_surface_2/index.html">Arrangement_on_surface_2</a><br><code>Arrangement_2、Arr_segment_traits_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/segment_arrangement.py#L22"><code>segment_arrangement.SegmentArrangement2</code></a></td>
+<td>从 (N,2,2) 线段建立原生 CGAL 二维排列（原生）</td>
+<td><a href="../../examples/planar/example_segment_arrangement.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Arrangement_on_surface_2/index.html">Arrangement_on_surface_2</a><br><code>Arrangement_with_history_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/arrangement_history.py#L46"><code>arrangement_history.ArrangementHistory2</code></a></td>
+<td>记录输入曲线与拆分边的关系（代表性映射）</td>
+<td><a href="../../examples/planar/example_arrangement_history.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Boolean_set_operations_2/index.html">Boolean_set_operations_2</a><br><code>Polygon_set_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L61"><code>planar_polygons.polygon_boolean</code></a></td>
+<td>计算两个多面域的并、交、差或异或（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Boolean_set_operations_2/index.html">Boolean_set_operations_2</a><br><code>Polygon_set_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_sets.py#L19"><code>planar_sets.PlanarPolygonSet</code></a></td>
+<td>构造有界或无界的二维多边形集合（代表性映射）</td>
+<td><a href="../../examples/planar/example_planar_sets.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Boolean_set_operations_2/index.html">Boolean_set_operations_2</a><br><code>Polygon_set_2::oriented_side</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L178"><code>planar_polygons.polygon_point_relation</code></a></td>
+<td>批量查询点相对于有限二维面域并集的位置（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Boolean_set_operations_2/index.html">Boolean_set_operations_2</a><br><code>connect_holes</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_sets.py#L72"><code>planar_sets.connect_polygon_holes</code></a></td>
+<td>用桥边将孔与外环连接成一条边界（代表性映射）</td>
+<td><a href="../../examples/planar/example_planar_sets.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_2/index.html">Circular_kernel_2</a><br><code>Exact_circular_kernel_2、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/circular_intersections.py#L13"><code>circular_intersections.intersect_circles</code></a></td>
+<td>返回 (points, multiplicities, coincident)，圆为 (cx, cy, radius)（原生）</td>
+<td><a href="../../examples/planar/example_circular_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_2/index.html">Circular_kernel_2</a><br><code>Exact_circular_kernel_2、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/circular_intersections.py#L32"><code>circular_intersections.intersect_circular_arcs</code></a></td>
+<td>返回 (points, multiplicities, overlapping_arcs)（原生）</td>
+<td><a href="../../examples/planar/example_circular_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_2/index.html">Circular_kernel_2</a><br><code>Exact_circular_kernel_2、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/circular_intersections.py#L25"><code>circular_intersections.intersect_line_circle</code></a></td>
+<td>返回 (points, multiplicities)；两点 (2,2) 定义无限直线，不裁到线段（原生）</td>
+<td><a href="../../examples/planar/example_circular_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_2/index.html">Circular_kernel_2</a><br><code>intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/circular_kernel.py#L15"><code>circular_kernel.intersect</code></a></td>
+<td>圆弧、线段、直线的受支持组合求交（代表性映射）</td>
+<td><a href="../../examples/planar/example_circular_kernel.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Cone_spanners_2/index.html">Cone_spanners_2</a><br><code>Construct_theta_graph_2、Construct_yao_graph_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spanners.py#L29"><code>spanners.get_cone_graph</code></a></td>
+<td>返回原始点行号的边 (M, 2) 及其 float64 欧氏长度 (M,)（选定模式）</td>
+<td><a href="../../examples/planar/example_spanners.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_hull_2/index.html">Convex_hull_2</a><br><code>convex_hull_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polygon_queries.py#L50"><code>polygon_queries.get_convex_hull_indices_2</code></a></td>
+<td>返回二维点集凸包的原始行号，从字典序最小点逆时针排列（原生）</td>
+<td><a href="../../examples/planar/example_polygon_queries.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Envelope_2/index.html">Envelope_2</a><br><code>lower_envelope_2 / upper_envelope_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/envelope_2.py#L35"><code>envelope_2.get_curved_envelope</code></a></td>
+<td>对弧线构造下包络或上包络（代表性映射）</td>
+<td><a href="../../examples/planar/example_envelope_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Envelope_2/index.html">Envelope_2</a><br><code>lower_envelope_x_monotone_2、upper_envelope_x_monotone_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/segment_envelope.py#L5"><code>segment_envelope.get_segment_envelope</code></a></td>
+<td>返回 (intervals, events, interval_offsets, interval_ids, event_offsets, event_ids)（原生）</td>
+<td><a href="../../examples/planar/example_segment_envelope.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Frechet_distance/index.html">Frechet_distance</a><br><code>bounded_error_Frechet_distance</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polylines.py#L278"><code>polylines.get_frechet_distance_interval</code></a></td>
+<td>返回包含连续 Fréchet 距离的 [下界, 上界]，宽度不超过 error（原生）</td>
+<td><a href="../../examples/planar/example_polylines.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Frechet_distance/index.html">Frechet_distance</a><br><code>is_Frechet_distance_larger</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polylines.py#L272"><code>polylines.is_frechet_distance_larger</code></a></td>
+<td>判定两条 2 至 6 维有序折线的连续 Fréchet 距离是否大于阈值（原生）</td>
+<td><a href="../../examples/planar/example_polylines.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Inscribed_areas/index.html">Inscribed_areas</a><br><code>Largest_empty_iso_rectangle_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_optimization.py#L24"><code>planar_optimization.get_largest_empty_rectangle</code></a></td>
+<td>返回给定轴对齐区域内最大的轴对齐空矩形，点可落在边界上（原生）</td>
+<td><a href="../../examples/planar/example_planar_optimization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Inscribed_areas/index.html">Inscribed_areas</a><br><code>maximum_area_inscribed_k_gon_2、maximum_perimeter_inscribed_k_gon_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_optimization.py#L9"><code>planar_optimization.get_maximum_inscribed_polygon</code></a></td>
+<td>返回凸包上面积或周长最大的 k 边形，有序输出原始点行号（原生）</td>
+<td><a href="../../examples/planar/example_planar_optimization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Minkowski_sum_2/index.html">Minkowski_sum_2</a><br><code>approximated_inset_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/rounded_offsets_2.py#L43"><code>rounded_offsets_2.approximated_disk_inset</code></a></td>
+<td>用 CGAL 有误差界的圆盘内缩缩小无孔简单环；格式同圆盘偏移（原生）</td>
+<td><a href="../../examples/planar/example_rounded_offsets_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Minkowski_sum_2/index.html">Minkowski_sum_2</a><br><code>approximated_offset_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/rounded_offsets_2.py#L27"><code>rounded_offsets_2.approximated_disk_offset</code></a></td>
+<td>用 CGAL 有误差界的圆盘偏移扩大 [外环, 孔, ...]，保留圆弧（原生）</td>
+<td><a href="../../examples/planar/example_rounded_offsets_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Minkowski_sum_2/index.html">Minkowski_sum_2</a><br><code>minkowski_sum_2、minkowski_sum_by_full_convolution_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L73"><code>planar_polygons.minkowski_sum</code></a></td>
+<td>计算两个二维面域的 Minkowski 和，各输入为 [外环, 孔, ...]（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Nef_2/index.html">Nef_2</a><br><code>Nef_polyhedron_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_nef.py#L31"><code>planar_nef.PlanarNefSet</code></a></td>
+<td>可组合的精确平面集合，提供数组构造、集合运算及查询（原生）</td>
+<td><a href="../../examples/planar/example_planar_nef.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Partition_2/index.html">Partition_2</a><br><code>is_y_monotone_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L106"><code>planar_polygons.is_y_monotone_polygon</code></a></td>
+<td>判断简单无孔二维环是否对 y 轴单调，返回布尔值（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Partition_2/index.html">Partition_2</a><br><code>y_monotone_partition_2、approx_convex_partition_2、optimal_convex_partition_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L117"><code>planar_polygons.partition_polygon</code></a></td>
+<td>把无孔简单环分成凸片或 y 单调片，返回各片的原始顶点行号（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Point_set_2/index.html">Point_set_2</a><br><code>Point_set_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_point_set.py#L28"><code>planar_point_set.PlanarPointSet</code></a></td>
+<td>管理二维点并重复查询闭域、精确点位及原生近邻（原生）</td>
+<td><a href="../../examples/planar/example_planar_point_set.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon/index.html">Polygon</a><br><code>Polygon_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polygon_queries.py#L24"><code>polygon_queries.get_polygon_properties</code></a></td>
+<td>返回无孔二维闭环属性；内部使用 CGAL 精确算术（原生）</td>
+<td><a href="../../examples/planar/example_polygon_queries.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon/index.html">Polygon</a><br><code>Polygon_2::operator==</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polygon_properties.py#L38"><code>polygon_properties.are_polygon_rings_cyclically_equal</code></a></td>
+<td>比较有向多边形环，允许不同起点（代表性映射）</td>
+<td><a href="../../examples/planar/example_polygon_properties.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon/index.html">Polygon</a><br><code>Polygon_2、Polygon_with_holes_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polygon_queries.py#L38"><code>polygon_queries.classify_points_in_polygon</code></a></td>
+<td>对简单无孔闭环批量分类；原查询行序返回内 +1、边界 0、外 -1（原生）</td>
+<td><a href="../../examples/planar/example_polygon_queries.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_repair/index.html">Polygon_repair</a><br><code>Polygon_repair::repair</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L29"><code>planar_polygons.repair_polygon</code></a></td>
+<td>修复自交二维轮廓，返回 [[外环, 孔, ...], ...]，不重复首点（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_repair/index.html">Polygon_repair</a><br><code>Polygon_repair::repair</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L47"><code>planar_polygons.repair_polygon_regions</code></a></td>
+<td>修复多组二维轮廓，返回 [[外环, 孔, ...], ...]（原生）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polyline_simplification_2/index.html">Polyline_simplification_2</a><br><code>Polyline_simplification_2::simplify</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polylines.py#L225"><code>polylines.simplify_planar_polylines</code></a></td>
+<td>联合简化 (Ni,2) 折线，保留端点、交会及不同折线的拓扑（原生）</td>
+<td><a href="../../examples/planar/example_polylines.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Set_movable_separability_2/index.html">Set_movable_separability_2</a><br><code>Single_mold_translational_casting::is_pullout_direction</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_mold_casting.py#L14"><code>planar_mold_casting.get_mold_pullout_edges</code></a></td>
+<td>返回每个平移方向的脱模出口边原始编号，不能脱模时为 -1（原生）</td>
+<td><a href="../../examples/planar/example_planar_mold_casting.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Set_movable_separability_2/index.html">Set_movable_separability_2</a><br><code>Single_mold_translational_casting::top_edges</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_mold_casting.py#L27"><code>planar_mold_casting.get_mold_pullout_ranges</code></a></td>
+<td>返回 (top_edges, boundary_directions, boundary_refs)（原生）</td>
+<td><a href="../../examples/planar/example_planar_mold_casting.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Snap_rounding_2/index.html">Snap_rounding_2</a><br><code>snap_rounding_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_segments.py#L41"><code>planar_segments.snap_round_segments</code></a></td>
+<td>将每条线段变为穿过像素中心的折线，列表顺序与输入线段一致（原生）</td>
+<td><a href="../../examples/planar/example_planar_segments.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Straight_skeleton_2/index.html">Straight_skeleton_2</a><br><code>create_interior_skeleton_and_offset_polygons_2、create_exterior_skeleton_and_offset_polygons_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/straight_skeleton_2.py#L132"><code>straight_skeleton_2.offset_polygon</code></a></td>
+<td>求平面轮廓的内外偏移（原生）</td>
+<td><a href="../../examples/planar/example_straight_skeleton_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Straight_skeleton_2/index.html">Straight_skeleton_2</a><br><code>create_interior_skeleton_and_offset_polygons_with_holes_2、create_exterior_skeleton_and_offset_polygons_with_holes_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/straight_skeleton_2.py#L165"><code>straight_skeleton_2.offset_polygon_with_holes</code></a></td>
+<td>输入有孔时保留轮廓层次（原生）</td>
+<td><a href="../../examples/planar/example_straight_skeleton_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Straight_skeleton_2/index.html">Straight_skeleton_2</a><br><code>create_interior_straight_skeleton_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/straight_skeleton_2.py#L58"><code>straight_skeleton_2.interior_straight_skeleton</code></a></td>
+<td>简单多边形→内部直骨架（原生）</td>
+<td><a href="../../examples/planar/example_straight_skeleton_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Straight_skeleton_2/index.html">Straight_skeleton_2</a><br><code>create_interior_straight_skeleton_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/straight_skeleton_2.py#L89"><code>straight_skeleton_2.interior_straight_skeleton_with_holes</code></a></td>
+<td>有孔多边形→内部直骨架（原生）</td>
+<td><a href="../../examples/planar/example_straight_skeleton_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Straight_skeleton_2/index.html">Straight_skeleton_2</a><br><code>create_interior_weighted_straight_skeleton_2、create_exterior_weighted_straight_skeleton_2、create_offset_polygons_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/straight_skeleton_2.py#L229"><code>straight_skeleton_2.weighted_offset_polygon</code></a></td>
+<td>按边权重计算偏移轮廓（组合）</td>
+<td><a href="../../examples/planar/example_straight_skeleton_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Straight_skeleton_2/index.html">Straight_skeleton_2</a><br><code>extrude_skeleton</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/straight_skeleton_2.py#L363"><code>straight_skeleton_2.extrude</code></a></td>
+<td>根据轮廓、坡度和高度限制构造立体屋顶（原生）</td>
+<td><a href="../../examples/planar/example_straight_skeleton_2.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Stream_lines_2/index.html">Stream_lines_2</a><br><code>Runge_kutta_integrator_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/streamlines.py#L61"><code>streamlines.trace_streamlines</code></a></td>
+<td>从种子追踪流线，返回 (list_of_polylines, stop_codes)（选定模式）</td>
+<td><a href="../../examples/planar/example_streamlines.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_sweep_2/index.html">Surface_sweep_2</a><br><code>compute_intersection_points</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/curved_sweep.py#L30"><code>curved_sweep.get_curve_intersection_events</code></a></td>
+<td>返回线段与圆弧的交点事件（代表性映射）</td>
+<td><a href="../../examples/planar/example_curved_sweep.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_sweep_2/index.html">Surface_sweep_2</a><br><code>compute_intersection_points</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_segments.py#L19"><code>planar_segments.get_segment_intersection_points</code></a></td>
+<td>返回 N×2 精确扫描得到的事件点；默认省略仅共享端点（原生）</td>
+<td><a href="../../examples/planar/example_planar_segments.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_sweep_2/index.html">Surface_sweep_2</a><br><code>compute_subcurves</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/curved_sweep.py#L37"><code>curved_sweep.split_curves_at_intersections</code></a></td>
+<td>将曲线在交点处分解为子曲线（代表性映射）</td>
+<td><a href="../../examples/planar/example_curved_sweep.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_sweep_2/index.html">Surface_sweep_2</a><br><code>compute_subcurves</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_segments.py#L30"><code>planar_segments.split_segments_at_intersections</code></a></td>
+<td>在交点及重叠边界处切分，返回 N×2×2 线段，无来源索引（原生）</td>
+<td><a href="../../examples/planar/example_planar_segments.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_sweep_2/index.html">Surface_sweep_2</a><br><code>do_intersect</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_segments.py#L12"><code>planar_segments.has_segment_intersections</code></a></td>
+<td>用扫描线判定任意一对线段相交；默认不计两端点恰好相接（原生）</td>
+<td><a href="../../examples/planar/example_planar_segments.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Visibility_2/index.html">Visibility_2</a><br><code>Simple_polygon_visibility_2 / Triangular_expansion_visibility_2 / Rotational_sweep_visibility_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_visibility.py#L21"><code>planar_visibility.PlanarVisibilitySession</code></a></td>
+<td>复用已经建立的可见区域求解器（代表性映射）</td>
+<td><a href="../../examples/planar/example_planar_visibility.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Visibility_2/index.html">Visibility_2</a><br><code>Simple_polygon_visibility_2、Rotational_sweep_visibility_2、Triangular_expansion_visibility_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_polygons.py#L159"><code>planar_polygons.get_visibility_polygon</code></a></td>
+<td>返回查询点在带孔面域中的正则可见域，输出逆时针 Nx2 外环（选定模式）</td>
+<td><a href="../../examples/planar/example_planar_polygons.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-spatial"></a></p>
+<h2 id="_5">空间查询、相交与包围体<a class="headerlink" href="#_5" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::all_intersections</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L79"><code>spatial.TriangleAABBTree.get_all_ray_intersections</code></a></td>
+<td>返回全部命中的面号与几何，不按距离排序（代表性映射）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::any_intersection / any_intersected_primitive</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L118"><code>spatial.TriangleAABBTree.get_any_ray_intersections</code></a></td>
+<td>返回任意命中，不保证最近（代表性映射）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::any_intersection、closest_point</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/projection.py#L34"><code>projection.pull_mesh_on_mesh</code></a></td>
+<td>沿源顶点法向投射，未命中时使用最近点（组合）</td>
+<td><a href="../../examples/spatial/example_projection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::any_intersection、closest_point</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/projection.py#L90"><code>projection.pull_points_on_mesh</code></a></td>
+<td>按给定方向求射线交点，不承诺最近交点（组合）</td>
+<td><a href="../../examples/spatial/example_projection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::closest_point</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/projection.py#L10"><code>projection.project_mesh_on_mesh</code></a></td>
+<td>按最近点投影源网格顶点，保留源面（组合）</td>
+<td><a href="../../examples/spatial/example_projection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::closest_point</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/projection.py#L62"><code>projection.project_points_on_mesh</code></a></td>
+<td>点集→目标网格上的最近点（原生）</td>
+<td><a href="../../examples/spatial/example_projection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree::first_intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L90"><code>spatial.TriangleAABBTree.get_first_ray_intersections</code></a></td>
+<td>获取每条正向射线的最近命中，可排除指定输入面（代表性映射）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree、AABB_segment_primitive_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L238"><code>spatial.SegmentAABBTree2</code></a></td>
+<td>索引二维线段，重复线段保留原有编号。端点为两个 (N, 2) 数组（原生）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/AABB_tree/index.html">AABB_tree</a><br><code>AABB_tree、AABB_triangle_primitive_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L31"><code>spatial.TriangleAABBTree</code></a></td>
+<td>复制三角形数据并建立 AABB 树，可重复查询，允许开口网格（原生）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Bounding_volumes/index.html">Bounding_volumes</a><br><code>Min_circle_2、Min_sphere_of_spheres_d</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L45"><code>geometry_primitives.get_min_enclosing_ball</code></a></td>
+<td>返回最小包围圆/球的 (center, radius)；允许重复点，不允许空输入（原生）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Bounding_volumes/index.html">Bounding_volumes</a>、<a href="https://doc.cgal.org/6.2.1/Convex_hull_2/index.html">Convex_hull_2</a><br><code>convex_hull_2、min_rectangle_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L56"><code>geometry_primitives.get_min_bounding_rectangle</code></a></td>
+<td>返回最小面积矩形的四个有序边界角点；要求非共线二维坐标（组合）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Box_intersection_d/index.html">Box_intersection_d</a><br><code>box_intersection_d、box_self_intersection_d</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/box_intersection.py#L6"><code>box_intersection.get_box_overlap_pairs</code></a></td>
+<td>返回重叠盒对的原始行号，按字典序排列且无重复（原生）</td>
+<td><a href="../../examples/spatial/example_box_intersection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_3/index.html">Circular_kernel_3</a><br><code>Exact_spherical_kernel_3、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_intersections.py#L48"><code>spherical_intersections.intersect_circle_sphere</code></a></td>
+<td>返回 (points, multiplicities, contained)，整圆在球面上时 contained=True（原生）</td>
+<td><a href="../../examples/spatial/example_spherical_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_3/index.html">Circular_kernel_3</a><br><code>Exact_spherical_kernel_3、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_intersections.py#L36"><code>spherical_intersections.intersect_line_sphere</code></a></td>
+<td>返回 (points, multiplicities)，相切点重数为 2（原生）</td>
+<td><a href="../../examples/spatial/example_spherical_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_3/index.html">Circular_kernel_3</a><br><code>Exact_spherical_kernel_3、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_intersections.py#L26"><code>spherical_intersections.intersect_plane_sphere</code></a></td>
+<td>返回 (points, circles)，结果格式与两球面相同但没有重合状态（原生）</td>
+<td><a href="../../examples/spatial/example_spherical_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_3/index.html">Circular_kernel_3</a><br><code>Exact_spherical_kernel_3、intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_intersections.py#L13"><code>spherical_intersections.intersect_spheres</code></a></td>
+<td>返回 (points, circles, coincident)，球面为 (cx,cy,cz,r)，r&gt;0（原生）</td>
+<td><a href="../../examples/spatial/example_spherical_intersections.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Circular_kernel_3/index.html">Circular_kernel_3</a><br><code>intersection</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_kernel.py#L11"><code>spherical_kernel.intersect</code></a></td>
+<td>求支持的球、圆、圆弧、直线或平面的交集（代表性映射）</td>
+<td><a href="../../examples/spatial/example_spherical_kernel.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_hull_3/index.html">Convex_hull_3</a><br><code>convex_hull_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/convex_hull_3.py#L31"><code>convex_hull_3.get_convex_hull_3</code></a></td>
+<td>返回凸包并区分空、点、线、面与三维情形（代表性映射）</td>
+<td><a href="../../examples/spatial/example_convex_hull_3.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_hull_3/index.html">Convex_hull_3</a><br><code>convex_hull_3_to_face_graph</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/dynamic_hull_3.py#L8"><code>dynamic_hull_3.DelaunayHull3</code></a></td>
+<td>编辑点集并从 Delaunay 剖分提取凸包表面（代表性映射）</td>
+<td><a href="../../examples/spatial/example_dynamic_hull_3.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_hull_3/index.html">Convex_hull_3</a><br><code>extreme_points_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/convex_hull_3.py#L45"><code>convex_hull_3.get_convex_hull_vertex_indices</code></a></td>
+<td>返回凸包极点在输入点集中的编号（代表性映射）</td>
+<td><a href="../../examples/spatial/example_convex_hull_3.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Envelope_3/index.html">Envelope_3</a><br><code>lower_envelope_3 / upper_envelope_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/sphere_envelope.py#L23"><code>sphere_envelope.SphereEnvelope3</code></a></td>
+<td>构造球面包络并查询高度及来源（代表性映射）</td>
+<td><a href="../../examples/spatial/example_sphere_envelope.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Envelope_3/index.html">Envelope_3</a><br><code>lower_envelope_3、upper_envelope_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangle_envelope.py#L26"><code>triangle_envelope.TriangleEnvelope3</code></a></td>
+<td>由一组三维三角形建立按 z 取极值的原生 CGAL 包络图（原生）</td>
+<td><a href="../../examples/spatial/example_triangle_envelope.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Interval_skip_list/index.html">Interval_skip_list</a><br><code>Interval_skip_list</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/interval_index.py#L19"><code>interval_index.IntervalIndex</code></a></td>
+<td>构造 CGAL 区间跳表，使用 float64 端点与原始区间行号（原生）</td>
+<td><a href="../../examples/spatial/example_interval_index.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_23/index.html">Kernel_23</a><br><code>orientation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L27"><code>geometry_primitives.get_orientation</code></a></td>
+<td>返回二维或三维单纯形的方向 -1、0、+1，支持任意前导批维（原生）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_23/index.html">Kernel_23</a><br><code>side_of_bounded_circle、side_of_bounded_sphere</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L34"><code>geometry_primitives.get_circumball_side</code></a></td>
+<td>外接圆或球的内部 +1、边界 0、外部 -1；与顶点绕序无关（原生）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Nef_S2/index.html">Nef_S2</a><br><code>Nef_polyhedron_S2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/convex_spherical_intersection.py#L16"><code>convex_spherical_intersection.intersect_convex_spherical_polygons</code></a></td>
+<td>求单位球上两个严格凸闭多边形的全维交集（选定模式）</td>
+<td><a href="../../examples/spatial/example_convex_spherical_intersection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Number_types/index.html">Number_types</a><br><code>Interval_nt</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_distance_bounds.py#L15"><code>point_distance_bounds.get_point_distance_bounds</code></a></td>
+<td>返回逐点欧氏距离的最窄 float64 闭区间 [..., 2]，与坐标同单位（组合）</td>
+<td><a href="../../examples/spatial/example_point_distance_bounds.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Number_types/index.html">Number_types</a><br><code>Interval_nt、MP_Float</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_distance_bounds.py#L28"><code>point_distance_bounds.compare_point_distances</code></a></td>
+<td>精确比较逐点欧氏距离与有限非负半径，返回 int8 的 -1、0、+1（组合）</td>
+<td><a href="../../examples/spatial/example_point_distance_bounds.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Optimal_bounding_box/index.html">Optimal_bounding_box</a><br><code>oriented_bounding_box</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L71"><code>geometry_primitives.get_oriented_bounding_box</code></a></td>
+<td>为非共面三维点返回接近最小体积的八个有序包围盒角点（原生）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Orthtree/index.html">Orthtree</a><br><code>Orthtree</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_orthtree.py#L35"><code>point_orthtree.partition_points</code></a></td>
+<td>按格子容量分区，返回 (bounds, parent, children, point_leaf)（原生）</td>
+<td><a href="../../examples/spatial/example_point_orthtree.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>Side_of_triangle_mesh</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L202"><code>spatial.ClosedMeshClassifier</code></a></td>
+<td>可复用的封闭三角网格点分类器；按壳层奇偶规则判定（原生）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>bounded_error_Hausdorff_distance、bounded_error_symmetric_Hausdorff_distance</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L213"><code>spatial.get_mesh_hausdorff_distance</code></a></td>
+<td>在指定绝对误差界内估计三角面之间的 Hausdorff 距离（原生）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polygon_mesh_processing/index.html">Polygon_mesh_processing</a><br><code>is_Hausdorff_distance_larger</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L224"><code>spatial.is_mesh_hausdorff_distance_larger</code></a></td>
+<td>使用 CGAL 原生判定两张三角表面的有界误差距离是否超过阈值（原生）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polytope_distance_d/index.html">Polytope_distance_d</a><br><code>Polytope_distance_d</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/convex_distance.py#L87"><code>convex_distance.get_exact_convex_hull_distance</code></a></td>
+<td>求两点集凸包的精确平方距离与支撑点（代表性映射）</td>
+<td><a href="../../examples/spatial/example_convex_distance.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polytope_distance_d/index.html">Polytope_distance_d</a><br><code>Polytope_distance_d</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L83"><code>geometry_primitives.get_convex_hull_distance</code></a></td>
+<td>计算两点集凸包的最短距离，返回 (平方距离, 左右见证点, 左右支撑行号)（原生）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Principal_component_analysis/index.html">Principal_component_analysis</a><br><code>linear_least_squares_fitting_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L61"><code>geometry_primitives.fit_pointset_line</code></a></td>
+<td>三维点拟合直线，返回 (centroid, unit_direction, fit_quality)（选定模式）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Principal_component_analysis/index.html">Principal_component_analysis</a><br><code>linear_least_squares_fitting_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_primitives.py#L66"><code>geometry_primitives.fit_pointset_plane</code></a></td>
+<td>三维点拟合平面，返回 (centroid, unit_normal, fit_quality)（选定模式）</td>
+<td><a href="../../examples/spatial/example_geometry_primitives.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/QP_solver/index.html">QP_solver</a><br><code>Quadratic_program、solve_quadratic_program</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/halfspace_projection.py#L8"><code>halfspace_projection.project_points_to_halfspaces</code></a></td>
+<td>把每个查询点正交投影到二维或三维闭凸区域（组合）</td>
+<td><a href="../../examples/spatial/example_halfspace_projection.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/SearchStructures/index.html">SearchStructures</a><br><code>Range_tree_d / Segment_tree_d</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/orthogonal_search.py#L5"><code>orthogonal_search.OrthogonalSearchIndex</code></a></td>
+<td>构造可重复查询的正交窗口索引（代表性映射）</td>
+<td><a href="../../examples/spatial/example_orthogonal_search.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/SearchStructures/index.html">SearchStructures</a><br><code>Segment_tree_2、Segment_tree_3、Segment_tree_4</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/box_index.py#L6"><code>box_index.BoxIndex</code></a></td>
+<td>静态 2D/3D/4D 包围盒分层线段树，用于多次点包含查询（原生）</td>
+<td><a href="../../examples/spatial/example_box_index.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Spatial_searching/index.html">Spatial_searching</a><br><code>Orthogonal_incremental_neighbor_search、Fuzzy_iso_box</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial.py#L145"><code>spatial.PointKDTree</code></a></td>
+<td>索引三维离散样本，支持多次查询，重复坐标保留各自的原点号（原生）</td>
+<td><a href="../../examples/spatial/example_spatial.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Spatial_searching/index.html">Spatial_searching</a><br><code>Weighted_Minkowski_distance / Incremental_neighbor_search</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/point_metrics.py#L38"><code>point_metrics.MetricPointKDTree.get_neighbors</code></a></td>
+<td>按可调范数与权重查最近或最远点（代表性映射）</td>
+<td><a href="../../examples/spatial/example_point_metrics.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Spatial_sorting/index.html">Spatial_sorting</a><br><code>hilbert_sort、spatial_sort</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial_sorting.py#L35"><code>spatial_sorting.get_spatial_sort_order</code></a></td>
+<td>返回二维或三维点的原始行号排列；重复、退化轴均可保留（原生）</td>
+<td><a href="../../examples/spatial/example_spatial_sorting.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-triangulation"></a></p>
+<h2 id="_6">三角剖分与邻接结构<a class="headerlink" href="#_6" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Apollonius_graph_2/index.html">Apollonius_graph_2</a><br><code>Apollonius_graph_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/apollonius.py#L13"><code>apollonius.ApolloniusGraph2</code></a></td>
+<td>构建二维加性有权站点的可复用 Apollonius 图（原生）</td>
+<td><a href="../../examples/triangulation/example_apollonius.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Barycentric_coordinates_2/index.html">Barycentric_coordinates_2</a><br><code>Wachspress_coordinates_2、Mean_value_coordinates_2、Discrete_harmonic_coordinates_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/interpolation.py#L155"><code>interpolation.get_polygon_barycentric_coordinates</code></a></td>
+<td>返回 (Q,N) 广义重心权重，一列对应一个原多边形顶点（原生）</td>
+<td><a href="../../examples/triangulation/example_interpolation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Hyperbolic_triangulation_2/index.html">Hyperbolic_triangulation_2</a><br><code>Hyperbolic_Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/hyperbolic_disk.py#L36"><code>hyperbolic_disk.HyperbolicDelaunay2</code></a></td>
+<td>在双曲圆盘中定位点和维护三角剖分（代表性映射）</td>
+<td><a href="../../examples/triangulation/example_hyperbolic_disk.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Hyperbolic_triangulation_2/index.html">Hyperbolic_triangulation_2</a><br><code>Hyperbolic_Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/hyperbolic_triangulation.py#L5"><code>hyperbolic_triangulation.get_hyperbolic_delaunay</code></a></td>
+<td>返回 (faces, edges, representatives)，均为 int32 原始点索引（原生）</td>
+<td><a href="../../examples/triangulation/example_hyperbolic_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Interpolation/index.html">Interpolation</a><br><code>natural_neighbor_coordinates_2、quadratic_interpolation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/interpolation.py#L45"><code>interpolation.NaturalNeighborInterpolator2D</code></a></td>
+<td>从 (N,2) 非共线、互不重复的有限点建立可复用的插值器（原生）</td>
+<td><a href="../../examples/triangulation/example_interpolation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Mesh_2/index.html">Mesh_2</a><br><code>make_conforming_Delaunay_2、make_conforming_Gabriel_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangulation.py#L260"><code>triangulation.conforming_delaunay_triangulation</code></a></td>
+<td>保留外边界、孔环与普通线约束，必要时拆分约束边（原生）</td>
+<td><a href="../../examples/triangulation/example_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Mesh_2/index.html">Mesh_2</a><br><code>refine_Delaunay_mesh_2、lloyd_optimize_mesh_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangulation.py#L274"><code>triangulation.refined_delaunay_mesh</code></a></td>
+<td>按大小和形状细化网格，可选 Lloyd 优化（组合）</td>
+<td><a href="../../examples/triangulation/example_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Periodic_2_triangulation_2/index.html">Periodic_2_triangulation_2</a><br><code>Periodic_2_Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/periodic_triangulation.py#L49"><code>periodic_triangulation.PeriodicDelaunay2</code></a></td>
+<td>维护周期二维剖分，返回单元顶点及周期偏移（代表性映射）</td>
+<td><a href="../../examples/triangulation/example_periodic_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Periodic_3_triangulation_3/index.html">Periodic_3_triangulation_3</a><br><code>Periodic_3_regular_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/periodic_regular.py#L5"><code>periodic_regular.get_periodic_regular_triangulation</code></a></td>
+<td>返回 (tetrahedra, offsets, representative_rows, hidden) 的 NumPy 数组（原生）</td>
+<td><a href="../../examples/triangulation/example_periodic_regular.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Periodic_4_hyperbolic_triangulation_2/index.html">Periodic_4_hyperbolic_triangulation_2</a><br><code>Periodic_4_hyperbolic_Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/bolza_triangulation.py#L19"><code>bolza_triangulation.get_bolza_delaunay</code></a></td>
+<td>计算固定 Bolza 曲面上的周期剖分，使用原生 CGAL CORE 模块（原生）</td>
+<td><a href="../../examples/triangulation/example_bolza_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Segment_Delaunay_graph_2/index.html">Segment_Delaunay_graph_2</a>、<a href="https://doc.cgal.org/6.2.1/Segment_Delaunay_graph_Linf_2/index.html">Segment_Delaunay_graph_Linf_2</a><br><code>Segment_Delaunay_graph_2、Segment_Delaunay_graph_Linf_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/segment_delaunay.py#L13"><code>segment_delaunay.SegmentDelaunayGraph2</code></a></td>
+<td>构建可重复查询的点/线段图，输入点 (N,2)、线段 (M,2,2)（选定模式）</td>
+<td><a href="../../examples/triangulation/example_segment_delaunay.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/TDS_2/index.html">TDS_2</a><br><code>Triangulation_data_structure_2、flip</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/planar_edge_flip.py#L18"><code>planar_edge_flip.flip_planar_triangulation_edge</code></a></td>
+<td>只翻转既有二维三角剖分的一条内边，不重新三角化或移动顶点（组合）</td>
+<td><a href="../../examples/triangulation/example_planar_edge_flip.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation/index.html">Triangulation</a><br><code>Triangulation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/furthest_delaunay_nd.py#L6"><code>furthest_delaunay_nd.get_furthest_delaunay_triangulation</code></a></td>
+<td>返回高维最远点 Delaunay 的 (cells, representatives)（组合）</td>
+<td><a href="../../examples/triangulation/example_furthest_delaunay_nd.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation/index.html">Triangulation</a><br><code>Triangulation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangulation_nd.py#L67"><code>triangulation_nd.TriangulationND</code></a></td>
+<td>维护动态维点集的剖分并处理低秩输入（代表性映射）</td>
+<td><a href="../../examples/triangulation/example_triangulation_nd.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_2/index.html">Triangulation_2</a><br><code>Constrained_Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangulation.py#L246"><code>triangulation.constrained_delaunay_triangulation</code></a></td>
+<td>约束 Delaunay 三角剖分，自动精确拆分相交线约束（原生）</td>
+<td><a href="../../examples/triangulation/example_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_2/index.html">Triangulation_2</a><br><code>Delaunay_triangulation_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangulation.py#L14"><code>triangulation.delaunay_triangulation</code></a></td>
+<td>平面点集→Delaunay 三角剖分（原生）</td>
+<td><a href="../../examples/triangulation/example_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_3/index.html">Triangulation_3</a><br><code>Delaunay_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/triangulation_3.py#L101"><code>triangulation_3.DelaunayTriangulation3</code></a></td>
+<td>在三维剖分中插点、查最近点、读取拓扑（代表性映射）</td>
+<td><a href="../../examples/triangulation/example_triangulation_3.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_on_sphere_2/index.html">Triangulation_on_sphere_2</a><br><code>Delaunay_triangulation_on_sphere_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_triangulation.py#L31"><code>spherical_triangulation.SphericalDelaunay</code></a></td>
+<td>维护球面点的 Delaunay 剖分（代表性映射）</td>
+<td><a href="../../examples/triangulation/example_spherical_triangulation.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Voronoi_diagram_2/index.html">Voronoi_diagram_2</a><br><code>Voronoi_diagram_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/voronoi_2.py#L29"><code>voronoi_2.VoronoiDiagram2</code></a></td>
+<td>构建欧氏点站点 Voronoi 图，允许零个点或共线输入（选定模式）</td>
+<td><a href="../../examples/triangulation/example_voronoi_2.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-volume"></a></p>
+<h2 id="_7">体网格、等值面与实体<a class="headerlink" href="#_7" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Constrained_triangulation_3/index.html">Constrained_triangulation_3</a><br><code>make_conforming_constrained_Delaunay_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/constrained_plc.py#L19"><code>constrained_plc.ConstrainedPLC</code></a></td>
+<td>构建带约束面与来源信息的三维剖分（代表性映射）</td>
+<td><a href="../../examples/volume/example_constrained_plc.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Constrained_triangulation_3/index.html">Constrained_triangulation_3</a><br><code>make_conforming_constrained_Delaunay_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/constrained_tetrahedralization.py#L5"><code>constrained_tetrahedralization.get_constrained_tetrahedralization</code></a></td>
+<td>返回 CGAL 三维 PLC 共形约束剖分及原始面、点追溯（选定模式）</td>
+<td><a href="../../examples/volume/example_constrained_tetrahedralization.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Convex_decomposition_3/index.html">Convex_decomposition_3</a><br><code>convex_decomposition_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/convex_decomposition.py#L6"><code>convex_decomposition.decompose_convex_pieces</code></a></td>
+<td>将一个封闭的有向三角壳分解为凸体列表，每项为 (vertices, faces)（选定模式）</td>
+<td><a href="../../examples/volume/example_convex_decomposition.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Isosurfacing_3/index.html">Isosurfacing_3</a><br><code>marching_cubes、dual_contouring</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/isosurfacing.py#L20"><code>isosurfacing.get_grid_isosurface</code></a></td>
+<td>返回 (vertices, faces)：标量 values[i,j,k] 位于 origin+spacing*(i,j,k)（原生）</td>
+<td><a href="../../examples/volume/example_isosurfacing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Mesh_3/index.html">Mesh_3</a><br><code>Labeled_mesh_domain_3、make_mesh_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/labeled_volume_meshing.py#L7"><code>labeled_volume_meshing.generate_labeled_volume_mesh</code></a></td>
+<td>从规则网格的有界材料场生成原生 CGAL Mesh_3 四面体（原生）</td>
+<td><a href="../../examples/volume/example_labeled_volume_meshing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Mesh_3/index.html">Mesh_3</a><br><code>Polyhedral_mesh_domain_with_features_3、make_mesh_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/volume_meshing.py#L9"><code>volume_meshing.tetrahedralize_closed_surface</code></a></td>
+<td>将一个外向、无自交的闭合三角壳体离散成三维四面体（选定模式）</td>
+<td><a href="../../examples/volume/example_volume_meshing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Minkowski_sum_3/index.html">Minkowski_sum_3</a><br><code>minkowski_sum_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/solid_minkowski.py#L11"><code>solid_minkowski.get_minkowski_sum</code></a></td>
+<td>接受两个一致朝外的闭合三角壳，返回和体的顶点/三角面数组（选定模式）</td>
+<td><a href="../../examples/volume/example_solid_minkowski.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Nef_3/index.html">Nef_3</a><br><code>Nef_polyhedron_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spatial_nef.py#L27"><code>spatial_nef.SpatialNefSet</code></a></td>
+<td>原生三维 Nef 集合。按输入 float64 的精确二进制有理值计算（原生）</td>
+<td><a href="../../examples/volume/example_spatial_nef.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Periodic_3_mesh_3/index.html">Periodic_3_mesh_3</a><br><code>make_periodic_3_mesh_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/periodic_volume_meshing.py#L151"><code>periodic_volume_meshing.generate_periodic_volume_mesh</code></a></td>
+<td>生成周期四面体网格；缺省为单位立方体的原标量场入口（原生）</td>
+<td><a href="../../examples/volume/example_periodic_volume_meshing.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/SMDS_3/index.html">SMDS_3</a><br><code>Mesh_complex_3_in_triangulation_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/material_interfaces.py#L8"><code>material_interfaces.get_material_interfaces</code></a></td>
+<td>提取已有体网格的界面，不重网格化：返回 (faces, face_cells, face_materials, junction_edges)（组合）</td>
+<td><a href="../../examples/volume/example_material_interfaces.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Skin_surface_3/index.html">Skin_surface_3</a><br><code>Skin_surface_3、Union_of_balls_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/skin_surface.py#L7"><code>skin_surface.generate_skin_surface</code></a></td>
+<td>从 (N,3) 球心及 N 个正平方半径生成 Skin Surface（原生）</td>
+<td><a href="../../examples/volume/example_skin_surface.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Tetrahedral_remeshing/index.html">Tetrahedral_remeshing</a><br><code>tetrahedral_isotropic_remeshing</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/tetrahedral_remeshing.py#L36"><code>tetrahedral_remeshing.remesh_tetrahedra</code></a></td>
+<td>等向重网格化已有体网格，返回 (顶点, 四面体, 材料编号)（原生）</td>
+<td><a href="../../examples/volume/example_tetrahedral_remeshing.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-topology"></a></p>
+<h2 id="_8">拓扑与组合结构<a class="headerlink" href="#_8" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/BGL/index.html">BGL</a><br><code>Seam_mesh</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/mesh_seams.py#L8"><code>mesh_seams.cut_mesh_seams</code></a></td>
+<td>返回 (vertices, faces, source_vertex, seam_sides)（组合）</td>
+<td><a href="../../examples/topology/example_mesh_seams.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Combinatorial_map/index.html">Combinatorial_map</a><br><code>Combinatorial_map</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polygon_gluings.py#L29"><code>polygon_gluings.analyze_polygon_edge_gluings</code></a></td>
+<td>按需反向粘接抽象多边形的侧边，返回商曲面拓扑（原生）</td>
+<td><a href="../../examples/topology/example_polygon_gluings.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Generalized_map/index.html">Generalized_map</a><br><code>Generalized_map</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/generalized_polygon_gluings.py#L19"><code>generalized_polygon_gluings.analyze_generalized_polygon_gluings</code></a></td>
+<td>以 CGAL 广义映射粘接多边形，返回可定向性与曲面分类（原生）</td>
+<td><a href="../../examples/topology/example_generalized_polygon_gluings.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/HalfedgeDS/index.html">HalfedgeDS</a><br><code>HalfedgeDS_decorator、join_face</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/halfedge_face_join.py#L18"><code>halfedge_face_join.join_coplanar_faces</code></a></td>
+<td>删除选定内边，将两侧的简单共面多边形并为一面，不三角化（组合）</td>
+<td><a href="../../examples/topology/example_halfedge_face_join.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Linear_cell_complex/index.html">Linear_cell_complex</a><br><code>Linear_cell_complex_for_combinatorial_map</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/hexahedral_complex.py#L6"><code>hexahedral_complex.get_hexahedral_incidence</code></a></td>
+<td>拼合已有六面体，返回 (facets, cell_facets, signs, facet_cells, boundary)（原生）</td>
+<td><a href="../../examples/topology/example_hexahedral_complex.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Miscellany/index.html">Miscellany</a><br><code>Union_find</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/edge_threshold_components.py#L6"><code>edge_threshold_components.get_edge_threshold_components</code></a></td>
+<td>按距离阈值过滤原有无向边并返回 (labels, sizes)（组合）</td>
+<td><a href="../../examples/topology/example_edge_threshold_components.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Nef_S2/index.html">Nef_S2</a><br><code>Nef_polyhedron_S2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/spherical_nef.py#L44"><code>spherical_nef.SphericalNefSet</code></a></td>
+<td>表示球面上的点集、开闭边界及其布尔运算（代表性映射）</td>
+<td><a href="../../examples/topology/example_spherical_nef.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polyhedron/index.html">Polyhedron</a><br><code>Polyhedron_3::split_facet</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polyhedral_facet_split.py#L16"><code>polyhedral_facet_split.split_polyhedral_facet</code></a></td>
+<td>返回新面的 CSR 偏移、角点索引和各面的原始行号（选定模式）</td>
+<td><a href="../../examples/topology/example_polyhedral_facet_split.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh/index.html">Surface_mesh</a><br><code>Surface_mesh</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polygon_mesh_connectivity.py#L18"><code>polygon_mesh_connectivity.get_polygon_mesh_connectivity</code></a></td>
+<td>查询三角面与任意多边形面混合网格的半边、面环、顶点扇区（组合）</td>
+<td><a href="../../examples/topology/example_polygon_mesh_connectivity.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Surface_mesh_topology/index.html">Surface_mesh_topology</a><br><code>Curves_on_surface_topology、Path_on_surface</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/surface_cycle_topology.py#L68"><code>surface_cycle_topology.SurfaceCycleTopology</code></a></td>
+<td>复用单个连通的定向流形三角网格拓扑（选定模式）</td>
+<td><a href="../../examples/topology/example_surface_cycle_topology.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/TDS_3/index.html">TDS_3</a><br><code>Triangulation_data_structure_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/tetrahedral_complex.py#L6"><code>tetrahedral_complex.get_tetrahedral_incidence</code></a></td>
+<td>返回已有共形四面体网格的有向面、邻接和边星，不重建网格（原生）</td>
+<td><a href="../../examples/topology/example_tetrahedral_complex.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_on_hyperbolic_surface_2/index.html">Triangulation_on_hyperbolic_surface_2</a><br><code>Hyperbolic_fundamental_domain_factory_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/hyperbolic_surface.py#L19"><code>hyperbolic_surface.generate_genus2_hyperbolic_domain</code></a></td>
+<td>从 CGAL 的固定 seed 工厂取得四个逆时针顶点，负坐标补余四个（选定模式）</td>
+<td><a href="../../examples/topology/example_hyperbolic_surface.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation_on_hyperbolic_surface_2/index.html">Triangulation_on_hyperbolic_surface_2</a><br><code>Triangulation_on_hyperbolic_surface_2</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/hyperbolic_surface.py#L58"><code>hyperbolic_surface.triangulate_genus2_hyperbolic_domain</code></a></td>
+<td>精确剖分基本域 (p0,p1,p2,p3,-p0,-p1,-p2,-p3)，仅支持对边粘合（选定模式）</td>
+<td><a href="../../examples/topology/example_hyperbolic_surface.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<p><a id="group-math"></a></p>
+<h2 id="_9">几何数值与坐标<a class="headerlink" href="#_9" title="Permanent link">¤</a></h2>
+<table>
+<thead>
+<tr>
+<th>CGAL 6.2.1（官方包 / C++ 名称）</th>
+<th>Python 入口</th>
+<th>用途与关系</th>
+<th>模块示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Algebraic_foundations/index.html">Algebraic_foundations</a><br><code>Algebraic_structure_traits、Fraction_traits</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/canonical_hyperplanes.py#L5"><code>canonical_hyperplanes.get_hyperplane_keys</code></a></td>
+<td>将 Nx3 / Nx4 的隐式直线/平面系数化为本原大整数系数（组合）</td>
+<td><a href="../../examples/math/example_canonical_hyperplanes.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Algebraic_kernel_d/index.html">Algebraic_kernel_d</a><br><code>Algebraic_kernel_d_1</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/algebraic_roots.py#L6"><code>algebraic_roots.get_real_root_intervals</code></a></td>
+<td>返回按实根严格升序排列的 (bounds, multiplicities)（原生）</td>
+<td><a href="../../examples/math/example_algebraic_roots.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Barycentric_coordinates_3/index.html">Barycentric_coordinates_3</a><br><code>Mean_value_coordinates_3、Wachspress_coordinates_3、Discrete_harmonic_coordinates_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/barycentric_coordinates_3.py#L22"><code>barycentric_coordinates_3.get_polyhedron_barycentric_coordinates</code></a></td>
+<td>返回 (Q,N) 权重，每列对应闭合三角笼的一个原始顶点（选定模式）</td>
+<td><a href="../../examples/math/example_barycentric_coordinates_3.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Barycentric_coordinates_3/index.html">Barycentric_coordinates_3</a><br><code>tetrahedron_coordinates_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/barycentric_coordinates_3.py#L8"><code>barycentric_coordinates_3.get_tetrahedron_barycentric_coordinates</code></a></td>
+<td>对 (4,3) 非共面顶点及 (Q,3) 查询返回 (Q,4) 浮点权重（原生）</td>
+<td><a href="../../examples/math/example_barycentric_coordinates_3.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Generator/index.html">Generator</a><br><code>Random_points_in_tetrahedron_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/simplex_sampling.py#L40"><code>simplex_sampling.sample_tetrahedral_mesh</code></a></td>
+<td>按绝对体积在四面体内均匀、有放回地采样（组合）</td>
+<td><a href="../../examples/math/example_simplex_sampling.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Generator/index.html">Generator</a><br><code>Random_points_in_triangle_2、Random_points_in_triangle_3</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/simplex_sampling.py#L29"><code>simplex_sampling.sample_triangle_mesh</code></a></td>
+<td>按面积在二维三角形或三维三角面上均匀、有放回地采样（组合）</td>
+<td><a href="../../examples/math/example_simplex_sampling.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_d/index.html">Kernel_d</a><br><code>Cartesian_d::affine_rank_d_object</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/kernel_d_predicates.py#L18"><code>kernel_d_predicates.get_affine_rank</code></a></td>
+<td>返回 (...,N,D) 点批各自的仿射维数；空点集为 -1，单点为 0（原生）</td>
+<td><a href="../../examples/math/example_kernel_d_predicates.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_d/index.html">Kernel_d</a><br><code>Cartesian_d::contained_in_simplex_d_object</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/kernel_d_predicates.py#L46"><code>kernel_d_predicates.is_in_simplex</code></a></td>
+<td>检测每个查询是否落在对应闭单纯形内，含边界（原生）</td>
+<td><a href="../../examples/math/example_kernel_d_predicates.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_d/index.html">Kernel_d</a><br><code>Cartesian_d::orientation_d_object</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/kernel_d_predicates.py#L26"><code>kernel_d_predicates.get_simplex_orientation</code></a></td>
+<td>返回 (...,D+1,D) 单纯形方向：-1、0、+1，0 表示仿射退化（原生）</td>
+<td><a href="../../examples/math/example_kernel_d_predicates.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_d/index.html">Kernel_d</a><br><code>Cartesian_d::side_of_bounded_sphere_d_object</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/kernel_d_predicates.py#L55"><code>kernel_d_predicates.get_circumsphere_side</code></a></td>
+<td>对满维非退化单纯形的外接球分类：外部 -1、球面 0、内部 +1（原生）</td>
+<td><a href="../../examples/math/example_kernel_d_predicates.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Kernel_d/index.html">Kernel_d</a><br><code>Cartesian_d::squared_distance_d_object</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/kernel_d_predicates.py#L63"><code>kernel_d_predicates.compare_squared_distances</code></a></td>
+<td>比较对应中心到左点、右点的平方距离，返回 -1、0、+1（原生）</td>
+<td><a href="../../examples/math/example_kernel_d_predicates.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Matrix_search/index.html">Matrix_search</a><br><code>monotone_matrix_search</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/matrix_search.py#L5"><code>matrix_search.get_monotone_matrix_extrema</code></a></td>
+<td>取全单调矩阵各行的极值列号（代表性映射）</td>
+<td><a href="../../examples/math/example_matrix_search.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Matrix_search/index.html">Matrix_search</a><br><code>sorted_matrix_search</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/matrix_search.py#L21"><code>matrix_search.get_sorted_matrix_match</code></a></td>
+<td>从行列非降的矩阵族中选取首个满足条件的值（代表性映射）</td>
+<td><a href="../../examples/math/example_matrix_search.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Matrix_search/index.html">Matrix_search</a><br><code>sorted_matrix_search</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/sorted_pair_sums.py#L5"><code>sorted_pair_sums.get_pair_sum_lower_bound</code></a></td>
+<td>返回不小于阈值的最小 a[i]+b[j] 及原始索引 (sum, i, j)（组合）</td>
+<td><a href="../../examples/math/example_sorted_pair_sums.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Modular_arithmetic/index.html">Modular_arithmetic</a>、<a href="https://doc.cgal.org/6.2.1/Algebraic_foundations/index.html">Algebraic_foundations</a><br><code>Residue、Chinese_remainder_traits</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/lattice_volumes.py#L5"><code>lattice_volumes.get_lattice_simplex_volumes</code></a></td>
+<td>输入 (...,3,2) 三角形或 (...,4,3) 四面体，返回 Python 整数数组（组合）</td>
+<td><a href="../../examples/math/example_lattice_volumes.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polynomial/index.html">Polynomial</a><br><code>Polynomial_traits_d</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polynomial_modes.py#L29"><code>polynomial_modes.ExactPolynomial</code></a></td>
+<td>表示有理系数多项式并查询次数及系数（代表性映射）</td>
+<td><a href="../../examples/math/example_polynomial_modes.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polynomial/index.html">Polynomial</a><br><code>Polynomial_traits_d::Gcd_up_to_constant_factor</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polynomial_algorithms.py#L31"><code>polynomial_algorithms.get_polynomial_gcd</code></a></td>
+<td>返回两个一元多项式的首一最大公因子；系数由常数项起排列（原生）</td>
+<td><a href="../../examples/math/example_polynomial_algorithms.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polynomial/index.html">Polynomial</a><br><code>Polynomial_traits_d::Resultant</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polynomial_algorithms.py#L44"><code>polynomial_algorithms.get_polynomial_resultant</code></a></td>
+<td>返回两个一元多项式的精确结式，结果为 fractions.Fraction（原生）</td>
+<td><a href="../../examples/math/example_polynomial_algorithms.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Polynomial/index.html">Polynomial</a><br><code>Polynomial_traits_d::Square_free_factorize_up_to_constant_factor</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/polynomial_algorithms.py#L55"><code>polynomial_algorithms.square_free_decompose</code></a></td>
+<td>返回 (leading, factors, multiplicities)，满足 leading * ∏ factors[i]**multiplicities[i]（原生）</td>
+<td><a href="../../examples/math/example_polynomial_algorithms.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/QP_solver/index.html">QP_solver</a><br><code>Quadratic_program</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/quadratic_program.py#L38"><code>quadratic_program.QuadraticProgram</code></a></td>
+<td>定义线性或凸二次规划的参数和约束（代表性映射）</td>
+<td><a href="../../examples/math/example_quadratic_program.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Triangulation/index.html">Triangulation</a><br><code>Delaunay_triangulation</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/high_dimensional_geometry.py#L5"><code>high_dimensional_geometry.get_delaunay_triangulation</code></a></td>
+<td>返回 4 至 8 维点集的 (cells, neighbors, hull, representatives)（选定模式）</td>
+<td><a href="../../examples/math/example_high_dimensional_geometry.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Weights/index.html">Weights</a><br><code>cotangent_weight、authalic_weight、discrete_harmonic_weight、mean_value_weight</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_weights.py#L17"><code>geometry_weights.get_local_weights</code></a></td>
+<td>批量计算原始局部权重，输入行序为 [p0, p1, p2, query]（原生）</td>
+<td><a href="../../examples/math/example_geometry_weights.py">示例</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.cgal.org/6.2.1/Weights/index.html">Weights</a><br><code>triangular_area、barycentric_area、mixed_voronoi_area、uniform_area</code></td>
+<td><a href="https://github.com/SindreYang/sindre_cgal/blob/v1.1.0/src/sindre_cgal/geometry_weights.py#L29"><code>geometry_weights.get_triangle_region_areas</code></a></td>
+<td>批量计算三角形贡献；重心与混合 Voronoi 面积归属于中间顶点（原生）</td>
+<td><a href="../../examples/math/example_geometry_weights.py">示例</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_10">类型、别名与辅助入口<a class="headerlink" href="#_10" title="Permanent link">¤</a></h2>
+<p>这些名称可以用于组织数据或调用，但不能另算一个原生算法。</p>
+<table>
+<thead>
+<tr>
+<th>Python 入口</th>
+<th>关系</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-bolza_triangulation"><code>bolza_triangulation.BolzaTriangulation</code></a></td>
+<td>类型</td>
+<td>基本八边形内的顶点、闭合商曲面拓扑，以及每面的局部圆盘坐标。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-booleans"><code>booleans.split</code></a></td>
+<td>调用别名</td>
+<td>对应split_mesh_mesh</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-booleans"><code>booleans.split_by_source</code></a></td>
+<td>辅助</td>
+<td>按来源拆分面组；共享顶点在各结果中独立编号</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-circular_arrangement"><code>circular_arrangement.CircularArrangementGeometry</code></a></td>
+<td>类型</td>
+<td>有向半边、圆弧几何与来源数组。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-convex_spherical_intersection"><code>convex_spherical_intersection.ConvexSphericalIntersection</code></a></td>
+<td>类型</td>
+<td>精确的原始整数射线以及供数值计算使用的近似单位向量。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-generalized_polygon_gluings"><code>generalized_polygon_gluings.GeneralizedPolygonTopology</code></a></td>
+<td>类型</td>
+<td>保持原始侧边号的商曲面拓扑和定向分类。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-geodesics"><code>geodesics.FaceLocation</code></a></td>
+<td>类型别名</td>
+<td>对应Tuple[int, Sequence[float]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-geodesics"><code>geodesics.HeatGeodesicSolver</code></a></td>
+<td>辅助</td>
+<td>在固定网格上复用项目热法预计算</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-geodesics"><code>geodesics.MeshInput</code></a></td>
+<td>类型别名</td>
+<td>对应Union[Mesh, VerticesFaces]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-geodesics"><code>geodesics.PointsLike</code></a></td>
+<td>类型别名</td>
+<td>对应Union[NDArray, Sequence[Sequence[float]]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-geodesics"><code>geodesics.heat_geodesic_distances</code></a></td>
+<td>辅助</td>
+<td>顶点源→热法距离；项目自有实现，不是 CGAL 内蕴热法</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-halfedge_face_join"><code>halfedge_face_join.CoplanarFaceJoinResult</code></a></td>
+<td>类型</td>
+<td>合并后的面数组、输出面对应的原始行号及合并来源。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-hyperbolic_surface"><code>hyperbolic_surface.Genus2HyperbolicTriangulation</code></a></td>
+<td>类型</td>
+<td>六个局部图幅和九条成对粘合边，商空间中恰有一个顶点。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-isolation"><code>isolation.AlgorithmTimeoutError</code></a></td>
+<td>类型</td>
+<td>本次任务超时；出问题的工作进程已被结束。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-isolation"><code>isolation.IsolatedAlgorithmPool</code></a></td>
+<td>辅助</td>
+<td>隔离进程执行算法，支持并发任务和超时</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-isolation"><code>isolation.RemoteAlgorithmError</code></a></td>
+<td>类型</td>
+<td>工作进程报告的 Python 错误；原错误类型与调用栈保留为文本。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-isolation"><code>isolation.WorkerCrashedError</code></a></td>
+<td>类型</td>
+<td>工作进程提前退出；该任务未重试。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-mesh_hole_filling"><code>mesh_hole_filling.FairedHoleFillResult</code></a></td>
+<td>类型</td>
+<td>选定孔的补片和独立平滑状态：True、False 或无新增顶点时 None。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-mesh_hole_filling"><code>mesh_hole_filling.HoleFillResult</code></a></td>
+<td>类型</td>
+<td>补孔后的网格及追加的面、顶点行号。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-planar_edge_flip"><code>planar_edge_flip.PlanarEdgeFlipResult</code></a></td>
+<td>类型</td>
+<td>翻转后的面、对边邻面、变更行号和新对角线。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-polygon_gluings"><code>polygon_gluings.GluedPolygonTopology</code></a></td>
+<td>类型</td>
+<td>侧边和整体拓扑；所有索引/计数为 int32。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-polygon_mesh_connectivity"><code>polygon_mesh_connectivity.PolygonMeshConnectivity</code></a></td>
+<td>类型</td>
+<td>整型半边表、输入面环对照、顶点出边扇区。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-polygon_queries"><code>polygon_queries.PolygonProperties</code></a></td>
+<td>类型</td>
+<td>二维闭环简单性、凸性、有向面积与方向。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-polylines"><code>polylines.PointsList</code></a></td>
+<td>类型别名</td>
+<td>对应Union[List[List[float]], NDArray]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-polylines"><code>polylines.simplify_polyline</code></a></td>
+<td>辅助</td>
+<td>对单条折线做项目自有的 Douglas–Peucker 简化</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-polylines"><code>polylines.simplify_polylines</code></a></td>
+<td>辅助</td>
+<td>批量 Douglas–Peucker 简化；不等同于 CGAL 平面约束简化</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-rounded_offsets_2"><code>rounded_offsets_2.RoundedOffsetLoop</code></a></td>
+<td>类型</td>
+<td>环由统一的有向边数据表示。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-segment_arrangement"><code>segment_arrangement.SegmentArrangementGeometry</code></a></td>
+<td>类型</td>
+<td>排列图的坐标和整型连接表。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-shape_ransac"><code>shape_ransac.ConeModel</code></a></td>
+<td>类型</td>
+<td>锥顶、从锥顶指向锥体的轴向、轴线至锥面半角（弧度）。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-shape_ransac"><code>shape_ransac.CylinderModel</code></a></td>
+<td>类型</td>
+<td>圆柱轴上的一点、单位方向和半径；轴的正负方向等价。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-shape_ransac"><code>shape_ransac.PlaneModel</code></a></td>
+<td>类型</td>
+<td>单位法向和平面常数；方程为 normal · x + offset = 0。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-shape_ransac"><code>shape_ransac.SphereModel</code></a></td>
+<td>类型</td>
+<td>球心与半径，使用原坐标单位。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-shape_ransac"><code>shape_ransac.TorusModel</code></a></td>
+<td>类型</td>
+<td>环心、单位对称轴、主半径和管半径。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-slicer"><code>slicer.slice_mesh</code></a></td>
+<td>调用别名</td>
+<td>对应slice_mesh_planes</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-straight_skeleton_2"><code>straight_skeleton_2.graph_from_skeleton_data</code></a></td>
+<td>辅助</td>
+<td>将骨架数据转为图结构</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-streamlines"><code>streamlines.StreamlineStop</code></a></td>
+<td>类型</td>
+<td>沿种子每个方向的停止原因。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-surface_approximation"><code>surface_approximation.SurfaceApproximation</code></a></td>
+<td>类型</td>
+<td>原面标签、代理法向、可选网格及提取状态。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-surface_ridges"><code>surface_ridges.RidgeType</code></a></td>
+<td>类型</td>
+<td>CGAL 原生曲线类型，与返回的类型数组值对应。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-triangle_envelope"><code>triangle_envelope.EnvelopeProjection</code></a></td>
+<td>类型</td>
+<td>XY 投影图的顶点、边邻接和源面索引。</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.Faces</code></a></td>
+<td>类型别名</td>
+<td>对应Union[Sequence[Annotated[List[int], 3]], IntNx3]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.FacesNumpy</code></a></td>
+<td>类型别名</td>
+<td>对应IntNx3</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.FloatNx3</code></a></td>
+<td>类型别名</td>
+<td>对应Annotated[NDArray[float64], Literal['N', 3]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.IntNx1</code></a></td>
+<td>类型别名</td>
+<td>对应Annotated[NDArray[int64], Literal['N', 1]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.IntNx2</code></a></td>
+<td>类型别名</td>
+<td>对应Annotated[NDArray[int64], Literal['N', 2]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.IntNx3</code></a></td>
+<td>类型别名</td>
+<td>对应Annotated[NDArray[int64], Literal['N', 3]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.Planes</code></a></td>
+<td>类型别名</td>
+<td>对应Union[Sequence[compas.geometry.Plane], Sequence[Tuple[compas.geometry.Point, compas.geometry.Vector]], Sequence[Tuple[Annotated[List[float], 3], Annotated[List[float], 3]]]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.PolylinesNumpy</code></a></td>
+<td>类型别名</td>
+<td>对应List[FloatNx3]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.PolylinesNumpySkeleton</code></a></td>
+<td>类型别名</td>
+<td>对应List[Tuple[List[float], List[float]]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.SkeletonVertexMapping</code></a></td>
+<td>类型别名</td>
+<td>对应List[Tuple[List[int], List[int]]]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.Vertices</code></a></td>
+<td>类型别名</td>
+<td>对应Union[Sequence[Annotated[List[float], 3]], FloatNx3]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.VerticesFaces</code></a></td>
+<td>类型别名</td>
+<td>对应Tuple[Vertices, Faces]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.VerticesFacesEdgesNumpy</code></a></td>
+<td>类型别名</td>
+<td>对应Tuple[FloatNx3, IntNx3, IntNx2]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.VerticesFacesNumpy</code></a></td>
+<td>类型别名</td>
+<td>对应Tuple[FloatNx3, IntNx3]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.VerticesFacesSourceNumpy</code></a></td>
+<td>类型别名</td>
+<td>对应Tuple[FloatNx3, IntNx3, IntNx2]</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-types"><code>types.VerticesNumpy</code></a></td>
+<td>类型别名</td>
+<td>对应FloatNx3</td>
+</tr>
+<tr>
+<td><a href="../../api/reference/#sindre_cgal-voronoi_2"><code>voronoi_2.VoronoiGeometry</code></a></td>
+<td>类型</td>
+<td>有限几何及原始站点的 NumPy 连接表。</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: 从这里开始">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                从这里开始
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../examples/" class="md-footer__link md-footer__link--next" aria-label="Next: 按模块运行示例">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                按模块运行示例
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; ETH Zurich - Block Research Group
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.footnote.tooltips", "navigation.expand", "navigation.footer", "navigation.sections", "navigation.top", "navigation.tabs", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
